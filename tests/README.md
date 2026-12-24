@@ -33,3 +33,19 @@ Each prints a PASS/FAIL line per check and exits non-zero on any failure or page
 Screenshots land in `tests/shots/`. Set `PLAYWRIGHT_CHROMIUM` to your Chromium binary if
 Playwright's own download is not present.
 node tests/help.test.js               # the ? help panel: tabs, open and close, desktop and phone
+
+## The physical table, modelled in 3D
+
+`tests/physical/` is not a pass or fail suite. It is a model of the real table in millimetres (the TV lying flat, the phone's camera above it, the printed cubes, truncated octahedra and puck with their marker faces, and a 128 cm child and a 175 cm adult with arms and hands), ray traced into camera frames that go through the instrument's own detector, calibration and tracking loop. It exists so that a hardware question can be answered with a number before anything is bought or printed.
+
+| script | what it measures |
+| --- | --- |
+| `geometry.js phone` / `wide` | per TV size: the disc in mm, the drawn ring, arc and link ranges against a 61 mm cube, how many bodies fit, the camera height and px/mm |
+| `camera.js A720` / `A1080` / `M` / `L` / `T` | read rate, wrong ids and the height offset per TV size; motion blur; room light against screen brightness; bodies pushed together |
+| `hands.js [shoulder height, mm]` | how much of a marker each grip leaves visible, what a reach hides, and how much of the disc a child and an adult can reach |
+| `tracking.js` | the real tracking loop on a clock: a block put down and left, covered for 1, 3 and 6.5 s, and slid at hand speed |
+| `eyes.js phone` / `wide` | how much of an object's ring, arc and label a player can see past the body standing on it, and whether fingers can reach the arc |
+| `calibrate.js` | the four-dot calibration on an empty table and with blocks left on it |
+| `figure.js` | the four-panel picture, written to `tests/physical/out/` (run `eyes.js wide` first) |
+
+`model.js` is the model itself (`P3`): bodies, people, a ray tracer with a simple sensor (exposure, blur, noise), and the bridge into `detectMarkers`.
