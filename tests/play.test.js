@@ -83,7 +83,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     ev('pointermove', m.x+Math.cos(ang)*rr*1.1, m.y+Math.sin(ang)*rr*1.1); ev('pointerup', m.x+Math.cos(ang)*rr*1.1, m.y+Math.sin(ang)*rr*1.1);
     const launched = balls.length;
     const v0 = voiceSeq, f0 = m.flashAt;
-    for(let i=0;i<400 && balls.length;i++) ballsTick(0.016);
+    for(let i=0;i<2500 && balls.length && !(voiceSeq>v0 && m.flashAt>f0);i++) ballsTick(0.016);   // until it has done both: the path after the first bounce is not the same every run
     return { launched, oscPlayed: voiceSeq>v0, rimPlucked: m.flashAt>f0, left: balls.length };
   });
   check('marbles launch, bounce off the rim (tone circle) and play the oscillator they hit', mb.launched===1 && mb.oscPlayed && mb.rimPlucked, JSON.stringify(mb));

@@ -498,7 +498,10 @@ const STEM_BARS = [1,2,4,8,16,32];
 const hash01 = n => { let x=(n|0)*2654435761; x^=x>>>15; x=Math.imul(x,2246822519); x^=x>>>13; return (x>>>0)/4294967296; };
 const FCOLOR = { gen:COL.gen, fx:COL.fx, ctl:COL.ctl };
 const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const OSC_WAVES = ['sine','sawtooth','square','triangle','pulse','noise'];   // the six faces of the oscillator; a drawn wave is OSC_DRAWN
+const OSC_WAVES = ['sine','sawtooth','square','triangle','pulse','noise'];
+/* Turning a body to another face should change its colour, not its volume. Measured at one setting (K-weighted): the pulse sat 5 dB under the
+   sine and the noise 15 dB under; a band-pass 15 dB under the low-pass; drive 7.6 dB over the clean sound. These trims level them. */
+const OSC_TRIM = [0.88, 1.17, 0.69, 1.06, 1.66, 4.9], FILT_TRIM = [1, 1.6, 2.5, 1, 0.9, 2.2];   // the six faces of the oscillator; a drawn wave is OSC_DRAWN
 const OSC_DRAWN = 6;
 const FILTER_MODES = ['lowpass','highpass','bandpass','notch','peaking','formant'];
 const FILTER_TAGS = { lowpass:'LP', highpass:'HP', bandpass:'BP', notch:'NT', peaking:'PK', formant:'AH' };
@@ -883,10 +886,10 @@ function teardownNodes(o){
     try{ if(o.chLfo) o.chLfo.stop(); }catch(e){}
     for(const k of ['vib','trem','bendC','dc','panLfo']) if(o[k]){ try{ o[k].stop(); }catch(e){} }
     if(o.sendG){ for(const k in o.sendG){ try{ o.sendG[k].disconnect(); }catch(e){} } o.sendG=null; }
-    if(o.stemTap){ try{ o.stemTap.disconnect(); }catch(e){} o.stemTap.onaudioprocess=null; o.stemTap=null; }
+    if(o.stemTap){ try{ o.stemTap.stop ? o.stemTap.stop() : o.stemTap.disconnect(); }catch(e){} o.stemTap=null; }
     if(o.bus){ try{ o.bus.chL.stop(); }catch(e){} for(const n of o.bus.nodes){ try{ n.disconnect(); }catch(e){} } o.bus=null; }
     try{ if(o.src3) o.src3.stop(); }catch(e){}
-    for(const k of ['src','src2','src3','preF','fmGain','amp','gate','out','an','pan','biq','inG','dl','fb','fbSat','fbLP','dry','wet','depthG','carrier','ring','dryG','shaper','conv','micSrc','chDelay','chLfo','chDepth','vib','vibG','trem','tremG','bendC','thGain','humG','humG2','humG3','humAn',
+    for(const k of ['src','src2','src3','preF','fmGain','amp','gate','out','an','pan','biq','inG','mk','dl','fb','fbSat','fbLP','dry','wet','depthG','carrier','ring','dryG','shaper','conv','micSrc','chDelay','chLfo','chDepth','vib','vibG','trem','tremG','bendC','thGain','humG','humG2','humG3','humAn',
                     'lp','fmt','carG','dc','fbG','dlG','apDepth','ap','apG','panLfo','panG'])
       if(o[k]){ for(const n of (Array.isArray(o[k]) ? o[k] : [o[k]])){ try{ n.disconnect(); }catch(e){} } o[k]=null; }
     if(o.ana){ try{ o.ana.node.disconnect(); }catch(e){} if(o.ana.node.onaudioprocess) o.ana.node.onaudioprocess=null; o.ana=null; }
@@ -1103,6 +1106,7 @@ function drumRate(o){ return Math.pow(2, (o.angle/TAU - 0.5)); }   // half to do
    roll-off, DC block, a whisper of hiss and mains hum.
    Runs in an AudioWorklet; falls back to a ScriptProcessor on the main thread. */
 const SOUND_MODES = ['original','moog','zdf','sem','ms20'];
+const ENG_TRIM = { moog:1.29, zdf:1.41, sem:1.22, ms20:1.05 }, ENG_FILT_TRIM = { moog:1.5, zdf:1.64, sem:1.24, ms20:0.79 };   // measured: with these, changing the engine changes the character and not the level
 const MODE_CFG = {
   moog:{ label:'MOOG', osc:{drift:1.0,sub:0.35,pw:0.5,pwm:0.0,att:0.006,rel:0.16,glide:0.005,sat:1.25,asym:0.12},
          filt:{model:'moog',drive:1.1,comp:0.35}, out:{drive:1.25,bias:0.12,tone:12500,hiss:0.00035,hum:0.00012,mix:0.85} },
@@ -1592,34 +1596,45 @@ function startAudio(){
   warmSh.curve = makeDistCurve(1.8); warmSh.oversample = '2x'; warmWet.gain.value = 0;
   warmIn.connect(warmDry); warmDry.connect(comp); warmIn.connect(warmSh); warmSh.connect(warmWet); warmWet.connect(comp);
   master.connect(warmIn);
-  const syncDelay = ctx.createDelay(1.0); comp.connect(syncDelay); syncDelay.connect(ctx.destination);
+  // the way out. Everything that will be heard (the table through its compressor, the song's takes beside it) meets on one bus and passes a
+  // limiter and a soft ceiling: four stacked takes used to reach +8 dBFS and clip.
+  const outBus = ctx.createGain(), lim = ctx.createDynamicsCompressor(), limTrim = ctx.createGain(), ceil = ctx.createWaveShaper();
+  lim.threshold.value=-2; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.002; lim.release.value=0.08; limTrim.gain.value=0.88;   // the trim takes back the node's built-in make-up gain
+  { const n=2049, c=new Float32Array(n); for(let i=0;i<n;i++){ const x=(i/(n-1))*2-1, a=Math.abs(x); c[i]=Math.sign(x)*(a<=0.85 ? a : 0.85+0.15*Math.tanh((a-0.85)/0.15)); } ceil.curve=c; }
+  comp.connect(outBus); outBus.connect(lim); lim.connect(limTrim); limTrim.connect(ceil);
+  const syncDelay = ctx.createDelay(1.0); ceil.connect(syncDelay); syncDelay.connect(ctx.destination);
   const masterAn = ctx.createAnalyser(); masterAn.fftSize = 1024;
-  comp.connect(masterAn);
+  ceil.connect(masterAn);
   // capture taps: PCM for the loop-recorder object, stream for webm export
-  const tap = ctx.createScriptProcessor(4096,1,1);
-  const sink = ctx.createGain(); sink.gain.value = 0;
-  comp.connect(tap); tap.connect(sink); sink.connect(ctx.destination);
+  const tap = null;
   const mediaDest = ctx.createMediaStreamDestination();
-  comp.connect(mediaDest);
+  ceil.connect(mediaDest);
   const wow=ctx.createOscillator(); wow.frequency.value=0.45; const wowG=ctx.createGain(); wowG.gain.value=0;
   wow.connect(wowG); wow.start();
   audio = { ctx, master, comp, syncDelay, tap, mediaDest, masterAn, masterWave:new Float32Array(1024), wowG, warmIn, warmDry, warmWet,
             buffers:{}, captures:new Set(), outStage:null };
-  tap.onaudioprocess = e => {
+  audio.outBus = outBus;
+  const feed = (t0, ch) => {
     if(!audio.captures.size) return;
-    const t0 = e.playbackTime !== undefined ? e.playbackTime : ctx.currentTime;
-    const ch = e.inputBuffer.getChannelData(0);
     for(const c of [...audio.captures]){
-      if(t0 + ch.length/ctx.sampleRate > c.from) c.blocks.push({ t0, data: new Float32Array(ch) });
+      if(t0 + ch.length/ctx.sampleRate > c.from) c.blocks.push({ t0, data: ch });
       if(t0 > c.until + 0.15) (c.finish || finishCapture)(c);
     }
   };
+  audio.masterTap = pcmTap(comp, feed);
+  if(ctx.audioWorklet){   // the exact tap, as soon as its few lines have loaded
+    const code = "class LTap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.f=0;}process(i){const x=i[0]&&i[0][0],m=x?x.length:128;if(!this.n)this.f=currentFrame;if(x)this.b.set(x,this.n);else this.b.fill(0,this.n,this.n+m);this.n+=m;if(this.n+m>2048){this.port.postMessage({f:this.f,d:this.b.slice(0,this.n)});this.n=0;}return true;}}registerProcessor('ltap',LTap);";
+    ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'}))).then(()=>{ audio.tapReady=true; audio.masterTap.stop(); audio.masterTap=pcmTap(comp, feed); }).catch(()=>{});
+  }
   ctx.resume();
   buildLoopBuffers();
   makeDrumKit();
   restoreImports();
 }
 /* the dirt body: four curves. kind 0 DRIVE (tanh), 1 WARM (asymmetric, gentle), 2 FUZZ (hard clip), 3 FOLD (a wavefolder) */
+/* how much a shaping curve lifts an ordinary signal (a sine at the level an oscillator arrives at): the wet path is turned down by that, so drive adds grit and not level */
+function distComp(c){ const n=c.length, a0=0.17; let s=0; for(let i=0;i<64;i++){ const x=a0*Math.sin(i/64*TAU), u=(x+1)/2*(n-1), j=Math.floor(u), f=u-j, y=c[j]*(1-f)+c[Math.min(n-1,j+1)]*f; s+=y*y; }
+  return Math.max(0.1, Math.min(1.3, a0*0.7071/Math.sqrt(s/64+1e-9))); }
 function makeDistCurve(k, kind){
   kind = kind|0;
   const n = 1024, c = new Float32Array(n);
@@ -1766,7 +1781,7 @@ function buildNodes(o){
     o.shaper.curve = makeDistCurve(distDrive(o), o.option%4);
     o.shaper.oversample = '2x';
     o.dry = ctx.createGain(); o.dry.gain.value = 1-o.arc*0.7;
-    o.wet = ctx.createGain(); o.wet.gain.value = o.arc*0.8;
+    o.wet = ctx.createGain(); o.wet.gain.value = o.arc*0.8*2.2*distComp(o.shaper.curve);
     o.inG.connect(o.dry); o.dry.connect(o.out);
     o.inG.connect(o.shaper); o.shaper.connect(o.wet); o.wet.connect(o.out);
   } else if(o.type==='reverb'){
@@ -1837,13 +1852,15 @@ function buildNodes(o){
   } else if(o.type==='filter'){
     o.inG = ctx.createGain();
     const mode = o.option%FILTER_MODES.length;
+    if(mode===5 || !(ANALOG() && analogState.mode && mode<3)) o.inG.gain.value = FILT_TRIM[mode];   // the plain filters are linear, so the make-up can go in front
     if(mode===5){   // VOWEL: three band-passes on the formants of a, e, i, o, u; the ring morphs through the vowels
       o.fmt = [0,1,2].map(()=>{ const b = ctx.createBiquadFilter(); b.type = 'bandpass'; o.inG.connect(b); b.connect(o.out); return b; });
       setFormants(o);
     } else if(ANALOG() && analogState.mode && mode<3){
       o.ana = makeAnalog('filter');
       o.ana.send({type:'cfg', cfg:Object.assign({}, MODE_CFG[state.soundMode].filt, {type:mode, cut:filtCut(o), res:o.arc})});
-      o.inG.connect(o.ana.node); o.ana.node.connect(o.out);
+      o.mk = ctx.createGain(); o.mk.gain.value = ENG_FILT_TRIM[state.soundMode]||1;
+      o.inG.connect(o.ana.node); o.ana.node.connect(o.mk); o.mk.connect(o.out);
     } else {
       o.biq = ctx.createBiquadFilter();
       o.biq.type = FILTER_MODES[mode]; if(mode===4) o.biq.gain.value = 12;
@@ -1893,7 +1910,10 @@ function inputOf(t){
 }
 function ctlParamOf(t){
   if(!t) return null;
-  if(t.type==='osc'){ const ps=freqParams(t); return ps.length ? { params:ps, scale:oscFreq(t)*0.5 } : null; }
+  if(t.type==='osc'){   // pitch, in cents and the same up as down: a gentle vibrato over the first half of the slider (54 cents at 45 %), an octave at the top. It used to be half the frequency: four semitones at 45 %.
+    const cents = a => 1200*(Math.pow(240, a)-1)/239;
+    if(!t.ana && t.option!==5 && t.src && t.src.detune) return { params:[t.src.detune, t.src2.detune], depth:cents };
+    const ps=freqParams(t); return ps.length ? { params:ps, depth: a => oscFreq(t)*Math.min(0.5, Math.pow(2, cents(a)/1200)-1) } : null; }
   if(t.type==='filter'){
     if(t.fmt) return { params:t.fmt.map(b=>b.frequency), scale:400 };
     if(t.biq) return { params:[t.biq.frequency], scale:filtCut(t)*0.9 };
@@ -1943,7 +1963,7 @@ function updateSpace(){
   const t = audio.ctx.currentTime;
   for(const o of objects){
     if(!o.pan) continue;
-    let p = 0;
+    let p = 0.35*Math.max(-1, Math.min(1, (o.x-CX)/TABLE_R*1.3));   // with no space puck the table is still a stereo field, gently: left of the centre sounds a little to the left
     if(sp){
       const w = spaceWidth(sp), nx = (o.x-CX)/TABLE_R, ny = (o.y-CY)/TABLE_R;
       const f = sp.option%6;
@@ -1977,7 +1997,7 @@ function rewireCtl(o){
   try{ o.depthG.disconnect(); }catch(e){}
   const t = objects.find(x=>x.id===o.hop);
   const p = ctlParamOf(t);
-  if(p){ for(const prm of p.params) o.depthG.connect(prm); o.depthG.gain.value = o.arc*p.scale; }
+  if(p){ for(const prm of p.params) o.depthG.connect(prm); o.depthG.gain.value = p.depth ? p.depth(o.arc) : o.arc*p.scale; }
 }
 function refreshCtlScales(){
   for(const l of objects) if(l.type==='lfo' && l.hop!=='C') rewireCtl(l);
@@ -1990,14 +2010,14 @@ function applyParams(o){
   if((o.type==='warp' || o.type==='env' || o.type==='xpress') && o.hop!=='C'){ const q = objects.find(x=>x.id===o.hop); if(q && q.type==='mic') micFxCfg(q); }
   if(o.type==='osc'){
     o.midiNote = null;                 // a manual change reclaims the pitch from MIDI
-    if(o.ana){ o.ana.send({type:'dronefreq', f:oscFreq(o)}); o.amp.gain.setTargetAtTime(o.arc*0.32, t, 0.02); }
-    else if(o.option===5){ o.preF.frequency.setTargetAtTime(oscFreq(o), t, 0.02); o.amp.gain.setTargetAtTime(o.arc*1.2, t, 0.02); }
+    if(o.ana){ o.ana.send({type:'dronefreq', f:oscFreq(o)}); o.amp.gain.setTargetAtTime(o.arc*0.32*(ENG_TRIM[state.soundMode]||1), t, 0.02); }
+    else if(o.option===5){ o.preF.frequency.setTargetAtTime(oscFreq(o), t, 0.02); o.amp.gain.setTargetAtTime(o.arc*1.2*OSC_TRIM[5], t, 0.02); }
     else {
       if(!o.gated){
         o.src.frequency.setTargetAtTime(oscFreq(o), t, 0.02);
         o.src2.frequency.setTargetAtTime(oscFreq(o), t, 0.02);
       }
-      o.amp.gain.setTargetAtTime(o.arc*0.22, t, 0.02);
+      o.amp.gain.setTargetAtTime(o.arc*0.22*(OSC_TRIM[o.option]||1), t, 0.02);
     }
   } else if(o.type==='sampler' || o.type==='rec' || o.type==='mic' || o.type==='drums' || o.type==='harp' || o.type==='marbles' || o.type==='hum' || o.type==='spheres'){
     o.amp.gain.setTargetAtTime(o.arc, t, 0.02);
@@ -2008,7 +2028,7 @@ function applyParams(o){
   } else if(o.type==='dist'){
     o.shaper.curve = makeDistCurve(distDrive(o), o.option%4);
     o.dry.gain.setTargetAtTime(1-o.arc*0.7, t, 0.02);
-    o.wet.gain.setTargetAtTime(o.arc*0.8, t, 0.02);
+    o.wet.gain.setTargetAtTime(o.arc*0.8*2.2*distComp(o.shaper.curve), t, 0.02);
   } else if(o.type==='reverb'){
     o.dry.gain.setTargetAtTime(1-o.arc*0.5, t, 0.02);
     o.wet.gain.setTargetAtTime(o.arc*0.9, t, 0.02);
@@ -2104,15 +2124,16 @@ function nextOption(o){
   return (o.option+1) % nOptions(o.type);
 }
 /* a tap on the screen: the next face. The record bodies arm on a double tap (a placed physical block arms itself) */
-function cycleOption(o){
+function prevOption(o){ const n = o.type==='osc' ? OSC_WAVES.length : nOptions(o.type); return o.option>=n ? n-1 : (o.option-1+n)%n; }
+function cycleOption(o, dir){
   if(o.type==='rec' || o.type==='stems'){
     const now = performance.now();
     if(o.tapAt && now-o.tapAt < 350){ clearTimeout(o.tapTimer); o.tapAt = 0; if(o.type==='rec') armRec(o); else armStems(o); return; }
     o.tapAt = now; clearTimeout(o.tapTimer);
-    o.tapTimer = setTimeout(()=>{ o.tapAt = 0; if(objects.includes(o)) setOption(o, nextOption(o)); }, 350);
+    o.tapTimer = setTimeout(()=>{ o.tapAt = 0; if(objects.includes(o)) setOption(o, dir<0 ? prevOption(o) : nextOption(o)); }, 350);
     return;
   }
-  setOption(o, nextOption(o));
+  setOption(o, dir<0 ? prevOption(o) : nextOption(o));
 }
 /* a face: the physical body turned over, or a tap on the screen */
 function setOption(o, i){
@@ -2124,12 +2145,15 @@ function setOption(o, i){
       if(o.src && o.option!==5) setOscWave(o.src, o);
       if(o.src2) setOscWave(o.src2, o);
     }
+  } else if(o.type==='sampler'){
+    if(audio && was!==i) loopNow(o);
   } else if(o.type==='lfo'){
     if(o.src) o.src.type = OSC_WAVES[o.option%4];
     applyParams(o);
   } else if(o.type==='filter'){
     if(audio && filterKind(was)!==filterKind(i)) rebuildNodes(o);
     else {
+      if(o.inG && !o.ana) o.inG.gain.value = FILT_TRIM[i%FILTER_MODES.length];
       if(o.biq){ o.biq.type = FILTER_MODES[o.option%FILTER_MODES.length]; o.biq.gain.value = o.option%FILTER_MODES.length===4 ? 12 : 0; }
       if(o.ana) o.ana.send({type:'cfg', cfg:{type:o.option%FILTER_MODES.length}});
       applyParams(o);
@@ -2343,7 +2367,8 @@ function updateFmGain(o){
    All sample content is synthesised at boot (nothing fetched),
    1 bar at 120 BPM (2 s), tempo-followed via playbackRate.    */
 function buildLoopBuffers(){
-  const sr = audio.ctx.sampleRate, N = Math.floor(sr*2);
+  // the loops are written for the tempo they will be played at: a bar is a bar and a note keeps its pitch (played by rate, BASS, CHORD and ARP went 119 cents flat at 112 BPM)
+  const beat = 60/state.bpm, sr = audio.ctx.sampleRate, N = Math.floor(sr*4*beat); audio.loopBpm = state.bpm;
   const mk = fn => {
     const b = audio.ctx.createBuffer(1,N,sr), d = b.getChannelData(0);
     fn(d,sr,N);
@@ -2351,12 +2376,12 @@ function buildLoopBuffers(){
     for(let i=0;i<F;i++){ d[i]*=i/F; d[N-1-i]*=i/F; }
     return b;
   };
-  const beatN = sr*0.5;
-  const kick = (d,at,sr)=>{ for(let i=0;i<sr*0.3;i++){ const t=i/sr;
+  const beatN = sr*beat;
+  const kick = (d,at,sr)=>{ for(let i=0;i<sr*0.3 && at+i<d.length;i++){ const t=i/sr;
       d[at+i] += Math.sin(TAU*(50+110*Math.exp(-t*30))*t)*Math.exp(-t*9)*0.9; } };
-  const snare = (d,at,sr)=>{ for(let i=0;i<sr*0.2;i++){ const t=i/sr;
+  const snare = (d,at,sr)=>{ for(let i=0;i<sr*0.2 && at+i<d.length;i++){ const t=i/sr;
       d[at+i] += ((Math.random()*2-1)*0.55 + Math.sin(TAU*190*t)*0.3)*Math.exp(-t*18); } };
-  const hat = (d,at,sr,amp)=>{ let p=0; for(let i=0;i<sr*0.06;i++){ const t=i/sr;
+  const hat = (d,at,sr,amp)=>{ let p=0; for(let i=0;i<sr*0.06 && at+i<d.length;i++){ const t=i/sr;
       const n=Math.random()*2-1, h=n-p; p=n;
       d[at+i] += h*Math.exp(-t*60)*amp; } };
   const sw = swingAmt()*beatN/4;   // swing shift for odd 16ths, in samples
@@ -2373,7 +2398,7 @@ function buildLoopBuffers(){
 }
 function buildTonalBuffers(){
   if(!audio) return;
-  const sr = audio.ctx.sampleRate, N = Math.floor(sr*2);
+  const beat = 60/state.bpm, sr = audio.ctx.sampleRate, N = Math.floor(sr*4*beat);
   const mk = fn => {
     const b = audio.ctx.createBuffer(1,N,sr), d = b.getChannelData(0);
     fn(d,sr,N);
@@ -2381,7 +2406,7 @@ function buildTonalBuffers(){
     for(let i=0;i<F;i++){ d[i]*=i/F; d[N-1-i]*=i/F; }
     return b;
   };
-  const eighthN = sr*0.25;
+  const eighthN = sr*beat/2;
   audio.buffers.BASS = { beats:4, buffer: mk((d,sr)=>{
     const degs = [0,null,0,1,null,0,2,1];
     let y=0;
@@ -2389,7 +2414,7 @@ function buildTonalBuffers(){
       if(degs[e]===null) continue;
       const f = pitchHz(36+state.key+degSemis(degs[e]), true);
       const at = Math.floor(e*eighthN);
-      for(let i=0;i<eighthN*0.95;i++){ const t=i/sr;
+      for(let i=0;i<eighthN*0.95 && at+i<d.length;i++){ const t=i/sr;
         const x = (Math.sin(TAU*f*t)>0?1:-1)*Math.exp(-t*6)*0.5;
         y += 0.12*(x-y);
         d[at+i] += y;
@@ -2410,7 +2435,7 @@ function buildTonalBuffers(){
   }) };
   audio.buffers.ARP = { beats:4, buffer: mk((d,sr)=>{
     const degs = [0,2,4,7,4,2,5,4, 0,2,4,7,9,7,4,2];
-    const sixteenthN = sr*0.125;
+    const sixteenthN = sr*beat/4;
     const sw = swingAmt()*sixteenthN;
     for(let e=0;e<16;e++){
       const f = pitchHz(72+state.key+degSemis(degs[e]), true);
@@ -2726,6 +2751,7 @@ function startTransport(){
 }
 function schedulerTick(){
   const now = audio.ctx.currentTime;
+  for(const o of objects) if((o.type==='sampler' || o.type==='rec') && !o.playing && !o.gated && o.amp) loopNow(o);   // a loop with nothing sounding joins now
   while(transport.nextTime < now + 0.12){
     scheduleStep(transport.step, transport.nextTime);
     transport.step++;
@@ -2955,7 +2981,25 @@ function onBind(o, prev, next){
   }
   if(o.type==='warp' || o.type==='env' || o.type==='xpress'){ for(const q of [pq,nq]) if(q && q.type==='mic') micFxSync(q); }
 }
+/* A loop put on the table, or turned to another face, joins at once and in step: it starts where the bar has got to instead of
+   waiting up to a bar for the next bar line. */
+function loopNow(o){
+  if(!audio || !o.amp || o.gated || !(o.type==='sampler' || o.type==='rec')) return;
+  const entry = entryFor(o); if(!entry || warpFor(o)) return;
+  const sd = stepDur(), t = audio.ctx.currentTime + 0.03, x = (t - transport.anchor)/sd; if(!(x>=0)) return;
+  const bars = Math.max(1, Math.ceil(entry.beats/4)), barAbs = Math.floor(x/16), cyc = ((barAbs % bars) + (x/16 - barAbs))/bars;   // how far through the loop the table is
+  const dur = entry.buffer.duration, src = audio.ctx.createBufferSource(), g = audio.ctx.createGain();
+  src.buffer = entry.buffer; src.loop = true; src.playbackRate.value = dur/(entry.beats*60/state.bpm); audio.wowG.connect(src.playbackRate);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t+0.012); src.connect(g); g.connect(o.amp);
+  src.start(t, ((loopShift(o)/(entry.beats*4) + cyc) % 1)*dur);
+  let end = transport.anchor + (barAbs - barAbs%bars + bars)*16*sd;
+  if(o.playing){ const ahead = o.playAt > t; try{ o.playing.stop(ahead ? 0 : t+0.012); }catch(e){} if(ahead) end += bars*16*sd; }   // the next bar was already cued with the old material: this one plays through it
+  if(o.playingOld){ try{ o.playingOld.stop(t+0.012); }catch(e){} }
+  src.stop(end + 0.03); src.onended = ()=>{ if(o.playing===src) o.playing=null; };
+  o.playing = src; o.playAt = t; o.playingOld = null; o.flashAt = t;
+}
 function scheduleBar(o, t, barAbs){
+  if(audio.loopBpm!==state.bpm) loopsSoon();
   const entry = entryFor(o);
   if(!entry || !o.amp) return;
   const wp = warpFor(o);
@@ -2970,7 +3014,8 @@ function scheduleBar(o, t, barAbs){
   src.start(t, (loopShift(o)/(entry.beats*4))*entry.buffer.duration % entry.buffer.duration);   // the ring: which sixteenth the bar starts on
   src.stop(t + bars*16*stepDur() + 0.03);
   if(o.playing){ try{ o.playing.stop(t); }catch(e){} }
-  o.playing = src;
+  src.onended = ()=>{ if(o.playing===src) o.playing=null; };
+  o.playingOld = o.playing; o.playing = src; o.playAt = t;
   o.flashAt = t;
 }
 /* the warp puck: a loop is re-read as a cloud of Hann-windowed grains, so it can
@@ -3028,6 +3073,22 @@ function nextBarTime(){
   const stepNow = (audio.ctx.currentTime - transport.anchor)/sd;
   return transport.anchor + Math.ceil(stepNow/16)*16*sd;
 }
+/* A tap that hands over a node's output in blocks, each with the time it was made. An AudioWorklet knows that time to the sample. The old
+   ScriptProcessor reports when its own output will play, two buffers after the input it is handing over, so every take landed about 0.2 s
+   late: more than a sixteenth at 120 BPM. It stays only as the fallback, with those two buffers taken off. */
+function pcmTap(node, onBlock){
+  const ctx = audio.ctx;
+  if(audio.tapReady){
+    const w = new AudioWorkletNode(ctx, 'ltap', { numberOfInputs:1, numberOfOutputs:0, channelCount:1, channelCountMode:'explicit' });
+    w.port.onmessage = m => onBlock(m.data.f/ctx.sampleRate, m.data.d);
+    node.connect(w);
+    return { stop(){ try{ node.disconnect(w); }catch(e){} w.port.onmessage = null; } };
+  }
+  const sp = ctx.createScriptProcessor(4096,1,1), sink = ctx.createGain(); sink.gain.value = 0;
+  sp.onaudioprocess = e => onBlock((e.playbackTime !== undefined ? e.playbackTime : ctx.currentTime) - 2*4096/ctx.sampleRate, new Float32Array(e.inputBuffer.getChannelData(0)));
+  node.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
+  return { stop(){ try{ node.disconnect(sp); sp.disconnect(); sink.disconnect(); }catch(e){} sp.onaudioprocess = null; } };
+}
 function armRec(o){
   if(!audio || o.recState==='armed' || o.recState==='recording') return;
   const from = nextBarTime();
@@ -3045,14 +3106,9 @@ function armStems(o){
   const tracks = [];
   for(const q of objects){
     if(FAMILY[q.type]==='ctl' || !q.an) continue;
-    const tap = audio.ctx.createScriptProcessor(4096,1,1), sink = audio.ctx.createGain(); sink.gain.value = 0;
     const tr = { obj:q, name:readout(q)[0].replace(/\s*·.*$/,'').toLowerCase()+'-'+q.id, blocks:[] };
-    tap.onaudioprocess = e => {
-      const t0 = e.playbackTime !== undefined ? e.playbackTime : audio.ctx.currentTime;
-      if(t0 + 4096/audio.ctx.sampleRate > from && t0 < until + 0.15) tr.blocks.push({ t0, data:new Float32Array(e.inputBuffer.getChannelData(0)) });
-    };
-    q.an.connect(tap); tap.connect(sink); sink.connect(audio.ctx.destination);
-    tr.tap = tap; tr.sink = sink; tracks.push(tr);
+    tr.tap = pcmTap(q.an, (t0, data)=>{ if(t0 + data.length/audio.ctx.sampleRate > from && t0 < until + 0.15) tr.blocks.push({ t0, data }); });
+    tracks.push(tr);
   }
   const master = { obj:o, from, until, blocks:[], finish:c=>{ finishStems(o, c); } };
   audio.captures.add(master);
@@ -3062,7 +3118,7 @@ function armStems(o){
 function finishStems(o, c){
   audio.captures.delete(c);
   const st = o.stems; if(!st) return; o.stems = null;
-  for(const tr of st.tracks){ try{ tr.tap.disconnect(); tr.sink.disconnect(); }catch(e){} tr.tap.onaudioprocess = null; }
+  for(const tr of st.tracks) tr.tap.stop();
   const sr = audio.ctx.sampleRate, total = Math.round((st.until-st.from)*sr);
   const chans = st.tracks.map(tr=>blocksToArray(tr.blocks, st.from, total, sr));
   chans.push(blocksToArray(c.blocks, st.from, total, sr));
@@ -3114,11 +3170,14 @@ function finishCapture(c){
   }
   let peak = 0;
   for(let i=0;i<total;i++) peak = Math.max(peak, Math.abs(out[i]));
-  if(peak > 0.001) for(let i=0;i<total;i++) out[i] *= 0.9/peak;
+  // A take keeps the level it was played at: a quiet part comes back quiet (it used to be scaled up to full level whatever it was).
+  // As a loop it goes back through the table's master gain, so it is lifted by that much and no more; as a song take it goes straight out.
   const buf = audio.ctx.createBuffer(1, total, sr);
-  buf.getChannelData(0).set(out);
   const bars = Math.round((c.until - c.from)/(16*stepDur()));
-  if(song.puck && peak > 0.001){ o.ownLoop = null; o.recState = 'idle'; o.flashAt = visNow(); songAddBlob(o, buf, bars); return; }   // with a song on the table the take becomes a blob
+  if(song.puck && peak > 0.001){ buf.getChannelData(0).set(out); o.ownLoop = null; o.recState = 'idle'; o.flashAt = visNow(); songAddBlob(o, buf, bars); return; }   // with a song on the table the take becomes a blob
+  const lift = peak > 0.001 ? Math.min(1/Math.max(0.3, audio.master.gain.value), 0.98/peak) : 1;
+  if(lift !== 1) for(let i=0;i<total;i++) out[i] *= lift;
+  buf.getChannelData(0).set(out);
   o.ownLoop = { beats: Math.max(4, bars*4), buffer: buf };
   o.recState = peak > 0.001 ? 'play' : 'idle';
 }
@@ -3175,7 +3234,9 @@ function noteOn(osc, deg, t, len, vel){
   pluckVoice(osc, m, t, len, vel);   // polyphonic: overlapping steps stack
 }
 function setBpm(v){
+  const was = state.bpm;
   state.bpm = Math.max(60, Math.min(180, Math.round(v)));
+  if(state.bpm!==was) loopsSoon();
   document.getElementById('bpmv').textContent = state.bpm;
   if(audio){
     const now = audio.ctx.currentTime + 0.05;
@@ -3460,8 +3521,35 @@ function pianoRect(o){
   return { x:o.x-w/2, y:o.y+R_ARC1()+36*S, w, h, baseC:Math.floor(oscMidi(o)/12)*12 };
 }
 const pointerPress = e => e.pointerType==='mouse' ? 0 : Math.max(0, Math.min(1, ((e.pressure||0)-0.5)*2));
+/* Two fingers. The ring and the arc are thin bands, a millimetre or so wide on a phone, and a fingertip is not that exact. So a second finger
+   put down beside an object that a first finger already holds turns the pair into a grip: twist it and the object turns, as the real block
+   does; spread the fingers and its level rises, pinch them and it falls. */
+const touchAt = new Map();
+function twistStart(e, x, y){
+  if(e.pointerType!=='touch') return false;
+  for(const [pid, d0] of drags){
+    if(pid===e.pointerId || !d0.obj || !d0.obj.type || !(d0.mode==='move' || d0.mode==='rotate' || d0.mode==='arc')) continue;
+    const o=d0.obj, p1=touchAt.get(pid); if(!p1 || Math.hypot(x-o.x, y-o.y) > hitR(o)+110) continue;
+    d0.mode='twist'; d0.tw={ other:e.pointerId, la:Math.atan2(y-p1.y, x-p1.x), d0:Math.hypot(x-p1.x, y-p1.y), arc0:o.arc };
+    drags.set(e.pointerId, { mode:'twist2', obj:o, main:pid });
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    return true;
+  }
+  return false;
+}
+function twistMove(dr){
+  const main = dr.mode==='twist' ? dr : drags.get(dr.main); if(!main || !main.tw) return;
+  const o=main.obj, mainId = dr.mode==='twist' ? null : dr.main; let p1=null, p2=touchAt.get(main.tw.other);
+  for(const [pid, d] of drags) if(d===main) p1=touchAt.get(pid);
+  if(!p1 || !p2) return;
+  const a=Math.atan2(p2.y-p1.y, p2.x-p1.x); let da=a-main.tw.la; if(da>Math.PI) da-=TAU; if(da<-Math.PI) da+=TAU; main.tw.la=a;
+  if(da) turnBy(o, da);
+  o.arc = Math.max(0, Math.min(1, main.tw.arc0 + (Math.hypot(p2.x-p1.x, p2.y-p1.y)-main.tw.d0)/180));
+  applyParams(o); if(o.type==='osc' && da) oscTurnTrigger(o);
+}
 canvas.addEventListener('pointerdown', e=>{
-  const x=e.clientX, y=e.clientY;
+  const x=e.clientX, y=e.clientY; touchAt.set(e.pointerId, { x, y });
+  if(twistStart(e, x, y)) return;
   if(spheres.on){   // the sky takes every touch that is not on the planets puck itself
     const h = objectAt(x,y);
     if(!(h && h.o===spheres.puck)){ spheresPointerDown(e, x, y); return; }
@@ -3513,7 +3601,7 @@ canvas.addEventListener('pointerdown', e=>{
   }
   const hit = objectAt(x,y);
   if(hit){
-    const { o, d } = hit; OFF = offOf(o);
+    const { o, d } = hit; OFF = offOf(o); undoArm(e.pointerId);
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
     if(o.type==='key' && d > R_ARC1()+4 && d <= R_PAD1()+4){    // build a scale note by note
       const i = noteIndexAt(o,x,y);
@@ -3637,7 +3725,8 @@ function tryAbsorbWave(pts){
 canvas.addEventListener('pointermove', e=>{
   const dr = drags.get(e.pointerId);
   if(!dr) return;
-  const { obj } = dr, x=e.clientX, y=e.clientY; OFF = obj && obj.type ? offOf(obj) : OFF_BASE;
+  const { obj } = dr, x=e.clientX, y=e.clientY; OFF = obj && obj.type ? offOf(obj) : OFF_BASE; touchAt.set(e.pointerId, { x, y });
+  if(dr.mode==='twist' || dr.mode==='twist2'){ twistMove(dr); return; }
   if(dr.mode==='sky'){ spheresPointerMove(e, x, y); return; }
   if(dr.mode==='blob'){ song.dragX = x; song.dragY = y; if(!dr.moved && Math.hypot(x-dr.sx, y-dr.sy) > 8*S){ dr.moved = true; songLift(dr.blob, x, y); } return; }
   if(dr.mode==='stretch'){ songStretch(dr.blob, x, y); return; }
@@ -3675,11 +3764,14 @@ canvas.addEventListener('pointermove', e=>{
   } else if(dr.mode==='pad'){
     if(Math.hypot(x-dr.sx,y-dr.sy) > 6*S) dr.moved = true;
     if(dr.moved){
-      const st = obj.steps[dr.idx];
+      const st = obj.steps[dr.idx], maxDeg = scaleSteps().length*2 - 1;
+      if(dr.deg0==null){ dr.deg0 = st.on ? st.deg : 0; dr.d0 = Math.hypot(dr.sx-obj.x, dr.sy-obj.y); }
       st.on = true;
-      const d = Math.hypot(x-obj.x, y-obj.y);
-      const maxDeg = scaleSteps().length*2 - 1;
-      st.deg = Math.max(0, Math.min(maxDeg, Math.round((d-R_PAD0())/(R_PAD1()-R_PAD0())*maxDeg)));
+      // the pitch moves a note for every 9 px dragged away from the block, from where it was (the pad itself is too short to hold a scale:
+      // it gave under 2 px a note), and every note is heard as it is passed
+      const was = st.deg, d = Math.hypot(x-obj.x, y-obj.y);
+      st.deg = Math.max(0, Math.min(maxDeg, dr.deg0 + Math.round((d-dr.d0)/Math.max(7, 9*S))));
+      if(st.deg!==was || !dr.heard){ dr.heard = true; const tg = objects.find(q=>q.id===obj.hop); if(audio && tg && tg.type==='osc') noteOn(tg, st.deg, audio.ctx.currentTime+0.005, 0.18, 0.8); }
       saveSoon();
     }
   } else if(dr.mode==='stroke'){
@@ -3697,16 +3789,19 @@ canvas.addEventListener('pointermove', e=>{
     }
   }
 });
-function endDrag(e){
+function endDrag(e){ try{ endDrag0(e); } finally{ undoSettle(e.pointerId); } }
+function endDrag0(e){
   const dr = drags.get(e.pointerId);
-  drags.delete(e.pointerId);
+  drags.delete(e.pointerId); touchAt.delete(e.pointerId);
   if(!dr) return;
+  if(dr.mode==='twist'){ drags.delete(dr.tw.other); saveSoon(); return; }        // either finger lifting ends the grip
+  if(dr.mode==='twist2'){ drags.delete(dr.main); saveSoon(); return; }
   if(dr.mode==='sky'){ spheresPointerUp(e, dr); return; }
   if(dr.mode==='blob'){ songDragEnd(dr.blob, dr.moved); return; }
   if(dr.mode==='stretch'){ songStretchEnd(dr.blob); return; }
   if(dr.mode==='move'){
     if(distC(dr.obj) > TABLE_R-8){ pushUndo(); destroyObject(dr.obj); }
-    else if(!dr.moved) cycleOption(dr.obj);   // single tap = flip the cube to its next face
+    else if(!dr.moved) cycleOption(dr.obj, (e.shiftKey || e.button===2) ? -1 : 1);   // single tap = flip the cube to its next face (shift or the right button: the face before)
   }
   if(dr.mode==='key'){
     if(dr.voice) dr.voice.release(Math.max(audio.ctx.currentTime, dr.t0+0.12));
@@ -3745,6 +3840,7 @@ function endDrag(e){
   }
 }
 canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('contextmenu', e=>e.preventDefault());
 canvas.addEventListener('pointercancel', endDrag);
 function applyArcFromPointer(o,x,y){
   const a = ((pAngle(o,x,y)) % TAU + TAU) % TAU;
@@ -4816,6 +4912,13 @@ function loadScene(){
 }
 /* undo: snapshot before each structural change, restore the last one */
 const undoStack = [];
+/* One undo step for each gesture on an object: a tap that flips a face, a turn, a slide of the level, a pad, a move. The picture is taken when
+   the finger goes down and kept only if something had changed when it lifts (a record block flips a third of a second after its tap). */
+const undoPending = new Map();
+function undoArm(id){ undoPending.set(id, JSON.stringify(sceneJSON())); }
+function undoSettle(id){ const snap=undoPending.get(id); if(snap==null) return; undoPending.delete(id);
+  const keep=()=>{ if(JSON.stringify(sceneJSON())===snap) return false; undoStack.push(snap); if(undoStack.length>40) undoStack.shift(); return true; };
+  if(!keep()) setTimeout(keep, 420); }
 function pushUndo(){
   undoStack.push(JSON.stringify(sceneJSON()));
   if(undoStack.length > 40) undoStack.shift();
@@ -4843,7 +4946,7 @@ function demoScene(){
   for(const o of [...objects]) destroyObject(o);
   const P = (nx,ny)=>[CX+nx*TABLE_R, CY+ny*TABLE_R];
   if(W<760 || H<540){   // a small screen: a light, legible patch that doesn't crowd
-    const beat = spawn('sampler', ...P(-0.50,-0.34)); beat.angle=(1.5/6)*TAU;   // one object per quadrant
+    const beat = spawn('sampler', ...P(-0.50,-0.34)); beat.option=1; beat.angle=0;   // BEAT, from the top of the bar. One object per quadrant
     const osc  = spawn('osc',     ...P(0.50,-0.34)); osc.angle=(26/48)*TAU; osc.arc=0.6;
     const flt  = spawn('filter',  ...P(-0.40, 0.40)); flt.angle=TAU*0.6; flt.arc=0.25;
     const seq  = spawn('seq',     ...P(0.42, 0.38));
@@ -4851,12 +4954,12 @@ function demoScene(){
     if(audio){ for(const o of objects){ rewireAudio(o); rewireCtl(o); applyParams(o); } }
     saveSoon(); return;
   }
-  const beat = spawn('sampler', ...P(-0.50,-0.12)); beat.angle=(1.5/6)*TAU;             // BEAT
-  const bass = spawn('sampler', ...P(-0.44, 0.36)); bass.angle=(3.5/6)*TAU; bass.arc=0.85; // BASS
+  const beat = spawn('sampler', ...P(-0.50,-0.12)); beat.option=1; beat.angle=0;             // BEAT, from the top of the bar
+  const bass = spawn('sampler', ...P(-0.44, 0.36)); bass.option=3; bass.angle=0; bass.arc=0.85; // BASS
   const osc = spawn('osc', ...P(0.58,-0.20)); osc.angle=(26/48)*TAU; osc.arc=0.62;
   const seq = spawn('seq', ...P(0.63, 0.12));
   const flt = spawn('filter', ...P(0.30,-0.08)); flt.angle=TAU*0.60; flt.arc=0.22;
-  const dly = spawn('delay', ...P(0.06, 0.02)); dly.angle=(1.5/6)*TAU; dly.arc=0.42;
+  const dly = spawn('delay', ...P(0.06, 0.02)); dly.option=2; dly.angle=0.42*TAU; dly.arc=0.30;   // a dotted-eighth echo: feedback a third, a third wet
   const lfo = spawn('lfo', ...P(0.16,-0.38)); lfo.angle=TAU*0.40; lfo.arc=0.30;
   computePatch();
   if(audio){ for(const o of objects){ rewireAudio(o); rewireCtl(o); applyParams(o); } }
@@ -4898,7 +5001,8 @@ $('syncMeasure').addEventListener('click', ()=>{ if(!audio){ $('syncInfo').textC
   $('calChip').addEventListener('click', ()=>{ if(!cam.on) return; if(cam.H && performance.now()-t0<600) camRefine(); else camCalibrate(); }); }
 $('markChip').addEventListener('click', markerSheet);
 $('camWrap').addEventListener('click', ()=>{ cam.preview=false; $('camWrap').hidden=true; });
-addEventListener('keydown', e=>{ if(e.key==='f' && !e.ctrlKey && !e.metaKey){ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(err){} } });
+addEventListener('keydown', e=>{ if(e.key==='F' && e.shiftKey && !e.ctrlKey && !e.metaKey){   // Shift+F: plain F is the fourth note of the scale on the keyboard row
+  try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(err){} } });
 $('soundChip').addEventListener('click', ()=>{
   const i=(SOUND_MODES.indexOf(state.soundMode)+1)%SOUND_MODES.length;
   setSoundMode(SOUND_MODES[i]);
@@ -5665,7 +5769,7 @@ function songBus(){
   if(!audio) return null;
   if(!audio.songBus){
     const g = audio.ctx.createGain(); g.gain.value = song.puck ? song.puck.arc : 0.9;
-    g.connect(audio.syncDelay); g.connect(audio.mediaDest); g.connect(audio.masterAn);   // out, into the header recording, onto the meter: never into the rec tap
+    g.connect(audio.outBus);   // out through the limiter (and so into the header recording and onto the meter): never into the rec tap
     audio.songBus = g;
   }
   return audio.songBus;
@@ -5765,7 +5869,7 @@ function songDragEnd(b, moved){
 function songAudition(b){   // a tap plays the blob once on its own; another tap stops it
   if(!audio) return;
   if(b.aud){ try{ b.aud.stop(); }catch(e){} b.aud = null; return; }
-  const src = audio.ctx.createBufferSource(); src.buffer = b.buf; src.connect(songBus());
+  const src = audio.ctx.createBufferSource(); src.buffer = b.buf; src.playbackRate.value = b.buf.duration/(b.bars*barDur()); src.connect(songBus());
   src.onended = ()=>{ if(b.aud===src) b.aud = null; };
   src.start(); b.aud = src; addRipple(b.x, b.y, 0.3);
 }
@@ -5777,11 +5881,11 @@ function songScheduleBlob(b, when, fromBar){   // start one placed blob so that 
   if(e <= fromBar || s >= B) return;
   for(let sb = s; sb < e; sb += L){
     const re = Math.min(sb + L, e); if(re <= fromBar) continue;
-    const startBar = Math.max(sb, fromBar), offset = (startBar - sb)*bd, dur = (re - startBar)*bd;
-    if(dur <= 0.002 || offset >= b.buf.duration) continue;
-    const src = audio.ctx.createBufferSource(); src.buffer = b.buf; src.connect(songBus());
+    const startBar = Math.max(sb, fromBar), offset = (startBar - sb)*bd, dur = (re - startBar)*bd, rate = b.buf.duration/(L*bd);   // a take made at another tempo is played at the speed that fills its bars (as a loop is)
+    if(dur <= 0.002 || offset*rate >= b.buf.duration) continue;
+    const src = audio.ctx.createBufferSource(); src.buffer = b.buf; src.playbackRate.value = rate; src.connect(songBus());
     const t = when + (startBar - fromBar)*bd;
-    try{ src.start(t, offset, dur + 0.005); }catch(err){ continue; }
+    try{ src.start(t, offset*rate, (dur + 0.005)*rate); }catch(err){ continue; }
     song.sources.push({ src, blob:b, t, until:t+dur });
   }
 }
@@ -5874,7 +5978,7 @@ async function songRender(){   // the mixdown as one mono Float32Array, from bar
   const comp = off.createDynamicsCompressor(); comp.threshold.value=-10; comp.ratio.value=4; comp.attack.value=0.004; comp.release.value=0.2; comp.connect(off.destination);
   const master = off.createGain(); master.gain.value = song.puck ? song.puck.arc : 0.9; master.connect(comp);
   for(const b of placed){ const e=Math.min(b.bar+songLen(b), songBars());
-    for(let sb=b.bar; sb<e; sb+=b.bars){ const s=off.createBufferSource(); s.buffer=b.buf; s.connect(master); s.start(sb*bd, 0, Math.min(b.bars, e-sb)*bd); } }
+    for(let sb=b.bar; sb<e; sb+=b.bars){ const s=off.createBufferSource(), rate=b.buf.duration/(b.bars*bd); s.buffer=b.buf; s.playbackRate.value=rate; s.connect(master); s.start(sb*bd, 0, Math.min(b.bars, e-sb)*bd*rate); } }
   const rendered = await off.startRendering();
   const pcm = rendered.getChannelData(0);
   let peak = 0; for(let i=0;i<pcm.length;i++) peak = Math.max(peak, Math.abs(pcm[i]));

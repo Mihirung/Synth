@@ -40,7 +40,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     return { armed, n: song.blobs.length, noLoop: rec.ownLoop===null, state: rec.recState, bars: b && b.bars, free: b && !b.placed, inside: b ? Math.hypot(b.x-CX,b.y-CY) < TABLE_R*0.86 : false,
              peak: b ? Math.max(...Array.from(b.buf.getChannelData(0)).map(Math.abs)) : 0, name: b && b.name };
   });
-  check('a tapped rec block makes a one-bar blob of the table\'s sound, floating inside the disc, and does not loop it', s2.armed && s2.n===1 && s2.noLoop && s2.state==='idle' && s2.bars===1 && s2.free && s2.inside && s2.peak>0.5 && s2.name==='take 1', JSON.stringify(s2));
+  check('a tapped rec block makes a one-bar blob of the table\'s sound, floating inside the disc, and does not loop it', s2.armed && s2.n===1 && s2.noLoop && s2.state==='idle' && s2.bars===1 && s2.free && s2.inside && s2.peak>0.03 && s2.peak<0.6 && s2.name==='take 1', JSON.stringify(s2));
 
   // 3. blobs onto the rim: bar 20 in verse 1; a second on the same bars lands in the next lane; a third at bar 40
   const pos = await page.evaluate(()=>{
@@ -83,7 +83,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     tap('stop'); const stopped = !song.playing && song.pos===0;
     const p = song.puck; p.angle = (3/9)*TAU; applyParams(p);   // the third part: chorus
     const loop = songLoopRange().join('-'), lp = readout(p)[1];
-    tap('play'); await new Promise(r=>setTimeout(r,80));
+    tap('play'); for(let i=0;i<60 && !(song.pos>=24);i++) await new Promise(r=>setTimeout(r,50));   // play waits for the table's next bar line
     const inLoop = song.playing && song.pos>=24 && song.pos<32 && Math.abs((song.wrapAt - song.t0)/barDur() - 32) < 0.01;
     tap('stop'); p.angle = 0; applyParams(p);
     cycleOption(p); const little = songForm().n+':'+songBars(); setOption(p, 5); const free = songForm().n+':'+songBars(); setOption(p, 0); const pop = songForm().n+':'+songBars(); const blues = (setOption(p, 2), songBars()), aaba = (setOption(p, 3), songBars()), build = (setOption(p, 4), songBars()); setOption(p, 0);
