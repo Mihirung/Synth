@@ -21,9 +21,9 @@ restores the original's cube-face semantics exactly: whatever face is **up** is 
 
 | Part | Notes | Guide price |
 |---|---|---|
-| TV or large monitor | 43 to 55 in, laid flat on a low table or a purpose-built frame. Matte or lightly anti-glare screens are easier for the camera; glossy works with the lighting tips below. Any model that can receive a cast from your phone. | you may own one |
+| TV or large monitor | 42 to 55 in, 4K, laid flat in a table or frame; see **4.7 Choosing the TV**. A panel that holds its picture from the side (OLED, or an IPS LCD) matters more than anything else, because a flat screen is always seen at an angle. Any model your phone can drive over HDMI or cast to. | £40 to £550 used |
 | Android phone | Recent mid-range or better (Chrome, a decent camera, enough CPU for audio + hand tracking). It runs the whole instrument. | you own one |
-| Phone mount | A boom or overhead arm holding the phone 1.0 to 1.4 m above the screen, camera pointing straight down at the centre. A microphone boom stand with a phone clamp, a ceiling hook and a gooseneck, or a light stand with a horizontal arm all work. | £15 to £40 |
+| Phone mount | A boom or overhead arm holding the phone over the centre of the screen, camera pointing straight down, high enough to see the whole disc: about 1.5 times the disc's width, so 0.8 m for a 43 in and 1.0 m for a 55 in. A microphone boom stand with a phone clamp, a ceiling hook and a gooseneck, or a light stand with a horizontal arm all work. A small USB webcam on an arm works too if the page runs on a laptop. | £15 to £40 |
 | Cubes / pucks | 50 to 70 mm cubes (wood, foam, 3D-printed) and a few flat pucks (coasters). Matte white top faces. | £10 to £30 |
 | Marker sheet | Printed from the app (the **markers** chip) on matte white card, 100 % scale. | £2 |
 | Speakers | Anything with a 3.5 mm or USB-C input; see the latency note below. | you may own some |
@@ -59,9 +59,26 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
   calibration also says what a round marker on the table must look like at every spot, so a
   face that leans (the side of a cube, the neighbour of a die's top face) is told apart from
   a marker lying on the table and dropped; see the camera geometry note in `hardware/README.md`.
-- **Occlusion is forgiven.** A hand passing over a cube hides its marker for a moment; the
-  object dims but stays put, and only disappears if unseen for 1.5 s. Lift a cube off the
-  table and it is gone after that grace.
+- **A covered block stays; a lifted block goes.** The camera cannot tell a block under a hand
+  from a block taken away by looking for its marker: both are simply unseen. So the table asks
+  the screen. Under a block it has lost sight of it blinks a green disc. A block still
+  standing there hides it, so a hand, an arm or a leaning head can cover a block for as long
+  as you like and it keeps playing, with its pattern and level intact. If the camera sees
+  that spot blink in time, nothing is standing on it, and the object leaves: about two thirds
+  of a second after you lift the block. (A green sleeve does not blink, so it is not fooled.)
+- **A block's place is corrected for its height.** A marker rides on top of its body, nearer
+  the lens than the screen is, so through the calibration it would read 20 mm too far out for
+  a cube at the rim and 29 mm for a truncated octahedron. The table works out where the lens
+  is from the calibration and draws each object where its body stands, within a millimetre
+  or so. It assumes a phone's main camera (66 degrees across); add `?fov=78` for a wide webcam.
+- **The table measures itself.** It reads the size of the printed markers and from that draws
+  every ring, arc and pad at real size, outside the body standing on the object: a ring a
+  cube would have covered is drawn round the cube. Nothing needs to know how big the TV is,
+  and a kit printed at 80 % works unchanged.
+- **A sliding block is followed.** A block in motion smears its dots, so its id cannot be
+  read, but its white disc is still a disc: the object follows that until the block stops.
+- **A new marker must be read three frames running** before it joins the table, so one
+  misreading of a soft picture cannot conjure a block.
 - **Pinch to touch.** On-device hand tracking (Google's MediaPipe Hands, loaded on demand)
   finds your hands in the camera image; bring thumb and forefinger together over the table
   and that point becomes a touch, exactly as a finger on a touchscreen would: drag a ring,
@@ -84,15 +101,26 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    eight, a two-sided puck two. The faces of one body are the modes of one thing, so a cube
    carries an oscillator's six waves or a reverb's six rooms rather than six unrelated
    objects.
-3. **Mount the phone** above the screen, camera down, roughly centred. Higher is better for
-   coverage and for fewer hand occlusions; 1.0 to 1.4 m suits a 43 to 55 in screen with the
-   phone's main camera. Lock the phone's screen rotation.
-4. **Cast** the phone's screen to the TV. Then in Lumatable tap **camera**: the page goes
-   fullscreen, keeps the phone awake, opens the rear camera and starts calibration. Keep
-   the phone still for the four dots (about five seconds).
-5. **Place a cube.** Its object appears where it sits. Turn it, and its ring turns.
-6. **Pinch.** Hold a hand over the table; a ring follows it. Pinch over a block's ring or arc
-   and move; release to let go.
+3. **Mount the phone** above the screen, camera down, over the centre, high enough to see
+   the whole disc (about 1.5 times the disc's width). Lock the phone's screen rotation to
+   landscape.
+4. **Send the phone's picture to the TV** (HDMI from the phone's USB-C port is best; casting
+   works). Then in Lumatable tap **camera**. The page becomes the table: it goes fullscreen,
+   the trays go, the disc takes the whole height of the picture and the buttons stand in a
+   column beside it. It keeps the phone awake, opens the rear camera at 1080p and calibrates.
+   Keep the phone still for the four dots (about five seconds). Blocks may stay on the table:
+   the calibration looks past anything that is already bright. If it cannot see a dot it
+   says so.
+5. **Make the disc fill the TV.** A phone's picture is wider than a TV's, so mirrored it
+   leaves black bars above and below. The table keeps everything inside the middle 16:9 of
+   the phone's picture for this reason: set the TV's picture size to *zoom* (LG: Aspect
+   Ratio, Vertical or All-Direction Zoom; Samsung: Picture Size, Custom) until the disc
+   touches the top and bottom. Nothing is lost off the sides. Calibrate again afterwards.
+6. **Place a block.** Its object appears where it stands, with its ring and arc drawn round
+   it at real size. Turn it and its value moves.
+7. **Pinch.** Hold a hand over the table; a ring follows it. Pinch over a block's arc and
+   move to set its level. Pinch over a button beside the disc to press it: the phone is out
+   of reach up there, so tempo, record, sync and calibrate are all pressed this way.
 
 Tap the small camera preview to hide it once everything is aligned. The **camera** chip
 turns tracking off again; **calibrate** re-runs the four dots if you move the phone or TV.
@@ -134,9 +162,21 @@ over, not swapping it for another.
 
 Two more gestures fall out of the camera for free, and the advanced pucks (docs/07) use them:
 
-- **Lift and replace** — take an object off and put it straight back (within four seconds)
-  and it comes back exactly as it was, and does its thing "again": a Rec cube records again,
-  the stems puck arms again, the scene puck stores the current state on its face.
+- **Lift and replace**: take an object off and put it straight back in the same place
+  (within four seconds) and it comes back exactly as it was, and does its thing "again": a
+  Rec cube records again, the stems puck arms again, the scene puck stores the current state
+  on its face. Put it down somewhere else and it has only been moved: it keeps its state and
+  nothing fires.
+- **Turning is relative, and stops at the ends.** A block keeps its value however it is put
+  down; turning it moves the value from where it is. A ring stops at its ends (a filter
+  turned past fully open stays open) unless it sets something circular: where a loop starts,
+  a sequencer's shift, the key.
+- **How to hold a block.** By its sides, as a mug is held, or pushed round by a corner with
+  one finger: the camera sees the top the whole time and the value moves as you turn. The
+  natural jar-lid grip, hand over the top, hides the marker completely. Nothing breaks (the
+  block is held, see above), but the value lands only when you let go.
+- **Bump two blocks together** for a hardlink. The distance is measured in the bodies' real
+  widths, so two cubes pushed flush count as touching.
 - **Lift and tilt as expression** — a cube raised toward the camera grows in the image; the
   instrument reads that as pressure and routes it where the express puck says (vibrato,
   brightness, tremolo, bend). A tilted cube's disc becomes an ellipse, read as a pitch bend.
@@ -147,16 +187,29 @@ The printed parts for all of this are in `hardware/` (a 60 mm cube and round and
 
 ## 4.4 Lighting, glare and other tuning
 
-- Aim for **even, soft room light**. The detector adapts to local brightness, but a hard
-  lamp reflecting in the TV glass makes a bright blob the calibration step can mistake for
-  its dot; move the lamp off the camera's axis or diffuse it.
-- **Marker size vs distance.** At 1280×720 the phone sees a 1.2 m wide screen at roughly
-  1 px per mm, so the 60 mm discs are 60 px and the ID dots about 6 px: comfortable. If the
-  phone must sit higher, print at 120 % (72 mm discs).
+- **The markers are lit by the room, not by the screen.** The table goes almost black under
+  real blocks so that white markers stand out against it, and the detector's thresholds
+  follow the picture. In the 3D model that reads every block at 30 lux with the TV at
+  300 nits, which is a dim living room. When the markers get too dark for the camera the
+  **camera** button says *more light*. A lamp that reflects in the TV glass is ignored by
+  the calibration, but move it off the camera's axis anyway.
+- **Marker size vs distance.** A 52 mm marker wants to be about 65 px across in the picture
+  (1.25 px per mm) to read reliably in a soft, grainy picture. The camera is opened at
+  1920×1080, which gives that up to a 65 in TV seen whole (1.5 px per mm on a 55 in). At
+  1280×720 only a 43 in manages it; `?camres=720` forces the lower resolution on a slow phone.
 - **Keep the tops matte.** Gloss laminate reflects the TV and kills the dots.
 - **Cubes 50 to 70 mm tall** lift the markers well above the glowing screen and are easy to
   grab and turn.
 - If the TV is very bright, lower its backlight a little; the UI is designed for a dark disc.
+
+## 4.4a Protecting the screen
+
+The blocks are hard resin and a TV's front is a thin film. Lay a sheet of clear
+polycarbonate or acrylic (4 to 5 mm) over the screen, resting on the frame, and play on that.
+A matte (non-glare) sheet a few millimetres above the panel also takes the reflections off
+and softens the picture just enough that the pixel grid disappears, which a phone's picture
+blown up to a TV otherwise shows. The sheet lifts the blocks a little further from the
+screen; calibrate with it in place.
 
 ## 4.5 Latency, audio, and keeping picture and sound together
 
@@ -227,3 +280,37 @@ PC), and gives finger tracking on the surface and no hand occlusion, at the pric
 cabinet, a projector, IR illumination and a computer. The earlier bill of materials was
 roughly £550 to £1,500. Choose it for a permanent installation; choose the TV-and-phone
 build for anything you want to set up in an afternoon.
+
+## 4.7 Choosing the TV
+
+Every figure here comes from playing a 3D model of the table (`tests/physical/`): the TV, the
+phone above it, the printed kit, and a 128 cm child and a 175 cm adult with arms and hands.
+
+What matters, in order:
+
+1. **It holds its picture from the side.** A flat screen is seen 40 to 60 degrees off axis
+   from every seat. OLED and IPS panels hold up; VA panels (most Samsung LCDs, and LG's
+   50 in LCDs) wash out. Show a dark picture and look from 45 degrees before paying.
+2. **Size, set by reach and by how many blocks you want down at once.** A block with its ring
+   and arc needs a cell about 132 mm across (106 mm for a kit printed at 80 %).
+3. **4K.** A phone sends about 1080 lines. Zoomed to fill the panel that is a 0.5 mm picture
+   element on a 43 in and 0.63 mm on a 55 in, seen from arm's length; a 4K panel adds no grid
+   of its own on top, and a matte cover sheet (4.4a) hides the rest.
+
+For a table whose top is a square as wide as the TV (the proportions of a folding game
+table), with the TV set to zoom so the disc fills its height:
+
+| TV | disc | blocks at once (full-size kit / 80 % kit) | disc an 8-year-old reaches from one side / walking round | phone above the screen | source picture element |
+| --- | --- | --- | --- | --- | --- |
+| 42 or 43 in | 52 cm | 7 / 19 | 55 % / 100 % | 0.8 m | 0.5 mm |
+| 48 in | 59 cm | 13 / 19 | 39 % / 100 % | 0.9 m | 0.55 mm |
+| 50 in | 61 cm | 13 / 19 | 35 % / 97 % | 0.9 m | 0.58 mm |
+| 55 in | 67 cm | 19 / 31 | 25 % / 87 % | 1.0 m | 0.63 mm |
+| 65 in | 79 cm | 31 / 37 | 12 % / 48 % | 1.2 m | 0.75 mm |
+
+An adult reaches the whole disc from one side up to 48 in, and from round the table at every
+size. The original Reactable's surface was about 85 cm across and played by adults standing.
+
+A 42 in OLED (93 cm wide) or a 43 in IPS LCD (96 cm) fits a table 98 cm wide as it stands. A
+48 in OLED (107 cm) needs the table about 10 cm wider and gives nearly twice the blocks.
+Beyond 50 in a child cannot reach the middle of the disc from any side.

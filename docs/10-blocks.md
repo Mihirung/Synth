@@ -22,6 +22,34 @@ Two blocks read the same rule the other way round for historical reasons and wer
 with the kit: **send** and **master** used to put their level on the ring. Both now have the
 level on the slider, like everything else.
 
+## Turning, undoing, two fingers
+
+- **A ring stops at its ends.** Turn a filter past fully open and it stays open (it used to
+  wrap round to shut). Rings that set something circular still go round: where a loop starts,
+  a sequencer's shift, the key.
+- **A tap is the next face. A shift-tap, or a right-click, is the face before.**
+- **Undo takes back one gesture**: the last tap, turn, slide, pad or move, and nothing else.
+- **Two fingers.** On a touch screen the ring and the arc are a millimetre or so wide. Hold
+  the block with one finger, put a second beside it, and twist: it turns, as the real block
+  does. Spread the fingers and its level rises; pinch them and it falls.
+- **Faces sit at one loudness.** The six waves, the dirt faces and the sound engines are
+  levelled, so turning to another face changes the colour and not the volume. Band-pass and
+  high-pass are still quieter than low-pass on a low note, because they remove most of it.
+- **Loops keep their pitch at any tempo**, and a loop put down mid-bar joins at once, in step.
+- **A take keeps the level it was played at** and lands on the grid. Takes on the song keep
+  time when the tempo changes: like a loop, they play faster or slower.
+- **An LFO on an oscillator** is a vibrato over the first half of its slider (about half a
+  semitone each way at 45 %) and an octave at the top.
+- **A sequencer pad's pitch** is dragged a note for every 9 px away from the block, from
+  where it was, and each note sounds as you pass it.
+- **The table is a stereo field.** With no space puck, a block left of the centre sounds a
+  little to the left.
+- **Full screen is Shift+F.** Plain F is the fourth note on the computer keyboard.
+
+On the real table, with printed blocks under a camera, turning is relative (a block keeps
+its value however you put it down), a covered block stays in the music, and every control
+is drawn at real size outside the block: see `docs/04-hardware-build.md`.
+
 ## Three gestures from the original table
 
 These are not ours. They come from the Reactable Live! manual, and they are things you do

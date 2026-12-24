@@ -43,7 +43,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   const strike = await page.evaluate(async()=>{
     const w=objects.find(q=>q.type==='water'); const r=waterRods(w)[5]; const x=(r.x1+r.x2)/2, y=(r.y1+r.y2)/2;
     const ev=(type,px,py)=>canvas.dispatchEvent(new PointerEvent(type,{clientX:px,clientY:py,pointerId:10,pointerType:'touch',pressure:0.5,bubbles:true}));
-    __sent.length=0; const t0=audio.ctx.currentTime; ev('pointerdown', x, y); await new Promise(r=>setTimeout(r,40)); ev('pointerup', x, y);
+    __sent.length=0; const t0=audio.ctx.currentTime; ev('pointerdown', x, y); ev('pointerup', x, y);   // a tap: down and up within 140 ms. No wait between them: a slow frame of the software renderer landing in a wait stretches it past that
     await new Promise(r=>setTimeout(r,250));
     w.an.getFloatTimeDomainData(w.wave); let s=0; for(const v of w.wave) s+=v*v; const lv=Math.sqrt(s/w.wave.length);
     const st=__sent.find(m=>m.type==='strike');

@@ -65,6 +65,11 @@ const SETUP = ()=>{
       FEED([b],33,{ frames:fr }); const e=[...cam.markers.values()][0]; if(e && e.last===CLK) tracked++; if(i>2) lag=Math.max(lag, Math.abs(MM(o)[0]-(x0+400/30))); }
     return { tracked, n, lag, same:objects.includes(o) && objects.length===1, lost:cam.lost.size }; });
   check('a sliding block is followed frame by frame, as one object', sl.same && sl.tracked>=sl.n-2 && sl.lag<45 && sl.lost===0, `${sl.tracked}/${sl.n} frames, at most ${Math.round(sl.lag)} mm behind`);
+  const sl2 = await page.evaluate(()=>{ RIG(55,[1920,1080]); const b=MK('cube','filter',-120,30,0.3), near=MK('cube','osc',-120,110,1.0); for(let i=0;i<6;i++) FEED([b,near]); const o=OF('filter'), o2=OF('osc'); let tracked=0, lag=0, n=14;
+    for(let i=0;i<n;i++){ const x0=-120+150*i/30, fr=[]; for(let s=0;s<5;s++){ b.pos[0]=R.c[0]+x0+150/30*(s+0.5)/5; R.sc.solids=[b,near]; R.sc.tex=TEX; fr.push(P3.render(R.sc,R.cm,{ lux:200 })); }
+      FEED([b,near],33,{ frames:fr }); const e=[...cam.markers.values()].find(e=>e.obj===o); if(e && e.last===CLK) tracked++; if(i>2) lag=Math.max(lag, Math.abs(MM(o)[0]-(x0+150/30))); }
+    return { tracked, n, lag, same:objects.includes(o) && objects.includes(o2) && objects.length===2, neighbourStill:Math.hypot(MM(o2)[0]+120, MM(o2)[1]-110) }; });
+  check('a slowly sliding block (150 mm/s, where its dots smear into misreadings) is followed too, past a neighbour that stays put', sl2.same && sl2.tracked>=sl2.n-2 && sl2.lag<30 && sl2.neighbourStill<4, `${sl2.tracked}/${sl2.n} frames, at most ${Math.round(sl2.lag)} mm behind`);
 
   // 6. a dim room. The table goes dark under real blocks, so the markers (lit only by the room) still stand out
   const dm = await page.evaluate(()=>{ RIG(55,[1920,1080]); const out={}; for(const [lux,nits,nz] of [[30,300,0.045],[10,120,0.07]]){ const L=[]; for(let k=0;k<2;k++){ const B=KITSCENE(R.scr,k); R.sc.solids=B; R.sc.tex=TEX; SEED=(SEED*16807)%2147483647;

@@ -302,10 +302,13 @@ camera (a 100 mm die seen at 45° hides 100 mm of table behind it, a puck hides 
 high and fairly central, not for their faces but for their height.
 
 What remains is **parallax**: the calibration maps the table plane, and a marker that is
-100 mm above it (the top of a die) is 100 mm nearer the camera, so it appears shifted toward
-the point beneath the camera by about its height times its off-axis distance over the
-camera height: at the rim, with the camera a metre up, about 45 mm for the die, 27 mm for
-the cube, 12 mm for a puck. The ring on the screen draws that far inward of the object. Low
+100 mm above it (the top of a die) is 100 mm nearer the camera, so through that map it lands
+further from the point beneath the camera than the body stands, by about its height times
+its off-axis distance over the camera's height above the marker. Measured on the 3D model
+(`tests/physical/`) with the camera framing a 55 in TV: 20 mm for a cube at the rim, 29 mm
+for a truncated octahedron, 6 mm for the puck. The instrument now corrects it: it works out
+where the lens is from the calibration, knows each body's height, and draws the object where
+the body stands, within about a millimetre (`camPose` and `camGround` in the source). Low
 bodies and a high camera keep it small; this is the case for pucks over dice, and the reason
 the sculpted set is the kit and the dice are the experiment.
 
@@ -360,10 +363,12 @@ the sculpted set is the kit and the dice are the experiment.
 
 The detector reads a white disc with black dots: a 3 mm heading dot at 0.38 D from
 the centre and up to eight 2.3 mm ID dots on a ring at 0.24 D (45° apart, 256 ids).
-On a 55" TV filmed at 1280 × 720 that is roughly one pixel per millimetre, so a 52 mm
-disc is 52 px across and each ID dot about 2.5 px: enough, but with little margin. If
-detection is flaky, film at 1080p, add light from the side (not above, to avoid a
-reflection of the lamp in the screen), or use the 60 mm sheet on the pucks.
+The camera is opened at 1920 × 1080. On a 55" TV seen whole that is 1.5 pixels per
+millimetre, so a 52 mm disc is 79 px across and each ID dot about 7 px. At 1280 × 720 the
+same view is one pixel per millimetre, which reads a clean picture and fails a soft, grainy
+one (5 blocks of 36 in the model). The markers are lit by the room: add light from the side
+(not above, to avoid a reflection of the lamp in the screen) if the camera button asks for
+more.
 
 Lifting a cube toward the camera makes its marker larger; the instrument reads that as
 pressure (see docs/07-advanced.md, *lift and tilt*). Tilting a cube squashes the disc

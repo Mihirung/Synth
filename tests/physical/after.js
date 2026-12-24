@@ -1,0 +1,21 @@
+// the table after the fixes: a phone's picture on a 55 in TV set to zoom, seven blocks tracked by the real loop, seen by a child and by the phone
+const { open, DIR } = require('./rig.js');
+(async()=>{ const { browser, page, shot, save } = await open('phone');
+  await page.evaluate(()=>{ CLR(); setTable(true); const real=performance.now.bind(performance); window.CLK=real(); performance.now=()=>window.CLK; }); await page.waitForTimeout(250); await shot();
+  await page.evaluate(()=>{ const tv=TVOF(55), scr=SCROF(tv,true), c=s2w(scr,CX,CY), Rmm=TABLE_R*scr.k, cm=CAMOF(scr, 2*Rmm*1.1*16/9, [1920,1080]);
+    cam.w=1920; cam.h=1080; cam.cv=document.createElement('canvas'); cam.cv.width=1920; cam.cv.height=1080; cam.ctx=cam.cv.getContext('2d',{willReadFrequently:true}); cam.H=P3.calibrate(cm,scr); cam.markers.clear(); cam.lost.clear(); cam.cand=[]; cam.unit=0; TABLE.unit=0; cam.lastRefine=CLK+1e9; cam.calibDone=CLK+1e9;
+    const spec=[['osc',0,0],['filter',0.5,0.4],['sampler',0.55,2.5],['seq',0.8,3.9],['delay',0.85,5.4],['lfo',0.45,4.8],['reverb',0.9,1.5]];
+    const B=spec.map((s,i)=>{ const id=markerId(s[0],0), b=P3.cube(61,[id,null,markerId(s[0],2),markerId(s[0],3),markerId(s[0],1),markerId(s[0],2)]); b.pos=[c[0]+Math.cos(s[2])*(Rmm-60)*s[1],c[1]+Math.sin(s[2])*(Rmm-60)*s[1],30.5]; b.spin=i*0.9; return b; });
+    window.AF={ tv, scr, cm, B }; const sc={ tex:TEX, scr, tv, solids:B };
+    for(let i=0;i<8;i++){ cam.video=P3.toCanvas(P3.develop([P3.render(sc,cm,{ lux:200 })],{ blur:0.8, noise:0.02, seed:i+1 })); CLK+=33; camFrame(null); } for(const o of objects){ o.arc=0.7; } computePatch(); });
+  await page.waitForTimeout(900); await shot();
+  const pics = await page.evaluate(()=>{ const { tv, scr, cm, B }=AF, P=P3.PEOPLE.child, pl=P3.player(P,{ edge:'S', along:120, shoulderZ:280, gap:40 },tv,null), sc={ tex:TEX, scr, tv, solids:B };
+    const eye=P3.camera([pl.eye[0]-120,pl.eye[1]-40,pl.eye[2]+40],[0,-40,0],[0,0,1],62,1280,720);
+    return { a:PNG(P3.develop([P3.render(sc,eye,{ lux:200, nits:300 })],{ blur:0.5, noise:0.004, aeTarget:0.05 })), b:PNG(P3.develop([P3.render(sc,P3.camera(cm.pos,[cm.pos[0],cm.pos[1],0],[0,1,0],66,1280,720),{ lux:200 })],{ blur:0.8, noise:0.02 })) }; });
+  const png = await page.evaluate(async([A,Bq])=>{ const load=async s=>{ const im=new Image(); im.src='data:image/png;base64,'+s; await im.decode(); return im; }, ia=await load(A), ib=await load(Bq), PW=1280, PH=720, CAP=84;
+    const cv=document.createElement('canvas'); cv.width=PW*2; cv.height=PH+CAP; const g=cv.getContext('2d'); g.fillStyle='#0b0f16'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(ia,0,0,PW,PH); g.drawImage(ib,PW,0,PW,PH);
+    const cap=(i,t1,t2)=>{ g.fillStyle='#e9eef5'; g.font='600 25px system-ui, sans-serif'; g.fillText(t1,i*PW+24,PH+34); g.fillStyle='#93a0b3'; g.font='21px system-ui, sans-serif'; g.fillText(t2,i*PW+24,PH+64); };
+    cap(0,'After: what a standing 8-year-old sees on a 55 in TV.','Each ring and level arc is drawn at real size outside its block, where the block stands.');
+    cap(1,'After: what the phone sees.','The table has gone dark under the blocks, so the markers read in a dim room. The buttons stand beside the disc.');
+    return cv.toDataURL('image/png').split(',')[1]; }, [pics.a, pics.b]);
+  save('table-mode.png', png); await browser.close(); console.log('written'); })();

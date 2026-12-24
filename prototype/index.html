@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lumatable</title>
+<meta name="claude:search" content="Lumatable is a tabletop synthesizer in the browser, a rebuild of the Reactable. You put sound blocks on a glowing disc, turn them, slide their levels and bring them close to connect them, and it can also follow printed marker blocks on a flat TV with a camera above. A dark round table with glowing rings and lines. A modular synth, a music toy, a tangible instrument.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&display=swap">
 </head>
 <body>
@@ -277,12 +278,14 @@
     <p><b>Turn the inside ring.</b> That is the big control, like how high the note is.</p>
     <p><b>Slide the outside curve.</b> That is the small control, like how loud.</p>
     <p><b>Tap the middle.</b> It flips to a new face: a new sound, a new pattern.</p>
+    <p><b>Two fingers work too.</b> Hold a block with one finger, put another beside it, and <b>twist</b>: it turns, like a real block. <b>Spread</b> your fingers and it gets louder.</p>
+    <p>Went too far? <b>Undo</b> takes back your last tap, turn or slide, one at a time.</p>
     <h3>Lines</h3>
     <p>A line means <b>the sound goes this way</b>. It wiggles when sound is flowing.</p>
     <p><b>Swipe across a line</b> to cut it. <b>Tap the line</b> (anywhere along it) to mend it.</p>
     <p><b>Push two blocks together</b> until they bump. Now they are <b>joined with a red line</b> and they stay joined, even if you drag them far apart. Bump them again to let go.</p>
     <h3>Little tricks</h3>
-    <p>Tap the pads around a <span class="cc">seq</span> block to make a tune. Pull a pad out for a higher note.</p>
+    <p>Tap the pads around a <span class="cc">seq</span> block to make a tune. Pull a pad out for a higher note: you hear each note as you pull.</p>
     <p>Push two <span class="cg">osc</span> blocks together. They tickle each other.</p>
     <p>Draw a wiggly line next to an <span class="cg">osc</span>. The wiggle becomes its sound.</p>
     <p>Tap the tiny keys above an <span class="cg">osc</span> for a piano. Or play the <span class="kbd">A</span> to <span class="kbd">L</span> keys.</p>
@@ -330,6 +333,14 @@
     <p><span class="cf">filter</span> low, high, band, <b>notch</b>, <b>peak</b>, <b>vowel</b> (the ring sings a, e, i, o, u) · <span class="cf">delay</span> 1/16 up to a whole bar, with feedback on the ring · <span class="cf">reverb</span> <b>room, hall, plate, spring, cathedral, gated</b> · <span class="cf">dirt</span> drive, <b>warm</b>, <b>fuzz</b>, <b>fold</b> · <span class="cf">crush</span> crush, <b>lo-fi</b>.</p>
     <p><span class="cf">mod</span> ring, <b>tremolo</b> · <span class="cf">chorus</span> chorus, <b>flanger</b>, <b>phaser</b>, <b>vibrato</b> · <span class="cc">lfo</span> four shapes free-running, then the same four locked to the beat · <span class="cc">clock</span> tempo, <b>swing</b> (any amount, baked into the loops) and a <b>click</b> that the recorder cannot hear.</p>
     <p>Under <b>more</b>: six envelope shapes, six places for pressure to go (including <b>pan</b> and <b>growl</b>), six ways for a sequencer to walk, six chances (<b>ghost</b> notes, <b>dropped</b> bars), six scenes, and warp's <b>stutter</b> and <b>freeze</b>, which work on a loop or on your live voice.</p>
+    <h3>Rings, faces, undo</h3>
+    <p>A ring <b>stops at its ends</b>: a filter turned past fully open stays open. Rings that set something circular (where a loop starts, a sequencer's shift, the key) go round. <b>Shift-tap</b> or right-click the middle for the face before. <b>Undo</b> takes back one gesture at a time. Full screen is <span class="kbd">Shift</span>+<span class="kbd">F</span>.</p>
+    <h3>The real table</h3>
+    <p>Turn the <b>camera</b> on and the page becomes the table: the trays go, the disc fills the picture, and the buttons stand in a column beside it. A phone's picture is wider than a TV's, so everything keeps to the middle: set the TV's picture size to <b>zoom</b> until the disc fills the screen.</p>
+    <p>The table measures the printed markers and draws each block's ring and curve <b>outside the block</b>, at real size, where the block stands.</p>
+    <p><b>Turning is relative.</b> A block keeps its value however you put it down, and turning it moves the value from there. Hold it <b>by its sides</b> and you see the value move as you turn. With a hand over the top the camera cannot see it turn: the value lands when you let go.</p>
+    <p>A block under a hand, an arm or a leaning head <b>stays in the music</b>. When a block goes unseen the table blinks a green disc underneath it: a block still standing there hides it, and if the camera sees the green, the block has gone. So a block you <b>lift away</b> leaves within a second.</p>
+    <p><b>Pinch</b> over a button beside the disc to press it. Keep a light on: the markers are lit by the room, and the camera button says <b>more light</b> when it is too dark.</p>
     <h3>The header</h3>
     <p><b>BPM</b>, <b>key</b> and <b>scale</b> keep everything in tune and in time. <b>Sound</b> switches between the original engine and four analogue models. <b>Swing</b> adds groove.</p>
     <p><b>Record</b> saves a performance. <b>Share</b> puts the whole table in a link. <b>Undo</b> is also <span class="kbd">Ctrl</span> <span class="kbd">Z</span>.</p>
@@ -4063,11 +4074,12 @@ function tableScale(){ if(!TABLE.on || !cam.unit) return; if(Math.abs(cam.unit-(
 function camSave(){ try{ localStorage.setItem('lumatable-camH', JSON.stringify({ w:cam.w, h:cam.h, H:cam.H, unit:cam.unit||null })); }catch(e){} }
 /* A block being slid smears its dots, so its id cannot be read, but its white disc is still a disc. A body not read this frame follows
    the nearest unclaimed disc of its own size, so a slide is a slide and not a vanishing and a reappearing. */
-function camFollow(e, found, data){ let best=null, bd=2.5*e.cr;
+function camFollow(e, sight, data, tnow){ let best=null, bd=2.5*e.cr;
+  if(tnow-e.last > 200) return null;                                                                    // only a body seen a moment ago can be sliding: one under a hand is not chasing discs
   for(const d of cam.coarse||[]){ const x=d.cx*4+2, y=d.cy*4+2, r=Math.sqrt(d.area/Math.PI)*4; if(r<e.cr*0.6 || r>e.cr*1.7) continue;
     const dd=Math.hypot(x-e.cx,y-e.cy); if(dd>=bd) continue;
     { const i=(Math.round(y)*cam.w+Math.round(x))*4; if(data[i+1]-data[i]>50) continue; }                        // a green disc is the table's own question (camProbe), not a marker
-    if(found.some(m=>Math.hypot(m.x-x,m.y-y)<m.r*0.8)) continue;                                        // that disc was read: it is somebody
+    if(sight.some(s=>((s.e && s.e!==e) || (s.held && s.held!==e)) && Math.hypot(s.m.x-x,s.m.y-y)<s.m.r*0.8)) continue;   // that disc was read as another body
     let other=false; for(const q of cam.markers.values()) if(q!==e && Math.hypot(q.cx-x,q.cy-y)<q.cr*0.8){ other=true; break; } if(other) continue;
     bd=dd; best={ x, y }; }
   return best; }
@@ -4121,9 +4133,10 @@ function camKin(id, tnow, at){
   let best=null, bd=Infinity;
   for(const [key, e] of cam.markers){
     const kt = markerType(e.id);
-    if(e.id===id || !kt || tnow-e.last<=120) continue;
+    if(e.id===id || !kt) continue;
     if(body ? BODY_OF[kt.type]!==body : kt.type!==mt.type) continue;
     const d = at ? Math.hypot(e.obj.x-at.x, e.obj.y-at.y) : 0;
+    if(tnow-e.last<=120 && !(at && cam.unit && d < 1.2*cam.unit)) continue;   // unseen for a moment, or standing exactly here: the same body showing another face
     if(twin && cam.unit && d > 3.2*cam.unit) continue;          // a body printed twice: the unseen one further off is the other cube under a hand, not this one turned over
     if(d<bd){ bd=d; best=[key,e,kt]; }
   }
@@ -4260,6 +4273,14 @@ function detectMarkers(data, W, Hh){
     const ha=Math.atan2(head.y-ctr.y, head.x-ctr.x);                                          // and in the picture (mapped through H downstream)
     let id=0;
     for(const b of bits){ const q=rect(b.x-ctr.x, b.y-ctr.y), a=Math.atan2(q.y,q.x); let rel=(a-har)/(Math.PI/4); rel=((Math.round(rel)%8)+8)%8; id|=1<<rel; }
+    // Every one of the eight dot places must read plainly dark or plainly white. A dot smeared by motion or a soft picture is neither, and
+    // read as "no dot" it turns any marker into number 0, an oscillator. Better no reading this frame than the wrong block.
+    { const det = J ? J[0]*J[3]-J[1]*J[2] : 1, inv = J && det ? [J[3]/det, -J[1]/det, -J[2]/det, J[0]/det] : [1,0,0,1], w=Math.max(1, Math.round(Rf*0.045));
+      const lum=(px,py)=>{ const ix=Math.round(ctr.x+inv[0]*px+inv[1]*py)-x0, iy=Math.round(ctr.y+inv[2]*px+inv[3]*py)-y0; let a=0, n=0;
+        for(let yy=iy-w;yy<=iy+w;yy++) for(let xx=ix-w;xx<=ix+w;xx++) if(xx>=0 && yy>=0 && xx<rw && yy<rh){ a+=gr[yy*rw+xx]; n++; } return n ? a/n : 255; };
+      const wl=white/wn, span=Math.max(1, wl-lum(0,0)); let seenId=0, unsure=false;
+      for(let k=0;k<8;k++){ const a=har+k*Math.PI/4, q=(wl-lum(Math.cos(a)*0.48*Rr, Math.sin(a)*0.48*Rr))/span; if(q>0.5) seenId|=1<<k; else if(q>0.27) unsure=true; }
+      if(unsure || seenId!==id) continue; }
     out.push({ id, x:ctr.x, y:ctr.y, angle:ha, r:Rf, asp, rr:Rr, w:white/wn, dj: J ? Math.abs(J[0]*J[3]-J[1]*J[2]) : 1 });   // dj: table area per picture pixel, smaller nearer the camera
   }
   if(cam.H && out.length>1){   // one body, two faces: a die's neighbour that leans toward the camera can squeeze past the plane check when the camera is
@@ -4373,15 +4394,19 @@ function camFrame(meta){
   const sight=[], units=[];
   if(cam.H) for(const m of found){ const mt=markerType(m.id); if(!mt) continue;
     const p=applyH(cam.H,m.x,m.y), q=applyH(cam.H,m.x+Math.cos(m.angle)*m.r*0.3,m.y+Math.sin(m.angle)*m.r*0.3), gr=camGround(p, m.rr||0, bodyDim(mt.type));
-    sight.push({ m, mt, ang:((Math.atan2(q.y-p.y,q.x-p.x))%TAU+TAU)%TAU, x:gr.x, y:gr.y }); if(gr.unit) units.push(gr.unit); }
+    sight.push({ m, mt, p, ang:((Math.atan2(q.y-p.y,q.x-p.x))%TAU+TAU)%TAU, x:gr.x, y:gr.y }); if(gr.unit) units.push(gr.unit); }
   if(units.length){ units.sort((a,b)=>a-b); const u=units[units.length>>1]; cam.unit = cam.unit ? cam.unit*0.92+u*0.08 : u; tableScale(); }
   // pair the readings with the bodies already on the table, nearest first: two bodies can carry the same marker (the kit prints the oscillator twice)
   const pairs=[]; sight.forEach((s,i)=>{ for(const [key,e] of cam.markers) if(e.id===s.m.id) pairs.push([Math.hypot(e.obj.x-s.x,e.obj.y-s.y), i, key]); });
   pairs.sort((a,b)=>a[0]-b[0]);
-  { const took=new Set(), used=new Set(); for(const [d,i,key] of pairs){ if(took.has(i) || used.has(key)) continue; took.add(i); used.add(key); sight[i].e=cam.markers.get(key); } }
+  { const took=new Set(), used=new Set(); for(const [d,i,key] of pairs){ if(took.has(i) || used.has(key)) continue; took.add(i); used.add(key); sight[i].e=cam.markers.get(key); }
+    // a marker read with another id exactly where a body stands is that body, misread for a frame (a smeared or half-covered picture): it is still there, and still where it was
+    for(const s of sight){ if(s.e) continue; for(const [key,e] of cam.markers){ if(used.has(key) || tnow-e.last > 200 || Math.hypot(e.cx-s.m.x, e.cy-s.m.y) > 0.6*e.cr) continue;
+        const gr=camGround(s.p, 0, bodyDim(e.obj.type)), o=e.obj; o.x=o.x*0.4+gr.x*0.6; o.y=o.y*0.4+gr.y*0.6; e.cx=s.m.x; e.cy=s.m.y; e.last=tnow; e.probe=null; used.add(key); s.held=e; break; } } }
   for(const s of sight){
     const m=s.m; let e=s.e;
     if(!e){   // a marker with no body yet. One reading can be a misreading of a soft picture: it must be there three frames running before it joins the table
+      if(s.held && BODY_OF[s.mt.type]!==BODY_OF[(markerType(s.held.id)||{}).type]) continue;   // another body's marker exactly where a body stands: a misreading, not a new block
       let c=null; for(const q of cam.cand) if(q.id===m.id && Math.hypot(q.x-s.x,q.y-s.y) < Math.max(24, 2*(cam.unit||12))){ c=q; break; }
       if(!c){ cam.cand.push({ id:m.id, x:s.x, y:s.y, n:1, t:tnow }); continue; }
       c.x=s.x; c.y=s.y; c.t=tnow; if(++c.n<3) continue;
@@ -4422,7 +4447,7 @@ function camFrame(meta){
   const Hi = cam.H ? camInv() : null;
   for(const [key,e] of [...cam.markers]){
     const o=e.obj; if(e.last===tnow){ o.ghost=false; continue; }
-    const b = cam.H ? camFollow(e, found, data) : null;
+    const b = cam.H ? camFollow(e, sight, data, tnow) : null;
     if(b){ const p=camGround(applyH(cam.H,b.x,b.y), 0, bodyDim(o.type)); o.x=o.x*0.4+p.x*0.6; o.y=o.y*0.4+p.y*0.6; e.cx=b.x; e.cy=b.y; e.last=tnow; e.probe=null; o.camMoving=tnow; o.ghost=false; continue; }
     const gone=tnow-e.last; o.ghost = gone>150;
     if(gone<=150) continue;

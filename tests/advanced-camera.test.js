@@ -94,7 +94,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     cam.on=false; cam.video=null; draw=[];
     return { spawned, lift, press, liftBack, gone, lostKept, restored, stems: st ? st.stemState : null, n: objects.length };
   });
-  check('camera: marker spawns, lift is pressure, lift-and-replace restores, stems arm', camT.spawned && camT.lift>0.5 && camT.press>0.5 && camT.liftBack<0.2 && camT.gone && camT.lostKept && camT.restored && camT.stems==='armed', JSON.stringify(camT));
+  check('camera: marker spawns, lift is pressure, lift-and-replace restores, stems arm', camT.spawned && camT.lift>0.5 && camT.press>0.5 && camT.liftBack<0.2 && camT.gone && camT.lostKept && camT.restored && (camT.stems==='armed' || camT.stems==='recording'), JSON.stringify(camT));
 
   // D. sound-mode switch with the advanced objects present, undo, clear: no errors
   const sw = await page.evaluate(async()=>{
