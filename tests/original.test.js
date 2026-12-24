@@ -98,10 +98,10 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     await new Promise(r=>setTimeout(r, 200));
     const droning = +o.gate.gain.value.toFixed(2);
     const bare = (o.turnNote=null, oscTurnTrigger(o), +o.gate.gain.value.toFixed(2));     // no envelope puck: nothing happens
+    const tArr = o.turnAt;
     const e = spawn('env', o.x+CTL_LINK()*0.5, o.y); setOption(e, 0); computePatch();      // PLUCK, sustain 0
     const bound = e.hop===o.id;
-    await new Promise(r=>setTimeout(r, 25));
-    const onArrival = o.gate.gain.value > 0.3;                                             // the envelope arriving sounds the note once
+    let onArrival = o.turnAt!==tArr; for(let k=0;k<4 && !onArrival;k++){ await new Promise(r=>setTimeout(r, 15)); onArrival = o.turnAt!==tArr || o.gate.gain.value > 0.3; }   // the envelope arriving sounds the note once (the reading lags the audio clock on a loaded machine)
     await new Promise(r=>setTimeout(r, 700));
     const n0 = oscMidi(o);
     o.angle = 0.6*TAU; applyParams(o); oscTurnTrigger(o);

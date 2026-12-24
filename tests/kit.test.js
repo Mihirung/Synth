@@ -212,7 +212,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     for(const o of [...objects]) destroyObject(o);
     const tnow = performance.now();
     const o = spawn('scene', CX, CY); setOption(o, 1); o.arc = 0.8; o.slots[1] = { x:1 }; o.slots[3] = { y:2 };
-    cam.markers.set(markerId('scene', 1), { obj:o, last: tnow-500, ang:0, r0:20, lift:0 });
+    cam.markers.set(markerId('scene', 1), { id:markerId('scene', 1), obj:o, last: tnow-500, ang:0, turned:0, r0:20, lift:0, cx:0, cy:0, cr:20 });
     const st = camKin(markerId('scene', 3), tnow);
     const gone = !objects.includes(o), cleared = !cam.markers.has(markerId('scene', 1));
     const o2 = spawn('scene', CX, CY); restoreObjectState(o2, st); setOption(o2, 3);

@@ -110,7 +110,7 @@ function render(sc, cm, o={}){ const ss=o.ss||2, w=cm.w*ss, h=cm.h*ss, n=w*h, co
   if(sc.bg && sc.bg.key===key){ col.set(sc.bg.col); dep.set(sc.bg.dep); } else { 
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const d=ray(x,y), i=(y*w+x)*3; if(d[2]>=-1e-6){ col[i]=col[i+1]=col[i+2]=E*0.3; continue; }
     const t=-P[2]/d[2], X=P[0]+t*d[0], Y=P[1]+t*d[1]; dep[y*w+x]=t;
-    if(Math.abs(X)<pw && Math.abs(Y)<ph && tex){ const tx=Math.min(tex.w-1,((X+pw)/(2*pw)*tex.w)|0), ty=Math.min(tex.h-1,((ph-Y)/(2*ph)*tex.h)|0), j=(ty*tex.w+tx)*4;
+    if(Math.abs(X)<Math.min(pw,tvw) && Math.abs(Y)<Math.min(ph,tvh) && tex){ /* the picture, cropped by the panel if the TV is set to zoom */ const tx=Math.min(tex.w-1,((X+pw)/(2*pw)*tex.w)|0), ty=Math.min(tex.h-1,((ph-Y)/(2*ph)*tex.h)|0), j=(ty*tex.w+tx)*4;
       col[i]=lin[tex.d[j]]*nits+refl*E; col[i+1]=lin[tex.d[j+1]]*nits+refl*E; col[i+2]=lin[tex.d[j+2]]*nits+refl*E; }
     else if(Math.abs(X)<tvw && Math.abs(Y)<tvh){ col[i]=col[i+1]=col[i+2]=0.3+refl*E; }
     else if(Math.abs(X)<tvw+bz && Math.abs(Y)<tvh+bz){ col[i]=col[i+1]=col[i+2]=E*0.04; }

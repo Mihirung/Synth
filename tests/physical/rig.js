@@ -13,7 +13,7 @@ async function open(layout='wide'){
   await page.evaluate(()=>{
     window.CLR=()=>{ for(const o of [...objects]) destroyObject(o); };
     window.TVOF=d=>({ diag:d, W:d*25.4*16/Math.hypot(16,9), H:d*25.4*9/Math.hypot(16,9), bezel:12 });
-    window.SCROF=tv=>{ const k=Math.min(tv.W/innerWidth, tv.H/innerHeight); return { wcss:innerWidth, hcss:innerHeight, k }; };          // the picture, letterboxed if the source is not 16:9
+    window.SCROF=(tv,zoom)=>{ const k = zoom ? tv.H/innerHeight : Math.min(tv.W/innerWidth, tv.H/innerHeight); return { wcss:innerWidth, hcss:innerHeight, k }; };   // zoom: the TV set to fill its height with a wider picture          // the picture, letterboxed if the source is not 16:9
     window.s2w=(scr,sx,sy,z=0)=>[(sx-scr.wcss/2)*scr.k, -(sy-scr.hcss/2)*scr.k, z];
     /* the phone's main camera above the centre of the disc, just high enough to frame `span` mm across its width */
     window.CAMOF=(scr,spanW,res=[1280,720],hfov=66,over=[0,0])=>{ const c=s2w(scr,CX,CY), Hh=(spanW/2)/Math.tan(hfov*Math.PI/360); return P3.camera([c[0]+over[0],c[1]+over[1],Hh],[c[0]+over[0],c[1]+over[1],0],[0,1,0],hfov,res[0],res[1]); };

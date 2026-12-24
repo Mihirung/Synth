@@ -66,11 +66,15 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     const svg=(id)=>{ const im=new Image(); im.src='data:image/svg+xml;base64,'+btoa(markerSVG(id,60)); return new Promise(r=>{ im.onload=()=>r(im); }); };
     const oscImg=await svg(0), stemImg=await svg(TUIO_TYPES.indexOf('stems')*4);
     let draw=[];   // [{img,x,y,size}]
-    cx.drawImage=function(v,...rest){ if(v===cam.video){ this.fillStyle='#181c22'; this.fillRect(0,0,1280,800); for(const d of draw) CanvasRenderingContext2D.prototype.drawImage.call(this,d.img,d.x-d.size/2,d.y-d.size/2,d.size,d.size); } else CanvasRenderingContext2D.prototype.drawImage.call(this,v,...rest); };
+    cx.drawImage=function(v,...rest){ if(v===cam.video){ this.fillStyle='#181c22'; this.fillRect(0,0,1280,800);
+      // the screen is in the camera's view: under a body it has lost sight of, the table blinks a green disc (here the picture and the screen are the same pixels)
+      for(const e of cam.markers.values()) if(e.probe && Math.floor((performance.now()-e.probe.t0)/e.probe.phase)%2===0){ this.fillStyle='#00ff3c'; this.beginPath(); this.arc(e.obj.x,e.obj.y,(cam.unit||26)*0.62,0,7); this.fill(); }
+      for(const d of draw) CanvasRenderingContext2D.prototype.drawImage.call(this,d.img,d.x-d.size/2,d.y-d.size/2,d.size,d.size); } else CanvasRenderingContext2D.prototype.drawImage.call(this,v,...rest); };
     const X=CX+0.3*TABLE_R, Y=CY-0.2*TABLE_R;
     draw=[{img:oscImg,x:X,y:Y,size:100}];
     for(let i=0;i<4;i++){ camFrame(); await new Promise(r=>setTimeout(r,20)); }
-    const osc=objects.find(o=>o.type==='osc'); const spawned=!!osc && Math.hypot(osc.x-X,osc.y-Y)<12;
+    const osc=objects.find(o=>o.type==='osc'), stand=camGround({ x:X, y:Y }, 50, bodyDim('osc'));   // the marker rides on top of a cube: the object is drawn where the cube stands, nearer the point under the lens
+    const spawned=!!osc && Math.hypot(osc.x-stand.x,osc.y-stand.y)<6 && Math.hypot(stand.x-X,stand.y-Y)>4;
     osc.angle=1.234; osc.option=2;
     // lift: the marker grows 12 %
     draw=[{img:oscImg,x:X,y:Y,size:114}];
@@ -79,7 +83,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     draw=[{img:oscImg,x:X,y:Y,size:100}];
     for(let i=0;i<6;i++){ camFrame(); await new Promise(r=>setTimeout(r,20)); }
     const liftBack=osc.lift||0;
-    // lost for 1.6 s → gone, then replaced → restored, and a stems marker arrives
+    // taken away: the camera sees the green disc where it stood, so it goes (within 1.7 s here), then replaced → restored, and a stems marker arrives
     draw=[];
     const t0=performance.now(); while(performance.now()-t0<1700){ camFrame(); await new Promise(r=>setTimeout(r,60)); }
     const gone=!objects.includes(osc), lostKept=cam.lost.size===1;

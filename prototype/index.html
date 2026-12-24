@@ -217,6 +217,21 @@
     #syncPanel{ right:186px; top:16px; }
     #camWrap{ right:186px; bottom:16px; }
   }
+  /* the physical table (the camera is on): no trays, the disc at full height, the buttons in a column beside it, all inside the middle 16:9 of the picture */
+  @media (orientation:landscape){
+    body.table #dock, body.table #dock2, body.table #dock3, body.table #hint{ display:none !important; }
+    body.table header{ top:0; bottom:0; left:auto; right:var(--safeX,0px); width:112px; flex-direction:column; align-items:stretch; justify-content:center;
+      padding:4px 8px 4px 0; gap:0; row-gap:0; background:none; border:0; }
+    body.table header > div:first-child{ display:none; }
+    body.table .chips{ flex-direction:column; align-items:stretch; overflow:visible; padding:0; gap:4px; width:100%; justify-content:center; }
+    body.table .chips .grp{ display:flex; gap:3px; }
+    body.table .chips .grp .chip{ flex:1 1 auto; text-align:center; padding-left:3px; padding-right:3px; }
+    body.table .chip{ flex:0 0 auto; text-align:left; white-space:nowrap; font-size:10px; padding:6px 8px; }
+    body.table #markChip, body.table #shareChip, body.table #demoChip, body.table #undoChip, body.table #midiChip, body.table #swingChip{ display:none; }
+    body.table #camWrap{ left:calc(var(--safeX,0px) + 8px); right:auto; bottom:8px; width:112px; }
+    body.table #syncPanel{ right:calc(var(--safeX,0px) + 124px); left:auto; top:8px; bottom:auto; width:300px; }
+  }
+  .chip.pinched{ border-color:var(--line); background:rgba(127,216,232,.28); }
 </style>
 
 <canvas id="stage"></canvas>
@@ -720,6 +735,11 @@ let discGrad = null;
 let RES_SCALE = 1, ftAcc = 0, ftN = 0, lastFrameT = 0, lastResChange = 0;
 const RES_LOCK = /lockres/.test(location.search);
 let W=0, H=0, DPR=1, CX=0, CY=0, TABLE_R=300, S=1;
+/* the physical table. `unit` is one marker radius on the screen in px (26 mm on the printed kit), measured by the camera, so nothing here
+   needs to know how big the TV is. With it the drawn controls take the size of the real bodies: `OFF` pushes every radius out past the
+   body that stands on the object (OFF_BASE for a cube, the commonest body). */
+const TABLE = { on:false, unit:0, force:/[?&]table\b/.test(location.search) };
+let OFF = 0, OFF_BASE = 0;
 function resize(){
   const oCX=CX, oCY=CY, oR=TABLE_R, had = TABLE_R > 0 && objects.length;
   DPR = Math.min(devicePixelRatio || 1, 2) * RES_SCALE;
@@ -729,7 +749,12 @@ function resize(){
   if(scene!==canvas){ scene.width = W*DPR; scene.height = H*DPR; }
   if(gl) glResize();
   discGrad = null;
-  if(WIDE.matches){   // widescreen: the trays sit on the left, the buttons on the right, the disc between them at full height
+  if(TABLE.on && W>=H){   // the physical table: the trays go (the blocks are in your hands), the disc takes the whole height, the buttons stand in a column beside it
+    const safe = Math.max(0, (W - H*16/9)/2);   // a phone's picture is wider than a TV's: everything keeps to the middle 16:9, so the TV can be set to zoom until the disc fills it
+    document.documentElement.style.setProperty('--safeX', Math.round(safe)+'px');
+    CX = W/2; CY = H/2;
+    TABLE_R = Math.max(60, Math.min(H/2 - 4, W/2 - safe - 126));
+  } else if(WIDE.matches){   // widescreen: the trays sit on the left, the buttons on the right, the disc between them at full height
     let leftR=186, rightR=170;
     try{ const db=document.getElementById('dock').getBoundingClientRect(); if(db.width) leftR=db.right; }catch(e){}
     for(const id of ['dock2','dock3']) try{ const d2=document.getElementById(id); if(d2 && !d2.hidden){ const r=d2.getBoundingClientRect(); if(r.width) leftR=Math.max(leftR, r.right); } }catch(e){}
@@ -746,20 +771,30 @@ function resize(){
     CX = W/2; CY = top + (H-top-bot)/2;
     TABLE_R = Math.max(60, Math.min(W/2 - 12, (H-top-bot)/2 - 6));
   }
-  S = Math.max(0.62, Math.min(1.12, TABLE_R/320));
+  const unit = TABLE.on ? TABLE.unit : 0;
+  S = unit ? Math.max(0.3, Math.min(2.4, unit/36.4)) : Math.max(0.62, Math.min(1.12, TABLE_R/320));   // on the physical table a ring is a third of a marker radius wide (about 8.5 mm), whatever the TV
+  OFF = OFF_BASE = unit ? (BODYDIM.cube.reach - 26/36.4)*unit : 0;
   if(had) for(const o of objects){
     o.x = CX + (o.x - oCX)/oR * TABLE_R;
     o.y = CY + (o.y - oCY)/oR * TABLE_R;
   }
 }
-const R_BODY  = () => 26*S;
-const R_RING0 = () => 30*S, R_RING1 = () => 42*S;
-const R_ARC0  = () => 46*S, R_ARC1 = () => 58*S;
-const R_PAD0  = () => 62*S, R_PAD1 = () => 84*S;
+const R_BODY  = () => 26*S + OFF;
+const R_RING0 = () => 30*S + OFF, R_RING1 = () => 42*S + OFF;
+const R_ARC0  = () => 46*S + OFF, R_ARC1 = () => 58*S + OFF;
+const R_PAD0  = () => 62*S + OFF, R_PAD1 = () => 84*S + OFF;
 const LINK    = () => TABLE_R*0.60;
 const CTL_LINK= () => TABLE_R*0.52;
 const ARC_START = 0.75*Math.PI, ARC_SPAN = 1.5*Math.PI;
-const hitR = o => (o.type==='seq' || o.type==='marbles' || o.type==='conduct' || o.type==='key') ? R_PAD1()+4 : R_ARC1()+6;
+const hitR = o => { const k=OFF; OFF=offOf(o); const r=(o.type==='seq' || o.type==='marbles' || o.type==='conduct' || o.type==='key') ? R_PAD1()+4 : R_ARC1()+6; OFF=k; return r; };
+/* the kit's bodies in marker radii. rise: how far the top face stands above the screen; reach: the body's widest half-width seen from above
+   (its controls are drawn outside that); touch: the half-width that meets a neighbour when two bodies are pushed together */
+const BODYDIM = { cube:{ rise:2.35, reach:1.66, touch:1.17 }, to:{ rise:3.38, reach:2.12, touch:1.9 }, puck:{ rise:0.65, reach:1.38, touch:1.38 } };
+function bodyDim(type){ if(!bodyDim.map){ bodyDim.map={}; for(const b of KIT) for(const [t] of b.runs) bodyDim.map[t]=BODYDIM[b.shape]; } return bodyDim.map[type] || BODYDIM.puck; }
+function offOf(o){ return (o && o.body && TABLE.on && TABLE.unit) ? OFF_BASE + (bodyDim(o.type).reach - BODYDIM.cube.reach)*TABLE.unit : OFF_BASE; }
+function setTable(on){ on = !!on || TABLE.force; if(TABLE.on===on) return; TABLE.on=on; document.body.classList.toggle('table', on); resize(); }
+/* two objects close enough to count as pushed together: two printed bodies by their real widths, anything else by the drawn body */
+function bumpR(a,b){ return (a.body && b.body && TABLE.unit) ? (bodyDim(a.type).touch + bodyDim(b.type).touch)*1.25*TABLE.unit : (26*S)*1.75; }
 
 /* ================= model ================= */
 let nextId = 1;
@@ -820,7 +855,7 @@ function spawn(type, x, y){
   if(type==='spheres') o.angle = 0.4*TAU;          // a year in about 16 seconds
   if(type==='song'){ o.angle = 0; song.puck = o; song.lastRange = ''; }   // the ring straight up: the whole song
   objects.push(o);
-  for(const q of objects) if(q!==o && dist(q,o) <= R_BODY()*1.75) bumps.add(pairKey(q,o));   // placed touching is not a bump: that is the baseline
+  for(const q of objects) if(q!==o && dist(q,o) <= bumpR(q,o)) bumps.add(pairKey(q,o));   // placed touching is not a bump: that is the baseline
   if(type==='spheres') spheresEnter(o);
   if(audio){
     buildNodes(o);
@@ -932,6 +967,10 @@ function clickHz(o){ return 500*Math.pow(4, o.angle/TAU); }                     
 function samplerLoop(o){ return o.option % LOOPS.length; }                         // the face is the loop
 function loopShift(o){ return Math.round((o.angle/TAU)*16) % 16; }                 // the ring: where in the loop the bar starts, in sixteenths
 function seqOffset(o){ return Math.round((o.angle/TAU)*16) % 16; }
+/* A ring that sets something which goes round (where a loop starts, a pattern's shift, the key) goes round. Every other ring stops at
+   its ends: turning a filter past fully open does not slam it shut. Returns what was actually turned. */
+const TURN_ROUND = { sampler:1, rec:1, seq:1, key:1 }, TURN_MAX = TAU*0.9995;
+function turnBy(o, d){ const a0=o.angle; o.angle = TURN_ROUND[o.type] ? ((a0+d)%TAU+TAU)%TAU : Math.max(0, Math.min(TURN_MAX, a0+d)); return o.angle-a0; }
 function fmtHz(v){ return v>=1000 ? (v/1000).toFixed(1)+' kHz' : Math.round(v)+' Hz'; }
 /* ---- the advanced pucks' mappings ---- */
 const seg = (o,n) => Math.floor((o.angle/TAU)*n) % n;
@@ -3170,10 +3209,10 @@ function hardOK(a,b){   // could a, as the source, legally drive b? the same rul
   return false;
 }
 function checkBumps(){   // one bump, one toggle: a pair must part before it can toggle again
-  const R = R_BODY()*1.75, seen = new Set();
+  const seen = new Set();
   for(let i=0;i<objects.length;i++) for(let j=i+1;j<objects.length;j++){
     const a=objects[i], b=objects[j];
-    if(dist(a,b) > R) continue;
+    if(dist(a,b) > bumpR(a,b)) continue;
     const k = pairKey(a,b); seen.add(k);
     if(bumps.has(k)) continue;
     bumps.add(k);
@@ -3474,7 +3513,7 @@ canvas.addEventListener('pointerdown', e=>{
   }
   const hit = objectAt(x,y);
   if(hit){
-    const { o, d } = hit;
+    const { o, d } = hit; OFF = offOf(o);
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
     if(o.type==='key' && d > R_ARC1()+4 && d <= R_PAD1()+4){    // build a scale note by note
       const i = noteIndexAt(o,x,y);
@@ -3598,7 +3637,7 @@ function tryAbsorbWave(pts){
 canvas.addEventListener('pointermove', e=>{
   const dr = drags.get(e.pointerId);
   if(!dr) return;
-  const { obj } = dr, x=e.clientX, y=e.clientY;
+  const { obj } = dr, x=e.clientX, y=e.clientY; OFF = obj && obj.type ? offOf(obj) : OFF_BASE;
   if(dr.mode==='sky'){ spheresPointerMove(e, x, y); return; }
   if(dr.mode==='blob'){ song.dragX = x; song.dragY = y; if(!dr.moved && Math.hypot(x-dr.sx, y-dr.sy) > 8*S){ dr.moved = true; songLift(dr.blob, x, y); } return; }
   if(dr.mode==='stretch'){ songStretch(dr.blob, x, y); return; }
@@ -3609,8 +3648,8 @@ canvas.addEventListener('pointermove', e=>{
     if(obj.type==='water') waterSlosh(obj, (obj.x-ox)/TABLE_R*10 + (obj.y-oy)/TABLE_R*6);
     computePatch(); saveSoon();
   } else if(dr.mode==='rotate'){
-    const oa = obj.angle;
-    obj.angle = ((pAngle(obj,x,y)-dr.off) % TAU + TAU) % TAU;
+    const oa = obj.angle; let want=(pAngle(obj,x,y)-dr.off-oa)%TAU; if(want>Math.PI) want-=TAU; if(want<-Math.PI) want+=TAU;
+    const got=turnBy(obj, want); if(Math.abs(got-want)>1e-6 && !TURN_ROUND[obj.type]) dr.off=pAngle(obj,x,y)-obj.angle;   // pinned at an end: it comes back the moment the hand does
     if(obj.type==='water'){ let da=obj.angle-oa; if(da>Math.PI) da-=TAU; if(da<-Math.PI) da+=TAU; waterSlosh(obj, da*4); }
     applyParams(obj);
     if(obj.type==='osc') oscTurnTrigger(obj);
@@ -3896,7 +3935,55 @@ function oscParse(v, off, end){
    four-point calibration maps camera pixels to the screen, and on-device hand
    tracking turns a thumb-and-forefinger pinch into a touch.                  */
 const cam = { on:false, video:null, cv:null, ctx:null, w:0, h:0, H:null, markers:new Map(), fps:0,
-              calib:null, hands:null, handState:[], cursors:[], preview:true, lastT:0, coarse:null, lost:new Map() };
+              calib:null, hands:null, handState:[], cursors:[], preview:true, lastT:0, coarse:null, lost:new Map(), cand:[], unit:0 };
+/* ---- where the lens is ----
+   The calibration maps the picture onto the screen. A marker rides on top of a body, nearer the lens than the screen is, so through that
+   map it lands further from the point under the lens than the body stands: 20 mm for a cube at the rim. Knowing where the lens is puts it
+   back. The lens is taken to be a phone's main camera (66 degrees across; ?fov= says otherwise): being 10 degrees wrong moves a block at
+   the rim about 3 mm. */
+const CAM_FOV = +(new URLSearchParams(location.search).get('fov')) || 66;
+const CAM_RES = /[?&]camres=720\b/.test(location.search) ? [1280,720] : [1920,1080];   // a 52 mm marker wants about 65 px: 720p gives that only up to a 43 in TV
+function inv3(m){ const a=m[0],b=m[1],c=m[2],d=m[3],e=m[4],f=m[5],g=m[6],h=m[7],i=m[8], A=e*i-f*h, B=f*g-d*i, C=d*h-e*g, det=a*A+b*B+c*C;
+  if(!(Math.abs(det)>1e-18)) return null;
+  return [A/det,(c*h-b*i)/det,(b*f-c*e)/det, B/det,(a*i-c*g)/det,(c*d-a*f)/det, C/det,(b*g-a*h)/det,(a*e-b*d)/det]; }
+function camInv(){ if(cam.invFor!==cam.H){ cam.invFor=cam.H; cam.inv=cam.H ? inv3(cam.H) : null; } return cam.inv; }
+function camPose(){   // the lens over the screen, in screen px: { x, y, h }
+  if(cam.poseFor===cam.H && cam.poseW===cam.w) return cam.pose;
+  cam.poseFor=cam.H; cam.poseW=cam.w; cam.pose=null;
+  const M=camInv(); if(!M || !cam.w) return null;                                  // M: screen -> picture
+  const f=(cam.w/2)/Math.tan(CAM_FOV*Math.PI/360), cx=cam.w/2, cy=cam.h/2;
+  const col=k=>[(M[k]-cx*M[6+k])/f, (M[3+k]-cy*M[6+k])/f, M[6+k]];                 // K^-1 M = scale * [r1 r2 t]
+  let r1=col(0), r2=col(1), t=col(2); let l=2/(Math.hypot(r1[0],r1[1],r1[2])+Math.hypot(r2[0],r2[1],r2[2])); if(t[2]*l<0) l=-l;
+  r1=r1.map(v=>v*l); r2=r2.map(v=>v*l); t=t.map(v=>v*l);
+  const r3=[r1[1]*r2[2]-r1[2]*r2[1], r1[2]*r2[0]-r1[0]*r2[2], r1[0]*r2[1]-r1[1]*r2[0]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const p={ x:-dot(r1,t), y:-dot(r2,t), h:Math.abs(dot(r3,t)) };
+  if(isFinite(p.x+p.y+p.h) && p.h>50) cam.pose=p;
+  return cam.pose; }
+/* where a body stands, from where its top marker appears (p, on the screen) and how big the marker looks there (rr; 0 = not measured, use the table's unit) */
+function camGround(p, rr, dim){ const P=camPose(); if(!P || !dim) return { x:p.x, y:p.y, unit:0 };
+  const unit = rr ? rr*P.h/(P.h + dim.rise*rr) : (cam.unit||0), k = Math.max(0.6, 1 - dim.rise*unit/P.h);
+  return { x:P.x+(p.x-P.x)*k, y:P.y+(p.y-P.y)*k, unit: rr ? unit : 0 }; }
+function tableScale(){ if(!TABLE.on || !cam.unit) return; if(Math.abs(cam.unit-(TABLE.unit||0)) > 0.03*cam.unit){ TABLE.unit=cam.unit; resize(); clearTimeout(cam.saveT); cam.saveT=setTimeout(camSave, 3000); } }
+function camSave(){ try{ localStorage.setItem('lumatable-camH', JSON.stringify({ w:cam.w, h:cam.h, H:cam.H, unit:cam.unit||null })); }catch(e){} }
+/* A block being slid smears its dots, so its id cannot be read, but its white disc is still a disc. A body not read this frame follows
+   the nearest unclaimed disc of its own size, so a slide is a slide and not a vanishing and a reappearing. */
+function camFollow(e, found, data){ let best=null, bd=2.5*e.cr;
+  for(const d of cam.coarse||[]){ const x=d.cx*4+2, y=d.cy*4+2, r=Math.sqrt(d.area/Math.PI)*4; if(r<e.cr*0.6 || r>e.cr*1.7) continue;
+    const dd=Math.hypot(x-e.cx,y-e.cy); if(dd>=bd) continue;
+    { const i=(Math.round(y)*cam.w+Math.round(x))*4; if(data[i+1]-data[i]>50) continue; }                        // a green disc is the table's own question (camProbe), not a marker
+    if(found.some(m=>Math.hypot(m.x-x,m.y-y)<m.r*0.8)) continue;                                        // that disc was read: it is somebody
+    let other=false; for(const q of cam.markers.values()) if(q!==e && Math.hypot(q.cx-x,q.cy-y)<q.cr*0.8){ other=true; break; } if(other) continue;
+    bd=dd; best={ x, y }; }
+  return best; }
+/* Is the body still there? The table cannot tell a block under a hand from a block taken away by looking for the marker: both are simply
+   unseen. So it asks the screen. Under a body that has gone unseen it blinks a green disc. A body still standing there covers it. If the
+   camera sees that spot go green and dark in time with the blinking, the spot is empty. (A green sleeve does not blink.)
+   1 = green, 0 = not green, null = that spot is outside the picture. Green is judged against red alone: a camera exposing for a dark
+   table clips a bright green towards cyan or white-green, but red stays down. */
+function camProbe(data, Hi, o, e){ const c=applyH(Hi, o.x, o.y), r=Math.max(2, Math.round((e.cr||12)*0.28)), x0=Math.round(c.x), y0=Math.round(c.y);
+  if(!(x0-r>=0 && y0-r>=0 && x0+r<cam.w && y0+r<cam.h)) return null;
+  let R=0, G=0, B=0, n=0; for(let y=y0-r;y<=y0+r;y++) for(let x=x0-r;x<=x0+r;x++){ const i=(y*cam.w+x)*4; R+=data[i]; G+=data[i+1]; B+=data[i+2]; n++; }
+  R/=n; G/=n; B/=n; return (G>110 && G-R>60) ? 1 : 0; }
 /* an object's musical state, so a lifted cube comes back as it was */
 function objectState(o){
   return { angle:o.angle, arc:o.arc, option:o.option, muted:!!o.muted,
@@ -3932,12 +4019,19 @@ function markerId(type, variant){
 }
 /* the marker of another face of the same body, still on the table but unseen for a moment (it has just been turned over),
    or lost in the last few seconds: its musical state comes across to the new face */
-function camKin(id, tnow){
+function camKin(id, tnow, at){
   const mt = markerType(id); if(!mt) return null;
-  for(const [kid, e] of [...cam.markers]){
-    const kt = markerType(kid);
-    if(kid!==id && kt && kt.type===mt.type && tnow-e.last>120){ const st = objectState(e.obj); cam.markers.delete(kid); destroyObject(e.obj); return st; }
+  const body = BODY_OF[mt.type], twin = KIT.some(b=>b.body===body && b.twice);
+  let best=null, bd=Infinity;
+  for(const [key, e] of cam.markers){
+    const kt = markerType(e.id);
+    if(e.id===id || !kt || tnow-e.last<=120) continue;
+    if(body ? BODY_OF[kt.type]!==body : kt.type!==mt.type) continue;
+    const d = at ? Math.hypot(e.obj.x-at.x, e.obj.y-at.y) : 0;
+    if(twin && cam.unit && d > 3.2*cam.unit) continue;          // a body printed twice: the unseen one further off is the other cube under a hand, not this one turned over
+    if(d<bd){ bd=d; best=[key,e,kt]; }
   }
+  if(best){ const [key,e,kt]=best, st = kt.type===mt.type ? objectState(e.obj) : null; cam.markers.delete(key); destroyObject(e.obj); return st; }   // one body shows one face: the old face goes at once
   for(const [kid, l] of [...cam.lost]){
     const kt = markerType(kid);
     if(kid!==id && kt && kt.type===mt.type && tnow-l.t<4000){ cam.lost.delete(kid); return l.state; }
@@ -3977,7 +4071,7 @@ function invertH(h){
    only to a bright blob near where the current calibration predicts it, so cubes on the
    disc cannot be mistaken for it, and a solution that would move the mapping by more
    than a small drift is rejected. */
-function refineTargets(){ return [{x:W*0.06,y:H*0.16},{x:W*0.94,y:H*0.16},{x:W*0.94,y:H*0.86},{x:W*0.06,y:H*0.86}]; }
+function refineTargets(){ const sx = (TABLE.on && W>=H) ? Math.max(0,(W-H*16/9)/2) : 0, w=W-2*sx; return [{x:sx+w*0.06,y:H*0.16},{x:sx+w*0.94,y:H*0.16},{x:sx+w*0.94,y:H*0.86},{x:sx+w*0.06,y:H*0.86}]; }
 function matchRefine(blobs, targets, Hcur, tolPx){
   const Hi=invertH(Hcur); if(!Hi) return null;
   const out=[];
@@ -4023,7 +4117,7 @@ function detectMarkers(data, W, Hh){
   for(let y=0;y<ch;y++) for(let x=0;x<cw;x++){
     const x0=Math.max(0,x-R), y0=Math.max(0,y-R), x1=Math.min(cw,x+R+1), y1=Math.min(ch,y+R+1);
     const mean=(I[y1*(cw+1)+x1]-I[y0*(cw+1)+x1]-I[y1*(cw+1)+x0]+I[y0*(cw+1)+x0])/((x1-x0)*(y1-y0));
-    const v=g[y*cw+x]; mask[y*cw+x]=(v>mean+40 && v>110)?1:0; }
+    const v=g[y*cw+x]; mask[y*cw+x]=(v>mean+Math.max(20,Math.min(40,mean*0.28)) && v>64)?1:0; }   // brighter than its surroundings by a margin that follows them: a dim room still reads
   const discs=labelBlobs(mask,cw,ch,30).filter(b=>{
     const bw=b.x1-b.x0+1, bh=b.y1-b.y0+1, fill=b.area/(bw*bh), asp=bw/bh;
     const lo = cam.H ? 0.42 : 0.6;   // with a calibration the plane check sorts leaning faces from foreshortened ones, so a steeper camera is allowed
@@ -4037,7 +4131,10 @@ function detectMarkers(data, W, Hh){
     const rw=x1-x0+1, rh=y1-y0+1; if(rw<12||rh<12) continue;
     const gr=new Uint8Array(rw*rh); let white=0, wn=0;
     for(let y=0;y<rh;y++) for(let x=0;x<rw;x++){ const i=((y0+y)*W+(x0+x))*4; const v=(data[i]*77+data[i+1]*151+data[i+2]*28)>>8; gr[y*rw+x]=v;
-      const dx=x0+x-cx, dy=y0+y-cy; if(dx*dx+dy*dy<Rf*Rf*0.9 && v>120){ white+=v; wn++; } }
+      const dx=x0+x-cx, dy=y0+y-cy; if(dx*dx+dy*dy<Rf*Rf*0.9){ white+=v; wn++; } }
+    if(wn<20) continue;
+    { const m0=white/wn; white=0; wn=0;       // the field's own white at this exposure: the mean of what is brighter than the disc's mean
+      for(let y=0;y<rh;y++) for(let x=0;x<rw;x++){ const dx=x0+x-cx, dy=y0+y-cy, v=gr[y*rw+x]; if(dx*dx+dy*dy<Rf*Rf*0.9 && v>m0){ white+=v; wn++; } } }
     if(wn<20) continue;
     const thr=(white/wn)*0.55, dark=new Uint8Array(rw*rh);
     for(let y=0;y<rh;y++) for(let x=0;x<rw;x++){ const dx=x0+x-cx, dy=y0+y-cy;
@@ -4067,7 +4164,7 @@ function detectMarkers(data, W, Hh){
     const ha=Math.atan2(head.y-ctr.y, head.x-ctr.x);                                          // and in the picture (mapped through H downstream)
     let id=0;
     for(const b of bits){ const q=rect(b.x-ctr.x, b.y-ctr.y), a=Math.atan2(q.y,q.x); let rel=(a-har)/(Math.PI/4); rel=((Math.round(rel)%8)+8)%8; id|=1<<rel; }
-    out.push({ id, x:ctr.x, y:ctr.y, angle:ha, r:Rf, asp, rr:Rr, dj: J ? Math.abs(J[0]*J[3]-J[1]*J[2]) : 1 });   // dj: table area per picture pixel, smaller nearer the camera
+    out.push({ id, x:ctr.x, y:ctr.y, angle:ha, r:Rf, asp, rr:Rr, w:white/wn, dj: J ? Math.abs(J[0]*J[3]-J[1]*J[2]) : 1 });   // dj: table area per picture pixel, smaller nearer the camera
   }
   if(cam.H && out.length>1){   // one body, two faces: a die's neighbour that leans toward the camera can squeeze past the plane check when the camera is
     const sp=out.map(m=>applyH(cam.H, m.x, m.y)), drop=new Set();   //  30-45 degrees off the vertical. Two markers within three radii of each other whose flatness
@@ -4089,14 +4186,15 @@ async function camStart(){
   if(cam.on) { camStop(); return; }
   if(hands.mode==='mirror') handsEnd();          // the table camera takes over the video element
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30} }, audio:false });
+    const stream=await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:'environment'}, width:{ideal:CAM_RES[0]}, height:{ideal:CAM_RES[1]}, frameRate:{ideal:30} }, audio:false });
     const v=$('camVideo'); v.srcObject=stream; await v.play();
     cam.video=v; cam.w=v.videoWidth||1280; cam.h=v.videoHeight||720;
     cam.cv=document.createElement('canvas'); cam.cv.width=cam.w; cam.cv.height=cam.h; cam.ctx=cam.cv.getContext('2d',{willReadFrequently:true});
     $('camOv').width=cam.w; $('camOv').height=cam.h;
     cam.on=true; $('camWrap').hidden=false; $('calChip').hidden=false;
-    try{ const st=localStorage.getItem('lumatable-camH'); if(st){ const o=JSON.parse(st); if(o.w===cam.w&&o.h===cam.h) cam.H=o.H; } }catch(e){}
+    try{ const st=localStorage.getItem('lumatable-camH'); if(st){ const o=JSON.parse(st); if(o.w===cam.w&&o.h===cam.h){ cam.H=o.H; if(o.unit){ cam.unit=o.unit; TABLE.unit=o.unit; } } } }catch(e){}
     try{ cam.wake=await navigator.wakeLock.request('screen'); }catch(e){}
+    setTable(true);
     if(!cam.H) camCalibrate();
     if(handsWanted() || new URLSearchParams(location.search).has('hands') || /Android|iPhone|iPad/.test(navigator.userAgent)){ hands.mode='table'; handsStart(); }
     camLoop();
@@ -4105,14 +4203,17 @@ async function camStart(){
 }
 function camStop(){
   cam.on=false; if(cam.video&&cam.video.srcObject) cam.video.srcObject.getTracks().forEach(t=>t.stop());
-  $('camWrap').hidden=true; $('calChip').hidden=true; cam.calib=null;
+  $('camWrap').hidden=true; $('calChip').hidden=true; cam.calib=null; cam.cand=[]; setTable(false);
   if(cam.wake){ try{ cam.wake.release(); }catch(e){} cam.wake=null; }
   for(const [id,m] of cam.markers){ destroyObject(m.obj); } cam.markers.clear();
   if(hands.mode==='table'){ hands.mode='off'; hands.list=[]; cam.video=null; }
   syncChips();
   handsSync();   // play objects still on the table fall back to the device's own camera
 }
-function camCalibrate(){ cam.calib={ step:0, pts:[], stable:0, last:null }; cam.refine=null; syncChips(); }
+function camCalibrate(){ cam.calib={ step:0, pts:[], stable:0, last:null, warm:0, seen:[], base:null, tStep:performance.now() }; cam.refine=null; syncChips(); }
+function camQuadOK(p){ let area=0, sign=0;   // the four dots must make a proper quadrilateral of some size, in order
+  for(let i=0;i<4;i++){ const a=p[i], b=p[(i+1)%4], c=p[(i+2)%4], z=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x); if(!z || (sign && Math.sign(z)!==sign)) return false; sign=Math.sign(z); area+=a.x*b.y-b.x*a.y; }
+  return Math.abs(area)/2 > cam.w*cam.h/40; }
 function camRefine(){
   if(!cam.on || !cam.H || cam.calib || cam.refine) return;
   cam.refine={ until:performance.now()+600, samples:[[],[],[],[]] };
@@ -4130,7 +4231,7 @@ function camRefineFrame(){
   const probe=[{x:cam.w*0.3,y:cam.h*0.3},{x:cam.w*0.7,y:cam.h*0.3},{x:cam.w*0.5,y:cam.h*0.7}];
   if(!acceptRefine(Hn, cam.H, probe, 90)) return;                 // too big a jump: not a drift
   cam.H=Hn; cam.lastRefine=performance.now();
-  try{ localStorage.setItem('lumatable-camH', JSON.stringify({w:cam.w,h:cam.h,H:cam.H})); }catch(e){}
+  camSave();
 }
 function calibTargets(){ const r=TABLE_R*0.78; return [{x:CX-r,y:CY-r},{x:CX+r,y:CY-r},{x:CX+r,y:CY+r},{x:CX-r,y:CY+r}]; }
 function camLoop(){
@@ -4147,47 +4248,67 @@ function camFrame(meta){
     if(sync.flash) flashCheck(b, (meta && meta.captureTime) ? meta.captureTime : performance.now()); else cam.bright=b; }
   if(cam.calib){                       // find the one bright calibration dot on an otherwise dark screen
     detectMarkers(data,cam.w,cam.h);   // populates cam.coarse with bright blobs
-    const big=(cam.coarse||[]).sort((a,b)=>b.area-a.area)[0];
-    const c=cam.calib;
-    if(big && big.area>25){ const p={x:big.cx*4+2,y:big.cy*4+2};
+    const c=cam.calib, blobs=(cam.coarse||[]).filter(b=>b.area>25).map(b=>({ x:b.cx*4+2, y:b.cy*4+2, area:b.area }));
+    if(!c.base){   // before the first dot is shown: whatever is bright on the black screen now is not a dot (blocks left on the table, a lamp in the glass). Remember it and look past it.
+      if(++c.warm>8) c.seen.push(...blobs);
+      if(c.warm>=14){ c.base=c.seen; c.tStep=performance.now(); }
+      camDrawPreview([]); return; }
+    const big=blobs.filter(b=>!c.base.some(q=>Math.hypot(q.x-b.x,q.y-b.y)<18) && !c.pts.some(q=>Math.hypot(q.x-b.x,q.y-b.y)<60))   // nor the dot before, still on a slow screen
+                   .sort((a,b)=>b.area-a.area)[0];
+    if(big){ const p={ x:big.x, y:big.y };
       if(c.last && Math.hypot(p.x-c.last.x,p.y-c.last.y)<4) c.stable++; else c.stable=0;
       c.last=p;
-      if(c.stable>=5){ c.pts.push(p); c.step++; c.stable=0; c.last=null;
-        if(c.step>=4){ cam.H=solveH(c.pts, calibTargets()); cam.calib=null; cam.calibDone=performance.now();
-          setTimeout(camRefine, 3000);
-          try{ localStorage.setItem('lumatable-camH', JSON.stringify({w:cam.w,h:cam.h,H:cam.H})); }catch(e){} syncChips(); } }
+      if(c.stable>=5){ c.pts.push(p); c.step++; c.stable=0; c.last=null; c.tStep=performance.now();
+        if(c.step>=4){ const Hn=solveH(c.pts, calibTargets()); cam.calib=null;
+          if(Hn && camQuadOK(c.pts)){ cam.H=Hn; cam.calibDone=performance.now(); cam.calibFail=0; setTimeout(camRefine, 3000); camSave(); }
+          else if((cam.calibFail=(cam.calibFail||0)+1) < 3) camCalibrate();     // nonsense: try again rather than track with it
+          syncChips(); } }
     } else c.stable=0;
     camDrawPreview([]);
     return;
   }
   const found=detectMarkers(data,cam.w,cam.h);
+  if(found.length){ const w=found.reduce((a,m)=>a+(m.w||0),0)/found.length; cam.white = cam.white ? cam.white*0.9+w*0.1 : w;
+    const dim = cam.white < (cam.dim ? 150 : 125); if(dim!==!!cam.dim){ cam.dim=dim; syncChips(); } }     // the markers are lit by the room, not by the screen: say so when it is too dark
   if(cam.refine) camRefineFrame();
   else if(cam.H && performance.now()-(cam.lastRefine||cam.calibDone||0) > 120000) camRefine();   // every 2 min
-  const tnow=performance.now(); const seen=new Set();
-  for(const m of found){
-    if(!cam.H) break;
-    const p=applyH(cam.H,m.x,m.y), q=applyH(cam.H,m.x+Math.cos(m.angle)*m.r*0.3,m.y+Math.sin(m.angle)*m.r*0.3);
-    const ang=((Math.atan2(q.y-p.y,q.x-p.x))%TAU+TAU)%TAU;
-    seen.add(m.id);
-    let e=cam.markers.get(m.id);
-    if(!e){
-      const mt=markerType(m.id); if(!mt) continue;
-      const {type,variant}=mt;
-      const lost=cam.lost.get(m.id), kin=(lost && tnow-lost.t<4000) ? null : camKin(m.id, tnow);   // the same body, turned to another face: it keeps its state
-      const o=spawn(type,p.x,p.y);
-      if(lost && tnow-lost.t<4000){ restoreObjectState(o, lost.state); cam.lost.delete(m.id); }
+  const tnow=performance.now();
+  // every marker read this frame: where its body stands (not where its raised top appears), which way it points, and how big one marker radius is on the screen
+  const sight=[], units=[];
+  if(cam.H) for(const m of found){ const mt=markerType(m.id); if(!mt) continue;
+    const p=applyH(cam.H,m.x,m.y), q=applyH(cam.H,m.x+Math.cos(m.angle)*m.r*0.3,m.y+Math.sin(m.angle)*m.r*0.3), gr=camGround(p, m.rr||0, bodyDim(mt.type));
+    sight.push({ m, mt, ang:((Math.atan2(q.y-p.y,q.x-p.x))%TAU+TAU)%TAU, x:gr.x, y:gr.y }); if(gr.unit) units.push(gr.unit); }
+  if(units.length){ units.sort((a,b)=>a-b); const u=units[units.length>>1]; cam.unit = cam.unit ? cam.unit*0.92+u*0.08 : u; tableScale(); }
+  // pair the readings with the bodies already on the table, nearest first: two bodies can carry the same marker (the kit prints the oscillator twice)
+  const pairs=[]; sight.forEach((s,i)=>{ for(const [key,e] of cam.markers) if(e.id===s.m.id) pairs.push([Math.hypot(e.obj.x-s.x,e.obj.y-s.y), i, key]); });
+  pairs.sort((a,b)=>a[0]-b[0]);
+  { const took=new Set(), used=new Set(); for(const [d,i,key] of pairs){ if(took.has(i) || used.has(key)) continue; took.add(i); used.add(key); sight[i].e=cam.markers.get(key); } }
+  for(const s of sight){
+    const m=s.m; let e=s.e;
+    if(!e){   // a marker with no body yet. One reading can be a misreading of a soft picture: it must be there three frames running before it joins the table
+      let c=null; for(const q of cam.cand) if(q.id===m.id && Math.hypot(q.x-s.x,q.y-s.y) < Math.max(24, 2*(cam.unit||12))){ c=q; break; }
+      if(!c){ cam.cand.push({ id:m.id, x:s.x, y:s.y, n:1, t:tnow }); continue; }
+      c.x=s.x; c.y=s.y; c.t=tnow; if(++c.n<3) continue;
+      cam.cand.splice(cam.cand.indexOf(c),1);
+      const {type,variant}=s.mt, lost=cam.lost.get(m.id), back = !!lost && tnow-lost.t<4000, kin = back ? null : camKin(m.id, tnow, s);   // the same body, turned to another face: it keeps its state
+      const o=spawn(type,s.x,s.y); o.body=true;
+      if(back){ restoreObjectState(o, lost.state); cam.lost.delete(m.id); }
       else if(kin){ restoreObjectState(o, kin); setOption(o, variant % nOptions(type)); }
       else setOption(o, variant % nOptions(type));
-      if(audio){ rewireAudio(o); rewireCtl(o); applyParams(o); if(lost && tnow-lost.t<4000) onReplace(o); else onPlace(o); }
-      e={obj:o,last:tnow,ang,r0:m.r,lift:0}; cam.markers.set(m.id,e);
-      addRipple(p.x,p.y,0.7);
+      if(audio){ rewireAudio(o); rewireCtl(o); applyParams(o);
+        if(!back) onPlace(o);
+        else if(lost.x==null || Math.hypot(s.x-lost.x, s.y-lost.y) < 1.3*(cam.unit||26*S)) onReplace(o); }   // put straight back: "again". Put down somewhere else: it has only been moved
+      let key=m.id; for(let k=2; cam.markers.has(key); k++) key=m.id+'#'+k;
+      e={ id:m.id, obj:o, last:tnow, ang:s.ang, turned:s.ang, r0:m.r, lift:0, cx:m.x, cy:m.y, cr:m.r }; cam.markers.set(key,e);
+      addRipple(s.x,s.y,0.7);
     }
-    const o=e.obj, ox=o.x, oy=o.y; o.x=o.x*0.4+p.x*0.6; o.y=o.y*0.4+p.y*0.6;
-    let da=ang-e.ang; if(da>Math.PI) da-=TAU; if(da<-Math.PI) da+=TAU;
-    e.ang=((e.ang+da*0.6)%TAU+TAU)%TAU; e.last=tnow;
-    if(Math.abs(da)>0.01 || Math.hypot(o.x-ox,o.y-oy)>1.5) o.camMoving=tnow;
-    if(Math.abs(da)>0.01){ o.angle=e.ang; applyParams(o); if(o.type==='osc') oscTurnTrigger(o); }
-    else if(o.type==='sampler' && Math.abs(da)>0.35){ o.angle=e.ang; applyParams(o); }
+    const o=e.obj, ox=o.x, oy=o.y; o.x=o.x*0.4+s.x*0.6; o.y=o.y*0.4+s.y*0.6;
+    let da=s.ang-e.ang; if(da>Math.PI) da-=TAU; if(da<-Math.PI) da+=TAU;
+    e.ang=((e.ang+da*0.6)%TAU+TAU)%TAU; e.last=tnow; e.cx=m.x; e.cy=m.y; e.cr=m.r; e.probe=null;
+    // the turn is relative: a block keeps its value however it is put down, and turning it moves the value from where it is. The step is just above what a resting marker's angle wanders by.
+    let dt=e.ang-e.turned; if(dt>Math.PI) dt-=TAU; if(dt<-Math.PI) dt+=TAU;
+    if(Math.abs(dt)>0.012 || Math.hypot(o.x-ox,o.y-oy)>1.5) o.camMoving=tnow;
+    if(Math.abs(dt)>0.012){ e.turned=e.ang; turnBy(o, dt); applyParams(o); if(o.type==='osc') oscTurnTrigger(o); }
     // lift and tilt: the cube itself is the expression controller. Lifting it toward the
     // camera grows its marker (pressure); tilting it squashes the disc (a pitch bend).
     const lift=Math.max(0,Math.min(1,(m.r/e.r0-1)/0.12));
@@ -4200,9 +4321,19 @@ function camFrame(meta){
       if(o.type==='osc' && Math.abs(tilt-(o.tilt||0))>0.03){ o.tilt=tilt; o.tiltBend=tilt*150; setPressure(o, o.lift||0, 'lift'); }
     }
   }
-  for(const [id,e] of [...cam.markers]){
-    e.obj.ghost = tnow-e.last>150;
-    if(tnow-e.last>1500){ cam.markers.delete(id); cam.lost.set(id,{t:tnow,state:objectState(e.obj)}); destroyObject(e.obj); }
+  cam.cand = cam.cand.filter(c=>tnow-c.t<400);
+  // the bodies not read this frame: sliding (follow the disc), covered by a hand or an arm (hold them), or taken away (the screen says so)
+  const Hi = cam.H ? camInv() : null;
+  for(const [key,e] of [...cam.markers]){
+    const o=e.obj; if(e.last===tnow){ o.ghost=false; continue; }
+    const b = cam.H ? camFollow(e, found, data) : null;
+    if(b){ const p=camGround(applyH(cam.H,b.x,b.y), 0, bodyDim(o.type)); o.x=o.x*0.4+p.x*0.6; o.y=o.y*0.4+p.y*0.6; e.cx=b.x; e.cy=b.y; e.last=tnow; e.probe=null; o.camMoving=tnow; o.ghost=false; continue; }
+    const gone=tnow-e.last; o.ghost = gone>150;
+    if(gone<=150) continue;
+    const pr = e.probe || (e.probe={ t0:tnow, phase:Math.max(130, Math.min(260, 2200/Math.max(1,cam.fps||30))), last:null, tLast:tnow, flips:0 });   // each blink phase lasts at least two camera frames
+    const v = Hi ? camProbe(data, Hi, o, e) : null;
+    if(v!==null){ if(pr.last!==null && v!==pr.last){ const gap=tnow-pr.tLast; pr.flips = (!pr.flips || (gap>pr.phase*0.45 && gap<pr.phase*2.6)) ? pr.flips+1 : 1; pr.tLast=tnow; } pr.last=v; }
+    if(pr.flips>=3 || (v===null && gone>1500)){ /* seen to change three times in step with the blinking: nothing stands there */ cam.markers.delete(key); cam.lost.set(e.id,{ t:tnow, state:objectState(o), x:o.x, y:o.y }); destroyObject(o); }
   }
   for(const [id,l] of [...cam.lost]) if(tnow-l.t>4000) cam.lost.delete(id);
   if(found.length) computePatch();
@@ -4272,8 +4403,12 @@ function handsPump(){
 }
 function handMap(nx, ny){   // normalised camera coords → table coords
   if(hands.mode==='mirror' || !cam.H) return { x: CX + (0.5-nx)*TABLE_R*2.3, y: CY + (ny-0.5)*TABLE_R*2.3 };
-  return applyH(cam.H, nx*cam.w, ny*cam.h);
+  const p=applyH(cam.H, nx*cam.w, ny*cam.h), P=camPose();
+  if(!P || !cam.unit) return p;
+  const k=1-1.5*cam.unit/P.h;            // a hand hovers a few centimetres over the glass (about a marker and a half), so it too reads further out than it is
+  return { x:P.x+(p.x-P.x)*k, y:P.y+(p.y-P.y)*k };
 }
+function pinchButton(x,y){ const el=document.elementFromPoint(x,y); return el && el!==canvas && el.closest ? el.closest('button') : null; }
 function handsStart(){
   if(cam.hands){ handsPump(); return; }
   if(cam.handsTried) return; cam.handsTried=true;
@@ -4322,11 +4457,11 @@ function onHands(res){
     if(hands.mode!=='mirror' && !cam.H) return;
     const q = handMap((t.x+f.x)/2, (t.y+f.y)/2);
     const ev=type=>canvas.dispatchEvent(new PointerEvent(type,{clientX:q.x,clientY:q.y,pointerId:st.id,pointerType:'touch',isPrimary:i===0,bubbles:true,pressure:pinch?0.5+0.5*grip:0}));
-    if(pinch && !st.down){ st.down=true; ev('pointerdown'); }
-    else if(pinch && st.down) ev('pointermove');
-    else if(!pinch && st.down){ st.down=false; ev('pointerup'); }
+    if(pinch && !st.down){ st.down=true; st.btn=pinchButton(q.x,q.y); if(st.btn) st.btn.classList.add('pinched'); else ev('pointerdown'); }   // the phone is out of reach above the table: a pinch on a button presses it
+    else if(pinch && st.down){ if(!st.btn) ev('pointermove'); }
+    else if(!pinch && st.down){ st.down=false; const b=st.btn; st.btn=null; if(b){ b.classList.remove('pinched'); if(pinchButton(q.x,q.y)===b) b.click(); } else ev('pointerup'); }
   });
-  cam.handState.forEach((st,i)=>{ if(st && st.down && !seen.has(i)){ st.down=false;
+  cam.handState.forEach((st,i)=>{ if(st && st.down && !seen.has(i)){ st.down=false; if(st.btn){ st.btn.classList.remove('pinched'); st.btn=null; return; }
     canvas.dispatchEvent(new PointerEvent('pointerup',{clientX:0,clientY:0,pointerId:st.id,pointerType:'touch',bubbles:true})); } });
   hands.list=list;
   handsPlay();
@@ -4736,7 +4871,7 @@ function syncChips(){
   $('scalev').textContent = SCALES[state.scaleIdx].name;
   $('swingv').textContent = state.swingV!=null ? Math.round(state.swingV*100)+'%' : SWINGS[state.swingIdx].n;
   $('soundv').textContent = state.soundMode==='original' ? 'original' : MODE_CFG[state.soundMode].label;
-  $('camv').textContent = !cam.on ? 'off' : cam.calib ? 'calibrating' : cam.H ? 'on' : 'uncalibrated';
+  $('camv').textContent = !cam.on ? 'off' : cam.calib ? 'calibrating' : cam.H ? (cam.dim ? 'more light' : 'on') : 'uncalibrated';
   $('calChip').textContent = cam.H ? 'refine · hold to recalibrate' : 'calibrate';
 }
 $('bpmDn').addEventListener('click', ()=>setBpm(state.bpm-4));
@@ -6008,7 +6143,8 @@ function drawConnection(o){
   }
   g.restore();
 }
-function drawObject(o){
+function drawObject(o){ const k=OFF; OFF=offOf(o); try{ drawObject0(o); } finally{ OFF=k; } }
+function drawObject0(o){
   const col = FCOLOR[FAMILY[o.type]];
   const rb = R_BODY();
   const outside = distC(o) > TABLE_R-8 || !!o.ghost;
@@ -6469,7 +6605,7 @@ function frame(){
   }
   requestAnimationFrame(frame);
 }
-function frameBody(){
+function frameBody(){ OFF = OFF_BASE;
   if(!!(cam.calib || cam.refine) !== !!cam.calibUI){ cam.calibUI = !!(cam.calib || cam.refine); document.body.classList.toggle('calib', cam.calibUI); }   // overlays step aside for the dots
   if(sync.flash && performance.now()<sync.flash.until){   // the measurement flash: a white frame the camera can't miss
     g.setTransform(DPR,0,0,DPR,0,0); g.fillStyle='#fff'; g.fillRect(0,0,W,H);
@@ -6477,10 +6613,10 @@ function frameBody(){
   }
   if(cam.calib){   // calibration: a black screen with one bright dot at a time
     g.setTransform(DPR,0,0,DPR,0,0); g.fillStyle='#000'; g.fillRect(0,0,W,H);
-    const t=calibTargets()[cam.calib.step]; g.fillStyle='#fff';
-    g.beginPath(); g.arc(t.x,t.y,26*S,0,TAU); g.fill();
-    g.fillStyle='#8a97a8'; g.font=`500 ${12*S}px "Chakra Petch", sans-serif`; g.textAlign='center';
-    g.fillText(`CALIBRATING ${cam.calib.step+1} / 4  ·  keep the camera still`, CX, CY);
+    const c=cam.calib, t=calibTargets()[c.step], fs=Math.max(10, 12*S), stuck = c.base && performance.now()-c.tStep > 6000;
+    if(c.base && t){ g.fillStyle='#fff'; g.beginPath(); g.arc(t.x,t.y,Math.max(14,26*S),0,TAU); g.fill(); }      // no dot until the camera has noted what is already bright
+    g.fillStyle = stuck ? '#ffb84d' : '#8a97a8'; g.font=`500 ${fs}px "Chakra Petch", sans-serif`; g.textAlign='center';
+    g.fillText(stuck ? `CANNOT SEE DOT ${c.step+1}  ·  the camera must see the whole disc, with nothing standing on the dot` : `CALIBRATING ${Math.min(4,c.step+1)} / 4  ·  keep the camera still`, CX, CY);
     if(gl) glPost(0,0);
     return;
   }
@@ -6518,11 +6654,12 @@ function frameBody(){
 
   if(!discGrad){
     discGrad = g.createRadialGradient(CX,CY,TABLE_R*0.05,CX,CY,TABLE_R);
-    discGrad.addColorStop(0,'#121e33'); discGrad.addColorStop(0.8,'#0c1526'); discGrad.addColorStop(1,'#0a1220');
+    if(TABLE.on){ discGrad.addColorStop(0,'#05080e'); discGrad.addColorStop(1,'#03050a'); }      // under real blocks the table goes dark: the camera reads white markers against it, and they are lit only by the room
+    else { discGrad.addColorStop(0,'#121e33'); discGrad.addColorStop(0.8,'#0c1526'); discGrad.addColorStop(1,'#0a1220'); }
   }
   g.fillStyle=discGrad;
   g.beginPath(); g.arc(CX,CY,TABLE_R,0,TAU); g.fill();
-  if(!GLOW){   // soft backlight under the surface, the bloom lifts it into a haze
+  if(!GLOW && !TABLE.on){   // soft backlight under the surface, the bloom lifts it into a haze
     const bl = g.createRadialGradient(CX,CY,0,CX,CY,TABLE_R*0.55);
     bl.addColorStop(0,'rgba(127,216,232,0.16)'); bl.addColorStop(1,'rgba(127,216,232,0)');
     g.fillStyle=bl; g.beginPath(); g.arc(CX,CY,TABLE_R*0.55,0,TAU); g.fill();
@@ -6609,6 +6746,7 @@ function frameBody(){
     g.globalAlpha=0.5; g.beginPath(); g.arc(hd.tip.x,hd.tip.y,4*S,0,TAU); g.stroke(); g.restore(); }
   if(cam.refine && performance.now()>cam.refine.until+1500) cam.refine=null;   // never leave the dots up if the camera loop stalls
   if(cam.refine){ g.save(); g.fillStyle='#fff'; for(const t of refineTargets()){ g.beginPath(); g.arc(t.x,t.y,16*S,0,TAU); g.fill(); } g.restore(); }
+  if(cam.markers.size){ g.save(); g.fillStyle='#00ff3c'; for(const e of cam.markers.values()) if(e.probe && Math.floor((performance.now()-e.probe.t0)/e.probe.phase)%2===0){ g.beginPath(); g.arc(e.obj.x,e.obj.y,(cam.unit||26*S)*0.62,0,TAU); g.fill(); } g.restore(); }   // "is the body still there?": see camProbe
   if(cam.on && cam.H && hands.mode==='off') for(const h of cam.cursors){ const p=applyH(cam.H,h.cx,h.cy);
     g.save(); g.strokeStyle=h.pinch?COL.gen:COL.ctl; g.lineWidth=2; g.globalAlpha=0.9;
     g.beginPath(); g.arc(p.x,p.y,(h.pinch?10:16)*S,0,TAU); g.stroke(); g.restore(); }
@@ -6617,6 +6755,7 @@ function frameBody(){
 
 /* ================= boot ================= */
 addEventListener('resize', resize);
+if(TABLE.force) setTable(true);
 resize();
 if(!loadHashScene() && !loadScene()) demoScene();
 loadSync(); applySync();

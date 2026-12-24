@@ -1,0 +1,106 @@
+// Lumatable: the physical table, played by a 3D model. A TV lying flat, the phone's camera above it, printed bodies with their marker faces and a
+// hand on them are ray traced into camera frames (tests/physical/model.js) and fed to the instrument's own detector, calibration and tracking loop.
+//   node tests/table.test.js
+const { open } = require('./physical/rig.js'); const { PRE } = require('./physical/scene.js');
+const res=[]; const check=(n,ok,i)=>{ res.push((ok?'PASS ':'FAIL ')+n+(i!=null&&i!==''?' · '+(typeof i==='string'?i:JSON.stringify(i)):'')); };
+const SETUP = ()=>{
+  const real=performance.now.bind(performance); window.CLK=real(); performance.now=()=>window.CLK; window.SEED=12345;
+  window.RIG=(d,res,zoom)=>{ const tv=TVOF(d), scr=SCROF(tv,zoom), cm=CAMOF(scr, tv.W*1.04, res), Hm=P3.calibrate(cm,scr);
+    cam.w=res[0]; cam.h=res[1]; cam.cv=document.createElement('canvas'); cam.cv.width=res[0]; cam.cv.height=res[1]; cam.ctx=cam.cv.getContext('2d',{willReadFrequently:true});
+    cam.H=Hm; cam.calib=null; cam.refine=null; cam.lastRefine=CLK+1e9; cam.calibDone=CLK+1e9; cam.markers.clear(); cam.lost.clear(); cam.cand=[]; cam.unit=0; TABLE.unit=0; cam.white=0; cam.dim=false; CLR(); resize();
+    return window.R={ tv, scr, cm, Hm, c:s2w(scr,CX,CY), Rmm:TABLE_R*scr.k, sc:{ tex:TEX, scr, tv, solids:[] } }; };
+  window.FEED=(solids, dt=33, o={})=>{ const r=R; r.sc.solids=solids; r.sc.tex=TEX; SEED=(SEED*16807)%2147483647;
+    const fr=P3.develop(o.frames||[P3.render(r.sc,r.cm,{ lux:o.lux??200, nits:o.nits??250 })],{ blur:o.blur??0.8, noise:o.noise??0.02, seed:SEED }); cam.video=P3.toCanvas(fr); CLK+=dt; camFrame(null); return fr; };
+  window.MK=(kind,type,x,y,spin,face=0)=>{ const id=v=>{ const m=markerId(type,v); return m>=0 && v<(FACES[type]||4) ? m : null; }, top=markerId(type,face);
+    const b = kind==='cube' ? P3.cube(61,[top,null,id(1),id(2),id(3),id(1)]) : kind==='oct' ? P3.truncOct(88,[top,id(1),id(2),id(3),id(4),id(5),id(6),null]) : P3.puck(72,17,top);
+    b.pos=[R.c[0]+x,R.c[1]+y,b.half]; b.spin=spin; b.top=top; b.type=type; return b; };
+  window.MM=o=>{ const w=s2w(R.scr,o.x,o.y); return [w[0]-R.c[0], w[1]-R.c[1]]; };
+  window.OF=t=>objects.find(o=>o.type===t);
+  window.HAND=(body,grip)=>{ const P=P3.PEOPLE.adult, st={ edge:'S', along:0, shoulderZ:280, gap:40 }, base=P3.player(P,st,R.tv,null), dir=P3.norm([base.shoulder[0]-body.pos[0],base.shoulder[1]-body.pos[1],0]), hd=P3.hand(P,body,grip,dir), pl=P3.player(P,st,R.tv,hd.wrist); return [...hd.caps,...pl.caps]; };
+};
+(async()=>{
+  const { browser, page, errors, shot } = await open('phone'); await page.evaluate(PRE); await page.evaluate(SETUP);
+  await page.evaluate(()=>{ CLR(); setTable(true); }); await page.waitForTimeout(250); await shot();
+
+  // 1. table mode: a phone's picture mirrored to the TV. The disc takes the whole height, the trays are gone, the buttons stand beside it inside the middle 16:9
+  const lay = await page.evaluate(()=>{ const h=document.querySelector('header').getBoundingClientRect(), safe=Math.max(0,(innerWidth-innerHeight*16/9)/2);
+    return { R:TABLE_R, H:innerHeight, dock:getComputedStyle(document.getElementById('dock')).display, hl:h.left, hr:h.right, discRight:CX+TABLE_R, safeRight:innerWidth-safe, chips:[...document.querySelectorAll('header .chip')].filter(c=>c.offsetParent).length }; });
+  check('table mode: the disc fills the height of the picture', lay.R >= lay.H/2-6, `radius ${lay.R} of ${lay.H/2}`);
+  check('table mode: the trays are gone and the buttons stand beside the disc, inside the middle 16:9', lay.dock==='none' && lay.hl >= lay.discRight-2 && lay.hr <= lay.safeRight+1 && lay.chips>=6, `disc ends ${Math.round(lay.discRight)}, buttons ${Math.round(lay.hl)}..${Math.round(lay.hr)}, safe to ${Math.round(lay.safeRight)}, ${lay.chips} buttons`);
+
+  // 2. the table learns its own scale from the markers, draws the controls outside the bodies, and corrects for their height
+  const sc = await page.evaluate(()=>{ RIG(55,[1920,1080]); const B=[MK('cube','osc',R.Rmm*0.86,0,0.3), MK('cube','filter',-R.Rmm*0.5,R.Rmm*0.6,1.2), MK('oct','key',0,-R.Rmm*0.78,2), MK('puck','send',-R.Rmm*0.8,-R.Rmm*0.3,4), MK('cube','seq',0,0,5)];
+    const n=[]; for(let i=0;i<8;i++){ FEED(B); n.push(objects.length); }
+    const out={ disc:Math.round(2*R.Rmm), unitMm:TABLE.unit*R.scr.k, spawn:n, objs:{} };
+    for(const b of B){ const o=OF(b.type); if(!o){ out.objs[b.type]=null; continue; } const m=MM(o), k=OFF; OFF=offOf(o);
+      out.objs[b.type]={ err:+Math.hypot(m[0]-(b.pos[0]-R.c[0]), m[1]-(b.pos[1]-R.c[1])).toFixed(1), ring0:+(R_RING0()*R.scr.k).toFixed(0), arc1:+(R_ARC1()*R.scr.k).toFixed(0) }; OFF=k; } return out; });
+  check('a new marker joins the table on its third frame, not its first', sc.spawn[0]===0 && sc.spawn[1]===0 && sc.spawn[2]>=4, sc.spawn.join(','));
+  check('the table measures one marker radius from the markers themselves (26 mm on the kit)', Math.abs(sc.unitMm-26)<1.2, sc.unitMm.toFixed(1)+' mm on a '+sc.disc+' mm disc');
+  const all=Object.values(sc.objs);
+  check('every body is found: cube, truncated octahedron, puck', all.every(Boolean), Object.keys(sc.objs).filter(k=>!sc.objs[k]).join(',')||'5 of 5');
+  check('height is corrected: each object is drawn where its body stands, within 3 mm (it was 20 to 29 mm out at the rim)', all.every(o=>o && o.err<=3), Object.entries(sc.objs).map(([k,v])=>k+' '+(v?v.err:'?')).join(', '));
+  check('the ring is drawn outside the body: past a cube\'s corner (43 mm), past the octahedron (55 mm)', sc.objs.osc && sc.objs.osc.ring0>=44 && sc.objs.key && sc.objs.key.ring0>=55 && sc.objs.send && sc.objs.send.ring0>=36 && sc.objs.osc.arc1<=70, `cube ring from ${sc.objs.osc&&sc.objs.osc.ring0} mm, arc to ${sc.objs.osc&&sc.objs.osc.arc1}; octahedron ring from ${sc.objs.key&&sc.objs.key.ring0}; puck from ${sc.objs.send&&sc.objs.send.ring0}`);
+
+  // 3. the turn is relative and stops at the ends
+  const tn = await page.evaluate(()=>{ RIG(55,[1920,1080]); const a=MK('cube','osc',R.Rmm*0.4,0,2.0), q=MK('cube','seq',-R.Rmm*0.4,0,1.0); for(let i=0;i<7;i++) FEED([a,q]);
+    const o=OF('osc'), s=OF('seq'), a0=o.angle, s0=s.angle; for(let i=0;i<5;i++){ a.spin-=0.1; FEED([a,q]); } for(let i=0;i<6;i++) FEED([a,q]); const a1=o.angle;
+    for(let i=0;i<40;i++){ a.spin-=0.12; q.spin-=0.12; FEED([a,q]); } for(let i=0;i<6;i++) FEED([a,q]); const a2=o.angle, s2=s.angle;
+    for(let i=0;i<3;i++){ a.spin+=0.1; FEED([a,q]); } for(let i=0;i<6;i++) FEED([a,q]); return { a0, a1, a2, a3:o.angle, s0, s2, max:TURN_MAX }; });
+  check('putting a block down does not change its value, and turning it 0.5 rad moves the value 0.5 rad', Math.abs(tn.a1-tn.a0-0.5)<0.05, `${tn.a0.toFixed(2)} -> ${tn.a1.toFixed(2)}`);
+  check('a ring stops at its end instead of wrapping round, and comes straight back', Math.abs(tn.a2-tn.max)<0.01 && Math.abs(tn.a3-(tn.max-0.3))<0.05, `pinned at ${tn.a2.toFixed(2)}, back to ${tn.a3.toFixed(2)}`);
+  check('a ring that sets something circular (a sequencer\'s shift) still goes round', tn.s2<tn.max-0.05 || tn.s2<1, `seq ${tn.s0.toFixed(2)} -> ${tn.s2.toFixed(2)}`);
+
+  // 4. pushed together: a hardlink. Two of the same body: two objects. One stray reading: nothing
+  const bm = await page.evaluate(()=>{ RIG(55,[1920,1080]); const a=MK('cube','osc',-90,0,0), f=MK('cube','filter',90,0,0); for(let i=0;i<6;i++) FEED([a,f]); const before=objects.some(o=>o.hard!=null);
+    a.pos[0]=R.c[0]-30.5; f.pos[0]=R.c[0]+30.5; for(let i=0;i<6;i++) FEED([a,f]); const linked=objects.some(o=>o.hard!=null);
+    RIG(55,[1920,1080]); const t1=MK('cube','osc',-150,40,0.5), t2=MK('cube','osc',160,-60,2.5); for(let i=0;i<7;i++) FEED([t1,t2]); const twins=objects.filter(o=>o.type==='osc').length, sep=twins===2 ? Math.hypot(MM(objects[0])[0]-MM(objects[1])[0], MM(objects[0])[1]-MM(objects[1])[1]) : 0;
+    RIG(55,[1920,1080]); const one=MK('cube','filter',0,0,0); FEED([one]); for(let i=0;i<5;i++) FEED([]); return { before, linked, twins, sep, stray:objects.length }; });
+  check('two cubes pushed together make a hardlink (the distance is measured in real widths)', !bm.before && bm.linked);
+  check('two bodies carrying the same marker are two objects', bm.twins===2 && Math.abs(bm.sep-325)<8, `${bm.twins} oscillators ${Math.round(bm.sep)} mm apart`);
+  check('a marker read in one frame only puts nothing on the table', bm.stray===0);
+
+  // 5. a block slid at hand speed in ordinary light (400 mm/s, 1/30 s exposure): its dots smear, its disc is followed
+  const sl = await page.evaluate(()=>{ RIG(55,[1920,1080]); const b=MK('cube','filter',-180,30,0.3); for(let i=0;i<6;i++) FEED([b]); const o=OF('filter'); let tracked=0, lag=0, n=14;
+    for(let i=0;i<n;i++){ const x0=-180+400*i/30, fr=[]; for(let s=0;s<5;s++){ b.pos[0]=R.c[0]+x0+400/30*(s+0.5)/5; R.sc.solids=[b]; R.sc.tex=TEX; fr.push(P3.render(R.sc,R.cm,{ lux:200 })); }
+      FEED([b],33,{ frames:fr }); const e=[...cam.markers.values()][0]; if(e && e.last===CLK) tracked++; if(i>2) lag=Math.max(lag, Math.abs(MM(o)[0]-(x0+400/30))); }
+    return { tracked, n, lag, same:objects.includes(o) && objects.length===1, lost:cam.lost.size }; });
+  check('a sliding block is followed frame by frame, as one object', sl.same && sl.tracked>=sl.n-2 && sl.lag<45 && sl.lost===0, `${sl.tracked}/${sl.n} frames, at most ${Math.round(sl.lag)} mm behind`);
+
+  // 6. a dim room. The table goes dark under real blocks, so the markers (lit only by the room) still stand out
+  const dm = await page.evaluate(()=>{ RIG(55,[1920,1080]); const out={}; for(const [lux,nits,nz] of [[30,300,0.045],[10,120,0.07]]){ const L=[]; for(let k=0;k<2;k++){ const B=KITSCENE(R.scr,k); R.sc.solids=B; R.sc.tex=TEX; SEED=(SEED*16807)%2147483647;
+        L.push(SCORE(P3.detect(P3.develop([P3.render(R.sc,R.cm,{ lux, nits })],{ blur:0.8, noise:nz, seed:SEED }),R.Hm,R.scr),B,R.cm)); } const a=AGG(L); out[lux+' lux, TV at '+nits+' nits']=a.read; } return out; });
+  const dv=Object.values(dm).map(v=>+v.split('/')[0]);
+  check('markers read in a dim room: 30 lux with the TV at 300 nits (it was 8 of 24), and 10 lux with the TV turned down', dv[0]>=22 && dv[1]>=18, dm);
+
+  // 7. a pinch on a button beside the disc presses it (the phone is out of reach above the table)
+  const pn = await page.evaluate(()=>{ RIG(55,[1920,1080]); const B=[MK('cube','osc',0,0,0)]; for(let i=0;i<5;i++) FEED(B); hands.mode='table';
+    const chip=$('bpmUp'), r=chip.getBoundingClientRect(), sx=r.left+r.width/2, sy=r.top+r.height/2, P=camPose(), k=1-1.5*cam.unit/P.h, c=applyH(camInv(), P.x+(sx-P.x)/k, P.y+(sy-P.y)/k), nx=c.x/cam.w, ny=c.y/cam.h;
+    const hand=gap=>{ const p=[]; for(let i=0;i<21;i++) p.push({ x:nx, y:ny+0.1 }); p[0]={ x:nx, y:ny+0.16 }; p[9]={ x:nx, y:ny+0.06 }; p[4]={ x:nx-gap/2, y:ny }; p[8]={ x:nx+gap/2, y:ny }; return p; };
+    const b0=state.bpm; onHands({ multiHandLandmarks:[hand(0.08)] }); onHands({ multiHandLandmarks:[hand(0.004)] }); const lit=chip.classList.contains('pinched'); onHands({ multiHandLandmarks:[hand(0.08)] });
+    return { b0, b1:state.bpm, lit, visible:r.width>0 }; });
+  check('a pinch over the tempo button presses it', pn.visible && pn.lit && pn.b1>pn.b0, `${pn.b0} -> ${pn.b1} BPM`);
+  check('the camera is asked for 1080p (720p reads a 52 mm marker only up to a 43 in TV)', await page.evaluate(()=>CAM_RES[0]===1920 && CAM_RES[1]===1080));
+
+  // 8. a hand over a programmed block for 6.5 s, then the block taken away. The screen is in the loop here: the green disc under an unseen body is what tells the two apart
+  await page.evaluate(()=>{ RIG(43,[1280,720]); window.Q=MK('cube','seq',R.Rmm*0.3,0,1.0); window.FAR=MK('cube','filter',-R.Rmm*0.6,0,0.3); for(let i=0;i<6;i++) FEED([Q,FAR]);
+    const o=OF('seq'); o.arc=0.91; o.bank[0].forEach((s,i)=>{ s.on=i%3===0; s.deg=i%5; }); window.O=o; window.BEFORE=JSON.stringify(Object.assign(objectState(o),{ angle:0 })); });
+  let held=true, probeDrawn=false;
+  for(let i=0;i<26 && held;i++){ await page.waitForTimeout(40); await shot(); const st = await page.evaluate(()=>{ FEED([Q,FAR,...HAND(Q,'over')],250); const e=[...cam.markers.values()].find(e=>e.obj===O); return { alive:objects.includes(O), probe:!!(e&&e.probe), seen:!!(e&&e.last===CLK) }; }); held=st.alive; probeDrawn=probeDrawn||st.probe; }
+  const kept = await page.evaluate(()=>objects.includes(O) && JSON.stringify(Object.assign(objectState(O),{ angle:0 }))===BEFORE);
+  check('a block under a hand for 6.5 s stays on the table with its pattern and level (it used to leave after 1.5 s and forget after 5.5)', held && kept && probeDrawn, held ? (kept?'kept':'state changed') : 'removed');
+  let goneAt=null; for(let i=0;i<30 && goneAt==null;i++){ await page.waitForTimeout(40); await shot(); const alive = await page.evaluate(()=>{ FEED([FAR],50); return objects.includes(O); }); if(!alive) goneAt=(i+1)*50; }
+  const lostKept = await page.evaluate(()=>cam.lost.size===1 && objects.length===1);
+  check('the same block lifted away is gone within a second, and remembered for when it comes back', goneAt!=null && goneAt<=1000 && lostKept, goneAt==null?'still there':goneAt+' ms');
+  const back = await page.evaluate(()=>{ Q.pos[0]+=140; for(let i=0;i<5;i++) FEED([Q,FAR]); const o=OF('seq'); return !!o && JSON.stringify(Object.assign(objectState(o),{ angle:0 }))===BEFORE; });
+  check('put down somewhere else within four seconds, it comes back with its pattern', back);
+
+  // 9. calibration with three blocks left on the table, on a screen that shows each dot a fifth of a second late
+  for(const lagFrames of [0,6]){ await page.evaluate(()=>{ RIG(43,[1280,720]); window.TRUTH=cam.H; cam.H=null; window.BL=[MK('cube','osc',R.Rmm*0.3,R.Rmm*0.4,0), MK('cube','filter',-R.Rmm*0.5,-R.Rmm*0.2,1), MK('cube','seq',R.Rmm*0.1,-R.Rmm*0.6,2)]; camCalibrate(); });
+    const q=[]; let st={ calib:true };
+    for(let i=0;i<110 && st.calib;i++){ await page.waitForTimeout(25); q.push((await page.screenshot()).toString('base64')); await page.evaluate(b=>setTex(b), q[Math.max(0,q.length-1-lagFrames)]); st = await page.evaluate(()=>{ FEED(BL,33); return { calib:!!cam.calib, H:!!cam.H }; }); }
+    const err = await page.evaluate(()=>{ if(!cam.H) return null; let w=0; for(const [u,v] of [[200,150],[1080,150],[640,360],[200,570],[1080,570]]){ const a=applyH(cam.H,u,v), b=applyH(TRUTH,u,v); w=Math.max(w,Math.hypot(a.x-b.x,a.y-b.y)*R.scr.k); } return w; });
+    check('calibration succeeds with three blocks on the table'+(lagFrames?', and with the picture arriving 0.2 s late':''), err!=null && err<3, err==null?'no calibration':err.toFixed(1)+' mm'); }
+
+  console.log(res.join('\n')); if(errors.length) console.log('page errors:', errors.slice(0,5));
+  await browser.close(); process.exit(res.some(r=>r.startsWith('FAIL')) || errors.length ? 1 : 0);
+})();
