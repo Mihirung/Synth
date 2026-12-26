@@ -14,13 +14,16 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   const layout = p => p.evaluate(()=>{ const r=id=>{ const b=document.getElementById(id); if(!b || b.hidden) return null; const q=b.getBoundingClientRect(); return { l:Math.round(q.left), t:Math.round(q.top), r:Math.round(q.right), b:Math.round(q.bottom), w:Math.round(q.width), h:Math.round(q.height) }; };
     const hb=document.querySelector('header').getBoundingClientRect();
     return { W:innerWidth, H:innerHeight, wide: WIDE.matches, dock:r('dock'), dock2:r('dock2'), dock3:r('dock3'), header:{ l:Math.round(hb.left), t:Math.round(hb.top), w:Math.round(hb.width), h:Math.round(hb.height) },
-             CX:Math.round(CX), CY:Math.round(CY), R:Math.round(TABLE_R), chipsCol: getComputedStyle(document.querySelector('.chips')).flexDirection, n: objects.length }; });
+             CX:Math.round(CX), CY:Math.round(CY), R:Math.round(TABLE_R), n: objects.length,
+             kids:[...document.querySelectorAll('header .chip')].filter(b=>b.offsetParent).map(b=>{ const q=b.getBoundingClientRect(); return { id:b.id, l:Math.round(q.left), t:Math.round(q.top), r:Math.round(q.right), w:Math.round(q.width), h:Math.round(q.height) }; }) }; });
+  const SIX='helpChip,undoChip,againChip,hushChip,recChip,moreChip';
 
   // 1. a 16:9 window: everything to the sides, the disc full height and centred between the columns
   const p = await open(1600, 800);
   const a = await layout(p);
   const discFits = a.dock.r + 6 < a.CX - a.R && a.CX + a.R < a.header.l - 6;
-  check('wide: the tray is a column on the left, the buttons a column on the right, the disc fills the height between them', a.wide && a.dock.l < 40 && a.dock.h > a.dock.w && a.dock.h > 300 && a.header.l > a.W - 200 && a.header.h >= a.H - 2 && a.chipsCol==='column' && a.R >= a.H/2 - 16 && Math.abs(a.CY - a.H/2) <= 1 && discFits && Math.abs((a.CX - a.dock.r) - (a.header.l - a.CX)) < 40, JSON.stringify(a));
+  const cols = new Set(a.kids.map(k=>k.l)).size, rows = new Set(a.kids.map(k=>k.t)).size;
+  check('wide: the tray is a column on the left; the six header buttons (help, undo, start again, hush, record, more) stand two by two in a column on the right, each at least 48 px; the disc fills the height between', a.wide && a.dock.l < 40 && a.dock.h > a.dock.w && a.dock.h > 300 && a.header.l > a.W - 200 && a.header.h >= a.H - 2 && a.kids.map(k=>k.id).join()===SIX && cols===2 && rows===3 && a.kids.every(k=>k.w>=48 && k.h>=48 && k.l>=a.header.l && k.r<=a.W) && a.R >= a.H/2 - 16 && Math.abs(a.CY - a.H/2) <= 1 && discFits && Math.abs((a.CX - a.dock.r) - (a.header.l - a.CX)) < 40, JSON.stringify(a));
 
   // 2. the drawers open beside the tray, not above it, and the disc moves over to make room
   await p.click('#advBtn'); await p.waitForTimeout(250);
@@ -35,14 +38,16 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   await p.click('#playBtn'); await p.waitForTimeout(250);
   await p.screenshot({ path:path.join(SHOTS,'wide.png') });
 
-  // 3. the header chips still work in their column: BPM up
-  const bpm0 = await p.evaluate(()=>state.bpm); await p.click('#bpmUp'); const bpm1 = await p.evaluate(()=>state.bpm);
-  check('wide: the BPM buttons in the side column work', bpm1 === bpm0 + 4, bpm0+' → '+bpm1);
+  // 3. the tempo is behind the door now: More opens a sheet docked at the side, and its buttons work
+  const bpm0 = await p.evaluate(()=>state.bpm); await p.click('#moreChip'); await p.waitForTimeout(150); await p.click('#bpmUp'); const bpm1 = await p.evaluate(()=>state.bpm);
+  const sh = await p.evaluate(()=>{ const r=document.getElementById('sheet').getBoundingClientRect(); return { right:Math.round(innerWidth-r.right), h:Math.round(r.height), H:innerHeight, w:Math.round(r.width) }; });
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  check('wide: More opens a sheet docked at the right, the height of the window; the tempo buttons in it work; Escape closes it', bpm1 === bpm0 + 4 && sh.right===0 && sh.h===sh.H && sh.w<=460 && await p.evaluate(()=>document.getElementById('sheet').hidden), bpm0+' → '+bpm1+' '+JSON.stringify(sh));
 
   // 4. a squarer window keeps the classic layout: header across the top, tray along the bottom
   const q = await open(1100, 800);
   const d = await layout(q);
-  check('classic: a 1100×800 window keeps the header on top and the tray at the bottom', !d.wide && d.header.t === 0 && d.header.w >= d.W - 2 && d.dock.b >= d.H - 20 && d.dock.w > d.dock.h && d.chipsCol==='row', JSON.stringify(d));
+  check('classic: a 1100×800 window keeps the header on top (the same six buttons, in one row) and the tray at the bottom', !d.wide && d.header.t === 0 && d.header.w >= d.W - 2 && d.dock.b >= d.H - 20 && d.dock.w > d.dock.h && d.kids.map(k=>k.id).join()===SIX && new Set(d.kids.map(k=>k.t)).size===1 && d.kids.every(k=>k.w>=48 && k.h>=48 && k.r<=d.W), JSON.stringify(d));
 
   // 5. resizing the same page from wide to squarer and back re-lays the table and keeps the pucks on the disc
   await p.setViewportSize({ width:1000, height:800 }); await p.waitForTimeout(250);

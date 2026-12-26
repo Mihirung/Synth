@@ -56,10 +56,11 @@ most of Phase 2 of the plan:
   with real control (BPM, key, scale, semitone-accurate readouts) for a musician.
 - **Loop material is synthesised at startup** (kick, beat, hats, bass, chord, arp — the
   tonal loops regenerate when key or scale changes), so the file stays dependency-free.
-- **Scenes persist** in the browser between visits, with demo and clear controls, and any
+- **Scenes persist** in the browser between visits; **Start again** offers an empty table, the demo, a
+  random table that always works, and six places to keep tables of your own; and any
   patch can be shared as a **jam link** (the whole scene encoded in the URL — open it on
   any device and the patch loads).
-- **Swing** (off/lite/full from the header chip, or any amount from 0 to 35 % on the clock
+- **Swing** (off/lite/full behind the **More** door, or any amount from 0 to 35 % on the clock
   block's swing face, baked into the generated loops and the sequencer), a
   dual-detuned oscillator voice for a warmer virtual-analog tone, and **audio import**:
   load any audio file as a bar-fitted loop on a sampler cube.
@@ -68,7 +69,8 @@ most of Phase 2 of the plan:
   captures the table's own output and loops it, a tangible tempo puck, a sequencer that
   also slices samplers, tempo-synced LFOs, swipe-to-cut connections, and finger-drawn
   oscillator waveforms.
-- **Modern I/O**: record the performance to a file, and Web MIDI clock + note output to
+- **Modern I/O**: **Record** the performance, play the take back on the table, keep the last ten on the
+  device and share the file; and Web MIDI clock + note output to
   drive external gear or a DAW. See [docs/05-feature-parity.md](docs/05-feature-parity.md)
   for the full parity ledger against the original.
 - **GPU renderer**: the crisp 2D scene is composited through a WebGL post pipeline (two-scale
@@ -77,8 +79,8 @@ most of Phase 2 of the plan:
   line is lit by its own live signal level, motes of light travel the connections in time,
   and adaptive resolution trades pixels for frames on slow devices. A Canvas-2D fallback keeps
   it running without WebGL; all motion respects `prefers-reduced-motion`.
-- **Analogue sound engines**: a *sound* chip switches between the original Web Audio engine
-  and four analogue models built as real per-sample DSP in an AudioWorklet: Stilson–Smith/
+- **Analogue sound engines**: *Sound* (behind the More door) switches between the original Web Audio engine,
+  named Clean, and four analogue models named by character (Warm, Fat, Wild, Grit), built as real per-sample DSP in an AudioWorklet: Stilson–Smith/
   Huovilainen Moog ladder, Zavalishin zero-delay-feedback ladder, Simper TPT state-variable
   (Oberheim SEM) and a saturated-feedback MS-20. PolyBLEP drifting oscillators with a sub,
   RC envelopes, a valve/transformer output stage with hiss and hum, tape-style delays.
@@ -86,7 +88,7 @@ most of Phase 2 of the plan:
 - **Polyphonic voice engine**: oscillators play chords and overlapping notes, driven by the
   sequencer, a MIDI keyboard, the on-screen piano, or the A-L computer keys. Eight scales,
   chorus and bitcrusher effects, a master VU ring, and undo (Ctrl/Cmd+Z).
-- **Camera table (no PC)**: tap *camera* and an Android phone mounted above a flat TV tracks
+- **Camera table (no PC)**: tap *camera* (More, Real table) and an Android phone mounted above a flat TV tracks
   printed dot-markers on cubes in-page (position, rotation and an 8-bit ID), calibrates itself
   with four dots, and turns a thumb-and-forefinger pinch into a touch via on-device hand
   tracking. *markers* prints the sheet. See [docs/04-hardware-build.md](docs/04-hardware-build.md).

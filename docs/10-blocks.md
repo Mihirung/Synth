@@ -22,6 +22,37 @@ Two blocks read the same rule the other way round for historical reasons and wer
 with the kit: **send** and **master** used to put their level on the ring. Both now have the
 level on the slider, like everything else.
 
+## The header and the door
+
+The header is the same on a tablet, a phone and a desktop: **Help**, **Undo**, **Start
+again**, **Hush** and **Record**, each a picture with its word under it, then **More**. It
+never scrolls.
+
+- **Hush** fades everything out in a third of a second and dims the lines; again, and the
+  sound comes back on the next bar. The dot in the middle of the table does the same (with
+  a song block down the middle keeps the song's play and stop). The clock keeps running
+  underneath, so what comes back is in time.
+- **Start again** opens a card: **Empty table**, **The demo**, **Surprise me** and **My
+  tables**. Surprise me deals one of twelve small tables, each a patch in which every block
+  has a job, with faces, notes, key, scale and tempo picked at random inside ranges that
+  stay musical. My tables is six places, each a small picture of the table kept there: tap
+  an empty place to keep this table, tap a kept one to open it, press and hold one to keep
+  this table there instead. All four are undo steps.
+- **Record** records what is heard. While it runs the middle of the table wears a red ring
+  and counts the time. When it stops, a card on the table holds the take: its waveform,
+  **Play** (the table hushes while the take plays), a title, **Share** (the device's share
+  sheet with the file itself, named .webm, .m4a or .ogg for what the recorder made; a
+  download where there is no share sheet) and **Keep** (the last ten stay on the device).
+- **More** is the door to everything a grown-up sets once, in three groups. *Music*: tempo,
+  key, scale, swing, sound, volume and words. *Keep*: the kept recordings and a link that
+  holds the whole table. *Real table*, shut until its heading is tapped: camera, calibrate,
+  markers, sync and MIDI.
+- **Sound** names the engines by character: Clean is the original, and Warm, Fat, Wild and
+  Grit are the Moog ladder, the zero-delay ladder, the SEM and the MS-20
+  ([06-sound-engines.md](06-sound-engines.md)). **Volume** is for the speakers alone: a
+  recording keeps its own level. **Words** chooses simple names or a synthesiser's.
+- The sound stops while the page is hidden and comes back when it is shown.
+
 ## Turning, undoing, two fingers
 
 - **A ring stops at its ends.** Turn a filter past fully open and it stays open (it used to
@@ -30,7 +61,7 @@ level on the slider, like everything else.
 - **A tap is the next face. A shift-tap, or a right-click, is the face before.**
 - **Undo takes back one gesture**: the last tap, turn, slide, pad or move, and nothing else.
   A block pulled off the circle is one step and comes back where it stood. A line cut or
-  mended, a drawn wave, and a change of key, scale, sound, swing or tempo in the header are
+  mended, a drawn wave, and a change of key, scale, sound, swing or tempo behind the door are
   steps too (a run of nudges on the tempo is one). The undo button is dim only when there is
   nothing to take back. Nothing is ever restored outside the circle.
 - **A tap in the tray lands the block where it works.** A green block goes between the
@@ -354,8 +385,8 @@ Everything that sets the time, on one block.
 - **TEMPO**: the ring is the BPM, 60 to 180, for the whole table.
 - **SWING** is new. The ring sets a continuous swing from 0 to 35 %, and because the loops are
   synthesised in the page, the feel is baked back into them rather than applied on top. The
-  header chip shows the percentage and takes the swing back to its three presets if you click
-  it.
+  swing button behind the door (More, Music) shows the percentage and takes the swing back to
+  its three presets if you click it.
 - **CLICK** is new: a metronome on every beat, accented on the bar. The ring is the pitch of
   the click, 500 Hz to 2 kHz, and the slider is its level. It goes straight to the speakers,
   past the compressor everything else runs through, so neither a rec block nor the header's

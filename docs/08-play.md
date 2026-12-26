@@ -17,6 +17,10 @@ use, and a hand's apparent size is its height above the table. Either way the pi
 never leaves the device. The **hum** block waits the same way for the microphone: it says
 *Tap to let me listen*, and the first tap is the asking.
 
+**Hush** in the header (or a tap on the dot in the middle of the table) makes every one of
+them quiet at once, and brings them back on the next bar. **Record** takes down whatever is
+played, by hand or by block, and shows the take on a card to play, keep or share.
+
 What a hand plays sits level with what plays itself. Each of harp, marbles, drums,
 theremin, waterphone and planets, alone at its default level, has its loudest 400 ms at
 the speakers within 2 dB of -18 dBFS (`tests/ux.test.js` holds them there). A strummed

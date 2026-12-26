@@ -2,7 +2,9 @@
 // a full table says so, planets are heard and have a way back, calibration has a way out, the real table's button column and its holds,
 // a pinch cursor where the pinch lands, the two-finger grip, doodles and undo, one loudness for everything a hand plays, and no camera or
 // microphone until the child asks. Step 1b, touch that lands where it is meant: a touch goes to the nearest block, nothing changes at finger-down,
-// one tap tolerance, a tray tap lands the block where it works, a block with nothing to do says so, bare glass answers.   node tests/ux.test.js
+// one tap tolerance, a tray tap lands the block where it works, a block with nothing to do says so, bare glass answers. Step 2, the child's header: five buttons
+// and one door on every screen, Hush, Start again (empty, demo, surprise, six kept tables), Record with a card to play, keep and share, the door's sheet, a help
+// that is a sheet of picture cards, a first screen for a child.   node tests/ux.test.js
 let pw; try{ pw = require('playwright'); }catch(e){ pw = require('/opt/node22/lib/node_modules/playwright'); }
 const { chromium } = pw; const fs=require('fs'), path=require('path'); const ROOT=path.resolve(__dirname,'..');
 const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
@@ -78,6 +80,10 @@ const HELP = ()=>{
   const page = await open({ width:1180, height:820 });   // an iPad on its side
   const trayTap = async (p, sel, where)=>{ const b = await p.evaluate(([sel,where])=>{ const el=document.querySelector(sel), r=el.getBoundingClientRect(), ic=el.querySelector('.chipico').getBoundingClientRect();
       return where==='label' ? { x:r.left+r.width/2, y:r.bottom-5 } : where==='top' ? { x:r.left+r.width/2, y:r.top+3 } : { x:ic.left+ic.width/2, y:ic.top+ic.height/2 }; }, [sel,where]); await p.touchscreen.tap(b.x, b.y); await p.waitForTimeout(60); };
+  /* the buttons a grown-up sets once are behind the door (More); the real table's are behind a heading in there that starts shut */
+  const door = async (p, real)=>{ if(await p.evaluate(()=>pops.open!=='sheet')){ await p.tap('#moreChip'); await p.waitForTimeout(150); }
+    if(real && await p.evaluate(()=>$('realBody').hidden)){ await p.tap('#realHead'); await p.waitForTimeout(150); } };
+  const shut = async p=>{ if(await p.evaluate(()=>!!pops.open)){ await p.evaluate(()=>popClose()); await p.waitForTimeout(80); } };
   const shelf = async (p, which)=>{ const cur = await p.evaluate(()=>!$('dock2').hidden ? 'more' : !$('dock3').hidden ? 'play' : 'main'); if(cur===which) return;
     if(cur==='more') await p.tap('#advBack'); if(cur==='play') await p.tap('#playBack'); await p.waitForTimeout(150); if(which==='more') await p.tap('#advBtn'); if(which==='play') await p.tap('#playBtn'); await p.waitForTimeout(250); };
 
@@ -173,11 +179,12 @@ const HELP = ()=>{
 
   await page.evaluate(()=>{ CLR(); undoStack.length=0; undoLook(); window.S0={ key:state.key, scale:state.scaleIdx, sound:state.soundMode, swing:state.swingIdx, bpm:state.bpm }; });
   const hd=[]; const snap=()=>page.evaluate(()=>({ key:state.key, scale:state.scaleIdx, sound:state.soundMode, swing:state.swingIdx, bpm:state.bpm, stack:undoStack.length }));
+  await door(page);
   for(const id of ['keyChip','scaleChip','soundChip','swingChip']){ await page.tap('#'+id); await page.waitForTimeout(120); hd.push(await snap()); }
-  for(let i=0;i<3;i++) await page.tap('#bpmUp'); await page.waitForTimeout(150); hd.push(await snap());
+  for(let i=0;i<3;i++) await page.tap('#bpmUp'); await page.waitForTimeout(150); hd.push(await snap()); await shut(page);
   const back=[]; for(let i=0;i<5;i++){ await page.evaluate(()=>doUndo()); await page.waitForTimeout(250); back.push(await snap()); }
   const s0 = await page.evaluate(()=>S0), last=back[4];
-  check('key, scale, sound, swing and tempo changed in the header are undo steps: five undos put back the tempo (three nudges, one step), the swing, the sound, the scale and the key, in that order',
+  check('key, scale, sound, swing and tempo changed behind the door are undo steps: five undos put back the tempo (three nudges, one step), the swing, the sound, the scale and the key, in that order',
     hd.map(h=>h.stack).join()==='1,2,3,4,5' && hd[4].bpm===s0.bpm+12 && back[0].bpm===s0.bpm && back[0].swing!==s0.swing && back[1].swing===s0.swing && back[1].sound!==s0.sound && back[2].sound===s0.sound && back[2].scale!==s0.scale && back[3].scale===s0.scale && back[3].key!==s0.key
     && last.key===s0.key && last.stack===0, { after:hd[4], back:back.map(b=>[b.bpm,b.swing,b.sound,b.scale,b.key].join('/')) });
 
@@ -262,12 +269,12 @@ const HELP = ()=>{
   await page.evaluate(()=>{ CLR(); demoScene(); GUM.calls.length=0; });
   const calSt = ()=>page.evaluate(()=>({ cam:cam.on, calib:!!cam.calib, table:TABLE.on, out:!$('calOut').hidden, msg:$('calMsg').textContent, header:getComputedStyle(document.querySelector('header')).visibility, n:objects.length,
     dotsClear:calibTargets().every(t=>document.elementFromPoint(t.x,t.y)===canvas), btn:(()=>{ const r=$('calBack').getBoundingClientRect(); return { h:Math.round(r.height), x:r.left+r.width/2, y:r.top+r.height/2 }; })() }));
-  await page.tap('#camChip'); await page.waitForTimeout(1500); const c0 = await calSt();
+  await door(page, true); await page.tap('#camChip'); await page.waitForTimeout(1500); const c0 = await calSt();
   await page.touchscreen.tap(300, 300); await page.waitForTimeout(250); const c1 = await calSt();
-  check('one tap on camera on a tablet starts calibration (a black screen, everything else hidden); a tap anywhere on it shows BACK TO PLAYING, 48 px tall and covering no dot', c0.cam && c0.calib && c0.header==='hidden' && !c0.out && c1.out && c1.btn.h>=48 && c1.dotsClear, { before:c0, after:c1 });
+  check('one tap on camera (behind the door, under Real table) on a tablet starts calibration (a black screen, everything else hidden, the sheet included); a tap anywhere on it shows BACK TO PLAYING, 48 px tall and covering no dot', c0.cam && c0.calib && c0.header==='hidden' && !c0.out && c1.out && c1.btn.h>=48 && c1.dotsClear, { before:c0, after:c1 });
   await page.touchscreen.tap(c1.btn.x, c1.btn.y); await page.waitForTimeout(400); const c2 = await calSt();
   check('BACK TO PLAYING turns the camera off and gives the instrument back, blocks and all (the only way out used to be reloading the page)', !c2.cam && !c2.calib && !c2.table && !c2.out && c2.header==='visible' && c2.n===7 && await page.evaluate(()=>getComputedStyle($('dock')).display!=='none'), c2);
-  await page.tap('#camChip'); await page.waitForTimeout(13000); const c3 = await calSt();   // the ten seconds run from when the dot comes up, about a second and a half after the tap (the camera first notes what is already bright)
+  await door(page, true); await page.tap('#camChip'); await page.waitForTimeout(13000); const c3 = await calSt();   // the ten seconds run from when the dot comes up, about a second and a half after the tap (the camera first notes what is already bright)
   check('ten seconds on a dot the camera cannot see and the way out appears unasked, with "I cannot see the screen. Is the phone above the TV?"', c3.calib && c3.out && c3.msg==='I cannot see the screen. Is the phone above the TV?' && c3.dotsClear, c3);
   await page.keyboard.press('Escape'); await page.waitForTimeout(300); const c4 = await calSt();
   check('Escape is a way out of calibration too', !c4.cam && !c4.calib && c4.header==='visible', c4);
@@ -275,8 +282,8 @@ const HELP = ()=>{
   // ---- 10. the real table's column of buttons -----------------------------------------------------------------------------------------
   const col = await page.evaluate(async()=>{ CLR(); spawn('osc',CX,CY-150); spawn('filter',CX-150,CY+60); computePatch(); cam.on=true; cam.H=[1,0,0,0,1,0,0,0,1]; $('calChip').hidden=false; setTable(true); syncChips(); await WT(150);
     const shown=[...document.querySelectorAll('header button')].filter(b=>b.offsetParent && getComputedStyle(b).display!=='none').map(b=>({ id:b.id, r:b.getBoundingClientRect() })).sort((a,b)=>a.r.top-b.r.top || a.r.left-b.r.left);
-    const by=id=>shown.find(s=>s.id===id).r; return { ids:shown.map(s=>s.id), gap:Math.round(by('clearChip').top-by('calChip').bottom), help:getComputedStyle($('helpChip')).display, leave:$('camChip').textContent.trim(), ring:getComputedStyle($('camChip').querySelector('.holdRing')).display }; });
-  check('on the real table the column is tempo minus and plus, key, scale, record, undo, calibrate, then (a button\'s height lower) clear and leave table; there is no "?" in it', col.ids.join()==='bpmDn,bpmChip,bpmUp,keyChip,scaleChip,recChip,undoChip,calChip,clearChip,camChip' && col.gap>=27 && col.help==='none' && col.leave==='leave table' && col.ring!=='none', col);
+    const by=id=>shown.find(s=>s.id===id).r; return { ids:shown.map(s=>s.id), gap:Math.round(by('clearChip').top-by('moreChip').bottom), help:getComputedStyle($('helpChip')).display, leave:$('camChip').textContent.trim(), ring:getComputedStyle($('camChip').querySelector('.holdRing')).display }; });
+  check('on the real table the column is tempo minus and plus, key, scale, record, undo, hush, calibrate and more, then (a button\'s height lower) clear and leave table; there is no help in it', col.ids.join()==='bpmDn,bpmChip,bpmUp,keyChip,scaleChip,recChip,undoChip,hushChip,calChip,moreChip,clearChip,camChip' && col.gap>=27 && col.help==='none' && col.leave==='leave table' && col.ring!=='none', col);
   const hold = await page.evaluate(async()=>{ hands.mode='mirror'; cam.w=640; cam.h=480; const out={}, c=MID($('camChip')), k=MID($('clearChip')), n0=objects.length;
     const pinch=async(p,ms)=>{ onHands(HAND(p.x,p.y,0.07)); const aim=document.elementFromPoint(p.x,p.y).closest('button').classList.contains('aim'); const t0=performance.now(); while(performance.now()-t0<ms){ onHands(HAND(p.x,p.y,0.01)); await WT(100); } onHands(HAND(p.x,p.y,0.07)); await WT(50); return aim; };
     out.aim=await pinch(k,400); out.quickClear=objects.length===n0; out.holdingAfter=$('clearChip').classList.contains('holding');
@@ -410,10 +417,10 @@ const HELP = ()=>{
   // ---- 15. bare glass answers, and what a stroke does is shown --------------------------------------------------------------------------
   const tick = ()=>page.evaluate(()=>{ window.TICK={ ui:PEAK(audio.uiBus), out:PEAK(audio.outEnd), pokes:pokes.length, stack:undoStack.length }; });
   await page.evaluate(()=>{ CLR(); undoStack.length=0; }); await page.waitForTimeout(700); await tick(); await page.waitForTimeout(150);
-  const spot = await page.evaluate(()=>({ x:CX+TABLE_R*0.4, y:CY+TABLE_R*0.3, cx:CX, cy:CY }));
+  const spot = await page.evaluate(()=>({ x:CX+TABLE_R*0.4, y:CY+TABLE_R*0.3, cx:CX-TABLE_R*0.3, cy:CY-TABLE_R*0.2 }));
   await page.touchscreen.tap(spot.x, spot.y); await page.waitForTimeout(160); await page.touchscreen.tap(spot.cx, spot.cy); await page.waitForTimeout(600);
   const poked = await page.evaluate(()=>({ rings:pokes.length-TICK.pokes, at:pokes.slice(-2).map(p=>[Math.round(p.x),Math.round(p.y)]), tick:TICK.ui(), recorded:TICK.out(), stack:undoStack.length-TICK.stack }));
-  check('a poke on bare glass is answered: a ring opens where the finger landed (on the centre dot too) and a soft tick sounds, its peak between -40 and -18 dBFS; nothing a recording could hear is made, and it is no undo step (a touch on the empty table used to do nothing at all)', poked.rings===2 && Math.abs(poked.at[0][0]-spot.x)<=1 && Math.abs(poked.at[1][0]-spot.cx)<=1 && poked.tick>-40 && poked.tick<-18 && poked.recorded<-70 && poked.stack===0, poked);
+  check('a poke on bare glass is answered: a ring opens where the finger landed and a soft tick sounds, its peak between -40 and -18 dBFS; nothing a recording could hear is made, and it is no undo step (a touch on the empty table used to do nothing at all)', poked.rings===2 && Math.abs(poked.at[0][0]-spot.x)<=1 && Math.abs(poked.at[1][0]-spot.cx)<=1 && poked.tick>-40 && poked.tick<-18 && poked.recorded<-70 && poked.stack===0, poked);
   const snipped = await page.evaluate(async()=>{ CLR(); const s=spawn('sampler',CX-TABLE_R*0.5,CY); s.arc=0; applyParams(s); computePatch(); await WT(300); const mx=(s.x+CX)/2;
     let h=PEAK(audio.uiBus); await WT(120); await DRAG(47,[[mx,CY-50],[mx,CY-25],[mx,CY],[mx,CY+25],[mx,CY+50]]); await WT(500); const out={ cut:s.muted, cutSound:h(), marked:performance.now()-(s.cutAt||-1e9)<1500 };
     h=PEAK(audio.uiBus); await WT(120); await DRAG(47,[[mx,CY+2],[mx+6,CY+5],[mx+8,CY+2]]); await WT(500); out.mended=!s.muted; out.mendSound=h(); return out; });
@@ -430,7 +437,7 @@ const HELP = ()=>{
     return { hoverRules:rules, lit:cs.color!==dim || !/none|matrix\(1, 0, 0, 1, 0, 0\)/.test(cs.transform), glyphs, drawn:document.querySelectorAll('#dock3 .chipico svg').length, record:$('recChip').textContent, recordEmoji:/[\u23e9-\u23fa]/.test($('recChip').textContent),
       playTitle:getComputedStyle(document.querySelector('#dock3 .lbl')).color, moreTitle:getComputedStyle(document.querySelector('#dock2 .lbl')).color }; });
   check('after a tap a tray button is not left lit and raised: every hover style is inside a hover-capable media query, and the button just tapped looks like its neighbours', !fin.hoverRules.length && !fin.lit, fin);
-  check('no picture in the play tray depends on a font having the character: the air knob\'s hand (a yellow emoji in a purple frame), the theremin, marbles, conductor, waterphone and planets are drawn, and the record button\'s dot is too', !fin.glyphs.length && fin.drawn>=7 && fin.record==='record' && !fin.recordEmoji, { glyphs:fin.glyphs, drawn:fin.drawn, record:fin.record });
+  check('no picture in the play tray depends on a font having the character: the air knob\'s hand (a yellow emoji in a purple frame), the theremin, marbles, conductor, waterphone and planets are drawn, and the record button\'s dot is too', !fin.glyphs.length && fin.drawn>=7 && fin.record==='Record' && !fin.recordEmoji, { glyphs:fin.glyphs, drawn:fin.drawn, record:fin.record });
   check('the play tray\'s title is its own warm colour, not the more tray\'s purple', fin.playTitle==='rgb(160, 138, 90)' && fin.moreTitle==='rgb(143, 127, 166)', { play:fin.playTitle, more:fin.moreTitle });
   const colFit = await page.evaluate(async()=>{ CLR(); cam.on=true; cam.H=[1,0,0,0,1,0,0,0,1]; $('calChip').hidden=false; setTable(true); syncChips(); await WT(150);
     const over=[...document.querySelectorAll('header .chip')].filter(b=>getComputedStyle(b).display!=='none' && !b.hidden && b.scrollWidth>b.clientWidth).map(b=>b.id+' '+b.scrollWidth+'/'+b.clientWidth), cal=$('calChip').textContent, col=document.querySelector('header .chips').getBoundingClientRect();
@@ -445,6 +452,259 @@ const HELP = ()=>{
   const mark = await desk.evaluate(()=>{ const w=document.querySelector('.wordmark'), t=document.querySelector('.tag'), r=w.getBoundingClientRect(); return { shown:getComputedStyle(w).display!=='none', lines:Math.round(r.height/parseFloat(getComputedStyle(w).lineHeight||'20')) || 1, h:Math.round(r.height), tag:getComputedStyle(t).display, tagLines:t.getClientRects().length }; });
   check('in a 1024 px desktop window the wordmark stays on one line and the tagline steps aside rather than breaking in two', mark.shown && mark.h<=24 && (mark.tag==='none' || mark.tagLines<=1), mark);
   await desk.context().close();
+  }
+
+  // =====================================================================================================================================
+  // Step 2: the child's header, one door for the grown-ups, a help that teaches
+  {   // its own scope
+  await page.evaluate(()=>{ setTable(false); CLR(); demoScene(); computePatch(); undoStack.length=0; undoLook(); }); await shelf(page, 'main'); await shut(page);
+  const DESK_UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+  const FIRST = ()=>{ const b=document.getElementById('begin').getBoundingClientRect(), ov=document.getElementById('overlay'), p=ov.querySelector('p');
+    return { w:Math.round(b.width), h:Math.round(b.height), off:+Math.hypot(b.left+b.width/2-CX, b.top+b.height/2-CY).toFixed(1), says:ov.textContent.replace(/\s+/g,' ').trim(), buttons:ov.querySelectorAll('button').length,
+      linePx:parseFloat(getComputedStyle(p).fontSize), lineCol:getComputedStyle(p).color, fits:p.getBoundingClientRect().bottom<innerHeight && ov.querySelector('h1').getBoundingClientRect().top>0 }; };
+  let firstPhone=null, firstDesk=null;
+  const fone = await open({ width:390, height:844 }, IPAD_UA.replace('iPad','iPhone'), { before:async p=>{ firstPhone = await p.evaluate(FIRST); } });
+  const desk = await open({ width:1440, height:900 }, DESK_UA, { desktop:true, before:async p=>{ firstDesk = await p.evaluate(FIRST); } });
+
+  // ---- 17. the first screen speaks to a child ------------------------------------------------------------------------------------------
+  const firstOK = f=>f.w>=100 && f.h>=100 && f.off<=2 && f.buttons===1 && !/reactable/i.test(f.says) && /Tap a block\. Make a song\./.test(f.says) && f.linePx>=17 && f.lineCol==='rgb(255, 255, 255)' && f.fits;
+  check('the first screen is one big round button, at least 100 px across, standing exactly on the dot in the middle of the table, with one line a child can read ("Tap a block. Make a song.") in white at 17 px or more; nothing on it mentions the Reactable (it was a dialog box in 12 px grey)', firstOK(firstPhone) && firstOK(firstDesk), { phone:firstPhone, desktop:firstDesk });
+
+  // ---- 18. the header: five buttons and one door, on every screen ----------------------------------------------------------------------
+  const HEAD = ()=>{ const kids=[...document.querySelectorAll('header .chip')].filter(b=>b.offsetParent), e=document.createElement('i'); e.style.color='var(--text)'; document.body.appendChild(e); const full=getComputedStyle(e).color; e.remove();
+    const c=document.querySelector('header .chips'), box=b=>b.getBoundingClientRect();
+    return { at:innerWidth+'x'+innerHeight, ids:kids.map(b=>b.id).join(), words:kids.map(b=>b.querySelector('.w').textContent).join('|'), small:kids.filter(b=>box(b).width<48 || box(b).height<48).map(b=>b.id),
+      off:kids.filter(b=>box(b).left<0 || box(b).right>innerWidth || box(b).top<0 || box(b).bottom>innerHeight).map(b=>b.id), pictures:kids.every(b=>b.querySelector('svg.ico') && box(b.querySelector('svg.ico')).width>=24 && !/[^\x20-\x7e]/.test(b.textContent)),
+      dim:kids.filter(b=>b.id!=='undoChip' && getComputedStyle(b.querySelector('.w')).color!==full).map(b=>b.id), wordPx:Math.min(...kids.map(b=>parseFloat(getComputedStyle(b.querySelector('.w')).fontSize))),
+      scrolls:c.scrollWidth>c.clientWidth+1 || /auto|scroll/.test(getComputedStyle(c).overflowX), buttons:document.querySelectorAll('header button').length, undoDim:$('undoChip').classList.contains('empty') }; };
+  const heads=[ await page.evaluate(HEAD) ];
+  await page.setViewportSize({ width:820, height:1180 }); await page.waitForTimeout(250); heads.push(await page.evaluate(HEAD));
+  await page.setViewportSize({ width:1180, height:820 }); await page.waitForTimeout(250);
+  heads.push(await fone.evaluate(HEAD)); await fone.setViewportSize({ width:320, height:640 }); await fone.waitForTimeout(250); heads.push(await fone.evaluate(HEAD)); await fone.setViewportSize({ width:390, height:844 }); await fone.waitForTimeout(250);
+  heads.push(await desk.evaluate(HEAD)); await desk.setViewportSize({ width:1024, height:768 }); await desk.waitForTimeout(250); heads.push(await desk.evaluate(HEAD)); await desk.setViewportSize({ width:1440, height:900 }); await desk.waitForTimeout(250);
+  const headOK = h=>h.ids==='helpChip,undoChip,againChip,hushChip,recChip,moreChip' && h.words==='Help|Undo|Start again|Hush|Record|More' && !h.small.length && !h.off.length && h.pictures && !h.dim.length && h.wordPx>=11 && !h.scrolls && h.buttons===6 && h.undoDim;
+  check('the header is the same six buttons on a tablet either way up, a phone (390 and 320 px wide) and a desktop (wide and 1024 px): Help, Undo, Start again, Hush, Record, then More. Each is a drawn picture with its word under it at full brightness, at least 48 by 48 px, all of it on the screen, and the row does not scroll (it was sixteen pills 1364 px long: help, clear and demo were off the edge of every touch screen)',
+    heads.length===6 && heads.every(headOK), heads.filter(h=>!headOK(h)).length ? heads.filter(h=>!headOK(h)) : heads.map(h=>h.at).join(' '));
+
+  // ---- 19. Hush ------------------------------------------------------------------------------------------------------------------------
+  await page.evaluate(async()=>{ CLR(); const o=spawn('osc',CX-TABLE_R*0.45,CY-TABLE_R*0.3); o.arc=0; applyParams(o); computePatch();   // a block for its line; and one steady tone on the table's way out, so that the fade can be timed (an oscillator's own level drifts)
+    const os=audio.ctx.createOscillator(), og=audio.ctx.createGain(); os.frequency.value=330; og.gain.value=0.12; os.connect(og); og.connect(audio.outBus); os.start(); window.TONE=os; await WT(600);
+    window.ENV=[]; window.ETAP=pcmTap(audio.outEnd,(t0,d)=>{ let s=0; for(let i=0;i<d.length;i++) s+=d[i]*d[i]; ENV.push([t0, Math.sqrt(s/d.length)]); });
+    window.LUM=()=>{ const o=objects[0], mx=(o.x+CX)/2, my=(o.y+CY)/2, d=g.getImageData(Math.round((mx-22)*DPR),Math.round((my-22)*DPR),Math.round(44*DPR),Math.round(44*DPR)).data; let m=0; for(let i=0;i<d.length;i+=4) m=Math.max(m,d[i]+d[i+1]+d[i+2]); return m; };
+    await WT(500); window.H0={ loud:Math.max(...ENV.map(e=>e[1])), lum:LUM(), pressed:$('hushChip').getAttribute('aria-pressed') }; });
+  await page.tap('#hushChip'); await page.waitForTimeout(900);
+  const hu1 = await page.evaluate(()=>{ const t=hush.from, half=ENV.filter(e=>e[1]>H0.loud*0.5).pop()[0]-t, gone=ENV.find(e=>e[0]>t && e[1]<H0.loud*0.02);
+    return { loud:+(20*Math.log10(H0.loud)).toFixed(1), was:H0.pressed, on:hush.on, pressed:$('hushChip').getAttribute('aria-pressed'), half:+half.toFixed(3), gone:gone ? +(gone[0]-t).toFixed(3) : null, now:ENV[ENV.length-1][1], lineWas:H0.lum, lineNow:LUM(), k:hush.k, lit:getComputedStyle($('hushChip')).color }; });
+  check('Hush fades everything out in 300 ms: a steady tone is at half its level 150 ms after the tap and silent by 0.3 s; the button stays lit and the line to the middle goes dim (there was no way to make the table quiet without emptying it)',
+    hu1.loud>-40 && hu1.was==='false' && hu1.on && hu1.pressed==='true' && hu1.half>0.06 && hu1.half<0.26 && hu1.gone!=null && hu1.gone>0.2 && hu1.gone<=0.4 && hu1.now<1e-4 && hu1.k===1 && hu1.lineNow<hu1.lineWas*0.6 && hu1.lit==='rgb(255, 184, 77)', hu1);
+  const mid = await page.evaluate(()=>({ x:CX, y:CY, stack:undoStack.length })); await page.touchscreen.tap(mid.x, mid.y); await page.waitForTimeout(120);
+  const hu2 = await page.evaluate(()=>({ on:hush.on, pressed:$('hushChip').getAttribute('aria-pressed'), wait:+(hush.wake-hush.from).toFixed(3), bar:+barDur().toFixed(3), onBar:Math.abs(((hush.wake-transport.anchor)/barDur())%1), k:hush.k, ring:pokes.length>0 && Math.hypot(pokes[pokes.length-1].x-CX,pokes[pokes.length-1].y-CY)<1 }));
+  await page.waitForTimeout(Math.max(0, hu2.wait*1000)+500);
+  const hu3 = await page.evaluate(m=>{ const back=ENV.find(e=>e[0]>hush.from+0.05 && e[1]>H0.loud*0.3), early=Math.max(0,...ENV.filter(e=>e[0]>hush.from+0.06 && e[0]<hush.wake-0.1).map(e=>e[1]));
+    return { back:back ? +(back[0]-hush.wake).toFixed(3) : null, early:+(early/H0.loud).toFixed(4), now:+(ENV[ENV.length-1][1]/H0.loud).toFixed(2), k:hush.k, line:LUM(), stack:undoStack.length-m.stack }; }, mid);
+  check('a tap on the dot in the middle of the table un-hushes it, and the sound comes back on the next bar: silent until then, back at full level within a twentieth of a second of the bar line, the line bright again; a hush is not an undo step',
+    !hu2.on && hu2.pressed==='false' && hu2.wait>0 && hu2.wait<=hu2.bar+0.06 && (hu2.onBar<0.001 || hu2.onBar>0.999) && hu2.k===1 && hu2.ring && hu3.back!=null && Math.abs(hu3.back)<=0.06 && hu3.early<0.02 && hu3.now>0.8 && hu3.k===0 && hu3.line>hu1.lineNow*1.5 && hu3.stack===0, { tap:hu2, after:hu3 });
+  await page.touchscreen.tap(mid.x, mid.y); await page.waitForTimeout(500);
+  const hu4 = await page.evaluate(async()=>{ const out={ centreHushes:hush.on }; hushSet(false); const s=spawn('song',CX+TABLE_R*0.5,CY+TABLE_R*0.3); computePatch(); await WT(100); out.play=songBtns().find(b=>b.k==='play'); return out; });
+  await page.touchscreen.tap(hu4.play.x, hu4.play.y); await page.waitForTimeout(200);
+  const hu5 = await page.evaluate(()=>{ const out={ songPlays:song.playing, hushed:hush.on }; songStop(); ETAP.stop(); TONE.stop(); CLR(); return out; });
+  check('the dot in the middle hushes too; with a song block down the middle keeps the song\'s play and stop instead', hu4.centreHushes && hu5.songPlays && !hu5.hushed, { centreHushes:hu4.centreHushes, withSong:hu5 });
+
+  // ---- 20. Start again -----------------------------------------------------------------------------------------------------------------
+  await page.evaluate(()=>{ hushSet(false); CLR(); demoScene(); computePatch(); undoStack.length=0; undoLook(); try{ localStorage.removeItem('lumatable-tables'); }catch(e){} tables.fill(null); });
+  await page.tap('#againChip'); await page.waitForTimeout(200);
+  const ag0 = await page.evaluate(()=>{ const c=$('againCard'), r=c.getBoundingClientRect(), big=[...c.querySelectorAll('.big3 button')];
+    return { open:!c.hidden, scrim:!$('scrim').hidden, words:big.map(b=>b.querySelector('.w').textContent).join('|'), ids:big.map(b=>b.id).join(), small:big.filter(b=>b.getBoundingClientRect().height<48).length, slots:c.querySelectorAll('.slot').length,
+      slotPx:Math.round(c.querySelector('.slot').getBoundingClientRect().width), onTable:Math.abs(r.left+r.width/2-CX)<2, inside:r.top>=0 && r.bottom<=innerHeight, says:$('slotNote').textContent, expanded:$('againChip').getAttribute('aria-expanded') }; });
+  await page.tap('#clearChip'); await page.waitForTimeout(200);
+  const ag1 = await page.evaluate(()=>({ n:objects.length, card:$('againCard').hidden, toast:!$('toast').hidden, says:$('toastMsg').textContent, btn:$('toastBtn').textContent, btnH:Math.round($('toastBtn').getBoundingClientRect().height), undoLit:!$('undoChip').classList.contains('empty') }));
+  await page.tap('#toastBtn'); await page.waitForTimeout(250);
+  const ag2 = await page.evaluate(()=>({ n:objects.length, toast:$('toast').hidden }));
+  check('Start again opens a small card on the table: Empty table, The demo, Surprise me, and My tables with six places', ag0.open && ag0.scrim && ag0.words==='Empty table|The demo|Surprise me' && ag0.ids==='clearChip,demoChip,luckyChip' && !ag0.small && ag0.slots===6 && ag0.slotPx>=48 && ag0.onTable && ag0.inside && ag0.expanded==='true', ag0);
+  check('Empty table empties it at one tap, and says so on the table with an Undo button that brings all seven blocks back', ag1.n===0 && ag1.card && ag1.toast && ag1.says==='The table is empty.' && ag1.btn==='Undo' && ag1.btnH>=44 && ag1.undoLit && ag2.n===7 && ag2.toast, { emptied:ag1, undone:ag2 });
+  await page.evaluate(()=>{ CLR(); spawn('osc',CX,CY-150); computePatch(); undoStack.length=0; }); await page.tap('#againChip'); await page.waitForTimeout(150); await page.tap('#demoChip'); await page.waitForTimeout(250);
+  const ag3 = await page.evaluate(async()=>{ const out={ n:objects.length, card:$('againCard').hidden, stack:undoStack.length }; doUndo(); await WT(80); out.undone=objects.map(o=>o.type).join(); return out; });
+  check('The demo brings the demo back, as one undo step', ag3.n===7 && ag3.card && ag3.stack===1 && ag3.undone==='osc', ag3);
+
+  // Surprise me: every one of the twelve deals, looked at and listened to
+  const DEALT = ()=>{ const s=SEATS(), hop=o=>o.hop==='C' ? 'C' : (objects.find(q=>q.id===o.hop)||{}).type;
+    return { n:objects.length, clean:s.every(q=>q.onDisc && !q.underChrome && !q.onAnother), idle:objects.filter(o=>wants(o)).map(o=>o.type), patch:objects.map(o=>o.type+'>'+hop(o)).join(' '),
+      loose:objects.filter(o=>FAMILY[o.type]==='ctl' && (CTL_ON[o.type]||BIND[o.type]) && o.hop==='C').map(o=>o.type), bpm:state.bpm, scale:SCALES[state.scaleIdx].name, key:state.key }; };
+  const deals=[]; for(let i=0;i<12;i++){ const d = await page.evaluate(async([i,DEALT])=>{ surprise(i); await WT(900); const c=CAP(); await WT(2600); const out=(0,eval)('('+DEALT+')')(); Object.assign(out, c.stop()); return out; }, [i, DEALT.toString()]); d.i=i; deals.push(d); }
+  const dealOK = d=>d.n>=3 && d.n<=6 && d.clean && !d.idle.length && !d.loose.length && d.loud>-28 && d.loud<-12 && d.peak<-1.5 && d.bpm>=92 && d.bpm<=126 && ['penta','major','minor','dorian'].includes(d.scale);
+  check('Surprise me: each of the twelve tables it deals is three to six blocks on clean seats with every one of them at work (no green block without a sound, no purple block without a block to boss), in an easy scale at 92 to 126 beats a minute; each is heard at once, its loudest 400 ms between -28 and -12 dBFS, and none comes near clipping',
+    deals.every(dealOK), deals.every(dealOK) ? deals.map(d=>d.loud).join(' ') : deals.filter(d=>!dealOK(d)));
+  const dealsPhone = await fone.evaluate(async DEALT=>{ const out=[]; for(let i=0;i<12;i++){ surprise(i); await WT(120); const d=(0,eval)('('+DEALT+')')(); d.i=i; out.push(d); } return out; }, DEALT.toString());
+  check('on a phone the same twelve deals fit: clean seats, nothing idle', dealsPhone.every(d=>d.n>=3 && d.clean && !d.idle.length && !d.loose.length), dealsPhone.filter(d=>!(d.n>=3 && d.clean && !d.idle.length && !d.loose.length)));
+  await page.evaluate(()=>{ CLR(); demoScene(); computePatch(); undoStack.length=0; });
+  const lucky=[]; for(let k=0;k<4;k++){ await page.tap('#againChip'); await page.waitForTimeout(120); await page.tap('#luckyChip'); await page.waitForTimeout(300); lucky.push(await page.evaluate(()=>({ which:surprise.last, card:$('againCard').hidden, stack:undoStack.length, n:objects.length }))); }
+  const luckyBack = await page.evaluate(async()=>{ for(let k=0;k<4;k++){ doUndo(); await WT(60); } return { n:objects.length, patch:objects.map(o=>o.type).sort().join() }; });
+  check('four taps on Surprise me deal four tables, never the same one twice running; each is one undo step, and four undos bring the demo back', lucky.every((l,k)=>l.card && l.stack===k+1 && l.n>=3 && (k===0 || l.which!==lucky[k-1].which)) && luckyBack.n===7, { lucky, luckyBack });
+
+  // My tables
+  await page.evaluate(()=>{ CLR(); demoScene(); computePatch(); undoStack.length=0; }); await page.tap('#againChip'); await page.waitForTimeout(150);
+  const ink = i=>page.evaluate(i=>{ const cv=$('slots').children[i].firstElementChild, d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let gen=0, fx=0, ctl=0; for(let k=0;k<d.length;k+=4){ if(d[k+3]<200) continue; if(d[k]>230 && d[k+1]>150 && d[k+1]<210 && d[k+2]<120) gen++; if(d[k]<130 && d[k+1]>180 && d[k+2]>170) fx++; if(d[k]>190 && d[k+1]<170 && d[k+2]>200) ctl++; } return { gen, fx, ctl }; }, i);
+  const slot = i=>page.evaluate(i=>{ const r=$('slots').children[i].getBoundingClientRect(); return { x:r.left+r.width/2, y:r.top+r.height/2 }; }, i);
+  const mt0 = { ink:await ink(0), note:await page.evaluate(()=>$('slotNote').textContent) };
+  await page.tap('#slots .slot[data-i="0"]'); await page.waitForTimeout(150);
+  const mt1 = await page.evaluate(()=>({ kept:!!tables[0] && tables[0].objects.length, stored:JSON.parse(localStorage.getItem('lumatable-tables'))[0].objects.length, card:!$('againCard').hidden, n:objects.length, note:$('slotNote').textContent })); mt1.ink = await ink(0);
+  await page.evaluate(()=>popClose()); await page.evaluate(async()=>{ CLR(); spawn('sampler',CX-150,CY-100); spawn('reverb',CX-60,CY-40); computePatch(); await WT(60); undoStack.length=0; });
+  await page.tap('#againChip'); await page.waitForTimeout(150); await page.tap('#slots .slot[data-i="1"]'); await page.waitForTimeout(150);   // the second table into the second place
+  await page.tap('#slots .slot[data-i="0"]'); await page.waitForTimeout(300);                                                                  // and the first one opened again
+  const mt2 = await page.evaluate(async()=>{ const out={ n:objects.length, types:objects.map(o=>o.type).sort().join(), card:$('againCard').hidden, stack:undoStack.length, sounding:objects.filter(o=>o.out).length }; doUndo(); await WT(80); out.undone=objects.map(o=>o.type).sort().join(); return out; });
+  await page.tap('#againChip'); await page.waitForTimeout(150); const s0 = await slot(0);
+  await page.evaluate(async p=>{ const el=$('slots').children[0], P=t=>el.dispatchEvent(new PointerEvent(t,{ clientX:p.x, clientY:p.y, pointerId:61, pointerType:'touch', bubbles:true, isPrimary:true }));
+    P('pointerdown'); await WT(350); window.MT={ filling:el.classList.contains('holding'), early:tables[0].objects.length }; await WT(550); MT.held=tables[0].objects.length; P('pointerup'); el.dispatchEvent(new MouseEvent('click',{ bubbles:true, detail:1 })); await WT(120);
+    MT.after={ n:objects.length, card:!$('againCard').hidden, note:$('slotNote').textContent }; }, s0);
+  const mt3 = await page.evaluate(()=>MT); mt3.ink = await ink(0);
+  check('My tables: a tap on an empty place keeps the table there, and the place shows a small picture of it drawn from the saved table: yellow, green and purple blocks where they stand', mt0.ink.gen+mt0.ink.fx+mt0.ink.ctl===0 && /keep this table/.test(mt0.note) && mt1.kept===7 && mt1.stored===7 && mt1.card && mt1.n===7 && /Kept/.test(mt1.note) && mt1.ink.gen>60 && mt1.ink.fx>40 && mt1.ink.ctl>40, { empty:mt0, kept:mt1 });
+  check('a tap on a kept table opens it, sounding, as one undo step (undo gives back the table that was there)', mt2.n===7 && mt2.types==='delay,filter,lfo,osc,sampler,sampler,seq' && mt2.card && mt2.stack===1 && mt2.sounding>=5 && mt2.undone==='reverb,sampler', mt2);
+  check('press and hold a kept table to keep the table of the moment there instead: a bar fills while the finger is down, nothing is saved before 0.7 s, and letting go does not open it', mt3.filling && mt3.early===7 && mt3.held===2 && mt3.after.n===2 && mt3.after.card && /Kept/.test(mt3.after.note) && mt3.ink.ctl===0 && mt3.ink.gen>20, mt3);
+  await shut(page);
+
+  // ---- 21. Record: a ring and a clock while it runs, a card when it stops --------------------------------------------------------------
+  await page.evaluate(()=>{ CLR(); demoScene(); computePatch(); try{ localStorage.removeItem('lumatable-jams'); }catch(e){} window.RED=()=>{ const R=Math.max(16,19*S), box=(x,y,w,h,f)=>{ const d=g.getImageData(Math.round(x*DPR),Math.round(y*DPR),Math.round(w*DPR),Math.round(h*DPR)).data; let n=0; for(let i=0;i<d.length;i+=4) if(f(d[i],d[i+1],d[i+2])) n++; return n; };
+      return { ring:box(CX-R-5,CY-R-5,2*R+10,2*R+10,(r,g,b)=>r>110 && r>g*1.4 && r>b*1.3), clock:box(CX-30,CY+Math.max(30,34*S)-10,60,20,(r,g,b)=>r>160 && g>60 && g<r*0.82 && b>60 && b<r*0.82), dpr:DPR }; }; });
+  await page.waitForTimeout(300); const rc0 = await page.evaluate(()=>RED());
+  await page.tap('#recChip'); await page.waitForTimeout(2400);
+  const rc1 = await page.evaluate(async()=>{ let best={ ring:0, clock:0 }; for(let i=0;i<6;i++){ const r=RED(); best={ ring:Math.max(best.ring,r.ring), clock:Math.max(best.clock,r.clock), dpr:r.dpr }; await WT(110); } return best; }); Object.assign(rc1, await page.evaluate(()=>({ on:!!recording, word:$('recChip').querySelector('.w').textContent, pressed:$('recChip').getAttribute('aria-pressed'), red:getComputedStyle($('recChip')).borderTopColor, reads:mmss((performance.now()-recording.t0)/1000) })));
+  await page.tap('#recChip'); await page.waitForTimeout(1800);
+  const rc2 = await page.evaluate(()=>{ const c=$('takeCard'), r=c.getBoundingClientRect(), cv=$('takeWave'), d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let lit=0, cols=new Set(); for(let i=0;i<d.length;i+=4) if(d[i+3]>200 && d[i+2]>100){ lit++; cols.add((i/4)%cv.width); }
+    return Object.assign(RED(), { rec:!!recording, word:$('recChip').querySelector('.w').textContent, card:!c.hidden, onTable:Math.hypot(r.left+r.width/2-CX, r.top+r.height/2-CY)<3, title:$('takeTitle').textContent, type:take.type, ext:take.ext, dur:+take.dur.toFixed(1), peaks:take.peaks && take.peaks.length, tall:take.peaks && Math.max(...take.peaks), lit, across:+(cols.size/cv.width).toFixed(2),
+      acts:[...c.querySelectorAll('.acts button')].map(b=>b.textContent.trim()).join('|'), actH:Math.min(...[...c.querySelectorAll('.acts button')].map(b=>b.getBoundingClientRect().height)), closeH:$('takeClose').getBoundingClientRect().height, scrim:$('scrim').hidden }); });
+  check('while it records the dot in the middle wears a red ring and the time counts up under it, and the Record button turns red and reads Stop', !rc0.ring && !rc0.clock && rc1.on && rc1.ring>20 && rc1.clock>4 && /^0:0[2-4]$/.test(rc1.reads) && rc1.word==='Stop' && rc1.pressed==='true' && /255, 107, 107/.test(rc1.red), { before:rc0, during:rc1 });
+  check('when it stops, a card stands on the table with the take in it: a title ("Jam 1"), its waveform drawn from the sound itself, and Play, Keep and Share, each at least 48 px tall (it used to end in a download called lumatable-jam.webm)', !rc2.rec && rc2.word==='Record' && !rc2.ring && rc2.card && rc2.onTable && rc2.title==='Jam 1' && rc2.type==='audio/webm' && rc2.ext==='webm' && rc2.dur>2 && rc2.peaks===96 && rc2.tall===1 && rc2.lit>1500 && rc2.across>0.4 && rc2.acts==='Play|Keep|Share' && rc2.actH>=48 && rc2.closeH>=44 && rc2.scrim, rc2);
+  await page.tap('#takePlay'); await page.waitForTimeout(1300);
+  const rc3 = await page.evaluate(()=>({ playing:!!player.take && !player.el.paused, at:+player.el.currentTime.toFixed(2), tableHushed:hush.on, says:$('takePlay').textContent.trim(), viaTable:player.el instanceof HTMLMediaElement }));
+  await page.tap('#takePlay'); await page.waitForTimeout(200);
+  const rc4 = await page.evaluate(()=>({ playing:!!player.take, hushed:hush.on, waking:hush.wake>audio.ctx.currentTime, says:$('takePlay').textContent.trim() })); await page.evaluate(()=>hushSet(false));
+  check('Play plays the take back, and the table steps aside while it does (hushed, so she hears the take and not the take over the table); stop, and the table comes back on the bar', rc3.playing && rc3.at>0.05 && rc3.tableHushed && rc3.says==='Stop' && !rc4.playing && !rc4.hushed && rc4.waking && rc4.says==='Play', { playing:rc3, stopped:rc4 });
+  const sh = await page.evaluate(async()=>{ const out={ ext:['audio/webm;codecs=opus','audio/mp4','audio/mp4;codecs=mp4a.40.2','audio/ogg;codecs=opus','audio/x-m4a',''].map(recExt).join() }, seen=[];
+    navigator.canShare=d=>!!(d && d.files && d.files.length); navigator.share=async d=>{ seen.push(d.files[0].name+' '+d.files[0].type+' '+d.files[0].size+' '+d.title); };
+    window.SHARES=seen; return out; });
+  await page.tap('#takeShare'); await page.waitForTimeout(300);
+  const sh2 = await page.evaluate(async()=>{ const out={ shared:SHARES.slice(), note:$('takeNote').textContent, size:take.blob.size };
+    out.m4a=await takeShare({ title:'Jam 7', type:'audio/mp4', ext:recExt('audio/mp4'), blob:new Blob(['abcd'],{ type:'audio/mp4' }) }); out.m4aName=SHARES[1];
+    navigator.share=async()=>{ const e=new Error('no'); e.name='AbortError'; throw e; }; const clicks=[]; const c0=HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click=function(){ clicks.push(this.download); };
+    out.cancelled=await takeShare(take); out.afterCancel=clicks.length; navigator.canShare=undefined; out.fallback=await takeShare(take); out.file=clicks.slice(); HTMLAnchorElement.prototype.click=c0; return out; });
+  check('Share hands the file itself to the device\'s share sheet, named for what it is: lumatable-jam-1.webm here, .m4a where the recorder makes MP4 audio (Safari); where there is no share sheet it is saved as a file instead, and closing the share sheet downloads nothing',
+    sh.ext==='webm,m4a,m4a,ogg,m4a,webm' && sh2.shared.length===1 && sh2.shared[0]==='lumatable-jam-1.webm audio/webm '+sh2.size+' Jam 1' && sh2.note==='Shared.' && sh2.m4a==='shared' && /^lumatable-jam-7\.m4a audio\/mp4 /.test(sh2.m4aName) && sh2.cancelled==='no' && sh2.afterCancel===0 && sh2.fallback==='saved' && sh2.file.join()==='lumatable-jam-1.webm', Object.assign(sh, sh2));
+  await page.evaluate(async()=>{ for(const r of await idbAll('takes')) await idbDel(r.id,'takes'); takes.length=0; }); await page.tap('#takeKeep'); await page.waitForTimeout(900);
+  const kp = await page.evaluate(async()=>{ const db=await idbAll('takes'); return { kept:take.kept, btn:$('takeKeep').textContent, off:$('takeKeep').disabled, note:$('takeNote').textContent, db:db.length, bytes:db[0] && db[0].data.byteLength, size:take.blob.size, title:db[0] && db[0].title }; });
+  await page.tap('#takeClose'); await page.waitForTimeout(100); await door(page);
+  const kp2 = await page.evaluate(()=>{ const rows=[...$('takes').querySelectorAll('.take')], r=rows[0]; return { card:$('takeCard').hidden, rows:rows.length, name:r && r.querySelector('.tname').textContent, dur:r && r.querySelector('.tdur').textContent, btns:r ? [...r.querySelectorAll('button')].map(b=>b.getAttribute('aria-label')).join('|') : '', small:r ? [...r.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width<44 || b.getBoundingClientRect().height<44).length : -1,
+      under:$('takes').previousElementSibling.textContent }; });
+  await page.tap('#takes .take .rbtn.play'); await page.waitForTimeout(900);
+  const kp3 = await page.evaluate(()=>({ playing:!!player.take && !player.el.paused && player.el.currentTime>0, on:$('takes').querySelector('.rbtn.play').classList.contains('on') })); await shut(page);
+  const kp4 = await page.evaluate(async()=>{ const out={ stoppedWithTheSheet:!player.take }; hushSet(false);
+    for(let i=2;i<=12;i++){ take={ id:Date.now()+i, n:i, title:'Jam '+i, type:'audio/webm', ext:'webm', dur:i, peaks:null, kept:false, blob:new Blob([new Uint8Array(64+i)],{ type:'audio/webm' }) }; await takeKeep(); await WT(15); } take=null; await WT(200);
+    const db=(await idbAll('takes')).sort((a,b)=>b.id-a.id); out.mem=takes.map(t=>t.title).join(); out.db=db.map(t=>t.title).join(); return out; });
+  check('Keep puts the take away on this device, and it is listed behind the door under Keep with its name, its length and buttons to play, share and throw away, each 44 px or more', kp.kept && kp.btn==='Kept' && kp.off && /Kept/.test(kp.note) && kp.db===1 && kp.bytes===kp.size && kp.title==='Jam 1' && kp2.card && kp2.rows===1 && kp2.name==='Jam 1' && /^0:0\d$/.test(kp2.dur) && kp2.btns==='play Jam 1|share Jam 1|throw away Jam 1' && kp2.small===0 && kp2.under==='Keep' && kp3.playing && kp3.on && kp4.stoppedWithTheSheet, { kp, kp2, kp3 });
+  check('the last ten are kept: after twelve takes the two oldest have gone, from the list and from the device', kp4.mem==='Jam 12,Jam 11,Jam 10,Jam 9,Jam 8,Jam 7,Jam 6,Jam 5,Jam 4,Jam 3' && kp4.db===kp4.mem, kp4);
+  await door(page); await page.tap('#takes .take .rbtn:last-child'); await page.waitForTimeout(150);
+  const dr1 = await page.evaluate(async()=>({ rows:$('takes').querySelectorAll('.take').length, says:$('takes').querySelector('.take .tname').textContent, back:$('takes').querySelector('.take .chip').textContent, n:takes.length, db:(await idbAll('takes')).length }));
+  await page.tap('#takes .take .chip'); await page.waitForTimeout(300);
+  const dr2 = await page.evaluate(async()=>({ first:$('takes').querySelector('.take .tname').textContent, n:takes.length, db:(await idbAll('takes')).length })); await shut(page);
+  check('a take thrown away can be put back for four seconds', dr1.says==='Jam 12 thrown away.' && dr1.back==='Put it back' && dr1.n===9 && dr1.db===9 && dr2.first==='Jam 12' && dr2.n===10 && dr2.db===10, { dr1, dr2 });
+
+  // ---- 22. the door --------------------------------------------------------------------------------------------------------------------
+  await page.evaluate(()=>{ CLR(); demoScene(); computePatch(); undoStack.length=0; }); await page.tap('#moreChip'); await page.waitForTimeout(200);
+  const dz = await page.evaluate(()=>{ const s=$('sheet'), r=s.getBoundingClientRect(), vis=el=>!!el.offsetParent, ids=q=>[...q.querySelectorAll('button[id],input[id],.seg[id],.takes[id]')].map(e=>e.id);
+    const groups=[], body=s.querySelector('.sheetBody'); let cur=null; for(const el of body.children){ if(el.tagName==='H3' || el.id==='realHead'){ cur={ name:el.textContent.trim(), ids:[] }; groups.push(cur); } else if(cur) cur.ids.push(...(el.id && /takes/.test(el.id) ? [el.id] : []), ...ids(el)); }
+    const OLD=['bpmDn','bpmChip','bpmUp','keyChip','scaleChip','soundChip','swingChip','recChip','midiChip','syncChip','camChip','calChip','markChip','shareChip','undoChip','demoChip','clearChip','helpChip'];
+    const ctl=[...s.querySelectorAll('button,input')].filter(vis);
+    return { open:!s.hidden, docked:Math.round(r.right)===innerWidth && Math.round(r.top)===0 && Math.round(r.height)===innerHeight, w:Math.round(r.width), scrim:!$('scrim').hidden, groups, realShut:$('realBody').hidden && $('realHead').getAttribute('aria-expanded')==='false',
+      once:OLD.filter(id=>document.querySelectorAll('#'+id).length!==1), small:ctl.filter(e=>e.getBoundingClientRect().height<44 || e.getBoundingClientRect().width<44).map(e=>e.id||e.textContent), expanded:$('moreChip').getAttribute('aria-expanded'),
+      sentences:[...s.querySelectorAll('.row')].filter(vis).every(r=>r.querySelector('small') && r.querySelector('small').textContent.length>12), closeBox:Math.min($('sheetClose').getBoundingClientRect().width, $('sheetClose').getBoundingClientRect().height) }; });
+  await page.tap('#realHead'); await page.waitForTimeout(150);
+  const dz2 = await page.evaluate(()=>({ open:!$('realBody').hidden, expanded:$('realHead').getAttribute('aria-expanded'), seen:['camChip','markChip','syncChip'].every(id=>{ const r=$(id).getBoundingClientRect(); return $(id).offsetParent && r.top>=0 && r.bottom<=innerHeight; }), cal:$('calChip').hidden, midi:$('midiRow').hidden })); await page.tap('#realHead');
+  check('More opens a sheet docked at the side, with a scrim behind, in three groups. Music: tempo minus and plus, key, scale, swing, sound, volume and words. Keep: the recordings and the link. Real table: camera, calibrate, markers, sync and MIDI, shut until its heading is tapped. Every button of the old header is still there, once, and every control in the sheet is at least 44 px',
+    dz.open && dz.docked && dz.w<=460 && dz.scrim && dz.expanded==='true' && dz.groups.map(g=>g.name).join('|')==='Music|Keep|Real table' && dz.groups[0].ids.join()==='bpmDn,bpmChip,bpmUp,keyChip,scaleChip,swingChip,soundChip,volRange,wordsSeg' && dz.groups[1].ids.join()==='takes,shareChip'
+    && dz.groups[2].ids.join()==='camChip,calChip,markChip,syncChip,midiChip' && dz.realShut && !dz.once.length && !dz.small.length && dz.sentences && dz.closeBox>=44 && dz2.open && dz2.expanded==='true' && dz2.seen && dz2.cal, { dz, dz2 });
+  const names=[]; for(let i=0;i<5;i++){ await page.tap('#soundChip'); await page.waitForTimeout(200); names.push(await page.evaluate(()=>$('soundv').textContent+'='+state.soundMode)); }
+  await page.waitForTimeout(400);
+  check('the sound engines are named by character: Clean (the original), then Warm, Fat, Wild and Grit', names.join(' ')==='Warm=moog Fat=zdf Wild=sem Grit=ms20 Clean=original', names.join(' '));
+  await page.tap('#wordsSeg button[data-words="synth"]'); await page.waitForTimeout(120);
+  const wd1 = await page.evaluate(()=>({ words:WORDS, stored:localStorage.getItem('lumatable-words'), cls:document.body.classList.contains('words-synth'), labels:[...document.querySelectorAll('#sheet [data-simple]')].map(e=>e.textContent).join('|'), sound:$('soundv').textContent, pressed:[...$('wordsSeg').children].map(b=>b.getAttribute('aria-pressed')).join() }));
+  await page.tap('#wordsSeg button[data-words="simple"]'); await page.waitForTimeout(120);
+  const wd2 = await page.evaluate(()=>({ words:WORDS, stored:localStorage.getItem('lumatable-words'), labels:[...document.querySelectorAll('#sheet [data-simple]')].map(e=>e.textContent).join('|'), sound:$('soundv').textContent }));
+  check('Words chooses simple names or a synthesiser\'s and remembers the choice: the rows behind the door read Speed, Home note, Notes, Bounce, Sound, or Tempo, Key, Scale, Swing, Engine', wd1.words==='synth' && wd1.stored==='synth' && wd1.cls && wd1.labels==='Tempo|Key|Scale|Swing|Engine' && wd1.sound==='Clean · original' && wd1.pressed==='false,true' && wd2.words==='simple' && wd2.stored==='simple' && wd2.labels==='Speed|Home note|Notes|Bounce|Sound' && wd2.sound==='Clean', { synth:wd1, simple:wd2 });
+  const vol = await page.evaluate(async()=>{ CLR(); const os=audio.ctx.createOscillator(), og=audio.ctx.createGain(); os.frequency.value=330; og.gain.value=0.12; os.connect(og); og.connect(audio.outBus); os.start(); await WT(400);   // a steady tone on the table's way out
+    const set=async v=>{ $('volRange').value=v; $('volRange').dispatchEvent(new Event('input',{ bubbles:true })); await WT(350); const a=PEAK(audio.outEnd), b=PEAK(audio.vol); await WT(400); return { rec:a(), spk:b() }; };
+    const out={ full:await set(100), half:await set(50) }; out.stored=localStorage.getItem('lumatable-vol'); out.off=await set(0); await set(100); os.stop(); return out; });
+  check('Volume turns the speakers down and nothing else: at half way a steady tone is 12 dB quieter in the speakers and unchanged where a recording is taken; at nothing the speakers are silent', vol.full.rec>-40 && Math.abs(vol.full.spk-vol.full.rec)<0.3 && Math.abs(vol.half.spk-vol.half.rec+12)<0.5 && Math.abs(vol.half.rec-vol.full.rec)<0.5 && vol.off.spk<-80 && Math.abs(vol.off.rec-vol.full.rec)<0.5 && vol.stored==='0.5', vol);
+  await page.tap('#shareChip'); await page.waitForTimeout(150); const lk = await page.evaluate(()=>({ hash:/#jam=[A-Za-z0-9_-]{20,}/.test(location.hash), says:$('shareChip').textContent }));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(100); const esc1 = await page.evaluate(()=>$('sheet').hidden && $('scrim').hidden && $('moreChip').getAttribute('aria-expanded')==='false');
+  await page.tap('#moreChip'); await page.waitForTimeout(120); await page.touchscreen.tap(200, 400); await page.waitForTimeout(150);
+  const out1 = await page.evaluate(()=>({ shut:$('sheet').hidden, n:objects.length, drags:drags.size }));
+  check('the link to the table is behind the door too; Escape closes the sheet, and so does a tap outside it, which goes no further than the scrim', lk.hash && /Copied|address bar/.test(lk.says) && esc1 && out1.shut && out1.drags===0, { lk, esc1, out1 });
+
+  // ---- 23. sound pauses when the page is hidden ----------------------------------------------------------------------------------------
+  const vis = await page.evaluate(async()=>{ const set=h=>{ Object.defineProperty(document,'hidden',{ configurable:true, get:()=>h }); Object.defineProperty(document,'visibilityState',{ configurable:true, get:()=>h ? 'hidden' : 'visible' }); document.dispatchEvent(new Event('visibilitychange')); };
+    const out={ before:audio.ctx.state }; set(true); await WT(400); out.hidden=audio.ctx.state; const t=audio.ctx.currentTime; await WT(400); out.frozen=audio.ctx.currentTime===t; set(false); await WT(500); out.shown=audio.ctx.state; out.moving=audio.ctx.currentTime>t;
+    delete document.hidden; delete document.visibilityState; return out; });
+  check('sound stops when the page is hidden and comes back when it is shown', vis.before==='running' && vis.hidden==='suspended' && vis.frozen && vis.shown==='running' && vis.moving, vis);
+
+  // ---- 24. the help is a sheet that teaches --------------------------------------------------------------------------------------------
+  await page.evaluate(()=>{ CLR(); demoScene(); computePatch(); }); await page.tap('#helpChip'); await page.waitForTimeout(200);
+  const OLD_START = ["Tap a block in the tray.","It hops onto the circle and starts to sing.","Pull it off the circle to put it away.","When the circle is full the tray shakes its head.","Pull a block off to make room.","Yellow blocks make sound.","Green blocks change sound.","Put one near a yellow block.","Purple blocks boss other blocks.","Put one right next to a block.","Tap a green or purple block and it hops in next to a block it can help.","If there is nothing for it to do, it tells you what it wants.","Drag it and a dotted circle shows how far it can reach.","Turn the inside ring.","That is the big control, like how high the note is.","Slide the outside curve.","That is the small control, like how loud.","Nothing jumps when you touch it: it moves with your finger from where it is.","Tap the middle.","It flips to a new face: a new sound, a new pattern.","Two fingers work too.","Hold a block with one finger, put another beside it, and twist: it turns, like a real block.","Spread your fingers and it gets louder.","Went too far?","Undo takes back your last tap, turn or slide, one at a time.","It brings back a block you pulled off, too.","A line means the sound goes this way.","It wiggles when sound is flowing.","Swipe across a line to cut it.","Tap the line (anywhere along it) to mend it.","Push two blocks together until they bump.","Now they are joined with a red line and they stay joined, even if you drag them far apart.","Bump them again to let go.","Poke the empty glass.","It answers with a ring and a little tick.","Tap the pads around a seq block to make a tune.","Pull a pad out for a higher note: you hear each note as you pull.","Push two osc blocks together.","They tickle each other.","Put your finger right beside an osc and draw a wiggly line.","The wiggle becomes its sound.","Tap the tiny keys above an osc for a piano.","Or play the A to L keys.","A rec block listens for a few bars, then plays it back, round and round.","A mic block hears you: tap it once to let it listen.","Put a warp (it is under more) next to the mic.","Turn it up for a chipmunk, down for a monster, tap it round to REVERSE for backwards talking, STUTTER for a stammer, FREEZE to hold a note for ever.","It works while you sing.","A seq block next to the mic chops your voice into a tune: pull its pads out for higher notes.","An envelope makes each word go pluck or swell.","An express block adds a wobble, a shine, a flutter or a scoop.","Tap the song block.","The edge of the circle becomes your song: intro, verse, chorus and so on, all the way round.","That is about three minutes.","Tap a rec block while the table is playing.","It listens for a few bars, then a wobbly blob pops out next to it.","That blob is your recording.","Drag the blob to the edge and let go.","It sticks to the song there.","Put the next blob before it, after it, or on top of it.","Press ▶ in the middle to hear your song.","■ goes back to the start.","The little arrow saves the whole song as a music file.","Record the drums first.","Then press ▶ and record the bass over the top.","The song never records itself, so nothing doubles up.","The edge has four tracks, so four blobs can play at once.","Pull the little handle at the end of a blob along the edge to make it longer: it plays round and round to fill the space, so a short drum loop can run through the chorus or the whole song.","Turn the song block's ring to play just one part round and round.","Tap a blob to hear it on its own.","Drag a blob off the circle to throw it away."];
+  const hp = await page.evaluate(OLD=>{ const h=$('hint'), r=h.getBoundingClientRect(), txt=h.textContent.replace(/\s+/g,' '), cards=[...h.querySelectorAll('.page[data-page="start"] .hcard')];
+    const words=el=>{ const c=el.cloneNode(true); for(const s of c.querySelectorAll('svg')) s.remove(); return c.textContent.trim().split(/\s+/).length; };
+    return { open:!h.hidden, docked:Math.round(r.right)===innerWidth && Math.round(r.top)===0 && Math.round(r.height)===innerHeight && r.left>innerWidth/2, scrim:!$('scrim').hidden, tabs:[...h.querySelectorAll('.tab')].map(t=>t.dataset.page+':'+t.textContent).join(' '),
+      tabH:Math.min(...[...h.querySelectorAll('.tab')].map(t=>t.getBoundingClientRect().height)), tabRows:new Set([...h.querySelectorAll('.tab')].map(t=>Math.round(t.getBoundingClientRect().top))).size, close:[$('hintClose').getBoundingClientRect().width, $('hintClose').getBoundingClientRect().height],
+      cards:cards.map(c=>c.querySelector('h3').textContent+':'+words(c)+':'+c.querySelector('svg.pic').children.length), pics:cards.every(c=>{ const p=c.querySelector('svg.pic').getBoundingClientRect(); return p.width>=100 && p.height>=70; }), allSeen:cards.length && cards[cards.length-1].getBoundingClientRect().bottom<=innerHeight,
+      lost:OLD.filter(s=>!txt.includes(s)), heads:[...h.querySelectorAll('.page')].map(p=>p.dataset.page+':'+[...p.querySelectorAll('h3')].map(x=>x.textContent).slice(0,3).join('/')), startOn:!h.querySelector('.page[data-page="start"]').hidden, under:/under the tray/.test(txt) }; }, OLD_START);
+  const cardOK = hp.cards.length===6 && hp.cards.every(c=>{ const [, n, shapes]=c.split(':'); return +n<40 && +shapes>=5; }) && hp.cards.map(c=>c.split(':')[0]).join('|')==='Make a sound|Colours|Three tricks|Lines|Put away|Undo';
+  check('Help opens as a sheet docked at the side of the table with a scrim behind it, on six picture cards: make a sound, colours, three tricks, lines, put away, undo. Each has a drawn picture and under 40 words, and on a tablet all six are on the screen at once (Start was 611 words with no picture, in a box over the table)', hp.open && hp.docked && hp.scrim && hp.startOn && cardOK && hp.pics && hp.allSeen, { cards:hp.cards, docked:hp.docked, allSeen:hp.allSeen });
+  check('every one of the '+OLD_START.length+' sentences of the old Start page is still in the help; Little tricks and Make a real song have tabs of their own, and Grown-ups stays', OLD_START.length===71 && !hp.lost.length && hp.tabs==='start:Start tricks:Tricks song:Song play:Play grown:Grown-ups' && /tricks:.*Little tricks/.test(hp.heads.join(' ')) && /song:Make a real song/.test(hp.heads.join(' ')) && !hp.under, { lost:hp.lost, heads:hp.heads });
+  check('the help\'s tabs and its close button are finger-sized: tabs 44 px tall in one row, the cross 44 by 44 (they were 28 px and 29 by 30)', hp.tabH>=44 && hp.tabRows===1 && hp.close[0]>=44 && hp.close[1]>=44, { tabH:hp.tabH, rows:hp.tabRows, close:hp.close });
+  await page.tap('#hint .tab[data-page="grown"]'); await page.waitForTimeout(150);
+  const sc = await page.evaluate(async()=>{ const h=$('hint'), b=h.querySelector('.sheetBody'), fade=()=>+getComputedStyle(h.querySelector('.sheetFade')).opacity, out={ page:[...h.querySelectorAll('.page')].filter(p=>!p.hidden).map(p=>p.dataset.page).join(), long:b.scrollHeight>b.clientHeight*1.5, cueTop:h.classList.contains('more') };
+    await WT(250); out.fadeTop=fade(); b.scrollTop=b.scrollHeight; await WT(350); out.cueEnd=h.classList.contains('more'); out.fadeEnd=fade(); return out; });
+  check('a page of the help that is longer than the screen shows it: the bottom fades under a small arrow until the end is reached', sc.page==='grown' && sc.long && sc.cueTop && sc.fadeTop>0.9 && !sc.cueEnd && sc.fadeEnd<0.1, sc);
+  await page.touchscreen.tap(250, 420); await page.waitForTimeout(150); const cl1 = await page.evaluate(()=>({ shut:$('hint').hidden, scrim:$('scrim').hidden, n:objects.length }));
+  await page.tap('#helpChip'); await page.waitForTimeout(100); await page.keyboard.press('Escape'); await page.waitForTimeout(100); const cl2 = await page.evaluate(()=>$('hint').hidden);
+  await page.tap('#helpChip'); await page.waitForTimeout(100); await page.tap('#hintClose'); await page.waitForTimeout(100); const cl3 = await page.evaluate(()=>$('hint').hidden);
+  check('the help closes on a tap outside it (which changes nothing on the table), on Escape and on its cross (it used to stay open for both of the first two)', cl1.shut && cl1.scrim && cl1.n===7 && cl2 && cl3, { cl1, cl2, cl3 });
+  await fone.evaluate(()=>{ CLR(); demoScene(); computePatch(); }); await fone.tap('#helpChip'); await fone.waitForTimeout(200);
+  const hf = await fone.evaluate(()=>{ const h=$('hint'), r=h.getBoundingClientRect(), tray=document.querySelector('#dock .spawn[data-type="osc"]').getBoundingClientRect(), more=$('advBtn').getBoundingClientRect(), at=(x,y)=>{ const e=document.elementFromPoint(x,y); return e ? (e.closest('#hint') ? 'help' : e.id || e.className) : ''; };
+    return { bottom:Math.round(r.bottom)===innerHeight, wide:Math.round(r.left)===0 && Math.round(r.width)===innerWidth, top:Math.round(r.top), H:innerHeight, cue:h.classList.contains('more'), overTray:at(tray.left+tray.width/2, tray.top+tray.height/2), overMore:at(more.left+more.width/2, more.top+more.height/2), headerSeen:$('helpChip').getBoundingClientRect().bottom<=r.top, more:{ x:more.left+more.width/2, y:more.top+more.height/2 } }; });
+  await fone.touchscreen.tap(hf.more.x, hf.more.y); await fone.waitForTimeout(200);
+  const hf2 = await fone.evaluate(()=>({ tray:!$('dock2').hidden ? 'more' : 'main', n:objects.length })); await fone.evaluate(()=>popClose());
+  check('on a phone the help rises from the bottom, the full width, with the header still in sight above it, and shows that it scrolls; the tray underneath is covered and does not answer (MORE used to turn the tray\'s page under the open help)', hf.bottom && hf.wide && hf.top>60 && hf.top<hf.H*0.25 && hf.cue && hf.headerSeen && hf.overTray==='help' && hf.overMore==='help' && hf2.tray==='main' && hf2.n===4, { hf, hf2 });
+
+  // ---- 25. finger-sized targets on the table -------------------------------------------------------------------------------------------
+  const tg = await fone.evaluate(async()=>{ CLR(); const sg=spawn('song',CX+TABLE_R*0.5,CY+TABLE_R*0.45); computePatch(); await WT(80); const b=songBtns(), by=k=>b.find(q=>q.k===k), tap=async(x,y)=>{ FINGER('pointerdown',71,x,y); FINGER('pointerup',71,x,y); await WT(60); };
+    const out={ S:+S.toFixed(2), gap:Math.round(by('play').x-by('stop').x), drawn:b.map(q=>Math.round(q.r*2)).join() };
+    await tap(by('play').x+19, by('play').y+8); out.playOffCentre=song.playing; await tap(by('stop').x-18, by('stop').y-10); out.stopOffCentre=!song.playing;
+    await tap((by('stop').x+by('play').x)/2+1.5, by('play').y); out.between=song.playing; songStop(); CLR();
+    const o=spawn('osc',CX,CY+TABLE_R*0.45); computePatch(); await WT(60); const pb=pianoBtn(o); out.pianoWas=!!o.piano; await tap(pb.x+12, pb.y-15); out.pianoNear=!!o.piano; await tap(pb.x, pb.y); out.pianoShut=!o.piano;
+    const a0=o.arc; FINGER('pointerdown',72,o.x,o.y-(R_ARC0()+R_ARC1())/2); out.curve=(drags.get(72)||{}).mode; out.fromBtn=+Math.hypot(0, o.y-(R_ARC0()+R_ARC1())/2-pb.y).toFixed(1); FINGER('pointerup',72,o.x,o.y-(R_ARC0()+R_ARC1())/2); await WT(40); out.pianoStill=!o.piano && o.arc===a0; CLR(); return out; });
+  check('on a phone the song\'s stop, play and save are 48 px apart and each answers a finger 20 px off its middle (stop and save were 19 px circles 22 px from play: one fingertip covered all three); the little piano\'s button answers 19 px off its middle too, and no longer takes touches meant for the top of the level curve',
+    tg.gap>=48 && tg.playOffCentre && tg.stopOffCentre && !tg.between && tg.pianoWas===false && tg.pianoNear && tg.pianoShut && tg.curve==='arc' && tg.fromBtn<22 && tg.pianoStill, tg);
+
+  // ---- 26. the real table: hush and the door in the column -----------------------------------------------------------------------------
+  const rt = await page.evaluate(async()=>{ CLR(); spawn('osc',CX,CY-150); computePatch(); cam.on=true; cam.H=[1,0,0,0,1,0,0,0,1]; $('calChip').hidden=false; setTable(true); syncChips(); await WT(150); hands.mode='mirror'; cam.w=640; cam.h=480; const out={}, kept=takes.splice(0);   // the list of takes put aside for a moment: the panel is being measured without it
+    const pinch=async el=>{ const p=MID(el); onHands(HAND(p.x,p.y,0.07)); await WT(40); onHands(HAND(p.x,p.y,0.01)); await WT(120); onHands(HAND(p.x,p.y,0.07)); await WT(80); };
+    await pinch($('hushChip')); out.hushed=hush.on; await pinch($('hushChip')); out.unhushed=!hush.on;
+    await pinch($('moreChip')); const s=$('sheet').getBoundingClientRect(), hd=document.querySelector('header').getBoundingClientRect(); await pinch($('realHead')); await WT(60);
+    out.panel={ open:!$('sheet').hidden, beside:s.right<=hd.left+1 && s.left>=0, scrim:getComputedStyle($('scrim')).display, onDisc:s.width<=300 }; out.rows=[...document.querySelectorAll('#sheet .row')].filter(r=>r.offsetParent).map(r=>r.querySelector('.lab').textContent).join('|');
+    const m0=state.soundMode; await pinch($('soundChip')); out.sound=state.soundMode!==m0; await WT(300); setSoundMode('original'); await pinch($('syncChip')); out.sync={ panel:!$('syncPanel').hidden, sheet:$('sheet').hidden }; $('syncPanel').hidden=true;
+    out.help=(()=>{ popOpen('hint', $('helpChip')); const v=getComputedStyle($('hint')).display; popClose(); return v; })();
+    takes.push(...kept); hands.mode='off'; hands.list=[]; handCursors([]); cam.on=false; cam.H=null; $('calChip').hidden=true; setTable(false); syncChips(); await WT(120);
+    out.home={ tempo:!!$('bpmGrp').closest('#sheet .row'), key:!!$('keyChip').closest('#sheet .row'), scale:!!$('scaleChip').closest('#sheet .row'), cam:!!$('camChip').closest('#realBody'), cal:$('camChip').nextElementSibling===$('calChip'), clear:$('clearChip').parentElement.className==='big3' && $('clearChip').nextElementSibling===$('demoChip'), header:[...document.querySelectorAll('header button')].map(b=>b.id).join() }; CLR(); return out; });
+  check('on the real table a pinch on Hush hushes it, and a pinch on More opens what is left behind the door as a small panel beside the column, with nothing dimming the table: bounce, sound, volume, words, the link, and under Real table markers and sync (sound and sync could not be reached from the table before)',
+    rt.hushed && rt.unhushed && rt.panel.open && rt.panel.beside && rt.panel.scrim==='none' && rt.panel.onDisc && rt.rows==='Bounce|Sound|Volume|Words|This table as a link|Markers|Sync' && rt.sound && rt.sync.panel && rt.sync.sheet && rt.help==='none', rt);
+  check('when the camera goes off the buttons that stood in the column go home: tempo, key and scale behind the door, camera and calibrate under Real table, Empty table in the start-again card, and the header is the six again', Object.values(rt.home).slice(0,6).every(Boolean) && rt.home.header==='helpChip,undoChip,againChip,hushChip,recChip,moreChip', rt.home);
+
+  // ---- 27. what she kept is still there after a reload ---------------------------------------------------------------------------------
+  await page.evaluate(()=>{ CLR(); demoScene(); computePatch(); hushSet(false); }); await page.waitForTimeout(900);
+  await page.reload(); await page.tap('#begin'); await page.waitForTimeout(600); await page.evaluate(HELP);
+  await page.tap('#againChip'); await page.waitForTimeout(150); const rl1 = await page.evaluate(()=>({ tables:tables.map(t=>t ? t.objects.length : 0).join(), note:$('slotNote').textContent })); rl1.ink0 = await ink(0); rl1.ink1 = await ink(1); await shut(page);
+  await door(page); const rl2 = await page.evaluate(()=>({ takes:[...$('takes').querySelectorAll('.tname')].map(e=>e.textContent).join(), hush:hush.on, words:WORDS, vol:VOL })); await shut(page);
+  check('after a reload her tables are still in their places, with their pictures, and the ten takes she kept are still behind the door', rl1.tables==='2,2,0,0,0,0' && /open it/.test(rl1.note) && rl1.ink0.gen>20 && rl1.ink1.fx>20 && rl2.takes==='Jam 12,Jam 11,Jam 10,Jam 9,Jam 8,Jam 7,Jam 6,Jam 5,Jam 4,Jam 3' && !rl2.hush && rl2.words==='simple' && rl2.vol===1, { rl1, rl2 });
+  await page.evaluate(async()=>{ for(const r of await idbAll('takes')) await idbDel(r.id,'takes'); takes.length=0; try{ localStorage.removeItem('lumatable-tables'); }catch(e){} tables.fill(null); CLR(); undoStack.length=0; undoLook(); });
+  await fone.context().close(); await desk.context().close();
   }
 
   console.log(res.join('\n')); if(errors.length) console.log('page errors:', errors.slice(0,5));

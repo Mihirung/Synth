@@ -83,9 +83,10 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     draw=[{img:oscImg,x:X,y:Y,size:100}];
     for(let i=0;i<6;i++){ camFrame(); await new Promise(r=>setTimeout(r,20)); }
     const liftBack=osc.lift||0;
-    // taken away: the camera sees the green disc where it stood, so it goes (within 1.7 s here), then replaced → restored, and a stems marker arrives
+    // taken away: the camera sees the green disc where it stood, so it goes, then replaced → restored, and a stems marker arrives. (It goes within a second when the
+    // frames come evenly; this loop is fed by timers, and one late timer makes the blink count start again, so it is given up to three seconds. It used to be given 1.7 and failed one run in five.)
     draw=[];
-    const t0=performance.now(); while(performance.now()-t0<1700){ camFrame(); await new Promise(r=>setTimeout(r,60)); }
+    const t0=performance.now(); while(performance.now()-t0<3000 && objects.includes(osc)){ camFrame(); await new Promise(r=>setTimeout(r,60)); }
     const gone=!objects.includes(osc), lostKept=cam.lost.size===1;
     draw=[{img:oscImg,x:X,y:Y,size:100},{img:stemImg,x:CX-0.4*TABLE_R,y:CY+0.3*TABLE_R,size:100}];
     for(let i=0;i<4;i++){ camFrame(); await new Promise(r=>setTimeout(r,20)); }

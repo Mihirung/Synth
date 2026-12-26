@@ -96,7 +96,7 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    bookmark on the phone. The claude.ai artifact link also works for the instrument itself,
    but its sandbox does not pass the camera through, so use Pages (or any static host) for
    the table.
-2. **Print the markers.** Tap **markers** in the header; print the sheet at 100 % on matte
+2. **Print the markers.** Tap **More**, open **Real table** and tap **Markers**; print the sheet at 100 % on matte
    card. Cut out the discs with a small white margin and stick them on the faces of the
    bodies (or drop them into the pockets of the printed parts in `hardware/`). The sheet is
    printed one body at a time, in face order: a cube takes six discs, a truncated octahedron
@@ -125,18 +125,21 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    it at real size. Turn it and its value moves.
 7. **Pinch.** Hold a hand over the table; a ring follows it. Pinch over a block's arc and
    move to set its level. Pinch over a button beside the disc to press it: the phone is out
-   of reach up there. The column is tempo minus and plus, key, scale, record, undo and
-   calibrate, then, a button's height lower, **clear** and **leave table**. Those two end
+   of reach up there. The column is tempo minus and plus, key, scale, record, undo, hush,
+   calibrate and more, then, a button's height lower, **clear** and **leave table**. (Off
+   the table these live behind **More** and in the **Start again** card; they move into the
+   column while the camera is on.) **More** opens what is left behind the door as a small
+   panel beside the column: swing, sound, volume, sync, markers. Those two end
    things, and a pinch in the air is not exact, so they want the pinch (or a finger on the
    phone) held for a second and a half while a ring on the button fills; letting go early
    does nothing. Undo works on printed blocks in place: a block the camera is following
    keeps standing where it is and takes its setting back. Clear resets them: they join
-   again as new on the next frames. There is no "?" in the column.
+   again as new on the next frames. There is no help in the column.
 
 Tap the small camera preview to hide it once everything is aligned. **Leave table** (the
 camera button, held) turns tracking off again; **calibrate** re-runs the four dots if you
-move the phone or TV. **Sync** is not in the column: open it before the camera goes on and
-its panel stays up on the real table, with its measure button.
+move the phone or TV. **Sync** is under **More**, in the column and off the table alike; its
+panel stays up on the real table, with its measure button.
 
 ## 4.3a Playing with physical cubes: the interaction model
 
@@ -233,7 +236,7 @@ its delay for casual play. For a stage, a USB-C to HDMI adapter carries video *a
 the TV with a fraction of the delay, at the cost of one cable.
 
 Because the picture and the sound travel on different pipes, they rarely arrive together.
-The **sync** chip fixes that, and the phone measures it for you: tap *measure* and the phone
+The **sync** button (More, Real table) fixes that, and the phone measures it for you: tap *measure* and the phone
 flashes the screen white (the overhead camera times when the TV shows it) and plays four
 short clicks (the microphone times when the speakers return them). The difference sets the
 offset; a slider lets you trim it by ear. Whichever path arrives first is held back: if the

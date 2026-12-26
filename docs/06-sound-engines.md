@@ -1,6 +1,9 @@
 # 6. Sound engines: the analogue models
 
-Lumatable has a **sound** chip that switches the whole table between engines at runtime.
+Lumatable has a **Sound** button (behind the **More** door, under Music) that switches the whole
+table between engines at runtime. On screen they are named by character: Clean is `original`,
+and Warm, Fat, Wild and Grit are `moog`, `zdf`, `sem` and `ms20` (with Words set to synth the
+circuit is named beside the character).
 `original` is the Web Audio engine everything was built on. The four analogue engines are
 real per-sample DSP running in an AudioWorklet (a ScriptProcessor fallback keeps them
 working in non-secure contexts), built from the published models rather than from
