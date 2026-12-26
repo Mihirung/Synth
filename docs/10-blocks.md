@@ -1,8 +1,10 @@
 # 10. The blocks, face by face
 
-The main tray is the instrument's core: fourteen blocks, one job each. This is the reference
-for what every one of them does, and for the faces added when the table was regrouped around
-the bodies kit.
+The blocks shelf of the tray is the instrument's core: twelve blocks, one job each, with
+three more effects on the More shelf. This is the reference for what every one of them does,
+and for the faces added when the table was regrouped around the bodies kit. The headings
+use the Synth names; the simple name, which is what the tray says unless you change it, is
+beside each.
 
 ## The rule
 
@@ -53,6 +55,63 @@ never scrolls.
   recording keeps its own level. **Words** chooses simple names or a synthesiser's.
 - The sound stops while the page is hidden and comes back when it is shown.
 
+## The tray, and what a block is called
+
+The tray is one tray with **three shelves** and a switch of three that chooses between
+them: **Play**, **Blocks**, **More**. The switch never moves, so the way in and the way back
+are the same button. The first time the page is opened the tray shows Play; after that it
+opens on the shelf it was left on.
+
+- **Play**: drums, harp, marbles, planets, waterphone, theremin, hum, then the **Hands in
+  the air** switch. While hands are on, the conductor and the air knob stand after it
+  ([08-play.md](08-play.md)).
+- **Blocks**: loops, tone, voice, record, tune, song, filter, echo, room, growl, wobble,
+  speed.
+- **More**, in two named rows. *Sound*: shimmer, robot, ring, key, tuning, envelope,
+  express, warp, send, space, master. *Pattern*: steps, euclid, chance, chain, scene, motion,
+  stems, and import, which brings in a sound file of your own as a loop.
+
+Every button is at least 64 px wide, with a 44 px picture and its name under it in 11 px
+type at full brightness. The tray lies along the bottom of an upright screen (a phone, a
+tablet held upright), the switch under the shelf. On a screen that is wider than it is tall
+the tray stands down the left side, the switch on top, because that leaves the table bigger:
+on a tablet on its side the disc is 362 px in radius where a tray along the bottom left it
+329. **Changing shelf never moves or resizes the table**: along the bottom the tray keeps
+the room of its tallest shelf whichever one is open. On a phone the two rows of More are one
+line each and slide sideways; a block is carried out of a sliding row upwards, across the way
+it slides.
+
+**One name per block.** A block is called the same thing in the tray, under itself on the
+table, in what a waiting block says and in the help. There are two sets of words, chosen by
+**Words** behind the door:
+
+| Simple (the default) | Synth |
+|---|---|
+| tone | osc |
+| voice | mic |
+| record | rec |
+| tune | seq |
+| echo | delay |
+| room | reverb |
+| growl | drive |
+| shimmer | chorus |
+| robot | crush |
+| ring | mod |
+| wobble | LFO |
+| speed | tempo |
+| drums | air drums |
+
+Loops, song, filter, harp, marbles, planets, waterphone, theremin, hum and everything else
+under More have one name in both. A face that would only say the name again is left out
+(HARP, not HARP · HARP), and in simple words the filter's faces read LOW, HIGH, BAND rather
+than LP, HP, BP.
+
+**The numbers.** In simple words a block at rest shows its name and its face and nothing
+else. Its numbers (the line a synthesiser would print: hertz, milliseconds, per cent) come
+up under it while it is touched and stay for two seconds after. A block that is waiting for
+something, recording, or asking for the microphone always says so. In Synth words, and on
+the real table, the numbers are always there.
+
 ## Turning, undoing, two fingers
 
 - **A ring stops at its ends.** Turn a filter past fully open and it stays open (it used to
@@ -72,10 +131,20 @@ never scrolls.
   otherwise round an outer ring, each new block beside the last, then round an inner ring.
   A seat is never under the tray or the header, label included. When no seat is left the
   table is full: the tray button shakes, the rim pulses once and nothing is added. Dragging
-  a block out of the tray still puts it wherever you let go.
+  a block out of the tray still puts it wherever you let go. A flick that leaves the tray
+  but carries the block nowhere it can stand (short of the disc, or onto its edge with its
+  words under the tray) is a tap all the same. A play block with pads, strings, rods or a
+  glow round it, tapped onto a table with no tidy seat left, takes the place where most of
+  what a hand plays is its own.
+- **Reach has a floor in block sizes.** A green block links to a sound within 0.6 of the
+  table's radius and a purple one within 0.52, but never less than the room two blocks need
+  to stand ring to ring. Blocks stop shrinking on a small screen while the table goes on
+  shrinking, so without the floor nothing tapped in could land working on a phone held
+  sideways. There a table too small for the seating rules still takes blocks, anywhere they
+  are whole on the disc, until it really is full.
 - **A block with nothing to work on says so.** A green block that no sound reaches reads
   *Put me next to a sound* under its name; a purple one names the block it wants (*Put me
-  next to an osc block*). While such a block is dragged, a dashed circle shows its reach:
+  next to a tone block*, or in Synth words *an osc block*). While such a block is dragged, a dashed circle shows its reach:
   the link forms when the other block's centre is inside it.
 - **A touch goes to the nearest block**, measured from its centre in proportion to its
   size, not to the newest one; where two rings overlap, each block keeps its own side. The
@@ -95,7 +164,7 @@ never scrolls.
   has to land on empty glass (or on the same block), no further from the held block than
   about its own width: a finger that lands on another block plays that block, so two people
   can turn two neighbours at once.
-- **Faces sit at one loudness.** The six waves, the dirt faces and the sound engines are
+- **Faces sit at one loudness.** The six waves, the drive faces and the sound engines are
   levelled, so turning to another face changes the colour and not the volume. Band-pass and
   high-pass are still quieter than low-pass on a low note, because they remove most of it.
 - **Loops keep their pitch at any tempo**, and a loop put down mid-bar joins at once, in step.
@@ -146,28 +215,29 @@ already had an equivalent we kept ours.
 
 | Block | Faces | Turn | Slide |
 |---|---|---|---|
-| **osc** | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE | pitch, in key (turning plays it, with an envelope beside it) | level |
+| **osc** (tone) | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE | pitch, in key (turning plays it, with an envelope beside it) | level |
 | **loops** | KICK · BEAT · HATS · BASS · CHORD · ARP | which sixteenth the bar starts on | level |
-| **rec** | 1 · 2 · 4 · 8 · 16 bars | where the loop starts | level |
-| **mic** | LIVE · TUNED | — | level |
-| **seq** | patterns A · B · C · D · E · F | shift the pattern | gate length |
+| **rec** (record) | 1 · 2 · 4 · 8 · 16 bars | where the loop starts | level |
+| **mic** (voice) | LIVE · TUNED | — | level |
+| **seq** (tune) | patterns A · B · C · D · E · F | shift the pattern | gate length |
 | **filter** | LOW-PASS · HIGH-PASS · BAND-PASS · NOTCH · PEAK · VOWEL | cutoff, or the vowel | resonance |
-| **delay** | 1/16 · 1/8 · dotted 1/8 · 1/4 · 1/2 · 1 BAR | feedback | mix |
-| **dirt** | DRIVE · WARM · FUZZ · FOLD | drive | mix |
-| **crush** | CRUSH · LO-FI | bits, 12 down to 2 | mix |
-| **reverb** | ROOM · HALL · PLATE · SPRING · CATHEDRAL · GATED | size | mix |
-| **mod** | RING · TREMOLO | frequency, or rate | mix |
-| **chorus** | CHORUS · FLANGER · PHASER · VIBRATO | rate | mix |
-| **lfo** | SINE · SAW · SQUARE · TRIANGLE, then the same four marked SYNC | rate | depth |
-| **clock** (tempo) | TEMPO · SWING · CLICK | BPM, swing amount, or click pitch | click level |
+| **delay** (echo) | 1/16 · 1/8 · dotted 1/8 · 1/4 · 1/2 · 1 BAR | feedback | mix |
+| **drive** (growl) | DRIVE · WARM · FUZZ · FOLD | drive | mix |
+| **crush** (robot) | CRUSH · LO-FI | bits, 12 down to 2 | mix |
+| **reverb** (room) | ROOM · HALL · PLATE · SPRING · CATHEDRAL · GATED | size | mix |
+| **mod** (ring) | RING · TREMOLO | frequency, or rate | mix |
+| **chorus** (shimmer) | CHORUS · FLANGER · PHASER · VIBRATO | rate | mix |
+| **lfo** (wobble) | SINE · SAW · SQUARE · TRIANGLE, then the same four marked SYNC | rate | depth |
+| **tempo** (speed) | TEMPO · SWING · CLICK | BPM, swing amount, or click pitch | click level |
 | **song** | POP SONG · LITTLE SONG · BLUES · AABA · BUILD · FREE | which part to loop | song level |
 
 The advanced pucks are in [docs/07-advanced.md](07-advanced.md), the hand and voice
 instruments in [docs/08-play.md](08-play.md), the song timeline in
 [docs/09-song.md](09-song.md). In the printed kit several of these share one body, because
 their faces are modes of one thing: rec and stems are the **record** cube, mic and hum the
-**voice** cube, dirt and crush the **dirt** cube, mod and chorus the **mod** cube, tempo and
-the conductor the **clock** cube. See [hardware/README.md](../hardware/README.md).
+**voice** cube, drive and crush the **dirt** cube, mod and chorus the **mod** cube, tempo and
+the conductor the **clock** cube (the printed bodies keep their own names: one body carries
+two blocks). See [hardware/README.md](../hardware/README.md).
 
 ## The generators
 
@@ -306,9 +376,10 @@ high feedback is a loop that will not decay.
 In the analogue engines the repeats pass through a saturating shaper and a 3.6 kHz low-pass,
 so each one is darker and fatter than the last, as a bucket-brigade or tape delay is.
 
-### dirt
+### drive (growl)
 
-Four ways to break a sound, one per face, with the drive on the ring and the mix on the
+It was called DRIVE in the tray and DIRT on the table; it is drive in both now. Four ways to
+break a sound, one per face, with the drive on the ring and the mix on the
 slider:
 
 - **DRIVE** is the original tanh curve: warm at the bottom, squashed at the top.
@@ -378,9 +449,10 @@ the four shapes free-running (0.05 to 16 Hz) and then the same four locked to th
 bars down to a sixteenth). Free-running is for texture, beat-locked for rhythm, and having
 both on one body means one flip moves between them.
 
-### clock (the tempo block)
+### tempo (speed)
 
-Everything that sets the time, on one block.
+It was TEMPO in the tray and CLOCK on the table; it is tempo in both now. Everything that
+sets the time, on one block.
 
 - **TEMPO**: the ring is the BPM, 60 to 180, for the whole table.
 - **SWING** is new. The ring sets a continuous swing from 0 to 35 %, and because the loops are

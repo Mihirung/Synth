@@ -108,7 +108,7 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    landscape.
 4. **Send the phone's picture to the TV** (HDMI from the phone's USB-C port is best; casting
    works). Then in Lumatable tap **camera**. The page becomes the table: it goes fullscreen,
-   the trays go, the disc takes the whole height of the picture and the buttons stand in a
+   the tray goes, the disc takes the whole height of the picture and the buttons stand in a
    column beside it. It keeps the phone awake, opens the rear camera at 1080p and calibrates.
    Keep the phone still for the four dots (about five seconds). Blocks may stay on the table:
    the calibration looks past anything that is already bright. If it cannot see a dot it

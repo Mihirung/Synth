@@ -36,7 +36,7 @@
   .wordmark span{color:var(--line);text-shadow:0 0 14px rgba(127,216,232,.55)}
   .tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-left:12px}
   @media (max-width:1400px){ .tag{display:none} }
-  .chips,#dock,#syncPanel,.chip,.spawn{box-sizing:border-box}
+  .chips,#tray,#shelfSw,.shelf,.shelfBtn,#syncPanel,.chip,.spawn{box-sizing:border-box}
   /* The header is the child's: the five buttons she needs when something goes wrong, then one door for everything a grown-up sets once. Nothing in it
      scrolls. (It was sixteen pills in a row 1364 px long: help, clear and demo were off the right edge of every touch screen, and nothing could hush the table.) */
   .chips{display:flex;gap:6px;pointer-events:auto;align-items:stretch;flex:0 1 auto;min-width:0;flex-wrap:nowrap}
@@ -189,25 +189,77 @@
   #toast[hidden]{display:none}
   #toast button{min-height:44px;padding:6px 18px;border-radius:999px;border:0;background:var(--line);color:var(--ground);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer}
   #toast button[hidden]{display:none}
-  #dock{
-    position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:3;
-    display:flex;gap:2px;padding:8px 10px;border:1px solid rgba(255,255,255,.09);
-    border-radius:16px;background:rgba(10,17,30,.5);touch-action:none;max-width:96vw;
+  /* ---- the tray: three shelves (play, blocks, more) and the switch that chooses between them. The switch never moves, and the tray keeps the room of its
+     tallest shelf whichever one is showing, so changing shelf never moves or resizes the table. It lies along the bottom of an upright screen and stands down
+     the left side of a wide one, where height is what the table is short of. (It was three trays that took each other's place, each a different height, and
+     the play tray was the seventeenth button of the first.) ---- */
+  #tray{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;gap:6px;
+    padding:0 6px calc(6px + env(safe-area-inset-bottom));pointer-events:none;touch-action:none}
+  #tray>*{pointer-events:auto}
+  #shelves{display:grid;min-width:0}   /* the three shelves stand in one place: the tray is as tall as the tallest of them */
+  .shelf{grid-area:1/1;align-self:end;min-width:0;padding:6px 5px 5px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(10,17,30,.55);
     backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 44px rgba(0,0,0,.5);
-    flex-wrap:wrap;justify-content:center;
-  }
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 44px rgba(0,0,0,.5)}
+  .shelf[hidden]{display:block;visibility:hidden;pointer-events:none}
+  #dock3{border-color:rgba(255,184,77,.3);background:rgba(30,22,12,.6)}
+  #dock2{border-color:rgba(217,139,224,.3);background:rgba(16,12,30,.6)}
+  .shelf .lbl{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#b3a6c9;padding:3px 7px 1px}
+  .srow{display:grid;grid-template-columns:repeat(var(--cols,6),var(--cw,64px));justify-content:center;row-gap:2px}
+  /* a row longer than the screen is wide slides sideways: a block is carried out of it upwards, across the way it slides */
+  .srow.scrolls{justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}
+  .srow.scrolls.end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent)}
+  .srow.scrolls::-webkit-scrollbar{display:none}
+  .srow.scrolls .spawn{touch-action:pan-x}
   .spawn{
-    display:flex;flex-direction:column;align-items:center;gap:5px;
-    background:none;border:0;color:var(--dim);font-family:var(--font);
-    font-size:9px;letter-spacing:.14em;text-transform:uppercase;
-    padding:4px 6px;border-radius:10px;cursor:grab;touch-action:none;
+    display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;
+    background:none;border:0;color:var(--text);font-family:var(--font);
+    font-size:11px;font-weight:600;letter-spacing:.01em;line-height:1.15;text-align:center;
+    padding:4px 1px 5px;border-radius:12px;cursor:grab;touch-action:none;
   }
-  .spawn:focus-visible{outline:1px solid var(--line);outline-offset:2px}
-  .spawn{transition:color .15s,transform .15s}
-  @media (hover:hover){ .spawn:hover{color:var(--text);transform:translateY(-1px)} }
+  .spawn[hidden]{display:none}
+  .spawn .nm{display:block;max-width:100%}
+  /* the hands switch says different things (hands in the air, starting, hands are on) and the shelf it stands on must not change height with them: along the
+     bottom, where the table stands on the tray's height, it keeps to one line; down the side it has room for two */
+  #handsLbl{white-space:nowrap}
+  body.tray-side #handsLbl{white-space:normal;min-height:2.3em}
+  .spawn:focus-visible{outline:1px solid var(--line);outline-offset:-2px}
+  .spawn{transition:transform .15s}
+  @media (hover:hover){ .spawn:hover{transform:translateY(-1px)} }
   .spawn.shake{animation:trayShake .2s linear}
-  .rowBreak{flex:0 0 100%;height:0;margin:-1px 0}
+  #shelfSw{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(10,17,30,.74);
+    backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 30px rgba(0,0,0,.45)}
+  .shelfBtn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:48px;padding:4px 6px;border:0;border-radius:12px;background:none;cursor:pointer;
+    color:var(--text);font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:.02em;touch-action:manipulation}
+  .shelfBtn svg{width:24px;height:24px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  #playBtn svg{color:var(--gen)} #blocksBtn svg{color:var(--fx)} #advBtn svg{color:var(--ctl)}
+  .shelfBtn.on{color:#fff;background:rgba(127,216,232,.17);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .shelfBtn:focus-visible{outline:1px solid var(--line);outline-offset:2px}
+  @media (min-width:600px){ #shelfSw{align-self:flex-start;width:372px} }   /* along the bottom of a tablet: the switch at the left end */
+  @media (max-width:599px){   /* a phone: the shelf from edge to edge, the switch a bar under it where thumbs are */
+    #tray{padding:0 0 env(safe-area-inset-bottom);gap:0}
+    .shelf{padding:5px 3px 3px;border-width:1px 0 0;border-radius:16px 16px 0 0}
+    body:not(.tray-side) .spawn{padding:3px 1px 4px}   /* every pixel of the tray's height is one the table does not get */
+    #shelfSw{padding:3px 6px;border-width:1px 0 0;border-radius:0}
+    /* More's two rows carry their names up their left ends, so that all three shelves are the same height and the table gives up no more room to the tray than it must */
+    body:not(.tray-side) #dock2{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+    body:not(.tray-side) #dock2[hidden]{display:grid}
+    body:not(.tray-side) #dock2 .lbl{writing-mode:vertical-rl;transform:rotate(180deg);padding:0 1px 0 3px;font-size:10px;letter-spacing:.14em;text-align:center}
+  }
+  /* down the left side: the switch on top, the shelf under it in three columns (four on a short screen). Nothing here is under the table, so only the shelf that shows takes room */
+  body.tray-side #tray{left:8px;right:auto;top:var(--trayTop,74px);bottom:auto;width:var(--trayW,208px);flex-direction:column;padding:0;gap:6px;
+    max-height:calc(100vh - var(--trayTop,74px) - 8px)}
+  body.tray-side #shelfSw{align-self:stretch;width:auto;padding:3px;border-width:1px;border-radius:16px}
+  body.tray-side .shelfBtn{flex-direction:column;gap:1px;min-height:54px;font-size:12px;padding:5px 2px 4px}
+  body.tray-side #shelves{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:16px}
+  body.tray-side #shelves::-webkit-scrollbar{display:none}
+  body.tray-side .shelf{align-self:start;padding:6px 5px 5px;border-width:1px;border-radius:16px}
+  body.tray-side .shelf[hidden]{display:none}
+  body.tray-side .srow{grid-template-columns:repeat(var(--cols,3),1fr)}
+  body.tray-side #tray.vscroll .spawn{touch-action:pan-y}
+  /* a shelf taller than the screen (More, on a phone held sideways) fades at whichever end has more beyond it */
+  body.tray-side #tray.vscroll #shelves{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)}
+  body.tray-side #tray.vscroll.vend #shelves{-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 30px),transparent)}
   @keyframes trayShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
   #handsBtn .chipico{border:2px solid var(--dim);border-radius:7px}
   #handsBtn .chipico svg{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -232,7 +284,7 @@
   .handCur.shut{border-color:var(--gen);background:var(--gen);box-shadow:0 0 14px rgba(255,184,77,.8)}
   body.calib .handCur{display:none}
   .chip.aim{border-color:var(--line)}
-  .spawn .chipico{width:24px;height:24px;position:relative}
+  .spawn .chipico{width:24px;height:24px;position:relative;flex:0 0 auto;zoom:1.5715}   /* the pictures are drawn 28 px across, frame and all, and shown at 44 */
   .chipico.sq{border:2px solid var(--gen);border-radius:5px}
   .chipico.sq.dot::after{content:'';position:absolute;inset:8px;border-radius:2px;background:var(--gen)}
   .chipico.sq.ring::after{content:'';position:absolute;inset:7px;border-radius:50%;border:2px solid var(--gen)}
@@ -246,14 +298,13 @@
   .chipico.ci.px::after{content:'▦';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--fx);font-size:11px}
   .chipico.ci.tick{border-color:var(--ctl)}
   .chipico.ci.tick::after{content:'';position:absolute;left:11px;bottom:5px;width:2px;height:13px;background:var(--ctl);transform:rotate(24deg);transform-origin:bottom}
-  .chipico.di{border:2px solid var(--ctl);border-radius:5px;transform:rotate(45deg) scale(.84)}
+  .chipico.di{border:2px solid var(--ctl);border-radius:5px;transform:rotate(45deg) scale(.707)}   /* a diamond no wider than the square it is turned from */
   .chipico.ri{border:2px solid var(--ctl);border-radius:50%}
   .chipico.ri::after{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--ctl)}
   .chipico.so{border:2px solid var(--ctl);border-radius:50%}
   .chipico.so::after{content:'';position:absolute;left:9px;top:6px;border-left:9px solid var(--ctl);border-top:6px solid transparent;border-bottom:6px solid transparent}
-  /* the advanced tray: hexagonal pucks, one level below the kid's tray */
-  .spawn.adv{color:#8f7fa6}
-  .chipico.hx{background:var(--ctl);clip-path:polygon(25% 2%,75% 2%,98% 50%,75% 98%,25% 98%,2% 50%)}
+  /* the hexagons of the More shelf */
+  .chipico.hx{width:28px;height:28px;background:var(--ctl);clip-path:polygon(25% 2%,75% 2%,98% 50%,75% 98%,25% 98%,2% 50%)}
   .chipico.hx::after{content:attr(data-g);position:absolute;inset:2px;background:var(--ground);
     clip-path:polygon(25% 2%,75% 2%,98% 50%,75% 98%,25% 98%,2% 50%);display:flex;align-items:center;justify-content:center;
     color:var(--ctl);font-size:9px;font-weight:600;letter-spacing:0;font-family:var(--font)}
@@ -266,25 +317,7 @@
   .chipico svg{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .recDot{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:currentColor;margin-right:.55em;vertical-align:-.02em}
   .recDot.sq{border-radius:1px}
-  #playBtn .chipico{border:2px dashed var(--gen);border-radius:7px;opacity:.85}
-  #playBtn .chipico::after{content:'+';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gen);font-size:15px;line-height:1}
-  #playBtn.open .chipico::after{content:'−'}
-  #dock3{border-color:rgba(255,184,77,.28);background:rgba(30,22,12,.55)}
   #camWrap.mirror video,#camWrap.mirror canvas{transform:scaleX(-1)}
-  #advBtn .chipico{border:2px dashed var(--ctl);border-radius:50%;opacity:.8}
-  #advBtn .chipico::after{content:'+';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ctl);font-size:15px;line-height:1}
-  #advBtn.open .chipico::after{content:'−'}
-  #dock2,#dock3{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dockH,96px) + 22px);z-index:3;
-    display:flex;gap:2px;padding:6px 10px 7px;border:1px solid rgba(217,139,224,.28);border-radius:14px;
-    background:rgba(16,12,30,.58);touch-action:none;max-width:96vw;flex-wrap:wrap;justify-content:center;
-    backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 44px rgba(0,0,0,.5)}
-  #dock2[hidden],#dock3[hidden]{display:none}
-  #dock2 .lbl,#dock3 .lbl{width:100%;text-align:center;font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:#8f7fa6;padding:0 0 3px}
-  #dock3 .lbl{color:#a08a5a}
-  .trayBack{display:none;color:var(--text)}
-  .trayBack .chipico{border:2px solid var(--dim);border-radius:50%}
-  .trayBack .chipico::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;border-left:2px solid var(--text);border-bottom:2px solid var(--text);transform:translate(-30%,-50%) rotate(45deg)}   /* a drawn chevron: no font has to have one */
   #syncPanel{position:fixed;top:78px;right:16px;z-index:5;width:300px;padding:14px 16px;border-radius:14px;
     background:rgba(10,17,30,.72);border:1px solid rgba(255,255,255,.1);
     backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
@@ -295,7 +328,7 @@
   #syncPanel #syncInfo{color:var(--text);line-height:1.5;margin-bottom:10px;min-height:1.5em}
   #syncPanel .row{display:flex;gap:6px;flex-wrap:wrap}
   /* while the camera calibrates or refines, nothing may cover the dots: every overlay steps aside (the phone's own screen is often what the camera sees, mirrored to the TV) */
-  body.calib header, body.calib #dock, body.calib #dock2, body.calib #dock3, body.calib #camWrap, body.calib #syncPanel, body.calib #hint, body.calib #handsCard,
+  body.calib header, body.calib #tray, body.calib #camWrap, body.calib #syncPanel, body.calib #hint, body.calib #handsCard,
   body.calib #sheet, body.calib #scrim, body.calib #againCard, body.calib #takeCard, body.calib #toast{ visibility:hidden; pointer-events:none }
   /* the way out of calibration. It is dim on purpose: the camera is looking for one bright dot */
   #calOut{position:fixed;z-index:11;transform:translate(-50%,0);text-align:center;width:min(380px,72vw)}
@@ -304,7 +337,7 @@
   #calOut p:empty{display:none}
   #calBack{font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;min-height:48px;padding:10px 24px;
     border-radius:999px;cursor:pointer;color:#c7d3e0;background:#0a101b;border:1px solid #5a6a7e}
-  #camWrap{position:fixed;right:14px;bottom:150px;width:200px;z-index:4;border:1px solid rgba(255,255,255,.12);
+  #camWrap{position:fixed;right:14px;bottom:var(--trayClear,150px);width:200px;z-index:4;border:1px solid rgba(255,255,255,.12);
     border-radius:10px;overflow:hidden;background:#000;box-shadow:0 8px 30px rgba(0,0,0,.5)}
   #camWrap video{display:block;width:100%;height:auto}
   #camWrap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -335,20 +368,8 @@
     .chip.kid.door{ margin-left:auto; }
     @media (max-width:430px){ .chips{ padding:0 8px 2px; gap:4px; } .chip.kid{ min-width:48px; padding:5px 6px 4px; } }   /* six across on a phone, each still 48 px */
     @media (max-width:350px){ .chips{ padding:0 6px 2px; gap:2px; } #againChip .w{ white-space:normal; max-width:44px; line-height:1.05; } }   /* and on the narrowest: "Start again" on two lines */
-    @media (min-height:541px){ .spawn{ min-width:44px; } }   /* a finger's width, where it costs the table nothing (a phone on its side has no height to spare for a second row) */
-    #dock{ left:0; right:0; transform:none; bottom:0; max-width:100%;
-      border-radius:16px 16px 0 0; gap:2px; padding:7px 6px calc(7px + env(safe-area-inset-bottom));
-      justify-content:center; flex-wrap:wrap; }
-    .spawn{ padding:4px 6px; }
-    .spawn .chipico{ width:22px; height:22px; }
-    .spawn{ font-size:8.5px; letter-spacing:.1em; }
-    #syncPanel{ width:calc(100vw - 24px); right:12px; left:12px; top:auto; bottom:88px; }
-    /* a phone has no room to stack trays: play and more become pages of the one bottom dock */
-    #dock2,#dock3{ left:0; right:0; bottom:0; transform:none; max-width:100%; border-radius:16px 16px 0 0;
-      padding:7px 6px calc(7px + env(safe-area-inset-bottom)); gap:2px; }
-    body.tray-play #dock, body.tray-adv #dock{ display:none; }
-    .trayBack{ display:flex; }
-    #camWrap{ width:130px; right:8px; bottom:96px; }
+    #syncPanel{ width:calc(100vw - 24px); right:12px; left:12px; top:auto; bottom:var(--trayClear,88px); }
+    #camWrap{ width:130px; right:8px; }
   }
   /* widescreen: the trays and every button move to the sides, and the disc takes the whole height */
   @media (min-width:1000px) and (min-aspect-ratio:3/2) and (min-height:541px) and (pointer:fine){
@@ -360,17 +381,13 @@
     .chips{ display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%; padding:2px 2px 2px 0; }
     .chip.kid{ min-width:0; padding-left:4px; padding-right:4px; }
     .chip.kid.door{ margin-left:0; }
-    #dock{ left:14px; right:auto; top:50%; bottom:auto; transform:translateY(-50%); width:172px; max-width:none;
-      max-height:calc(100vh - 28px); overflow-y:auto; padding:8px 6px; gap:0 2px; justify-content:center; align-content:flex-start; }
-    #dock2,#dock3{ left:200px; right:auto; top:50%; bottom:auto; transform:translateY(-50%); width:172px; max-width:none; box-sizing:border-box;
-      max-height:calc(100vh - 28px); overflow-y:auto; padding:6px 6px 7px; gap:0 2px; justify-content:center; align-content:flex-start; }
     #syncPanel{ right:186px; top:16px; }
     #camWrap{ right:186px; bottom:16px; }
   }
   @media (orientation:portrait){ body.table .chips{ flex-wrap:wrap; } }   /* the camera on with the screen upright (rare): the buttons that move into the header wrap under the others rather than run off the screen */
   /* the physical table (the camera is on): no trays, the disc at full height, the buttons in a column beside it, all inside the middle 16:9 of the picture */
   @media (orientation:landscape){
-    body.table #dock, body.table #dock2, body.table #dock3, body.table #hint, body.table #handsCard, body.table #againCard, body.table #scrim{ display:none !important; }
+    body.table #tray, body.table #hint, body.table #handsCard, body.table #againCard, body.table #scrim{ display:none !important; }
     body.table header{ top:0; bottom:0; left:auto; right:var(--safeX,0px); width:112px; flex-direction:column; align-items:stretch; justify-content:center;
       padding:4px 8px 4px 0; gap:0; row-gap:0; background:none; border:0; }
     body.table header > div:first-child{ display:none; }
@@ -522,18 +539,18 @@
     <p><b>Push two blocks together</b> until they bump. Now they are <b>joined with a red line</b> and they stay joined, even if you drag them far apart. Bump them again to let go.</p>
     <h3>Little tricks</h3>
     <p>Poke the empty glass. It answers with a ring and a little tick.</p>
-    <p>Tap the pads around a <span class="cc">seq</span> block to make a tune. Pull a pad out for a higher note: you hear each note as you pull.</p>
-    <p>Push two <span class="cg">osc</span> blocks together. They tickle each other.</p>
-    <p>Put your finger right beside an <span class="cg">osc</span> and draw a wiggly line. The wiggle becomes its sound.</p>
-    <p>Tap the tiny keys above an <span class="cg">osc</span> for a piano. Or play the <span class="kbd">A</span> to <span class="kbd">L</span> keys.</p>
-    <p>A <span class="cg">rec</span> block listens for a few bars, then plays it back, round and round. A <span class="cg">mic</span> block hears you: tap it once to let it listen.</p>
-    <p>Put a <span class="cc">warp</span> (it is under <b>more</b>) next to the <span class="cg">mic</span>. Turn it up for a chipmunk, down for a monster, tap it round to REVERSE for backwards talking, STUTTER for a stammer, FREEZE to hold a note for ever. It works while you sing.</p>
-    <p>A <span class="cc">seq</span> block next to the <span class="cg">mic</span> chops your voice into a tune: pull its pads out for higher notes. An <span class="cc">envelope</span> makes each word go <i>pluck</i> or <i>swell</i>. An <span class="cc">express</span> block adds a wobble, a shine, a flutter or a scoop.</p>
+    <p>Tap the pads around <span data-art="seq">a</span> <span class="cc" data-n="seq">tune</span> block to make a tune. Pull a pad out for a higher note: you hear each note as you pull.</p>
+    <p>Push two <span class="cg" data-n="osc">tone</span> blocks together. They tickle each other.</p>
+    <p>Put your finger right beside <span data-art="osc">a</span> <span class="cg" data-n="osc">tone</span> block and draw a wiggly line. The wiggle becomes its sound.</p>
+    <p>Tap the tiny keys above <span data-art="osc">a</span> <span class="cg" data-n="osc">tone</span> block for a piano. Or play the <span class="kbd">A</span> to <span class="kbd">L</span> keys.</p>
+    <p><span data-art="rec" data-cap>A</span> <span class="cg" data-n="rec">record</span> block listens for a few bars, then plays it back, round and round. <span data-art="mic" data-cap>A</span> <span class="cg" data-n="mic">voice</span> block hears you: tap it once to let it listen.</p>
+    <p>Put <span data-art="warp">a</span> <span class="cc" data-n="warp">warp</span> block (it is under <b>More</b>) next to the <span class="cg" data-n="mic">voice</span> block. Turn it up for a chipmunk, down for a monster, tap it round to REVERSE for backwards talking, STUTTER for a stammer, FREEZE to hold a note for ever. It works while you sing.</p>
+    <p><span data-art="seq" data-cap>A</span> <span class="cc" data-n="seq">tune</span> block next to the <span class="cg" data-n="mic">voice</span> block chops your voice into a tune: pull its pads out for higher notes. <span data-art="env" data-cap>An</span> <span class="cc" data-n="env">envelope</span> block makes each word go <i>pluck</i> or <i>swell</i>. <span data-art="xpress" data-cap>An</span> <span class="cc" data-n="xpress">express</span> block adds a wobble, a shine, a flutter or a scoop.</p>
   </section>
   <section class="page" data-page="song" hidden>
     <h3>Make a real song</h3>
-    <p>Tap the <span class="cc">song</span> block. The edge of the circle becomes your song: <b>intro, verse, chorus</b> and so on, all the way round. That is about three minutes.</p>
-    <p>Tap a <span class="cg">rec</span> block while the table is playing. It listens for a few bars, then a <b>wobbly blob</b> pops out next to it. That blob is your recording.</p>
+    <p>Tap the <span class="cc" data-n="song">song</span> block. The edge of the circle becomes your song: <b>intro, verse, chorus</b> and so on, all the way round. That is about three minutes.</p>
+    <p>Tap <span data-art="rec">a</span> <span class="cg" data-n="rec">record</span> block while the table is playing. It listens for a few bars, then a <b>wobbly blob</b> pops out next to it. That blob is your recording.</p>
     <p><b>Drag the blob to the edge</b> and let go. It sticks to the song there. Put the next blob before it, after it, or on top of it.</p>
     <p>Press <b>▶ in the middle</b> to hear your song. <b>■</b> goes back to the start. The little arrow <b>saves</b> the whole song as a music file.</p>
     <p>Record the drums first. Then press ▶ and record the bass over the top. The song never records itself, so nothing doubles up.</p>
@@ -542,37 +559,42 @@
   </section>
   <section class="page" data-page="play" hidden>
     <h3>Play with your hands and voice</h3>
-    <p>Press <b>play</b> in the tray. Here are instruments for hands and voices.</p>
-    <p><b>Theremin.</b> Wave a finger in its glow. Near the block is high, far away is low.</p>
-    <p><b>Air drums.</b> Hit the four pads: kick, snare, hat, clap.</p>
+    <p>Tap <b>Play</b> at the tray. Here are instruments for hands and voices.</p>
+    <p><b><span data-n="drums" data-cap>Drums</span>.</b> Hit the four pads: kick, snare, hat, clap.</p>
     <p><b>Harp.</b> Sweep across the strings.</p>
     <p><b>Marbles.</b> Flick one from the ring. It bounces and plays everything it bumps into.</p>
-    <p><b>Hum.</b> Tap it once to let it listen. Then hum a tune. The table hums it back.</p>
-    <p><b>Conductor.</b> Tap its ring in time. Everybody follows you.</p>
     <p><b>Waterphone.</b> Hold a rod to bow it. Tap a rod to hit it. Wobble the block to slosh the water. Spooky!</p>
+    <p><b>Theremin.</b> Wave a finger in its glow. Near the block is high, far away is low.</p>
+    <p><b>Hum.</b> Tap it once to let it listen. Then hum a tune. The table hums it back.</p>
     <p><b>Tap any of them</b> to change it. The drums have six kits (try <b>WOOD</b>: a woodblock, a bongo, a shaker and a cowbell). The harp has six strings (<b>GLASS</b> rings for ages). The waterphone has six moods (<b>RAIN</b> patters all by itself).</p>
     <p><b>Planets.</b> The whole circle turns into space. Touch the Sun, a planet or a moon to hear it. Run a finger across Saturn's rings. Tap the block for <b>God mode</b>: flick the planets, block them with a finger, and watch them crash and join up. Tap <b>Back to my blocks</b> to come home.</p>
     <h3>Hands in the air</h3>
-    <p>Every one of these plays with a finger on the glass. To play in the air, tap <b>hands in the air</b> at the end of the play tray. The camera watches your hands. The picture stays on this device. Tap it again to switch the camera off.</p>
+    <p>Every one of these plays with a finger on the glass. To play in the air, tap <b>Hands in the air</b> at the end of the Play shelf. The camera watches your hands. The picture stays on this device. Tap it again to switch the camera off.</p>
     <p>Then wave your hands in the air instead of touching. Bring thumb and finger together to press: a little ring shows where.</p>
     <p>Strike downwards over a drum pad to hit it. Rest a fingertip on a harp string or a waterphone rod to bow it.</p>
+    <p>While hands are on, two more blocks wait after the switch. <b>Conductor.</b> Beat time in the air, or tap its ring in time. Everybody follows you. <b>Air knob.</b> Put it next to a block, then lift your hand up and down to turn that block.</p>
   </section>
   <section class="page" data-page="grown" hidden>
-    <h3>The advanced pucks</h3>
-    <p>Press <b>more</b> in the tray for the hexagons. Put one next to a block to change how it behaves: <b>envelope</b>, <b>express</b>, <b>steps</b>, <b>euclid</b>, <b>chance</b>, <b>chain</b>, <b>motion</b>, <b>warp</b>, <b>send</b>, <b>air knob</b>.</p>
-    <p>Beside a <b>mic</b> block, <b>warp</b>, <b>envelope</b>, <b>express</b> and a <b>seq</b> work on the live voice: pitch, the shape of each word, vibrato and tremolo, and a rhythm that gates and retunes the singing, with <b>steps</b>, <b>euclid</b> and <b>chance</b> on the seq as usual. The green blocks always did.</p>
+    <h3>The tray's three shelves</h3>
+    <p>A switch of three stays at the tray and chooses the shelf: <b>Play</b>, <b>Blocks</b> or <b>More</b>. The tray opens on Play the first time and on the shelf you left it on after that. Changing shelf never moves the table. A tap puts a block on the table; so does carrying it out. A row too long for a phone slides sideways.</p>
+    <p><b>Play</b> is the instruments. <b>Blocks</b> is the twelve that make sound, change it and boss it. <b>More</b> has two rows. Sound: shimmer, robot, ring, key, tuning, envelope, express, warp, send, space, master. Pattern: steps, euclid, chance, chain, scene, motion, stems, and <b>import</b>, which brings in a sound file of your own as a loop.</p>
+    <p>The purple hexagons under More change how the block beside them behaves: <b>envelope</b>, <b>express</b>, <b>steps</b>, <b>euclid</b>, <b>chance</b>, <b>chain</b>, <b>motion</b>, <b>warp</b>, <b>send</b>, <b>air knob</b>.</p>
+    <p>Beside <span data-art="mic">a</span> <b data-n="mic">voice</b> block, <b>warp</b>, <b>envelope</b>, <b>express</b> and <span data-art="seq">a</span> <b data-n="seq">tune</b> block work on the live voice: pitch, the shape of each word, vibrato and tremolo, and a rhythm that gates and retunes the singing, with <b>steps</b>, <b>euclid</b> and <b>chance</b> on it as usual. The green blocks always did.</p>
     <p>Some work anywhere on the disc: <b>key</b>, <b>tuning</b>, <b>scene</b>, <b>space</b>, <b>master</b>, <b>stems</b>.</p>
-    <p>Each puck's card (from <b>Markers</b>, under More and then Real table) says what turning, sliding and flipping does.</p>
+    <p>Each block's card (from <b>Markers</b>, under More at the top and then Real table) says what turning, sliding and flipping does.</p>
+    <h3>One name for each block</h3>
+    <p>A block is called the same thing in the tray, under itself on the table and here. <b>Words</b> (under More at the top) chooses the set. Simple, then Synth: tone is osc, voice is mic, record is rec, tune is seq, echo is delay, room is reverb, growl is drive, shimmer is chorus, robot is crush, ring is mod, wobble is LFO, speed is tempo, drums is air drums. The rest are the same in both.</p>
+    <p>In simple words a block shows its name and its face. Its numbers show under it while you touch it and for two seconds after. In Synth words the numbers stay.</p>
     <h3>Gestures from the original table</h3>
     <p><b>Hardlink.</b> Bump two blocks together and their connection is secured: it turns <b>red</b> and stops caring about distance, so a sequencer can play an oscillator from right across the table. Bump them again to undo it. This is the original's answer to patching by proximity: a patch you place is a patch you can knock apart, unless you nail it down.</p>
-    <p><b>Turn an oscillator to play it.</b> Put an <b>envelope</b> beside an <span class="cg">osc</span> and it becomes an instrument instead of a drone: it sounds when the envelope arrives, and again on every new note you turn to. The envelope's sustain decides what happens in between, so PAD holds and PLUCK waits for you. Take the envelope away and the drone comes back.</p>
+    <p><b>Turn an oscillator to play it.</b> Put an <b>envelope</b> beside <span data-art="osc">a</span> <span class="cg" data-n="osc">tone</span> block and it becomes an instrument instead of a drone: it sounds when the envelope arrives, and again on every new note you turn to. The envelope's sustain decides what happens in between, so PAD holds and PLUCK waits for you. Take the envelope away and the drone comes back.</p>
     <p><b>Build a scale by ear.</b> The <b>key</b> block has <b>twelve fields</b> around it, one per semitone, the root ringed. Tap them in and out and the whole table follows. A face loads a preset into them; from there it is yours.</p>
     <h3>Every block's faces</h3>
-    <p>A <b>face</b> is a mode: tap the middle to flip to the next one. The <b>ring</b> is the one continuous control, the <b>slider</b> is the level. Only the <span class="cg">rec</span> and <b>stems</b> blocks differ: they arm on a <b>double tap</b>, because putting a real cube down is what arms it.</p>
-    <p><span class="cg">osc</span> sine, saw, square, triangle, <b>pulse</b>, <b>noise</b> (noise is tuned by the ring, so you can play a tune with it) · <span class="cg">loops</span> six loops, and the ring shifts which sixteenth the bar starts on · <span class="cg">rec</span> 1, 2, 4, 8 or 16 bars · <span class="cg">mic</span> live, or <b>tuned</b> to the key · <span class="cc">seq</span> six patterns, A to F.</p>
-    <p><span class="cf">filter</span> low, high, band, <b>notch</b>, <b>peak</b>, <b>vowel</b> (the ring sings a, e, i, o, u) · <span class="cf">delay</span> 1/16 up to a whole bar, with feedback on the ring · <span class="cf">reverb</span> <b>room, hall, plate, spring, cathedral, gated</b> · <span class="cf">dirt</span> drive, <b>warm</b>, <b>fuzz</b>, <b>fold</b> · <span class="cf">crush</span> crush, <b>lo-fi</b>.</p>
-    <p><span class="cf">mod</span> ring, <b>tremolo</b> · <span class="cf">chorus</span> chorus, <b>flanger</b>, <b>phaser</b>, <b>vibrato</b> · <span class="cc">lfo</span> four shapes free-running, then the same four locked to the beat · <span class="cc">clock</span> tempo, <b>swing</b> (any amount, baked into the loops) and a <b>click</b> that the recorder cannot hear.</p>
-    <p>Under <b>more</b>: six envelope shapes, six places for pressure to go (including <b>pan</b> and <b>growl</b>), six ways for a sequencer to walk, six chances (<b>ghost</b> notes, <b>dropped</b> bars), six scenes, and warp's <b>stutter</b> and <b>freeze</b>, which work on a loop or on your live voice.</p>
+    <p>A <b>face</b> is a mode: tap the middle to flip to the next one. The <b>ring</b> is the one continuous control, the <b>slider</b> is the level. Only the <span class="cg" data-n="rec">record</span> and <b>stems</b> blocks differ: they arm on a <b>double tap</b>, because putting a real block down is what arms it.</p>
+    <p><span class="cg" data-n="osc">tone</span> sine, saw, square, triangle, <b>pulse</b>, <b>noise</b> (noise is tuned by the ring, so you can play a tune with it) · <span class="cg" data-n="sampler">loops</span> six loops, and the ring shifts which sixteenth the bar starts on · <span class="cg" data-n="rec">record</span> 1, 2, 4, 8 or 16 bars · <span class="cg" data-n="mic">voice</span> live, or <b>tuned</b> to the key · <span class="cc" data-n="seq">tune</span> six patterns, A to F.</p>
+    <p><span class="cf" data-n="filter">filter</span> low, high, band, <b>notch</b>, <b>peak</b>, <b>vowel</b> (the ring sings a, e, i, o, u) · <span class="cf" data-n="delay">echo</span> 1/16 up to a whole bar, with feedback on the ring · <span class="cf" data-n="reverb">room</span> <b>room, hall, plate, spring, cathedral, gated</b> · <span class="cf" data-n="dist">growl</span> drive, <b>warm</b>, <b>fuzz</b>, <b>fold</b> · <span class="cf" data-n="crush">robot</span> crush, <b>lo-fi</b>.</p>
+    <p><span class="cf" data-n="mod">ring</span> ring, <b>tremolo</b> · <span class="cf" data-n="chorus">shimmer</span> chorus, <b>flanger</b>, <b>phaser</b>, <b>vibrato</b> · <span class="cc" data-n="lfo">wobble</span> four shapes free-running, then the same four locked to the beat · <span class="cc" data-n="tempo">speed</span> tempo, <b>swing</b> (any amount, baked into the loops) and a <b>click</b> that the recorder cannot hear.</p>
+    <p>Under <b>More</b>: six envelope shapes, six places for pressure to go (including <b>pan</b> and <b>growl</b>), six ways for a sequencer to walk, six chances (<b>ghost</b> notes, <b>dropped</b> bars), six scenes, and warp's <b>stutter</b> and <b>freeze</b>, which work on a loop or on your live voice.</p>
     <h3>Rings, faces, undo</h3>
     <p>A touch goes to the block whose <b>centre is nearest</b> (for its size), and the block you touch comes to the front. A tap may wobble up to 10 px, on any screen, and still be a tap; a tray tap is a tap as long as the finger lifts inside the tray. The level, like the ring, moves from where it was: touching the curve only shows its handle.</p>
     <p>A block tapped from the tray <b>lands where it works</b>. A green one goes between the yellow block you touched last and the centre, after any green ones that block already plays through. A purple one goes beside a block it can boss, one with no boss yet first. A yellow one takes a free seat, beside a green or purple block that is waiting for a sound if there is one.</p>
@@ -589,72 +611,85 @@
     <p><b>Keep.</b> The recordings you kept (the last ten stay on this device) and a link that holds the whole table. <b>Real table</b> opens when you tap its heading: camera, markers, sync, MIDI.</p>
     <p><b>Undo</b> is also <span class="kbd">Ctrl</span> <span class="kbd">Z</span>, and <span class="kbd">Esc</span> closes whatever is open. Start again, the demo, a surprise and a table opened from My tables are all undo steps. The sound stops while the page is hidden and comes back with it.</p>
     <h3>The real table</h3>
-    <p><b>Camera</b> turns a phone above a flat TV into a tracker for printed cubes. <b>Markers</b> prints them. <b>Sync</b> lines up picture and sound over Bluetooth or a cast: open it before the camera goes on, and its panel stays up on the real table.</p>
-    <p>Cubes have four tricks: put them down, move them, turn them, and flip them to another face. Every face of a cube is one mode of the same thing (the six waves of an oscillator, the six rooms of a reverb), turning is the knob, and the slider on the screen is how loud. Lift a cube and put it straight back to make a recorder record again.</p>
+    <p><b>Camera</b> turns a phone above a flat TV into a tracker for printed blocks. <b>Markers</b> prints them. <b>Sync</b> lines up picture and sound over Bluetooth or a cast: open it before the camera goes on, and its panel stays up on the real table.</p>
+    <p>Real blocks have four tricks: put them down, move them, turn them, and flip them to another face. Every face of a block is one mode of the same thing (the six waves of an oscillator, the six rooms of a reverb), turning is the knob, and the slider on the screen is how loud. Lift a block and put it straight back to make a recorder record again.</p>
     <p>Lumatable is a rebuild of the Reactable's tangible table: blocks on a glowing disc, the sound flowing to the centre.</p>
   </section>
   </div>
   <div class="sheetFade"></div>
 </div>
-<div id="dock" aria-label="object tray">
-  <button class="spawn" data-type="osc"><span class="chipico sq"></span>osc</button>
-  <button class="spawn" data-type="sampler"><span class="chipico sq dot"></span>loops</button>
-  <button class="spawn" data-type="rec"><span class="chipico sq ring"></span>rec</button>
-  <button class="spawn" data-type="mic"><span class="chipico sq bar"></span>mic</button>
-  <button class="spawn" data-type="song" title="a three-minute song around the rim: record blobs, lay them down, play, save"><span class="chipico so"></span>song</button>
-  <button class="spawn" data-type="seq"><span class="chipico ri"></span>seq</button>
-  <button class="spawn" data-type="filter"><span class="chipico ci"></span>filter</button>
-  <button class="spawn" data-type="delay"><span class="chipico ci dot"></span>delay</button>
-  <button class="spawn" data-type="dist"><span class="chipico ci zig"></span>drive</button>
-  <button class="spawn" data-type="reverb"><span class="chipico ci fade"></span>verb</button>
-  <button class="spawn" data-type="chorus"><span class="chipico ci wob"></span>chorus</button>
-  <button class="spawn" data-type="crush"><span class="chipico ci px"></span>crush</button>
-  <button class="spawn" data-type="mod"><span class="chipico ci x"></span>mod</button>
-  <button class="spawn" data-type="lfo"><span class="chipico di"></span>lfo</button>
-  <button class="spawn" data-type="tempo"><span class="chipico ci tick"></span>tempo</button>
-  <button class="spawn" id="importBtn" title="import an audio file as a loop"><span class="chipico sq dot" style="border-style:dashed"></span>import</button>
-  <input type="file" id="importFile" accept="audio/*" hidden>
-  <button class="spawn" id="playBtn" title="instruments you play with your hands and voice"><span class="chipico"></span>play</button>
-  <button class="spawn" id="advBtn" title="the advanced pucks: tuning, envelopes, chance, scenes, stems…"><span class="chipico"></span>more</button>
-</div>
-<div id="dock3" aria-label="play tray" hidden>
-  <div class="lbl">play with your hands and voice</div>
-  <button class="spawn trayBack" id="playBack" title="back to the main tray"><span class="chipico"></span>back</button>
-  <button class="spawn adv" data-type="theremin" title="a theremin: wave a hand in its field"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5v15M6 19.5h6M14 9.5c1.4 1.5 1.4 3.5 0 5M17 7c2.8 3 2.8 7 0 10"/></svg></span>theremin</button>
-  <button class="spawn adv" data-type="drums" title="air drums: hit the pads with your hands or fingers"><span class="chipico pl" data-g="DR"></span>air drums</button>
-  <button class="spawn adv" data-type="harp" title="a harp: sweep across its strings"><span class="chipico pl" data-g="|||"></span>harp</button>
-  <button class="spawn adv" data-type="marbles" title="flick marbles that play the rim and everything they hit"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="14.5" r="3.4"/><circle cx="16.5" cy="8.5" r="2.4"/><path d="M15.5 16.5l2.5 2"/></svg></span>marbles</button>
-  <button class="spawn adv" data-type="hum" title="hum or sing: the table plays your tune"><span class="chipico pl" data-g="HUM"></span>hum</button>
-  <button class="spawn adv" data-type="conduct" title="beat time in the air and the table follows"><span class="chipico pl c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 18.5L16.5 6.5M5 20l1.5-1.5M14 16.5c1.8 1.6 4.2 1.2 5.5-.8M16 19.5c1.2.6 2.6.5 3.7-.2"/></svg></span>conductor</button>
-  <button class="spawn adv" data-type="air" title="raise a hand to turn the nearest block's ring"><span class="chipico pl c"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="4.6"/><path d="M12 15v-3.4M5.5 9.5a8 8 0 0 1 12.5-1.6M18.2 4.6v3.4h-3.4"/></svg></span>air knob</button>
-  <button class="spawn adv" data-type="water" title="a waterphone: bow or strike its rods, tilt the water"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13.5h14c0 3.6-3 6-7 6s-7-2.4-7-6zM8.5 13.5V8M12 13.5V4.5M15.5 13.5V9"/></svg></span>waterphone</button>
-  <button class="spawn adv" data-type="spheres" title="the solar system on the disc, and the music of the spheres"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M7.9 13.6C5 15 3.4 16.3 3.9 17.1c.7 1.2 5-.1 9.5-2.7s7.6-5.7 6.9-6.9c-.4-.7-2.2-.5-4.6.4"/></svg></span>planets</button>
-  <button class="spawn adv" id="handsBtn" aria-pressed="false" title="play these by waving your hands in the air: the camera watches your hands"><span class="chipico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V7M11 12V5M14 12V6M17 13V9M8 13c0 5 2 7 5 7s4-3 4-7M8 14l-3-3"/></svg></span><span id="handsLbl">hands in the air</span></button>
+<div id="tray" aria-label="blocks tray">
+  <div id="shelfSw" role="tablist" aria-label="shelves">
+    <button class="shelfBtn on" id="playBtn" role="tab" aria-selected="true" aria-controls="dock3" title="instruments you play with your hands and voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 12.8V6a1.6 1.6 0 0 1 3.2 0v5l3.9 1a2 2 0 0 1 1.5 2.2l-.5 3.3a3 3 0 0 1-3 2.5h-2.9a3 3 0 0 1-2.4-1.2l-3.3-4.4a1.4 1.4 0 0 1 2.1-1.8z"/><path d="M6.7 7a5.6 5.6 0 0 1 1.2-3.3M16.9 7a5.6 5.6 0 0 0-1.2-3.3"/></svg><span>Play</span></button>
+    <button class="shelfBtn" id="blocksBtn" role="tab" aria-selected="false" aria-controls="dock" title="blocks that make sound, change it and boss it"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="9.5" height="9.5" rx="2.4"/><circle cx="16" cy="15.5" r="4.8"/></svg><span>Blocks</span></button>
+    <button class="shelfBtn" id="advBtn" role="tab" aria-selected="false" aria-controls="dock2" title="more blocks: tuning, envelopes, chance, scenes, stems"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7.6 4.4v8.8L12 20.8l-7.6-4.4V7.6z"/><path d="M12 9.2v5.6M9.2 12h5.6"/></svg><span>More</span></button>
+  </div>
+  <div id="shelves">
+  <div class="shelf" id="dock3" role="tabpanel" aria-label="play: instruments for hands and voice">
+    <div class="srow" data-wrap="2">
+    <button class="spawn" data-type="drums" title="air drums: hit the pads with your hands or fingers"><span class="chipico pl" data-g="DR"></span><span class="nm">Drums</span></button>
+    <button class="spawn" data-type="harp" title="a harp: sweep across its strings"><span class="chipico pl" data-g="|||"></span><span class="nm">Harp</span></button>
+    <button class="spawn" data-type="marbles" title="flick marbles that play the rim and everything they hit"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="14.5" r="3.4"/><circle cx="16.5" cy="8.5" r="2.4"/><path d="M15.5 16.5l2.5 2"/></svg></span><span class="nm">Marbles</span></button>
+    <button class="spawn" data-type="spheres" title="the solar system on the disc, and the music of the spheres"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M7.9 13.6C5 15 3.4 16.3 3.9 17.1c.7 1.2 5-.1 9.5-2.7s7.6-5.7 6.9-6.9c-.4-.7-2.2-.5-4.6.4"/></svg></span><span class="nm">Planets</span></button>
+    <button class="spawn" data-type="water" title="a waterphone: bow or strike its rods, tilt the water"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13.5h14c0 3.6-3 6-7 6s-7-2.4-7-6zM8.5 13.5V8M12 13.5V4.5M15.5 13.5V9"/></svg></span><span class="nm">Waterphone</span></button>
+    <button class="spawn" data-type="theremin" title="a theremin: wave a hand in its field"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5v15M6 19.5h6M14 9.5c1.4 1.5 1.4 3.5 0 5M17 7c2.8 3 2.8 7 0 10"/></svg></span><span class="nm">Theremin</span></button>
+    <button class="spawn" data-type="hum" title="hum or sing: the table plays your tune"><span class="chipico pl" data-g="HUM"></span><span class="nm">Hum</span></button>
+    <button class="spawn" id="handsBtn" aria-pressed="false" title="play these by waving your hands in the air: the camera watches your hands"><span class="chipico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V7M11 12V5M14 12V6M17 13V9M8 13c0 5 2 7 5 7s4-3 4-7M8 14l-3-3"/></svg></span><span class="nm" id="handsLbl">Hands in the air</span></button>
+    <button class="spawn" data-type="conduct" title="beat time in the air and the table follows" hidden><span class="chipico pl c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 18.5L16.5 6.5M5 20l1.5-1.5M14 16.5c1.8 1.6 4.2 1.2 5.5-.8M16 19.5c1.2.6 2.6.5 3.7-.2"/></svg></span><span class="nm">Conductor</span></button>
+    <button class="spawn" data-type="air" title="raise a hand to turn the nearest block's ring" hidden><span class="chipico pl c"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="4.6"/><path d="M12 15v-3.4M5.5 9.5a8 8 0 0 1 12.5-1.6M18.2 4.6v3.4h-3.4"/></svg></span><span class="nm">Air knob</span></button>
+    </div>
+  </div>
+  <div class="shelf" id="dock" role="tabpanel" aria-label="blocks" hidden>
+    <div class="srow" data-wrap="2">
+    <button class="spawn" data-type="sampler"><span class="chipico sq dot"></span><span class="nm">Loops</span></button>
+    <button class="spawn" data-type="osc"><span class="chipico sq"></span><span class="nm">Tone</span></button>
+    <button class="spawn" data-type="mic"><span class="chipico sq bar"></span><span class="nm">Voice</span></button>
+    <button class="spawn" data-type="rec"><span class="chipico sq ring"></span><span class="nm">Record</span></button>
+    <button class="spawn" data-type="seq"><span class="chipico ri"></span><span class="nm">Tune</span></button>
+    <button class="spawn" data-type="song" title="a three-minute song around the rim: record blobs, lay them down, play, save"><span class="chipico so"></span><span class="nm">Song</span></button>
+    <button class="spawn" data-type="filter"><span class="chipico ci"></span><span class="nm">Filter</span></button>
+    <button class="spawn" data-type="delay"><span class="chipico ci dot"></span><span class="nm">Echo</span></button>
+    <button class="spawn" data-type="reverb"><span class="chipico ci fade"></span><span class="nm">Room</span></button>
+    <button class="spawn" data-type="dist"><span class="chipico ci zig"></span><span class="nm">Growl</span></button>
+    <button class="spawn" data-type="lfo"><span class="chipico di"></span><span class="nm">Wobble</span></button>
+    <button class="spawn" data-type="tempo"><span class="chipico ci tick"></span><span class="nm">Speed</span></button>
+    </div>
+  </div>
+  <div class="shelf" id="dock2" role="tabpanel" aria-label="more blocks" hidden>
+    <div class="lbl">Sound</div>
+    <div class="srow">
+    <button class="spawn" data-type="chorus"><span class="chipico ci wob"></span><span class="nm">Shimmer</span></button>
+    <button class="spawn" data-type="crush"><span class="chipico ci px"></span><span class="nm">Robot</span></button>
+    <button class="spawn" data-type="mod"><span class="chipico ci x"></span><span class="nm">Ring</span></button>
+    <button class="spawn" data-type="key" title="the key and the scale as a block"><span class="chipico hx" data-g="K"></span><span class="nm">Key</span></button>
+    <button class="spawn" data-type="tune" title="tuning systems: just, meantone, 19-EDO, slendro…"><span class="chipico hx" data-g="¢"></span><span class="nm">Tuning</span></button>
+    <button class="spawn" data-type="env" title="ADSR envelope for an oscillator or a filter"><span class="chipico hx" data-g="⌒"></span><span class="nm">Envelope</span></button>
+    <button class="spawn" data-type="xpress" title="velocity, pressure and aftertouch"><span class="chipico hx" data-g="V"></span><span class="nm">Express</span></button>
+    <button class="spawn" data-type="warp" title="granular time-stretch and pitch-shift for loops"><span class="chipico hx" data-g="W"></span><span class="nm">Warp</span></button>
+    <button class="spawn" data-type="send" title="turn an effect into a proximity send bus"><span class="chipico hx" data-g="→"></span><span class="nm">Send</span></button>
+    <button class="spawn" data-type="space" title="the table becomes the stereo field"><span class="chipico hx" data-g="◐"></span><span class="nm">Space</span></button>
+    <button class="spawn" data-type="master" title="master volume and glue compression"><span class="chipico hx" data-g="M"></span><span class="nm">Master</span></button>
+    </div>
+    <div class="lbl">Pattern</div>
+    <div class="srow">
+    <button class="spawn" data-type="steps" title="pattern length, rate and direction"><span class="chipico hx" data-g="16"></span><span class="nm">Steps</span></button>
+    <button class="spawn" data-type="euclid" title="euclidean rhythms into a sequencer"><span class="chipico hx" data-g="E"></span><span class="nm">Euclid</span></button>
+    <button class="spawn" data-type="chance" title="probability, ratchets and humanise"><span class="chipico hx" data-g="%"></span><span class="nm">Chance</span></button>
+    <button class="spawn" data-type="chain" title="chain a sequencer's patterns every N bars"><span class="chipico hx" data-g="AB"></span><span class="nm">Chain</span></button>
+    <button class="spawn" data-type="scene" title="six snapshots, morph between them"><span class="chipico hx" data-g="S"></span><span class="nm">Scene</span></button>
+    <button class="spawn" data-type="motion" title="records a gesture and loops it"><span class="chipico hx" data-g="∞"></span><span class="nm">Motion</span></button>
+    <button class="spawn" data-type="stems" title="record every object to a multichannel WAV"><span class="chipico hx" data-g="⇓"></span><span class="nm">Stems</span></button>
+    <button class="spawn" id="importBtn" title="import an audio file as a loop"><span class="chipico sq dot" style="border-style:dashed"></span><span class="nm">Import</span></button>
+    <input type="file" id="importFile" accept="audio/*" hidden>
+    </div>
+  </div>
+  </div>
 </div>
 <div id="handsCard" role="dialog" aria-label="hands in the air" hidden>
   <p>The camera watches your hands. The picture stays on this device.</p>
   <div class="row"><button id="handsYes">Watch my hands</button><button id="handsNo">Not now</button></div>
 </div>
 <div id="calOut" hidden><p id="calMsg"></p><button id="calBack">Back to playing</button></div>
-<div id="dock2" aria-label="advanced tray" hidden>
-  <div class="lbl">advanced pucks</div>
-  <button class="spawn trayBack" id="advBack" title="back to the main tray"><span class="chipico"></span>back</button>
-  <button class="spawn adv" data-type="key" title="key and scale as a puck"><span class="chipico hx" data-g="K"></span>key</button>
-  <button class="spawn adv" data-type="tune" title="tuning systems: just, meantone, 19-EDO, slendro…"><span class="chipico hx" data-g="¢"></span>tuning</button>
-  <button class="spawn adv" data-type="env" title="ADSR envelope for an oscillator or a filter"><span class="chipico hx" data-g="⌒"></span>envelope</button>
-  <button class="spawn adv" data-type="xpress" title="velocity, pressure and aftertouch"><span class="chipico hx" data-g="V"></span>express</button>
-  <button class="spawn adv" data-type="steps" title="pattern length, rate and direction"><span class="chipico hx" data-g="16"></span>steps</button>
-  <button class="spawn adv" data-type="euclid" title="euclidean rhythms into a sequencer"><span class="chipico hx" data-g="E"></span>euclid</button>
-  <button class="spawn adv" data-type="chance" title="probability, ratchets and humanise"><span class="chipico hx" data-g="%"></span>chance</button>
-  <button class="spawn adv" data-type="chain" title="chain a sequencer's patterns every N bars"><span class="chipico hx" data-g="AB"></span>chain</button>
-  <button class="spawn adv" data-type="scene" title="six snapshots, morph between them"><span class="chipico hx" data-g="S"></span>scene</button>
-  <button class="spawn adv" data-type="motion" title="records a gesture and loops it"><span class="chipico hx" data-g="∞"></span>motion</button>
-  <button class="spawn adv" data-type="warp" title="granular time-stretch and pitch-shift for loops"><span class="chipico hx" data-g="W"></span>warp</button>
-  <button class="spawn adv" data-type="send" title="turn an effect into a proximity send bus"><span class="chipico hx" data-g="→"></span>send</button>
-  <button class="spawn adv" data-type="space" title="the table becomes the stereo field"><span class="chipico hx" data-g="◐"></span>space</button>
-  <button class="spawn adv" data-type="master" title="master volume and glue compression"><span class="chipico hx" data-g="M"></span>master</button>
-  <button class="spawn adv" data-type="stems" title="record every object to a multichannel WAV"><span class="chipico hx" data-g="⇓"></span>stems</button>
-</div>
 <div id="syncPanel" hidden>
   <div class="lbl">picture ↔ sound</div>
   <input type="range" id="syncRange" min="-400" max="400" step="5" value="0">
@@ -699,43 +734,60 @@ const FAMILY = { osc:'gen', sampler:'gen', rec:'gen', mic:'gen',
                  key:'ctl', tune:'ctl', env:'ctl', xpress:'ctl', steps:'ctl', euclid:'ctl', chance:'ctl', chain:'ctl',
                  scene:'ctl', motion:'ctl', warp:'ctl', send:'ctl', space:'ctl', master:'ctl', stems:'ctl',
                  theremin:'gen', drums:'gen', harp:'gen', marbles:'gen', hum:'gen', conduct:'ctl', air:'ctl', water:'gen', spheres:'gen', song:'ctl' };
-/* the play tray: instruments for hands (camera) and voice, all playable by touch too */
+/* the play shelf: instruments for hands (camera) and voice, all playable by touch too */
 const PLAY = new Set(['theremin','drums','harp','marbles','hum','conduct','air','water','spheres']);
 const HANDY = new Set(['theremin','drums','harp','conduct','air','water']);   // these ask for hand tracking
-/* the advanced pucks: hexagonal, one drawer down, so the main tray stays a child's tray */
+/* the advanced blocks: hexagonal, on the More shelf, so the first two shelves stay a child's */
 const ADV = new Set(['key','tune','env','xpress','steps','euclid','chance','chain','scene','motion','warp','send','space','master','stems']);
 const GLOBAL_ADV = new Set(['key','tune','scene','space','master','stems']);          // work anywhere on the table
 const BIND = { env:['osc','filter','mic'], xpress:['osc','filter','mic'], steps:['seq'], euclid:['seq'], chance:['seq'], chain:['seq'],
                motion:'any', warp:['sampler','rec','mic'], send:['delay','reverb','chorus','dist','crush','mod','filter'], air:'any' };
+/* One name for each block, in two sets of words. The tray, the label under a block, the sentences a waiting block says and the help all read this table, so a
+   block is called the same thing from the tray to the table. Simple (the default) is for a child; Synth is a synthesiser's words, for whoever wants them
+   (More, then Words). It was seven names that changed on the way: REC landed as RECORD, DRIVE as DIRT, VERB as REVERB, CHORUS as MOD, SEQ as SEQUENCER,
+   TEMPO as CLOCK and STEPS as WALK. */
+const NAMES = {
+  osc:{ simple:'tone', synth:'osc' },          sampler:{ simple:'loops', synth:'loops' },   rec:{ simple:'record', synth:'rec' },       mic:{ simple:'voice', synth:'mic' },
+  seq:{ simple:'tune', synth:'seq' },          song:{ simple:'song', synth:'song' },        filter:{ simple:'filter', synth:'filter' }, delay:{ simple:'echo', synth:'delay' },
+  reverb:{ simple:'room', synth:'reverb' },    dist:{ simple:'growl', synth:'drive' },      lfo:{ simple:'wobble', synth:'LFO' },       tempo:{ simple:'speed', synth:'tempo' },
+  chorus:{ simple:'shimmer', synth:'chorus' }, crush:{ simple:'robot', synth:'crush' },     mod:{ simple:'ring', synth:'mod' },
+  drums:{ simple:'drums', synth:'air drums' }, harp:{ simple:'harp', synth:'harp' },        marbles:{ simple:'marbles', synth:'marbles' }, spheres:{ simple:'planets', synth:'planets' },
+  water:{ simple:'waterphone', synth:'waterphone' }, theremin:{ simple:'theremin', synth:'theremin' }, hum:{ simple:'hum', synth:'hum' },
+  conduct:{ simple:'conductor', synth:'conductor' }, air:{ simple:'air knob', synth:'air knob' },
+  key:{ simple:'key', synth:'key' },           tune:{ simple:'tuning', synth:'tuning' },    env:{ simple:'envelope', synth:'envelope' }, xpress:{ simple:'express', synth:'express' },
+  warp:{ simple:'warp', synth:'warp' },        send:{ simple:'send', synth:'send' },        space:{ simple:'space', synth:'space' },    master:{ simple:'master', synth:'master' },
+  steps:{ simple:'steps', synth:'steps' },     euclid:{ simple:'euclid', synth:'euclid' },  chance:{ simple:'chance', synth:'chance' }, chain:{ simple:'chain', synth:'chain' },
+  scene:{ simple:'scene', synth:'scene' },     motion:{ simple:'motion', synth:'motion' },  stems:{ simple:'stems', synth:'stems' },
+};
 const PLAY_LEGEND = {
-  theremin:{ name:'THEREMIN', turn:'range 1–4 octaves', slide:'level', faces:['FREE','IN KEY','GLIDE'] },
-  drums:   { name:'AIR DRUMS', turn:'kit pitch', slide:'level', faces:['FREE','ON THE GRID','BIG KIT','TOMS','ELECTRO','WOOD'] },
-  harp:    { name:'HARP', turn:'root note', slide:'level', faces:['HARP','NYLON','STEEL','BELL','GLASS','KOTO'] },
-  marbles: { name:'MARBLES', turn:'energy (speed, bounces)', slide:'level', faces:['FLICK','ONE A BAR','TWO A BAR','EVERY BEAT'] },
-  hum:     { name:'HUM', turn:'octave −2 … +2', slide:'level', faces:['FOLLOW','NOTES','HARMONY','OCTAVES'] },
-  conduct: { name:'CONDUCTOR', turn:'—', slide:'how quickly it follows', faces:['TEMPO','TEMPO + DYNAMICS'] },
-  air:     { name:'AIR KNOB', turn:'—', slide:'—', faces:['TURN','SLIDE','BOTH'] },
-  water:   { name:'WATERPHONE', turn:'how much water', slide:'level', faces:['WHALE','STORM','GONG','GHOST','RAIN','DEEP'] },
-  spheres: { name:'PLANETS', turn:'how fast a year goes (4 s – 2 min)', slide:'level', faces:['ORRERY','GOD MODE'] },
-  song:    { name:'SONG', turn:'which part to loop (straight up: the whole song)', slide:'song level', faces:['POP SONG','LITTLE SONG','BLUES','AABA','BUILD','FREE'] },
+  theremin:{ turn:'range 1–4 octaves', slide:'level', faces:['FREE','IN KEY','GLIDE'] },
+  drums:   { turn:'kit pitch', slide:'level', faces:['FREE','ON THE GRID','BIG KIT','TOMS','ELECTRO','WOOD'] },
+  harp:    { turn:'root note', slide:'level', faces:['HARP','NYLON','STEEL','BELL','GLASS','KOTO'] },
+  marbles: { turn:'energy (speed, bounces)', slide:'level', faces:['FLICK','ONE A BAR','TWO A BAR','EVERY BEAT'] },
+  hum:     { turn:'octave −2 … +2', slide:'level', faces:['FOLLOW','NOTES','HARMONY','OCTAVES'] },
+  conduct: { turn:'—', slide:'how quickly it follows', faces:['TEMPO','TEMPO + DYNAMICS'] },
+  air:     { turn:'—', slide:'—', faces:['TURN','SLIDE','BOTH'] },
+  water:   { turn:'how much water', slide:'level', faces:['WHALE','STORM','GONG','GHOST','RAIN','DEEP'] },
+  spheres: { turn:'how fast a year goes (4 s – 2 min)', slide:'level', faces:['ORRERY','GOD MODE'] },
+  song:    { turn:'which part to loop (straight up: the whole song)', slide:'song level', faces:['POP SONG','LITTLE SONG','BLUES','AABA','BUILD','FREE'] },
 };
 const DRUM_PADS = ['KICK','SNARE','HAT','CLAP'];
 const ADV_LEGEND = {   // printed on the cards and used by the readouts. A face is a mode, the turn is the continuous control, the slider a level
-  key:    { name:'KEY',      turn:'key (C…B)',            slide:'octave −1 … +2',       faces:['PENTA','MAJOR','MINOR','DORIAN','MIXO','HARMONIC','BLUES','CHROMATIC'] },
-  tune:   { name:'TUNING',   turn:'reference A (415–466 Hz)', slide:'how far from equal temperament', faces:['12-TET','JUST','PYTHAGOREAN','MEANTONE','WERCKMEISTER','31-EDO','SLENDRO','PELOG'] },
-  env:    { name:'ENVELOPE', turn:'attack 1 ms – 2 s',    slide:'release 20 ms – 4 s',  faces:['PLUCK','KEYS','PAD','SWELL','PERC','GATE'] },
-  xpress: { name:'EXPRESS',  turn:'velocity depth',       slide:'velocity curve soft–hard', faces:['VIBRATO','BRIGHT','TREMOLO','BEND','PAN','GROWL'] },
-  steps:  { name:'WALK',     turn:'pattern length 1–16',  slide:'rate 1/32 · 1/16 · 1/8 · 1/4', faces:['FORWARD','REVERSE','PING-PONG','RANDOM','DRUNK','SKIP'] },
-  euclid: { name:'EUCLID',   turn:'hits 1–16',            slide:'rotate the pattern',   faces:['ROOT','ALTERNATE','RISING','RANDOM','FALLING','UP AND DOWN'] },
-  chance: { name:'CHANCE',   turn:'probability 100 → 5 %', slide:'humanise',            faces:['DICE','RATCHET','FILL','SKIP','GHOST','DROP'] },
-  chain:  { name:'CHAIN',    turn:'every 1 · 2 · 4 · 8 bars', slide:'patterns 2–6',     faces:['LOOP','PING-PONG','RANDOM','SONG','ONCE','SHUFFLE'] },
-  scene:  { name:'SCENE',    turn:'morph live → snapshot', slide:'crossfade 0–4 bars',  faces:['A','B','C','D','E','F'] },
-  motion: { name:'MOTION',   turn:'loop 1 · 2 · 4 · 8 bars', slide:'smoothing',        faces:['TURN','SLIDE','MOVE','ALL'] },
-  warp:   { name:'WARP',     turn:'pitch −12 … +12 st · where to stutter or freeze', slide:'grain 20–200 ms', faces:['PITCH','HALF','DOUBLE','REVERSE','STUTTER','FREEZE'] },   // beside a mic: live; HALF/DOUBLE become an octave down/up
-  send:   { name:'SEND',     turn:'reach',                slide:'send level',           faces:['POST','PRE'] },
-  space:  { name:'SPACE',    turn:'stereo width',         slide:'orbit or sweep speed', faces:['POSITION','ORBIT','RADIAL','MIRROR','SWEEP','MONO'] },
-  master: { name:'MASTER',   turn:'glue',                 slide:'volume',               faces:['CLEAN','GLUE','PUMP','LIMIT','WARM','LOUD'] },
-  stems:  { name:'STEMS',    turn:'1 · 2 · 4 · 8 · 16 · 32 bars', slide:'—',           faces:['STEMS'] },
+  key:    { turn:'key (C…B)',            slide:'octave −1 … +2',       faces:['PENTA','MAJOR','MINOR','DORIAN','MIXO','HARMONIC','BLUES','CHROMATIC'] },
+  tune:   { turn:'reference A (415–466 Hz)', slide:'how far from equal temperament', faces:['12-TET','JUST','PYTHAGOREAN','MEANTONE','WERCKMEISTER','31-EDO','SLENDRO','PELOG'] },
+  env:    { turn:'attack 1 ms – 2 s',    slide:'release 20 ms – 4 s',  faces:['PLUCK','KEYS','PAD','SWELL','PERC','GATE'] },
+  xpress: { turn:'velocity depth',       slide:'velocity curve soft–hard', faces:['VIBRATO','BRIGHT','TREMOLO','BEND','PAN','GROWL'] },
+  steps:  { turn:'pattern length 1–16',  slide:'rate 1/32 · 1/16 · 1/8 · 1/4', faces:['FORWARD','REVERSE','PING-PONG','RANDOM','DRUNK','SKIP'] },
+  euclid: { turn:'hits 1–16',            slide:'rotate the pattern',   faces:['ROOT','ALTERNATE','RISING','RANDOM','FALLING','UP AND DOWN'] },
+  chance: { turn:'probability 100 → 5 %', slide:'humanise',            faces:['DICE','RATCHET','FILL','SKIP','GHOST','DROP'] },
+  chain:  { turn:'every 1 · 2 · 4 · 8 bars', slide:'patterns 2–6',     faces:['LOOP','PING-PONG','RANDOM','SONG','ONCE','SHUFFLE'] },
+  scene:  { turn:'morph live → snapshot', slide:'crossfade 0–4 bars',  faces:['A','B','C','D','E','F'] },
+  motion: { turn:'loop 1 · 2 · 4 · 8 bars', slide:'smoothing',        faces:['TURN','SLIDE','MOVE','ALL'] },
+  warp:   { turn:'pitch −12 … +12 st · where to stutter or freeze', slide:'grain 20–200 ms', faces:['PITCH','HALF','DOUBLE','REVERSE','STUTTER','FREEZE'] },   // beside a mic: live; HALF/DOUBLE become an octave down/up
+  send:   { turn:'reach',                slide:'send level',           faces:['POST','PRE'] },
+  space:  { turn:'stereo width',         slide:'orbit or sweep speed', faces:['POSITION','ORBIT','RADIAL','MIRROR','SWEEP','MONO'] },
+  master: { turn:'glue',                 slide:'volume',               faces:['CLEAN','GLUE','PUMP','LIMIT','WARM','LOUD'] },
+  stems:  { turn:'1 · 2 · 4 · 8 · 16 · 32 bars', slide:'—',           faces:['STEMS'] },
 };
 const TUNINGS = (()=>{   // cents above the key note for each of the 12 chromatic degrees
   const near = set => Array.from({length:12},(_,d)=>set.reduce((b,c)=>Math.abs(c-d*100)<Math.abs(b-d*100)?c:b, set[0]));
@@ -1008,24 +1060,47 @@ let W=0, H=0, DPR=1, CX=0, CY=0, TABLE_R=300, S=1;
    body that stands on the object (OFF_BASE for a cube, the commonest body). */
 const TABLE = { on:false, unit:0, force:/[?&]table\b/.test(location.search) };
 let OFF = 0, OFF_BASE = 0;
-/* a tray that needs more than one row gets rows of equal length: no button left alone on the last one (on a phone MORE stood by itself on a third row) */
-function trayEven(){
-  for(const id of ['dock','dock2','dock3']){
-    const el = document.getElementById(id); if(!el) continue;
-    const clear = ()=>{ for(const b of el.querySelectorAll('.rowBreak')) b.remove(); }; clear();
-    if(el.hidden || WIDE.matches || getComputedStyle(el).display==='none') continue;
-    const kids = [...el.children].filter(c=>c.tagName==='BUTTON' && c.offsetParent), count = ()=>new Set(kids.map(c=>c.offsetTop)).size;
-    let rows = count(); if(rows < 2) continue;
-    for(let go=0; go<3; go++){
-      clear(); const base = Math.floor(kids.length/rows), extra = kids.length%rows; let k = 0;
-      for(let r=0; r<rows-1; r++){ k += base+(r<extra ? 1 : 0); const br = document.createElement('i'); br.className = 'rowBreak'; kids[k-1].after(br); }
-      if(count() <= rows) break; rows++;   // a row of long names did not fit: one more row
+/* How the tray is laid out. Along the bottom its rows are cut to the width: a row that fits is one line, the play and blocks shelves may take two, and a row
+   too long even for that slides sideways with half a button showing at its end to say so. Down the side it is three columns (four on a short screen). The side
+   is taken whenever it leaves the table bigger, and that is decided from the size of the window alone, never from which shelf is open or whether hands are on:
+   the table must not move when a shelf changes. Buttons are 64 px wide or more; a phone a little too narrow for six of them gets six a little narrower. */
+const TRAY = { side:false, cell:64 };
+function trayFit(){
+  const tray = document.getElementById('tray'), head = document.querySelector('header'); if(!tray || !head) return;
+  const w = innerWidth, h = innerHeight, wide = WIDE.matches, cell = TRAY.cell;
+  if(TABLE.on && w>=h){ TRAY.side = false; return; }   // on the real table there is no tray
+  const rows = [...tray.querySelectorAll('.srow')], cols = h < 560 ? 4 : 3;
+  const lay = side => {
+    document.body.classList.toggle('tray-side', side); TRAY.side = side;
+    tray.style.setProperty('--trayW', (cols*cell+12)+'px');
+    for(const r of rows){
+      if(side){ r.classList.remove('scrolls','end'); r.style.setProperty('--cols', cols); r.style.removeProperty('--cw'); continue; }
+      const kids = [...r.children].filter(c=>c.tagName==='BUTTON'), n = kids.filter(c=>!c.hidden).length, avail = r.clientWidth;
+      const fit = Math.max(1, Math.floor(avail/cell)), lines = kids.length <= fit ? 1 : (+r.dataset.wrap || 1), per = Math.ceil(n/lines);
+      let cw = Math.min(96, Math.floor(avail/per)); const scrolls = cw < cell*0.88;
+      if(scrolls) cw = Math.floor(avail/(Math.max(1, Math.floor(avail/cell-0.5))+0.5)*10)/10;
+      r.classList.toggle('scrolls', scrolls); if(!scrolls) r.classList.remove('end');
+      r.style.setProperty('--cols', per); r.style.setProperty('--cw', cw+'px');
     }
-  }
+  };
+  const hb = head.getBoundingClientRect(), top = (wide ? 0 : hb.height) + 10;
+  tray.style.setProperty('--trayTop', (wide ? 14 : Math.round(hb.height)+8)+'px');
+  lay(false);
+  const bottomH = tray.offsetHeight, rBottom = Math.min(w/2 - 12, (h - top - bottomH - 10)/2 - 6);
+  const left = 8 + cols*cell + 12 + 12, right = wide ? (w - hb.left) + 12 : 12;
+  const rSide = wide ? Math.min((w-left-right)/2 - 6, h/2 - 14) : Math.min((w-left-right)/2, (h-top-10)/2 - 6);
+  if(wide || (w > h && rSide > rBottom + 2)) lay(true);
+  document.documentElement.style.setProperty('--trayClear', (TRAY.side ? 14 : Math.round(bottomH)+8)+'px');   // the camera's small picture and the sync panel stand clear of a tray along the bottom
+  trayScrollLook();
+}
+function trayScrollLook(top){   // down the side, a shelf taller than the screen slides up and down, and a block is carried out of it sideways. top: a shelf newly shown starts at its top
+  const tray = document.getElementById('tray'), sh = document.getElementById('shelves'); if(!tray || !sh) return;
+  if(top) sh.scrollTop = 0; tray.classList.toggle('vscroll', TRAY.side && sh.scrollHeight > sh.clientHeight + 1); tray.classList.toggle('vend', sh.scrollTop + sh.clientHeight >= sh.scrollHeight - 2);
+  for(const r of tray.querySelectorAll('.srow.scrolls')) r.classList.toggle('end', r.scrollLeft + r.clientWidth >= r.scrollWidth - 2);
 }
 function resize(){
   const oCX=CX, oCY=CY, oR=TABLE_R, had = TABLE_R > 0 && objects.length;
-  trayEven();
+  trayFit();
   DPR = Math.min(devicePixelRatio || 1, 2) * RES_SCALE;
   W = innerWidth; H = innerHeight;
   canvas.width = W*DPR; canvas.height = H*DPR;
@@ -1038,19 +1113,19 @@ function resize(){
     document.documentElement.style.setProperty('--safeX', Math.round(safe)+'px');
     CX = W/2; CY = H/2;
     TABLE_R = Math.max(60, Math.min(H/2 - 4, W/2 - safe - 126));
-  } else if(WIDE.matches){   // widescreen: the trays sit on the left, the buttons on the right, the disc between them at full height
-    let leftR=186, rightR=170;
-    try{ const db=document.getElementById('dock').getBoundingClientRect(); if(db.width) leftR=db.right; }catch(e){}
-    for(const id of ['dock2','dock3']) try{ const d2=document.getElementById(id); if(d2 && !d2.hidden){ const r=d2.getBoundingClientRect(); if(r.width) leftR=Math.max(leftR, r.right); } }catch(e){}
-    try{ const hb=document.querySelector('header').getBoundingClientRect(); if(hb.width) rightR=W-hb.left; }catch(e){}
+  } else if(TRAY.side){   // the tray stands down the left side; on a widescreen the buttons stand down the right as well, and the disc takes the whole height
+    const wide = WIDE.matches; let leftR = 220, rightR = 0, topR = 0;
+    try{ const tb=document.getElementById('tray').getBoundingClientRect(); if(tb.width) leftR=tb.right; }catch(e){}
+    try{ const hb=document.querySelector('header').getBoundingClientRect(); if(wide){ if(hb.width) rightR=W-hb.left; } else if(hb.height) topR=hb.height; }catch(e){}
     const left=leftR+12, right=rightR+12;
-    CX = left + (W-left-right)/2; CY = H/2;
-    TABLE_R = Math.max(60, Math.min((W-left-right)/2 - 6, H/2 - 14));
-  } else {
+    if(wide){ CX = left + (W-left-right)/2; CY = H/2; TABLE_R = Math.max(60, Math.min((W-left-right)/2 - 6, H/2 - 14)); }
+    else { const top=topR+10, bot=10;
+      TABLE_R = Math.max(60, Math.min((W-left-right)/2, (H-top-bot)/2 - 6));
+      CY = top + (H-top-bot)/2; CX = Math.max(left+TABLE_R, Math.min(W-right-TABLE_R, W/2)); }   // in the middle of the screen where the tray leaves room for that
+  } else {   // the tray lies along the bottom: the disc between it and the header. The tray's height is its tallest shelf's, whichever shelf is open
     let topR=60, botR=96;
     try{ const hb=document.querySelector('header').getBoundingClientRect(); if(hb.height) topR=hb.height; }catch(e){}
-    try{ const db=document.getElementById('dock').getBoundingClientRect(); if(db.height){ botR=db.height; document.documentElement.style.setProperty('--dockH', Math.round(db.height)+'px'); } }catch(e){}
-    for(const id of ['dock2','dock3']) try{ const d2=document.getElementById(id); if(d2 && !d2.hidden){ const r=d2.getBoundingClientRect(); if(r.height) botR=Math.max(botR, H-r.top); } }catch(e){}
+    try{ const tb=document.getElementById('tray').getBoundingClientRect(); if(tb.height) botR=tb.height; }catch(e){}
     const top=topR+10, bot=botR+10;
     CX = W/2; CY = top + (H-top-bot)/2;
     TABLE_R = Math.max(60, Math.min(W/2 - 12, (H-top-bot)/2 - 6));
@@ -1068,8 +1143,12 @@ const R_BODY  = () => 26*S + OFF;
 const R_RING0 = () => 30*S + OFF, R_RING1 = () => 42*S + OFF;
 const R_ARC0  = () => 46*S + OFF, R_ARC1 = () => 58*S + OFF;
 const R_PAD0  = () => 62*S + OFF, R_PAD1 = () => 84*S + OFF;
-const LINK    = () => TABLE_R*0.60;
-const CTL_LINK= () => TABLE_R*0.52;
+/* How near is near enough. Reach follows the table, but a block stops shrinking at S 0.62 while a table can go on shrinking (a phone on its side), so each
+   reach has a floor in block sizes: room for a green block to stand ring to ring beside a sound, and for a sequencer, pads and all, beside what it plays.
+   (Without the floors nothing tapped from the tray could land working on a small table: the nearest free place was already out of reach.) On the real
+   table the blocks are real and reach stays what it was. */
+const LINK    = () => TABLE.on ? TABLE_R*0.60 : Math.max(TABLE_R*0.60, 2*R_ARC1() + 12*S);
+const CTL_LINK= () => TABLE.on ? TABLE_R*0.52 : Math.max(TABLE_R*0.52, R_PAD1() + R_ARC1() + 10*S);
 const ARC_START = 0.75*Math.PI, ARC_SPAN = 1.5*Math.PI;
 const hitR = o => { const k=OFF; OFF=offOf(o); const r=(o.type==='seq' || o.type==='marbles' || o.type==='conduct' || o.type==='key') ? R_PAD1()+4 : R_ARC1()+6; OFF=k; return r; };
 /* the kit's bodies in marker radii. rise: how far the top face stands above the screen; reach: the body's widest half-width seen from above
@@ -1086,7 +1165,7 @@ let nextId = 1;
 const objects = [];
 /* the order blocks were last touched in. The one touched last is drawn on top, and a green block tapped from the tray goes to work on the yellow one touched last */
 let zTop = 0;
-const touched = o => { o.z = ++zTop; };
+const touched = o => { o.z = ++zTop; o.touchT = performance.now(); };
 const TAP_PX = 10;   // one tap tolerance for the whole page, in CSS px and not scaled with the blocks: a finger's wobble does not shrink with the picture (it was 6 scaled px on a block, 1.3 mm on a tablet, 0.7 mm on a phone)
 let audio = null;
 const distC = o => Math.hypot(o.x-CX, o.y-CY);
@@ -1306,7 +1385,32 @@ function xpressDepth(o){ return o.angle/TAU; }
 /* A green or purple block with nothing to work on says what it wants, in place of its numbers (it used to say "unbound", or nothing). The names are the
    ones on the tray, so the sentence points at something she can see. */
 const WANTS = { seq:'osc', lfo:'osc', env:'osc', xpress:'osc', warp:'sampler', steps:'seq', euclid:'seq', chance:'seq', chain:'seq' };
-function trayWord(type){ const b = document.querySelector('.spawn[data-type="'+type+'"]'); return b ? b.textContent.trim().toLowerCase() : type; }
+function nameOf(type, words){ const n = NAMES[type]; return n ? n[words || WORDS] : type; }
+const trayWord = nameOf;
+const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
+/* line one under a block: its name, then its face. A face that only says the name again is left out (it was CRUSH · CRUSH and HARP · HARP), and so, in simple
+   words, is the face a synthesiser names the block after (GROWL, not GROWL · DRIVE) */
+function titleOf(o, face){
+  const nm = nameOf(o.type).toUpperCase(), f = face==null ? '' : String(face), F = f.toUpperCase();
+  return !f || F===nm || (WORDS==='simple' && F===nameOf(o.type,'synth').toUpperCase()) ? nm : nm+' · '+f;
+}
+/* every place in the page that shows a block's name: the tray's buttons and the help's sentences (elements that carry data-n) */
+function namesRefresh(){
+  for(const b of document.querySelectorAll('.spawn[data-type]')){ const nm = b.querySelector('.nm'); if(nm) nm.textContent = capital(nameOf(b.dataset.type)); }
+  for(const el of document.querySelectorAll('[data-n]')) el.textContent = el.dataset.cap!==undefined ? capital(nameOf(el.dataset.n)) : nameOf(el.dataset.n);
+  for(const el of document.querySelectorAll('[data-art]')){ const a = /^[aeiou]/.test(nameOf(el.dataset.art)) ? 'an' : 'a'; el.textContent = el.dataset.cap!==undefined ? capital(a) : a; }   // "a tone block", "an osc block"
+}
+const FILTER_WORDS = ['LOW','HIGH','BAND','NOTCH','PEAK','VOWEL'];
+/* The numbers under a block (its second line) are a synthesiser's: in simple words they show while the block is being touched and for two seconds after,
+   and whenever the line is not numbers but news (it is recording, it is waiting for the microphone). In Synth words, and on the real table, they stay. */
+function numsShown(o){
+  if(WORDS==='synth' || TABLE.on) return true;
+  if((o.type==='rec' && o.recState!=='idle' && o.recState!=='play') || (o.type==='stems' && o.stemState && o.stemState!=='idle')) return true;
+  if((o.type==='mic' && o.micState!=='live') || (o.type==='hum' && o.humState!=='live') || (o.type==='water' && !o.ana)) return true;
+  if(performance.now() - (o.touchT||-1e9) < 2000 || carried.has(o)) return true;
+  for(const dr of drags.values()) if(dr.obj===o) return true;
+  return false;
+}
 function fxFed(o, n){ return objects.some(q=>q.hop===o.id && (FAMILY[q.type]==='gen' || q.type==='send' || (FAMILY[q.type]==='fx' && (n||0)<8 && fxFed(q, (n||0)+1)))); }
 function wants(o){
   const fam = FAMILY[o.type];
@@ -1320,53 +1424,53 @@ function readout(o){ const r = readout0(o), w = wants(o); if(w) r[1] = w; return
 function readout0(o){
   const fn = faceName(o);
   switch(o.type){
-    case 'osc': return ['OSC · '+(o.option===OSC_DRAWN ? 'DRAWN' : BASIC_LEGEND.osc.faces[o.option%OSC_WAVES.length]),
+    case 'osc': return [titleOf(o, o.option===OSC_DRAWN ? 'DRAWN' : BASIC_LEGEND.osc.faces[o.option%OSC_WAVES.length]),
                         (o.midiNote!=null ? noteName(o.midiNote)+' · MIDI' : noteName(oscMidi(o))+' · '+fmtHz(oscFreq(o)))];
-    case 'sampler': return ['LOOPS · '+LOOPS[samplerLoop(o)], (loopShift(o) ? 'from step '+(loopShift(o)+1) : 'bar-synced')+' · '+Math.round(o.arc*100)+'%'];
-    case 'filter': return ['FILTER · '+FILTER_TAGS[FILTER_MODES[o.option%FILTER_MODES.length]],
+    case 'sampler': return [titleOf(o, LOOPS[samplerLoop(o)]), (loopShift(o) ? 'from step '+(loopShift(o)+1) : 'bar-synced')+' · '+Math.round(o.arc*100)+'%'];
+    case 'filter': return [titleOf(o, WORDS==='simple' ? FILTER_WORDS[o.option%FILTER_MODES.length] : FILTER_TAGS[FILTER_MODES[o.option%FILTER_MODES.length]]),
                         (o.option%FILTER_MODES.length===5 ? 'vowel '+vowelName(o) : fmtHz(filtCut(o)))+' · Q '+filtQ(o).toFixed(1)];
-    case 'delay': return ['DELAY · '+delayDiv(o).n, Math.round(delayTime(o)*1000)+' ms · fb '+Math.round(delayFb(o)*100)+'% · mix '+Math.round(o.arc*100)+'%'];
-    case 'mod': return ['MOD · '+fn, fmtHz(modFreq(o))+' · '+Math.round(o.arc*100)+'%'];
-    case 'dist': return ['DIRT · '+fn, 'x'+Math.round(distDrive(o))+' · mix '+Math.round(o.arc*100)+'%'];
-    case 'reverb': return ['REVERB · '+fn, reverbDecay(o).toFixed(1)+' s · mix '+Math.round(o.arc*100)+'%'];
-    case 'chorus': return ['MOD · '+fn, chorusRate(o).toFixed(1)+' Hz · mix '+Math.round(o.arc*100)+'%'];
-    case 'crush': return ['CRUSH · '+fn, crushBits(o)+'-bit · mix '+Math.round(o.arc*100)+'%'];
-    case 'lfo': return ['LFO · '+OSC_WAVES[o.option%4].slice(0,3).toUpperCase()+(lfoSynced(o) ? ' · SYNC' : ''),
+    case 'delay': return [titleOf(o, delayDiv(o).n), Math.round(delayTime(o)*1000)+' ms · fb '+Math.round(delayFb(o)*100)+'% · mix '+Math.round(o.arc*100)+'%'];
+    case 'mod': return [titleOf(o, fn), fmtHz(modFreq(o))+' · '+Math.round(o.arc*100)+'%'];
+    case 'dist': return [titleOf(o, fn), 'x'+Math.round(distDrive(o))+' · mix '+Math.round(o.arc*100)+'%'];
+    case 'reverb': return [titleOf(o, fn), reverbDecay(o).toFixed(1)+' s · mix '+Math.round(o.arc*100)+'%'];
+    case 'chorus': return [titleOf(o, fn), chorusRate(o).toFixed(1)+' Hz · mix '+Math.round(o.arc*100)+'%'];
+    case 'crush': return [titleOf(o, fn), crushBits(o)+'-bit · mix '+Math.round(o.arc*100)+'%'];
+    case 'lfo': return [titleOf(o, WORDS==='simple' ? BASIC_LEGEND.osc.faces[o.option%4]+(lfoSynced(o) ? ' · IN TIME' : '') : OSC_WAVES[o.option%4].slice(0,3).toUpperCase()+(lfoSynced(o) ? ' · SYNC' : '')),
                         (lfoSynced(o) ? lfoDiv(o).n : lfoRate(o).toFixed(2)+' Hz')+' · '+Math.round(o.arc*100)+'%'];
-    case 'seq': return ['SEQUENCER · '+'ABCDEF'[o.option%SEQ_PATTERNS.length], 'shift '+seqOffset(o)+' · gate '+Math.round((0.1+o.arc*0.85)*100)+'%'];
-    case 'rec': return ['RECORD · '+recBars(o)+' BAR'+(recBars(o)>1?'S':''),
+    case 'seq': return [titleOf(o, 'ABCDEF'[o.option%SEQ_PATTERNS.length]), 'shift '+seqOffset(o)+' · gate '+Math.round((0.1+o.arc*0.85)*100)+'%'];
+    case 'rec': return [titleOf(o, recBars(o)+' BAR'+(recBars(o)>1?'S':'')),
                         o.recState==='idle' ? (song.puck ? 'double-tap: a blob for the song' : 'double-tap to record · tap to flip')
                       : o.recState==='armed' ? 'starts next bar…'
                       : o.recState==='recording' ? 'recording…'
                       : 'loop · '+(loopShift(o) ? 'from step '+(loopShift(o)+1)+' · ' : '')+Math.round(o.arc*100)+'%'];
-    case 'mic': return ['MIC · '+fn, o.micState==='ask' ? 'Tap to let me listen' : o.micState==='wait' ? 'allow microphone…'
+    case 'mic': return [titleOf(o, fn), o.micState==='ask' ? 'Tap to let me listen' : o.micState==='wait' ? 'allow microphone…'
                       : o.micState==='denied' ? 'mic blocked'
                       : (o.option%2===1 && o.micNote!=null ? noteName(o.micNote)+' · ' : 'live · ')+Math.round(o.arc*100)+'%'+(o.voice ? ' · '+micFxNames(o).join(' · ') : '')];
-    case 'tempo': return o.option%3===1 ? ['CLOCK · SWING', Math.round(swingAmt()*100)+'% · rebakes the loops']
-                       : o.option%3===2 ? ['CLOCK · CLICK', Math.round(clickHz(o))+' Hz · level '+Math.round(o.arc*100)+'%']
-                       : ['CLOCK · TEMPO', tempoBpm(o)+' BPM'];
+    case 'tempo': return o.option%3===1 ? [titleOf(o, 'SWING'), Math.round(swingAmt()*100)+'% · rebakes the loops']
+                       : o.option%3===2 ? [titleOf(o, 'CLICK'), Math.round(clickHz(o))+' Hz · level '+Math.round(o.arc*100)+'%']
+                       : [titleOf(o, 'TEMPO'), tempoBpm(o)+' BPM'];
     case 'key': { const st = scaleSteps(), pre = SCALES[state.scaleIdx].steps;
       const own = st.length!==pre.length || st.some((v,i)=>v!==pre[i]);
-      return ['KEY · '+NOTE_NAMES[state.key]+' '+(own ? st.length+' notes' : SCALES[state.scaleIdx].name),
+      return [titleOf(o, NOTE_NAMES[state.key]+' '+(own ? st.length+' notes' : SCALES[state.scaleIdx].name)),
               'octave '+(keyOct()>0?'+':'')+(keyOct()/12)+(own ? ' · tap the ring' : '')]; }
-    case 'tune': return ['TUNING · '+tuneSys(o).n, 'A = '+tuneRef(o).toFixed(1)+' Hz · '+Math.round(tuneAmt(o)*100)+'% of the way'];
-    case 'env': return ['ENVELOPE · '+ENV_SHAPES[o.option%ENV_SHAPES.length].n, fmtMs(envAttack(o))+' ▲ · '+fmtMs(envRelease(o))+' ▼'+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
-    case 'xpress': return ['EXPRESS · '+fn, 'velocity '+Math.round(xpressDepth(o)*100)+'% · '+(o.arc<0.4?'soft':o.arc>0.6?'hard':'linear')+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
-    case 'steps': return ['WALK · '+fn, stepsLen(o)+' steps · '+stepsRate(o).n];
-    case 'euclid': return ['EUCLID · '+fn, euclidHits(o)+' hits · rot '+euclidRot(o)];
-    case 'chance': return ['CHANCE · '+fn, Math.round(chanceProb(o)*100)+'% · human '+Math.round(o.arc*100)+'%'];
-    case 'chain': return ['CHAIN · '+fn, 'every '+chainEvery(o)+' bar'+(chainEvery(o)>1?'s':'')+' · '+chainCount(o)+' patterns'];
-    case 'scene': return ['SCENE · '+fn+(o.slots[o.option%SCENE_SLOTS]?'':' (empty)'),
+    case 'tune': return [titleOf(o, tuneSys(o).n), 'A = '+tuneRef(o).toFixed(1)+' Hz · '+Math.round(tuneAmt(o)*100)+'% of the way'];
+    case 'env': return [titleOf(o, ENV_SHAPES[o.option%ENV_SHAPES.length].n), fmtMs(envAttack(o))+' ▲ · '+fmtMs(envRelease(o))+' ▼'+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
+    case 'xpress': return [titleOf(o, fn), 'velocity '+Math.round(xpressDepth(o)*100)+'% · '+(o.arc<0.4?'soft':o.arc>0.6?'hard':'linear')+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
+    case 'steps': return [titleOf(o, fn), stepsLen(o)+' steps · '+stepsRate(o).n];
+    case 'euclid': return [titleOf(o, fn), euclidHits(o)+' hits · rot '+euclidRot(o)];
+    case 'chance': return [titleOf(o, fn), Math.round(chanceProb(o)*100)+'% · human '+Math.round(o.arc*100)+'%'];
+    case 'chain': return [titleOf(o, fn), 'every '+chainEvery(o)+' bar'+(chainEvery(o)>1?'s':'')+' · '+chainCount(o)+' patterns'];
+    case 'scene': return [titleOf(o, fn+(o.slots[o.option%SCENE_SLOTS]?'':' (empty)')),
                           'morph '+Math.round((o.angle/TAU)*100)+'% · fade '+(sceneCross(o)<0.05?'instant':sceneCross(o).toFixed(1)+' bars')];
-    case 'motion': return ['MOTION · '+fn, motionBars(o)+' bar'+(motionBars(o)>1?'s':'')+' · '+(o.motionHas?'looping':'move the target')];
+    case 'motion': return [titleOf(o, fn), motionBars(o)+' bar'+(motionBars(o)>1?'s':'')+' · '+(o.motionHas?'looping':'move the target')];
     case 'warp': { const q = o.hop!=='C' && objects.find(x=>x.id===o.hop), f = o.option%6;
       const what = f===4 ? 'slice '+(Math.floor(warpSlice(o)*16)+1)+' of 16' : f===5 ? 'at '+Math.round(warpSlice(o)*100)+'%' : (warpSemis(o)>0?'+':'')+warpSemis(o)+' st';
-      return ['WARP · '+fn, what+' · grain '+Math.round(warpGrain(o)*1000)+' ms'+(q && q.type==='mic' ? ' · live on the mic' : '')]; }
-    case 'send': return ['SEND · '+fn, 'level '+Math.round(sendLevel(o)*100)+'% · reach '+Math.round(sendReach(o)/TABLE_R*100)+'%'];
-    case 'space': return ['SPACE · '+fn, 'width '+Math.round(spaceWidth(o)*100)+'%'];
-    case 'master': return ['MASTER · '+fn, 'volume '+Math.round(masterVol(o)*100)+'% · glue '+Math.round(masterGlue(o)*100)+'%'];
+      return [titleOf(o, fn), what+' · grain '+Math.round(warpGrain(o)*1000)+' ms'+(q && q.type==='mic' ? ' · live on the mic' : '')]; }
+    case 'send': return [titleOf(o, fn), 'level '+Math.round(sendLevel(o)*100)+'% · reach '+Math.round(sendReach(o)/TABLE_R*100)+'%'];
+    case 'space': return [titleOf(o, fn), 'width '+Math.round(spaceWidth(o)*100)+'%'];
+    case 'master': return [titleOf(o, fn), 'volume '+Math.round(masterVol(o)*100)+'% · glue '+Math.round(masterGlue(o)*100)+'%'];
     case 'theremin': case 'drums': case 'harp': case 'marbles': case 'hum': case 'conduct': case 'air': case 'water': case 'spheres': case 'song': return playReadout(o);
-    case 'stems': return ['STEMS · '+stemBars(o)+' BAR'+(stemBars(o)>1?'S':''),
+    case 'stems': return [titleOf(o, stemBars(o)+' BAR'+(stemBars(o)>1?'S':'')),
                           o.stemState==='idle' ? 'double-tap or replace to arm' : o.stemState==='armed' ? 'starts next bar…'
                         : o.stemState==='recording' ? 'recording '+(o.stemN||0)+' stems…' : o.stemState==='saving' ? 'saving…' : (o.stemMsg||'saved')];
   }
@@ -1375,16 +1479,16 @@ function fmtMs(s){ return s<1 ? Math.round(s*1000)+' ms' : s.toFixed(2)+' s'; }
 function playReadout(o){
   const air = hands.mode!=='off', hz = hands.mode==='mirror' ? 'hands in the air' : 'table hands';   // every one of these plays by touch; hands are extra, and only when switched on
   switch(o.type){
-    case 'theremin': return ['THEREMIN · '+PLAY_LEGEND.theremin.faces[o.option%3], (o.thActive && o.thMidi!=null ? noteName(Math.round(o.thMidi))+' · ' : '')+thereminOct(o)+' oct · '+(air ? hz : 'slide a finger in the glow')];
-    case 'drums': return ['AIR DRUMS · '+PLAY_LEGEND.drums.faces[o.option%6], 'level '+Math.round(o.arc*100)+'% · '+(air ? hz : 'tap the pads')];
-    case 'harp': return ['HARP · '+PLAY_LEGEND.harp.faces[o.option%6], noteName(harpRoot(o))+' '+SCALES[state.scaleIdx].name+' · sweep the strings'];
-    case 'marbles': return ['MARBLES · '+PLAY_LEGEND.marbles.faces[o.option%4], balls.length+' rolling · flick from the ring'];
-    case 'hum': return ['HUM · '+PLAY_LEGEND.hum.faces[o.option%4], o.humState==='ask' ? 'Tap to let me listen' : o.humState==='wait' ? 'allow microphone…' : o.humState==='denied' ? 'mic blocked' : (o.humNote!=null ? noteName(o.humNote)+' · ' : 'sing… · ')+(humOct(o)>0?'+':'')+humOct(o)+' oct'];
-    case 'conduct': return ['CONDUCTOR · '+PLAY_LEGEND.conduct.faces[o.option%2], (o.bpmT ? Math.round(o.bpmT)+' BPM felt · ' : '')+(air ? 'beat time in the air · '+hz : 'tap the ring in time')];
-    case 'air': return ['AIR KNOB · '+PLAY_LEGEND.air.faces[o.option%3], air ? 'raise a hand · '+hz : 'switch on hands in the air'];
-    case 'water': return ['WATERPHONE · '+PLAY_LEGEND.water.faces[o.option%6], 'water '+Math.round((o.angle/TAU)*100)+'% · '+(o.ana ? 'hold a rod to bow · tap to strike · move it to slosh' : 'filling…')];
-    case 'song': { const [A,B]=songLoopRange(), whole=A===0&&B===songBars(), p=songPartAt(A); return ['SONG · '+songForm().n, (whole ? 'whole song' : 'loop '+(p&&p.n?p.n.toUpperCase():'part'))+' · '+songTimeStr(song.pos)+' / '+songTimeStr(songBars())+(song.playing?' ▶':'')+' · '+song.blobs.filter(b=>b.placed).length+' on the rim']; }
-    case 'spheres': return ['PLANETS · '+PLAY_LEGEND.spheres.faces[o.option%2], 'a year every '+Math.round(spheresYearS(o))+' s · '+(o.option%2 ? 'flick a world, block an orbit' : 'touch a world to hear it')];
+    case 'theremin': return [titleOf(o, PLAY_LEGEND.theremin.faces[o.option%3]), (o.thActive && o.thMidi!=null ? noteName(Math.round(o.thMidi))+' · ' : '')+thereminOct(o)+' oct · '+(air ? hz : 'slide a finger in the glow')];
+    case 'drums': return [titleOf(o, PLAY_LEGEND.drums.faces[o.option%6]), 'level '+Math.round(o.arc*100)+'% · '+(air ? hz : 'tap the pads')];
+    case 'harp': return [titleOf(o, PLAY_LEGEND.harp.faces[o.option%6]), noteName(harpRoot(o))+' '+SCALES[state.scaleIdx].name+' · sweep the strings'];
+    case 'marbles': return [titleOf(o, PLAY_LEGEND.marbles.faces[o.option%4]), balls.length+' rolling · flick from the ring'];
+    case 'hum': return [titleOf(o, PLAY_LEGEND.hum.faces[o.option%4]), o.humState==='ask' ? 'Tap to let me listen' : o.humState==='wait' ? 'allow microphone…' : o.humState==='denied' ? 'mic blocked' : (o.humNote!=null ? noteName(o.humNote)+' · ' : 'sing… · ')+(humOct(o)>0?'+':'')+humOct(o)+' oct'];
+    case 'conduct': return [titleOf(o, PLAY_LEGEND.conduct.faces[o.option%2]), (o.bpmT ? Math.round(o.bpmT)+' BPM felt · ' : '')+(air ? 'beat time in the air · '+hz : 'tap the ring in time')];
+    case 'air': return [titleOf(o, PLAY_LEGEND.air.faces[o.option%3]), air ? 'raise a hand · '+hz : 'switch on hands in the air'];
+    case 'water': return [titleOf(o, PLAY_LEGEND.water.faces[o.option%6]), 'water '+Math.round((o.angle/TAU)*100)+'% · '+(o.ana ? 'hold a rod to bow · tap to strike · move it to slosh' : 'filling…')];
+    case 'song': { const [A,B]=songLoopRange(), whole=A===0&&B===songBars(), p=songPartAt(A); return [titleOf(o, songForm().n), (whole ? 'whole song' : 'loop '+(p&&p.n?p.n.toUpperCase():'part'))+' · '+songTimeStr(song.pos)+' / '+songTimeStr(songBars())+(song.playing?' ▶':'')+' · '+song.blobs.filter(b=>b.placed).length+' on the rim']; }
+    case 'spheres': return [titleOf(o, PLAY_LEGEND.spheres.faces[o.option%2]), 'a year every '+Math.round(spheresYearS(o))+' s · '+(o.option%2 ? 'flick a world, block an orbit' : 'touch a world to hear it')];
   }
 }
 function thereminOct(o){ return 1 + Math.round((o.angle/TAU)*3); }
@@ -3915,7 +4019,7 @@ canvas.addEventListener('pointerdown', e=>{
   const x=e.clientX, y=e.clientY; touchAt.set(e.pointerId, { x, y });
   if(twistStart(e, x, y)) return;
   if(spheres.on){   // the sky takes every touch that is not on the planets puck itself or on the way back
-    if(sphBackAt(x,y)){ spheresLeave(); return; }
+    if(sphBackAt(x,y) && !sphBodyAt(x,y)){ spheresLeave(); return; }   // a world passing over the way back is still a world: the touch is for it
     const p = spheres.puck;
     if(Math.hypot(x-p.x, y-p.y) > hitR(p)){ spheresPointerDown(e, x, y); return; }
   }
@@ -4172,7 +4276,7 @@ function endDrag0(e){
   const dr = drags.get(e.pointerId);
   drags.delete(e.pointerId); touchAt.delete(e.pointerId);
   if(!dr) return;
-  if(dr.obj) carried.delete(dr.obj);
+  if(dr.obj){ carried.delete(dr.obj); dr.obj.touchT = performance.now(); }   // its numbers stay a moment after the finger has gone
   if(dr.mode==='twist'){ drags.delete(dr.tw.other); saveSoon(); return; }        // either finger lifting ends the grip
   if(dr.mode==='twist2'){ drags.delete(dr.main); saveSoon(); return; }
   if(dr.mode==='sky'){ spheresPointerUp(e, dr); return; }
@@ -4235,7 +4339,7 @@ canvas.addEventListener('wheel', e=>{
   const hit = objectAt(e.clientX, e.clientY);
   if(!hit) return;
   e.preventDefault();
-  hit.o.angle = ((hit.o.angle + e.deltaY*0.0025) % TAU + TAU) % TAU;
+  hit.o.angle = ((hit.o.angle + e.deltaY*0.0025) % TAU + TAU) % TAU; hit.o.touchT = performance.now();
   applyParams(hit.o);
 }, { passive:false });
 
@@ -4258,7 +4362,7 @@ function trayTap(btn, snap){
   if(!seat){ trayRefuse(btn); if(snap) undoKeep(snap); return null; }
   snap = snap || JSON.stringify(sceneJSON());
   const o = traySpawn(type, seat.x, seat.y);
-  undoPush(snap); saveSoon(); addRipple(o.x, o.y, 0.75); onPlace(o);
+  o.touchT = performance.now(); undoPush(snap); saveSoon(); addRipple(o.x, o.y, 0.75); onPlace(o);
   return o;
 }
 for(const btn of document.querySelectorAll('.spawn[data-type]')){
@@ -4268,21 +4372,30 @@ for(const btn of document.querySelectorAll('.spawn[data-type]')){
     e.preventDefault();
     try{ btn.setPointerCapture(e.pointerId); }catch(err){}
     const sx=e.clientX, sy=e.clientY, snap=JSON.stringify(sceneJSON());
-    let o = null;
+    let o = null, far = 0;
+    /* a row that slides sideways gives up a block only to a finger going up or down, and a shelf that slides up and down only to one going sideways: along the
+       way it slides, the movement is the browser's and it will take the touch away (pointercancel) */
+    const row = btn.closest('.srow'), slides = row && row.classList.contains('scrolls') ? 'x' : $('tray').classList.contains('vscroll') ? 'y' : '';
     const move = ev=>{
-      if(!o){ if(Math.hypot(ev.clientX-sx, ev.clientY-sy) <= TAP_PX) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70); carried.add(o); }
+      const dx = Math.abs(ev.clientX-sx), dy = Math.abs(ev.clientY-sy); far = Math.max(far, Math.hypot(dx, dy));
+      if(!o){ if(far <= TAP_PX || (slides==='x' && dx > dy) || (slides==='y' && dy > dx)) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70); carried.add(o); }
       o.x=ev.clientX; o.y=ev.clientY-70; computePatch();
     };
     const up = ev=>{
       btn.removeEventListener('pointermove', move);
       btn.removeEventListener('pointerup', up);
       btn.removeEventListener('pointercancel', up);
-      const tray = btn.parentElement.getBoundingClientRect();
+      const tray = (btn.closest('#tray') || btn.parentElement).getBoundingClientRect(), cancel = ev.type==='pointercancel';
       const inTray = ev.clientX>=tray.left && ev.clientX<=tray.right && ev.clientY>=tray.top && ev.clientY<=tray.bottom;
+      far = Math.max(far, Math.hypot(ev.clientX-sx, ev.clientY-sy));
       if(o) carried.delete(o);
-      if(o && (inTray || ev.type==='pointercancel' || distC(o) > TABLE_R-8)){ destroyObject(o); o = null; if(!inTray || ev.type==='pointercancel'){ undoKeep(snap); return; } }
-      if(!o){ if(ev.type!=='pointercancel') trayTap(btn, snap); return; }   // let go inside the tray: a tap, however much the finger wobbled
-      undoPush(snap); saveSoon(); addRipple(o.x,o.y,0.75); onPlace(o);
+      /* What the lift means. Inside the tray: a tap, however much the finger wobbled. A flick that left the tray but carried the block nowhere it can stand
+         (short of the disc, or on its edge with its words under the tray): still a tap, which is how a child often taps. It used to leave the block on the
+         bottom rim, or nothing at all. A real carry ends where the finger lets go: on the disc it stays there, beyond it the block is put away. */
+      const off = o && distC(o) > TABLE_R-8, hidden = o && !off && seatHidden(o), flick = far < TRAY_FLICK;
+      if(o && (inTray || cancel || off || hidden)){ destroyObject(o); o = null; if(cancel || (!inTray && !hidden && !flick)){ undoKeep(snap); return; } }
+      if(!o){ if(!cancel) trayTap(btn, snap); return; }
+      o.touchT = performance.now(); undoPush(snap); saveSoon(); addRipple(o.x,o.y,0.75); onPlace(o);
     };
     btn.addEventListener('pointermove', move);
     btn.addEventListener('pointerup', up);
@@ -4306,16 +4419,28 @@ function onReplace(o){
   else if(o.type==='stems') armStems(o);
   else if(o.type==='scene'){ sceneCapture(o); sceneMorph(o); }
 }
-const advDrawer = { open:false, play:false };
-function applyDrawers(){
-  $('dock2').hidden = !advDrawer.open; $('dock3').hidden = !advDrawer.play;
-  $('advBtn').classList.toggle('open', advDrawer.open); $('playBtn').classList.toggle('open', advDrawer.play);
-  document.body.classList.toggle('tray-adv', advDrawer.open); document.body.classList.toggle('tray-play', advDrawer.play);
-  try{ localStorage.setItem('lumatable-adv', advDrawer.open ? '1' : '0'); localStorage.setItem('lumatable-play', advDrawer.play ? '1' : '0'); }catch(e){}
-  resize();
+const TRAY_FLICK = 90;   // px of finger travel: less than this out of the tray is a flick, not a carry
+/* a block whose body or words are under the header or a tray, or off the glass: nobody can read it or get hold of it there */
+function seatHidden(o){
+  const R = outerR(o.type), lw = 56*S, top = o.y+R+4*S, bot = top+30*S;
+  if(bot > H-2 || o.y-R < 2) return true;
+  for(const rc of chromeRects()){ const nx = Math.max(rc.left,Math.min(rc.right,o.x)), ny = Math.max(rc.top,Math.min(rc.bottom,o.y));
+    if(Math.hypot(o.x-nx,o.y-ny) < R+4 || (o.x-lw<rc.right && rc.left<o.x+lw && top<rc.bottom && rc.top<bot)) return true; }
+  return false;
 }
-function setAdvDrawer(on){ advDrawer.open = !!on; if(advDrawer.open) advDrawer.play = false; applyDrawers(); }
-function setPlayDrawer(on){ advDrawer.play = !!on; if(advDrawer.play) advDrawer.open = false; applyDrawers(); }
+/* the three shelves. One shows at a time; the switch that chooses is always there, in the same place, so the way in and the way back are one button.
+   The shelf is remembered; the very first time it is the play shelf, the one with the things a child can play at once. */
+const SHELVES = { play:'dock3', blocks:'dock', more:'dock2' }, SHELF_BTN = { play:'playBtn', blocks:'blocksBtn', more:'advBtn' };
+let SHELF = 'play';
+function setShelf(which, keep){
+  SHELF = SHELVES[which] ? which : 'play';
+  for(const k in SHELVES){ $(SHELVES[k]).hidden = k!==SHELF; const b = $(SHELF_BTN[k]); b.classList.toggle('on', k===SHELF); b.setAttribute('aria-selected', k===SHELF ? 'true' : 'false'); }
+  if(keep!==false) try{ localStorage.setItem('lumatable-shelf', SHELF); }catch(e){}
+  trayScrollLook(true);
+}
+const advDrawer = { get open(){ return SHELF==='more'; }, get play(){ return SHELF==='play'; } };   // the names the shelves had when they were drawers: scripts and tests still ask by them
+function setAdvDrawer(on){ setShelf(on ? 'more' : 'blocks'); }
+function setPlayDrawer(on){ setShelf(on ? 'play' : 'blocks'); }
 /* a tap that works everywhere: touch and pen fire on pointerup, the mouse (and keyboards) on click */
 function onTap(el, fn){
   let last = 0;
@@ -4330,25 +4455,40 @@ const padded = type => type==='seq' || type==='marbles' || type==='conduct' || t
 function outerR(type){ return padded(type) ? R_PAD1() : R_ARC1(); }
 /* what a hand plays around a play block: the drum pads, the theremin's glow, the waterphone's rods, the harp's strings. It wants room on the disc too */
 function zoneR(type){ return type==='drums' ? drumPadR() : type==='theremin' ? thereminField() : type==='water' ? R_ARC1()+6*S+TABLE_R*0.22 : type==='harp' ? R_ARC1()+6*S+TABLE_R*0.34 : 0; }
+/* the places a hand plays round a play block standing at (x, y): along a harp's strings (they fan away from the middle) and a waterphone's rods, across the
+   drum pads and the theremin's glow */
+function zonePts(type, x, y){
+  const pts = [], r0 = R_ARC1()+6*S;
+  if(type==='harp'){ const away = Math.atan2(y-CY, x-CX), span = Math.PI*1.15, r1 = r0+TABLE_R*0.34;
+    for(let k=0;k<9;k++){ const a = away-span/2+span*k/8; for(let i=0;i<4;i++){ const r = r0+(r1-r0)*(i+0.5)/4; pts.push([x+Math.cos(a)*r, y+Math.sin(a)*r]); } } }
+  else if(type==='water'){ for(let k=0;k<10;k++){ const a = -Math.PI/2+k/10*TAU, len = TABLE_R*(k%2 ? 0.16 : 0.22); for(let i=0;i<3;i++){ const r = r0+len*(i+0.5)/3; pts.push([x+Math.cos(a)*r, y+Math.sin(a)*r]); } } }
+  else { const Z = zoneR(type); for(let i=0;i<3;i++) for(let j=0;j<24;j++){ const r = r0+(Z-r0)*(i+0.5)/3, a = j/24*TAU; pts.push([x+Math.cos(a)*r, y+Math.sin(a)*r]); } }
+  return pts;
+}
 function chromeRects(){
   const out = [];
-  for(const el of [document.querySelector('header'), $('dock'), $('dock2'), $('dock3'), $('camWrap'), $('syncPanel')]){
+  for(const el of [document.querySelector('header'), $('tray'), $('camWrap'), $('syncPanel')]){   // the whole tray, with the room it keeps for its tallest shelf: a seat is clear of every shelf, not only the open one
     if(!el || el.hidden) continue; const cs = getComputedStyle(el); if(cs.display==='none' || cs.visibility==='hidden') continue;
     const r = el.getBoundingClientRect(); if(r.width && r.height) out.push(r);
   }
   return out;
 }
-function seatTest(type, ignore){   // the rules of a seat for this kind of block: ok(x, y, strict)
+function seatTest(type, ignore, idle){   // the rules of a seat for this kind of block: ok(x, y, strict, lax). idle: it is being seated with nothing to work on
   const R = outerR(type), others = type==='spheres' ? [] : objects.filter(q=>q!==ignore), rects = chromeRects();   // the planets hide every other block while they are out: they need no room among them
-  const lw = 56*S, lh = 30*S, up = (type==='osc' || type==='scene') ? 26*S : 0;   // the label's box under a block; the little button above an oscillator and a scene
+  /* the label's box under a block; the little button above an oscillator and a scene. A block that will have to say what it wants ("Put me next to a sound")
+     says it at 11 px or more however small the blocks are, on two lines where they are small: its box is as tall as that */
+  const asker = !!idle && (FAMILY[type]!=='gen' || type==='mic' || type==='hum');
+  const lw = Math.max(56*S, asker ? 46 : 0), lh = Math.max(30*S, asker ? 9.5*S+30 : 0), up = (type==='osc' || type==='scene') ? 26*S : 0;
   const label = (x,y,r)=>({ left:x-lw, right:x+lw, top:y+r+4*S, bottom:y+r+4*S+lh });
   const inRect = (x,y,r,rc)=>{ const nx=Math.max(rc.left,Math.min(rc.right,x)), ny=Math.max(rc.top,Math.min(rc.bottom,y)); return Math.hypot(x-nx,y-ny) < r; };
   const cross = (a,b)=> a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom;
   const rmin = R + 22*S, rmax = TABLE_R - 6*S - R, Z = zoneR(type);
-  const ok = (x,y,strict)=>{
-    const d = Math.hypot(x-CX,y-CY); if(d > rmax || d < rmin) return false;
-    const L = label(x,y,R); if(L.bottom > H-2 || y-R-up < 2) return false;
-    for(const rc of rects) if(inRect(x,y,R+4,rc) || cross(L,rc) || (up && inRect(x,y-R-up/2,up/2,rc))) return false;
+  /* lax is for a table too small for the rules (a phone on its side: the blocks stop shrinking, the disc does not). 1: the block may stand on the middle.
+     2: its label may run under a tray as well. The block itself is always whole on the disc, on the glass and on no other block. */
+  const ok = (x,y,strict,lax)=>{
+    const d = Math.hypot(x-CX,y-CY); if(lax ? d > Math.max(rmax, 0)+0.01 : (d > rmax || d < rmin)) return false;
+    const L = label(x,y,R); if(lax>1 ? (y+R > H-2 || y-R < 2) : (L.bottom > H-2 || y-R-up < 2)) return false;
+    for(const rc of rects) if(inRect(x,y,R+4,rc) || (!(lax>1) && (cross(L,rc) || (up && inRect(x,y-R-up/2,up/2,rc))))) return false;
     for(const q of others){ const rq = outerR(q.type), dq = Math.hypot(q.x-x,q.y-y);
       if(dq < R+rq+4*S) return false;
       if(strict && (dq < Math.max(Z+rq, R+zoneR(q.type)) || inRect(q.x,q.y,rq-6*S,L) || inRect(x,y,R-6*S,label(q.x,q.y,rq)))) return false;   // while there is room: no block in another's pads or strings, no label under a neighbour
@@ -4356,24 +4496,47 @@ function seatTest(type, ignore){   // the rules of a seat for this kind of block
     if(strict && inRect(CX,CY,18*S,L)) return false;   // nor a label over the centre
     return true;
   };
-  return { ok, R, rmin, rmax, Z, others };
+  /* how much of what a hand plays round a block standing here (its pads, strings, rods or glow) would be lost: off the disc, or answering for something else,
+     a neighbour's rings or the dot in the middle */
+  const taken = (x,y)=>{ if(!Z) return 0; const pts = zonePts(type, x, y); let bad = 0;
+    for(const [px,py] of pts){ const dc = Math.hypot(px-CX,py-CY); if(dc > TABLE_R-4 || dc < 20*S || others.some(q=>Math.hypot(px-q.x,py-q.y) < hitOf(q.type))) bad++; }
+    return bad/pts.length; };
+  /* the tries a seat is given, in order: tidy, then with labels touching, then (only on a table too small for the rules) on the middle, then with its label under a tray */
+  const small = !TABLE.on && TABLE_R < 4*R_ARC1() + 28*S;
+  const tiers = small ? [[true,0],[false,0],[false,1],[false,2]] : [[true,0],[false,0]];
+  return { ok, R, rmin, rmax, Z, others, taken, small, tiers };
 }
 function freeSeat(type, ignore){
-  const { ok, R, rmin, rmax, Z } = seatTest(type, ignore);
-  if(rmax < rmin) return null;
-  const rOut = Math.min(rmax, Math.max(rmin, TABLE_R*0.72)), rIn = rOut-(2*R+8*S) >= rmin ? rOut-(2*R+8*S) : 0;
-  let rings = rIn ? [rOut,rIn] : [rOut];
-  if(Z){ const zmax = Math.max(rmin, TABLE_R-4-Z);   // a block with pads or strings round it sits where they fit on the disc: the inner ring first
-    rings = [...new Set((rIn ? [rIn,rOut] : [rOut]).map(r=>Math.min(r, zmax)))]; }
-  for(const strict of [true,false]){
-    for(const r of rings) for(let k=0;k<90;k++){
-      const a = -Math.PI*0.75 + k/90*TAU, x = CX+Math.cos(a)*r, y = CY+Math.sin(a)*r;
-      if(ok(x,y,strict)) return { x, y };
+  const { ok, R, rmin, rmax, Z, taken, small } = seatTest(type, ignore, true);
+  if(rmax >= rmin){
+    const rOut = Math.min(rmax, Math.max(rmin, TABLE_R*0.72)), rIn = rOut-(2*R+8*S) >= rmin ? rOut-(2*R+8*S) : 0;
+    let rings = rIn ? [rOut,rIn] : [rOut];
+    if(Z){ const zmax = Math.max(rmin, TABLE_R-4-Z);   // a block with pads or strings round it sits where they fit on the disc: the inner ring first
+      rings = [...new Set((rIn ? [rIn,rOut] : [rOut]).map(r=>Math.min(r, zmax)))]; }
+    const ring = (strict, each)=>{ for(const r of rings) for(let k=0;k<90;k++){
+      const a = -Math.PI*0.75 + k/90*TAU, x = CX+Math.cos(a)*r, y = CY+Math.sin(a)*r; if(ok(x,y,strict) && each(x,y)) return { x, y }; } return null; };
+    const step = Math.max(6, 8*S);
+    const scan = each=>{ for(let r=rmax; r>=rmin; r-=step){ const n = Math.max(8, Math.floor(TAU*r/step));
+      for(let k=0;k<n;k++){ const a = -Math.PI*0.75 + k/n*TAU, x = CX+Math.cos(a)*r, y = CY+Math.sin(a)*r; if(ok(x,y,false) && each(x,y)) return { x, y }; } } return null; };
+    const tidy = ring(true, ()=>true); if(tidy) return tidy;
+    if(!Z){ const seat = ring(false, ()=>true) || scan(()=>true); if(seat) return seat; }   // nothing on the rings: anywhere at all, before saying the table is full
+    else {
+      /* When the tidy seats have run out, a block that is played round about does not take the first place that merely misses its neighbours: of all the places
+         it could stand it takes the one where most of its pads or strings are its own, a seat on the rings if that is as good. (On the first table a child
+         sees, a harp tapped in used to land with a third of its strings under other blocks.) */
+      let best = null, bw = 1e9; const weigh = bias=>(x,y)=>{ const w = taken(x,y)+bias; if(w < bw-1e-6){ bw = w; best = { x, y }; } return false; };
+      ring(false, weigh(0)); if(bw > 0.01) scan(weigh(0.03));
+      if(best) return best;
     }
   }
-  const step = Math.max(6, 8*S);   // nothing on the rings: anywhere at all, before saying the table is full
-  for(let r=rmax; r>=rmin; r-=step){ const n = Math.max(8, Math.floor(TAU*r/step));
-    for(let k=0;k<n;k++){ const a = -Math.PI*0.75 + k/n*TAU, x = CX+Math.cos(a)*r, y = CY+Math.sin(a)*r; if(ok(x,y,false)) return { x, y }; } }
+  if(!small) return null;
+  /* A table too small for the rules (a phone on its side): the block goes anywhere it is whole on the disc and on no other block, the places nearest the usual
+     ring first, with its label in the clear if that can be. Only when blocks really fill the disc is the answer null. (It used to be null on an empty table:
+     no ring fitted between the middle and the rim, so the button shook and the rim said full.) */
+  const step = Math.max(6, 8*S), top = Math.max(0, rmax), r0 = Math.min(top, TABLE_R*0.72), radii = [];
+  for(let r=top; r>0; r-=step) radii.push(r); radii.push(0); radii.sort((a,b)=>Math.abs(a-r0)-Math.abs(b-r0));
+  for(const lax of [1,2]) for(const r of radii){ const n = Math.max(1, Math.floor(TAU*r/step));
+    for(let k=0;k<n;k++){ const a = -Math.PI*0.75 + k/n*TAU, x = CX+Math.cos(a)*r, y = CY+Math.sin(a)*r; if(ok(x,y,false,lax)) return { x, y }; } }
   return null;
 }
 function placeFree(o){   // moves a block to a free seat; false (and the block stays put) when the table is full
@@ -4390,18 +4553,18 @@ function bossable(type, t){ const a = CTL_ON[type] || BIND[type]; return !!a && 
 const hitOf = type => padded(type) ? R_PAD1()+4 : R_ARC1()+6;
 function landSeat(type, ignore){
   const fam = FAMILY[type], T = seatTest(type, ignore);
-  const seat = T.rmax < T.rmin ? null : fam==='fx' ? fxSeat(type, T) : fam==='ctl' ? ctlSeat(type, T) : genSeat(type, T);
+  const seat = fam==='fx' ? fxSeat(type, T) : fam==='ctl' ? ctlSeat(type, T) : genSeat(type, T);
   return seat || freeSeat(type, ignore);
 }
 /* the best seat round a block c, between lo and hi from its centre: every place on sixteen rings round it is tried, the cheapest first. A place costs by how far
    it is turned from the favourite direction (turn(a), in quarter turns) and by how far it is from the favourite distance, `want`: nearer than that the two
    blocks' touch zones overlap, which costs four times what standing off does */
-function ringSeat(T, c, lo, hi, want, turn, good, strict){
+function ringSeat(T, c, lo, hi, want, turn, good, strict, lax){
   if(lo > hi) return null;
   const cand = [], rings = [want]; for(let k=0;k<=14;k++) rings.push(lo+(hi-lo)*k/14);
   for(const d of rings) for(let j=0;j<72;j++){ const a = j/72*TAU-Math.PI; cand.push({ d, a, w:turn(a) + (d<want ? (want-d)*6 : (d-want)*1.5)/hi }); }
   cand.sort((p,q)=>p.w-q.w);
-  for(const p of cand){ const x = c.x+Math.cos(p.a)*p.d, y = c.y+Math.sin(p.a)*p.d; if(T.ok(x,y,strict) && good(x,y,strict)) return { x, y }; }
+  for(const p of cand){ const x = c.x+Math.cos(p.a)*p.d, y = c.y+Math.sin(p.a)*p.d; if(T.ok(x,y,strict,lax) && good(x,y,strict)) return { x, y }; }
   return null;
 }
 const turnFrom = (a,b)=>Math.abs(Math.atan2(Math.sin(a-b), Math.cos(a-b)));
@@ -4412,7 +4575,7 @@ function fxSeat(type, T){
      yellow block itself; wherever it goes in, the line carries on through it to the block that came next, so nothing that was heard drops out. */
   for(const g0 of gens){
     const chain = [g0]; for(let q=g0, n=0; q.hop!=='C' && n<12; n++){ q = fxs.find(f=>f.id===q.hop); if(!q) break; chain.push(q); }
-    for(const strict of [true,false]) for(let i=chain.length-1;i>=0;i--){
+    for(const [strict,lax] of T.tiers) for(let i=chain.length-1;i>=0;i--){
       const src = chain[i], next = chain[i+1]; if(src.hard) continue;   // a secured line is not for breaking into
       const lo = T.R+outerR(src.type)+4*S+0.6, hi = L-3, want = Math.max(lo, Math.min(hi, hitOf(type)+hitOf(src.type)));   // close by, but neither block's touch zone inside the other's
       const a0 = Math.atan2(CY-src.y, CX-src.x), turn = a=>turnFrom(a,a0)/(Math.PI/2);
@@ -4427,7 +4590,7 @@ function fxSeat(type, T){
           const dq = Math.hypot(x-q.x,y-q.y), cur = q.hop!=='C' && fxs.find(f=>f.id===q.hop);
           if(dq < L && (cur ? dq < dist(q,cur)*0.85 : true)) return false; }
         return true; };
-      const seat = ringSeat(T, src, lo, hi, want, turn, good, strict);
+      const seat = ringSeat(T, src, lo, hi, want, turn, good, strict, lax);
       if(seat) return seat;
     }
   }
@@ -4453,12 +4616,12 @@ function ctlSeat(type, T){
   const can = T.others.filter(q=>bossable(type, q)); if(!can.length) return null;
   const rank = q=>{ const b = T.others.filter(c=>FAMILY[c.type]==='ctl' && c.hop===q.id); return !b.length ? 0 : b.some(c=>c.type===type) ? 2 : 1; };   // no boss at all, then none of this kind, then any
   const order = can.map(q=>({ q, r:rank(q) })).sort((a,b)=>a.r-b.r || (b.q.z||0)-(a.q.z||0)).map(e=>e.q), L = CTL_LINK();
-  for(const t of order) for(const strict of [true,false]){
+  for(const t of order) for(const [strict,lax] of T.tiers){
     const lo = T.R+outerR(t.type)+4*S+0.6, hi = L-2, want = Math.max(lo, Math.min(hi, Math.max(L*0.8, hitOf(type)+hitOf(t.type))));
     const out = Math.atan2(t.y-CY, t.x-CX);   // beside it, as seen from the centre: not on its line, not beyond the rim. Clockwise first, as the seats go
     const turn = a=>Math.min(turnFrom(a,out+Math.PI/2), turnFrom(a,out-Math.PI/2)+0.02)/(Math.PI/2);
     const good = (x,y)=>{ const d = Math.hypot(x-t.x,y-t.y); return can.every(q=>q===t || d < Math.hypot(x-q.x,y-q.y)-1); };   // it bosses the nearest block it can: that has to be this one
-    const seat = ringSeat(T, t, lo, hi, want, turn, good, strict);
+    const seat = ringSeat(T, t, lo, hi, want, turn, good, strict, lax);
     if(seat) return seat;
   }
   return null;
@@ -5035,7 +5198,12 @@ function handsSync(){
 function handsLook(){
   const b = $('handsBtn'), on = hands.want && hands.mode!=='off';
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  $('handsLbl').textContent = hands.failed ? hands.failed : on ? 'hands are on' : hands.want ? 'starting' : 'hands in the air';
+  $('handsLbl').textContent = hands.failed ? capital(hands.failed) : on ? 'Hands are on' : hands.want ? 'Starting' : 'Hands in the air';
+  /* the two blocks that are for hands in the air stand after the switch while it is on. (Where the camera could not be had they stay out too: the conductor
+     still follows a tapped beat, and nothing on the table should be out of reach for want of a camera.) */
+  const show = !!(hands.want || hands.noCam); let changed = false;
+  for(const t of ['conduct','air']){ const el = document.querySelector('.spawn[data-type="'+t+'"]'); if(el && el.hidden===show){ el.hidden = !show; changed = true; } }
+  if(changed) trayFit();
 }
 async function handsSwitch(){   // the switch: off at once; on only after the sentence, unless the browser has already been told yes
   if(!audio) return;
@@ -5115,13 +5283,13 @@ function handsStart(){
       await h.initialize();
       cam.hands=h;
       handsPump();
-    }catch(e){ handsFail('needs internet'); $('camStat').textContent+=' · hands unavailable here'; }
+    }catch(e){ handsFail('no internet'); $('camStat').textContent+=' · hands unavailable here'; }
   };
-  sc.onerror=()=>handsFail('needs internet');
+  sc.onerror=()=>handsFail('no internet');
   document.head.appendChild(sc);
 }
 function handsFail(why){   // no camera, the answer was no, or the tracker could not be fetched: the switch goes back off and says so for a moment. Touch still plays everything
-  cam.hands = null; cam.handsTried = false; hands.failed = why || 'no camera'; hands.want = false;
+  cam.hands = null; cam.handsTried = false; hands.failed = why || 'no camera'; hands.want = false; hands.noCam = true;
   if(hands.mode==='mirror') handsEnd();
   handsLook(); setTimeout(()=>{ hands.failed = false; handsLook(); }, 2600);
 }
@@ -5252,27 +5420,27 @@ function markerSVG(id, mm){
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${D}mm" height="${D}mm" viewBox="0 0 ${D} ${D}"><circle cx="${R}" cy="${R}" r="${R-0.3}" fill="#fff" stroke="#bbb" stroke-width="0.3"/>${dots}</svg>`;
 }
 const BASIC_LEGEND = {   // a face is a mode, the turn is the continuous control, the slider a level
-  osc:{name:'OSC',turn:'pitch (in key)',slide:'level',faces:['SINE','SAW','SQUARE','TRIANGLE','PULSE','NOISE']},
-  sampler:{name:'LOOPS',turn:'which sixteenth the bar starts on',slide:'level',faces:['KICK','BEAT','HATS','BASS','CHORD','ARP']},
-  seq:{name:'SEQ',turn:'shift the pattern',slide:'gate length',faces:['pattern A','pattern B','pattern C','pattern D','pattern E','pattern F']},
-  filter:{name:'FILTER',turn:'cutoff (VOWEL: a e i o u)',slide:'resonance',faces:['LOW-PASS','HIGH-PASS','BAND-PASS','NOTCH','PEAK','VOWEL']},
-  delay:{name:'DELAY',turn:'feedback',slide:'mix',faces:['1/16','1/8','1/8·','1/4','1/2','1 BAR']},
-  mod:{name:'MOD',turn:'ring frequency · tremolo rate',slide:'mix',faces:['RING','TREMOLO']},
-  lfo:{name:'LFO',turn:'rate',slide:'depth',faces:['SINE','SAW','SQUARE','TRIANGLE','SINE · SYNC','SAW · SYNC','SQUARE · SYNC','TRIANGLE · SYNC']},
-  dist:{name:'DIRT',turn:'drive',slide:'mix',faces:['DRIVE','WARM','FUZZ','FOLD']},
-  reverb:{name:'VERB',turn:'size',slide:'mix',faces:['ROOM','HALL','PLATE','SPRING','CATHEDRAL','GATED']},
-  rec:{name:'REC',turn:'which sixteenth the loop starts on',slide:'level',faces:['1 BAR','2 BARS','4 BARS','8 BARS','16 BARS']},
-  mic:{name:'MIC',turn:'—',slide:'level',faces:['LIVE','TUNED']},
-  tempo:{name:'CLOCK',turn:'BPM 60–180 · swing 0–35 % · click pitch',slide:'click level',faces:['TEMPO','SWING','CLICK']},
-  chorus:{name:'MOD',turn:'rate',slide:'mix',faces:['CHORUS','FLANGER','PHASER','VIBRATO']},
-  crush:{name:'CRUSH',turn:'bits 12 → 2',slide:'mix',faces:['CRUSH','LO-FI']},
+  osc:{turn:'pitch (in key)',slide:'level',faces:['SINE','SAW','SQUARE','TRIANGLE','PULSE','NOISE']},
+  sampler:{turn:'which sixteenth the bar starts on',slide:'level',faces:['KICK','BEAT','HATS','BASS','CHORD','ARP']},
+  seq:{turn:'shift the pattern',slide:'gate length',faces:['pattern A','pattern B','pattern C','pattern D','pattern E','pattern F']},
+  filter:{turn:'cutoff (VOWEL: a e i o u)',slide:'resonance',faces:['LOW-PASS','HIGH-PASS','BAND-PASS','NOTCH','PEAK','VOWEL']},
+  delay:{turn:'feedback',slide:'mix',faces:['1/16','1/8','1/8·','1/4','1/2','1 BAR']},
+  mod:{turn:'ring frequency · tremolo rate',slide:'mix',faces:['RING','TREMOLO']},
+  lfo:{turn:'rate',slide:'depth',faces:['SINE','SAW','SQUARE','TRIANGLE','SINE · SYNC','SAW · SYNC','SQUARE · SYNC','TRIANGLE · SYNC']},
+  dist:{turn:'drive',slide:'mix',faces:['DRIVE','WARM','FUZZ','FOLD']},
+  reverb:{turn:'size',slide:'mix',faces:['ROOM','HALL','PLATE','SPRING','CATHEDRAL','GATED']},
+  rec:{turn:'which sixteenth the loop starts on',slide:'level',faces:['1 BAR','2 BARS','4 BARS','8 BARS','16 BARS']},
+  mic:{turn:'—',slide:'level',faces:['LIVE','TUNED']},
+  tempo:{turn:'BPM 60–180 · swing 0–35 % · click pitch',slide:'click level',faces:['TEMPO','SWING','CLICK']},
+  chorus:{turn:'rate',slide:'mix',faces:['CHORUS','FLANGER','PHASER','VIBRATO']},
+  crush:{turn:'bits 12 → 2',slide:'mix',faces:['CRUSH','LO-FI']},
 };
 function legendOf(type){ return ADV_LEGEND[type] || PLAY_LEGEND[type] || BASIC_LEGEND[type]; }
 function markerSheetHTML(mm){
   mm = mm || 60;
   const SHAPE = { cube:'a cube · six faces', to:'a truncated octahedron · eight faces', puck:'a two-sided puck' };
-  const fig = ([type,variant], k) => { const id=markerId(type,variant), lg=legendOf(type)||{name:type.toUpperCase(),faces:[]};
-    return `<figure><div class="m">${markerSVG(id,mm)}</div><figcaption><b>${lg.name}</b> · face ${k+1}${lg.faces[variant]?' · '+lg.faces[variant]:''} · id ${id}</figcaption></figure>`; };
+  const fig = ([type,variant], k) => { const id=markerId(type,variant), lg=legendOf(type)||{faces:[]};
+    return `<figure><div class="m">${markerSVG(id,mm)}</div><figcaption><b>${nameOf(type,'synth').toUpperCase()}</b> · face ${k+1}${lg.faces[variant]?' · '+lg.faces[variant]:''} · id ${id}</figcaption></figure>`; };
   const pages = []; let cur = [], n = 0;
   for(const b of kitBodies()){
     if(n + b.faces.length > 12 && cur.length){ pages.push(cur); cur = []; n = 0; }
@@ -5293,7 +5461,7 @@ function markerSheetHTML(mm){
 function cardsHTML(){
   const card = t => { const lg=legendOf(t); if(!lg) return '';
     const adv=ADV.has(t), play=PLAY.has(t);
-    return `<article class="${adv?'adv':play?'play':''}"><h3>${lg.name}${adv?'<span>advanced</span>':play?'<span>play</span>':''}</h3>
+    return `<article class="${adv?'adv':play?'play':''}"><h3>${nameOf(t,'synth').toUpperCase()}${adv?'<span>advanced</span>':play?'<span>play</span>':''}</h3>
       <dl><dt>turn</dt><dd>${lg.turn}</dd><dt>slide</dt><dd>${lg.slide}</dd><dt>faces</dt><dd>${lg.faces.join(' · ')}</dd></dl>
       <p>${CARD_TEXT[t]||''}</p></article>`; };
   return `<!doctype html><html><head><meta charset="utf-8"><title>Lumatable cards</title><style>
@@ -5325,18 +5493,18 @@ const CARD_TEXT = {
   scene:'Six snapshots of the whole table, one per face. Turn to morph from what is playing toward the snapshot; the slider sets the crossfade. Lift and replace, or tap the save dot, to keep the current state.',
   motion:'Records how you move its target and replays that gesture in a loop, on the beat. Turn a filter for a bar; the table keeps turning it. Two faces of its cube are blank.',
   warp:'Reads a loop as a cloud of grains: pitch it up or down without changing tempo, play it at half or double speed, backwards, stutter one sixteenth on every step, or freeze one point for ever (the ring says where).',
-  send:'The effect it sits by becomes a send bus. Every sound feeds it by how close it sits to this puck: the ring is the reach, the slider the level.',
+  send:'The effect it sits by becomes a send bus. Every sound feeds it by how close it sits to this block: the ring is the reach, the slider the level.',
   space:'The table becomes the stereo field: left is left. Faces orbit the sounds, widen with distance from the centre, mirror the field, sweep everything side to side, or fold it to mono.',
   master:'Volume (the slider) and glue (the ring) for the whole table: clean, glue, pump, limit, warm or loud.',
   stems:'Records every object on the table, plus the master, into one multichannel WAV for the DAW.',
-  theremin:'Touch or wave a hand in its field: nearer the puck is higher (or, at a webcam, left to right). A second hand\'s height is the volume. Faces: free pitch, in key, or a slow glide.',
-  drums:'Four pads around the puck: kick and snare below, hat and clap above. Tap them, or strike downward in the air over one. Faces snap hits to the grid, swap in a big kit, or make the pads toms.',
-  harp:'Strings fan out from the puck. Sweep a finger or a hand across them; every string is a note in key. Faces are string types, from nylon to bell.',
+  theremin:'Touch or wave a hand in its field: nearer the block is higher (or, at a webcam, left to right). A second hand\'s height is the volume. Faces: free pitch, in key, or a slow glide.',
+  drums:'Four pads around the block: kick and snare below, hat and clap above. Tap them, or strike downward in the air over one. Faces snap hits to the grid, swap in a big kit, or make the pads toms.',
+  harp:'Strings fan out from the block. Sweep a finger or a hand across them; every string is a note in key. Faces are string types, from nylon to bell.',
   marbles:'Flick from the ring to launch a marble. The rim is a tone circle, and everything a marble hits plays: oscillators, loops, drums, the harp. Faces launch marbles by themselves.',
   hum:'Hum or sing into the microphone and a synth follows your voice. Faces: follow every slide, snap to notes, add a harmony, or add octaves.',
   conduct:'Beat time in the air (or tap its ring) and the whole table takes your tempo. The second face also follows your hand\'s height as dynamics.',
   air:'Sits by any block. Raise or lower a hand to turn that block\'s ring without touching it; faces choose the ring, the slider, or both.',
-  water:'A waterphone: a bowl of water with brass rods around it. Hold a rod to bow it, tap one to strike it, and move or turn the puck (or tilt the cube) to slosh the water, which bends every note. Faces: whale, storm (it plays itself), gong, ghost. Put a reverb behind it.',
+  water:'A waterphone: a bowl of water with brass rods around it. Hold a rod to bow it, tap one to strike it, and move or turn the block (or tilt the cube) to slosh the water, which bends every note. Faces: whale, storm (it plays itself), gong, ghost. Put a reverb behind it.',
   song:'The rim becomes a song: a pop song, a little song, a twelve-bar blues, an AABA standard, a dance-floor build, or free bars (the faces). A rec block\'s takes become blobs; drag them onto the rim, before, after or on top of each other. Play, pause and stop at the centre; the arrow saves the song as an MP3. Turn to loop one part.',
   spheres:'The disc becomes the solar system: the Sun in the middle, every planet on its real orbit, with its real number of moons. Touch a planet or a moon to hear it, in the manner of Holst. Turn to speed the years up. Flip to God mode: flick worlds, block their orbits with a finger, and watch them merge or shatter.',
 };
@@ -5448,7 +5616,7 @@ function sceneJSON(){
   return {
     v:6, bpm:state.bpm, key:state.key, scaleIdx:state.scaleIdx, swingIdx:state.swingIdx, swingV:state.swingV, soundMode:state.soundMode,
     objects: objects.map(o=>({
-      type:o.type, nx:(o.x-CX)/TABLE_R, ny:(o.y-CY)/TABLE_R,
+      type:o.type, nx:Math.round((o.x-CX)/TABLE_R*1e6)/1e6, ny:Math.round((o.y-CY)/TABLE_R*1e6)/1e6,   // to a millionth of the radius: a re-layout moves a block by a rounding error, and that is not a change (undo used to count it as one)
       angle:o.angle, arc:o.arc, option:o.option, muted:o.muted,
       steps: o.steps ? o.steps.map(s=>({on:s.on,deg:s.deg,acc:s.acc||undefined})) : undefined,
       bank: o.bank ? o.bank.map(p=>p.map(s=>({on:s.on,deg:s.deg,acc:s.acc||undefined}))) : undefined,
@@ -5670,7 +5838,11 @@ $('scaleChip').addEventListener('click', ()=>{
 });
 holdButton($('camChip'), ()=>cam.on, ()=>{ if(!audio) return; popClose(); camStart(); if(!cam.on) return;
   try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); }catch(e){} });
-$('calBack').addEventListener('click', calibLeave);
+{ /* the way out of calibration answers only a press that began on it. (It appears under the finger that asked for it: the click of that same tap used to
+     land on it, and one touch near the middle left calibration without the button ever being seen.) */
+  const b = $('calBack'); let down = false;
+  b.addEventListener('pointerdown', ()=>{ down = true; });
+  b.addEventListener('click', e=>{ const mine = down || e.detail===0; down = false; if(mine) calibLeave(); }); }
 $('syncChip').addEventListener('click', ()=>{ const show = $('syncPanel').hidden; popClose(); $('syncPanel').hidden = !show; });   // the panel is a tool to use while watching the table: the sheet steps aside for it
 $('syncClose').addEventListener('click', ()=>{ $('syncPanel').hidden=true; });
 $('syncRange').addEventListener('input', e=>{ sync.offset=+e.target.value; applySync(); });
@@ -5803,11 +5975,12 @@ function setVol(v, keep){
 $('volRange').addEventListener('input', e=>setVol(e.target.value/100));
 const SOUND_NAMES = { original:'Clean', moog:'Warm', zdf:'Fat', sem:'Wild', ms20:'Grit' };   // the engines by what they sound like; in synth words the circuit is named too
 function soundName(m){ return SOUND_NAMES[m] + (WORDS==='synth' ? ' · '+(m==='original' ? 'original' : MODE_CFG[m].label) : ''); }
-/* Words: simple names (the default) or a synthesiser's. NAMES, when it arrives, reads WORDS; today the switch renames the rows behind the door and the engines. */
+/* Words: simple names (the default) or a synthesiser's. The switch renames the blocks (NAMES: the tray, the labels, the help), the rows behind the door and the engines. */
 function setWords(w, keep){
   WORDS = w==='synth' ? 'synth' : 'simple'; document.body.classList.toggle('words-synth', WORDS==='synth');
   for(const b of $('wordsSeg').children){ const on = b.dataset.words===WORDS; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   for(const el of document.querySelectorAll('[data-simple]')) el.textContent = el.dataset[WORDS];
+  namesRefresh();
   if(keep!==false) try{ localStorage.setItem('lumatable-words', WORDS); }catch(e){}
   syncChips();
 }
@@ -5920,11 +6093,10 @@ for(const b of $('slots').children){
   b.addEventListener('click', e=>{ const mine = down || e.detail===0; down = false; if(mine) handsSwitch(); }); }
 $('handsYes').addEventListener('click', handsOn);
 $('handsNo').addEventListener('click', ()=>{ $('handsCard').hidden = true; });
-onTap($('advBtn'), ()=>setAdvDrawer(!advDrawer.open));
-onTap($('playBtn'), ()=>setPlayDrawer(!advDrawer.play));
-onTap($('advBack'), ()=>setAdvDrawer(false));
-onTap($('playBack'), ()=>setPlayDrawer(false));
-try{ if(localStorage.getItem('lumatable-play')==='1') setPlayDrawer(true); else if(localStorage.getItem('lumatable-adv')==='1') setAdvDrawer(true); }catch(e){}
+for(const k in SHELF_BTN) onTap($(SHELF_BTN[k]), ()=>setShelf(k));
+{ let first = 'play'; try{ const v = localStorage.getItem('lumatable-shelf'); if(SHELVES[v]) first = v; }catch(e){} setShelf(first, false); }
+for(const r of document.querySelectorAll('#tray .srow')) r.addEventListener('scroll', ()=>r.classList.toggle('end', r.scrollLeft + r.clientWidth >= r.scrollWidth - 2), { passive:true });
+$('shelves').addEventListener('scroll', ()=>$('tray').classList.toggle('vend', $('shelves').scrollTop + $('shelves').clientHeight >= $('shelves').scrollHeight - 2), { passive:true });
 
 /* computer-keyboard playing: the home row plays the current scale into every
    free oscillator, polyphonically, like a MIDI keyboard without the hardware */
@@ -6153,8 +6325,8 @@ $('importFile').addEventListener('change', async e=>{
     setOption(o, LOOPS.indexOf(name));   // the face is the loop (it was the ring before the kit, and an imported loop came up as BEAT)
     if(audio){ rewireAudio(o); applyParams(o); }
   }catch(err){
-    $('importBtn').lastChild.textContent = 'failed';
-    setTimeout(()=>{ $('importBtn').lastChild.textContent = 'import'; }, 2000);
+    $('importBtn').lastChild.textContent = 'Failed';
+    setTimeout(()=>{ $('importBtn').lastChild.textContent = 'Import'; }, 2000);
   }
 });
 
@@ -6219,6 +6391,11 @@ function spheresBuild(){   // the real solar system, in the disc's scale
     spheres.bodies.push(b);
   }
   spheres.belt = Array.from({length:150}, ()=>{ const au = 2.1 + 1.2*sphRand(); return { au, yr:Math.pow(au,1.5), ph:sphRand()*TAU, r:(0.5+sphRand()*1.1)*S, wob:sphRand()*0.02 }; });
+  /* no world begins under the way back (Uranus did, and stayed there for the first minute of every visit): one that would is moved on round its orbit */
+  const pill = sphBackBtn();
+  if(pill) for(const b of spheres.bodies){ if(b.sun) continue; const m = b.r*3.4 + 12*S;
+    for(let n=0; n<24; n++){ const x = CX+Math.cos(b.ph)*b.orbitR, y = CY+Math.sin(b.ph)*b.orbitR;
+      if(x < pill.x-m || x > pill.x+pill.w+m || y < pill.y-m || y > pill.y+pill.h+m){ b.x = x; b.y = y; break; } b.ph += TAU/24; } }
   spheresPlaceOrrery();
 }
 function spheresPlaceOrrery(){   // positions from the clock, in accurate ratios
@@ -6473,6 +6650,16 @@ function spheresDraw(){
   if(!spheres.god){ g.strokeStyle='rgba(160,190,230,0.14)'; g.lineWidth=1; for(const p of SPHERES_PLANETS){ g.beginPath(); g.arc(CX,CY,sphOrbitR(p.au),0,TAU); g.stroke(); } }
   g.fillStyle='rgba(200,190,175,0.55)';
   for(const a of spheres.belt){ const p=sphBeltPos(a); g.beginPath(); g.arc(p.x,p.y,a.r,0,TAU); g.fill(); }
+  /* the way back to her blocks, at the bottom of the sky and under the worlds: one that passes over it stays in sight and in reach */
+  const pill = sphBackBtn(), fs = sphFont();
+  if(pill){ const b = pill;
+    g.save(); g.fillStyle='rgba(10,17,30,0.86)'; g.strokeStyle='rgba(255,243,214,0.6)'; g.lineWidth=1.5;
+    g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.h/2); g.fill(); g.stroke();
+    const ax = b.x+b.h*0.5, ay = b.y+b.h/2, k = b.h*0.16;                      // the arrow, drawn: no font has to have it
+    g.strokeStyle='#fff3d6'; g.lineWidth=2.4; g.lineCap='round'; g.lineJoin='round';
+    g.beginPath(); g.moveTo(ax+k*0.6, ay-k); g.lineTo(ax-k*0.6, ay); g.lineTo(ax+k*0.6, ay+k); g.stroke();
+    g.fillStyle='#fff3d6'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`; g.textAlign='left'; g.textBaseline='middle';
+    g.fillText(SPH_BACK, b.x+b.h*0.86, ay+1); g.restore(); }
   for(const b of spheres.bodies){
     if(!b.alive) continue;
     if(b.sun){
@@ -6516,22 +6703,13 @@ function spheresDraw(){
   for(const f of spheres.fingers.values()){ g.strokeStyle='rgba(255,243,214,0.8)'; g.lineWidth=2; g.beginPath(); g.arc(f.x,f.y,18*S,0,TAU); g.stroke(); }
   if(spheres.flash>0){ g.fillStyle='rgba(255,240,210,'+(spheres.flash*0.35).toFixed(2)+')'; g.fillRect(CX-TABLE_R,CY-TABLE_R,TABLE_R*2,TABLE_R*2); }
   g.restore();
-  /* what to do, in words a child can read, at the top of the sky; the way back to her blocks at the bottom */
-  const fs = sphFont(), ty = CY-TABLE_R+Math.max(18, 20*S);
+  /* what to do, in words a child can read, at the top of the sky */
+  const ty = CY-TABLE_R+Math.max(18, 20*S);
   g.textAlign='center'; g.textBaseline='middle';
   g.fillStyle='rgba(226,234,243,0.92)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
   g.fillText(spheres.god ? 'Flick a world. Put a finger in its way.' : 'Touch a world to hear it', CX, ty);
   if(spheres.note){ g.fillStyle='rgba(255,243,214,'+Math.min(1,spheres.note.t).toFixed(2)+')'; g.font=`600 ${Math.max(11,10*S)}px "Chakra Petch", sans-serif`; g.fillText(spheres.note.txt, CX, ty+fs+8); }
-  const b = sphBackBtn();
-  if(b){
-    g.save(); g.fillStyle='rgba(10,17,30,0.86)'; g.strokeStyle='rgba(255,243,214,0.6)'; g.lineWidth=1.5;
-    g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.h/2); g.fill(); g.stroke();
-    const ax = b.x+b.h*0.5, ay = b.y+b.h/2, k = b.h*0.16;                      // the arrow, drawn: no font has to have it
-    g.strokeStyle='#fff3d6'; g.lineWidth=2.4; g.lineCap='round'; g.lineJoin='round';
-    g.beginPath(); g.moveTo(ax+k*0.6, ay-k); g.lineTo(ax-k*0.6, ay); g.lineTo(ax+k*0.6, ay+k); g.stroke();
-    g.fillStyle='#fff3d6'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`; g.textAlign='left';
-    g.fillText(SPH_BACK, b.x+b.h*0.86, ay+1); g.restore();
-  } else {   // a printed planets block: the way back is to lift it
+  if(!pill){   // a printed planets block: the way back is to lift it
     g.fillStyle='rgba(226,234,243,0.8)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
     g.fillText('Lift the planets block to go back', CX, CY+TABLE_R-Math.max(18, 20*S));
   }
@@ -7634,7 +7812,7 @@ function drawObject0(o){
     let lines = [l2]; if(g.measureText(l2).width > 3.2*R_ARC1()){ const w = l2.split(' '); let k = 1, best = 1e9; for(let i=1;i<w.length;i++){ const d = Math.abs(w.slice(0,i).join(' ').length - l2.length/2); if(d<best){ best=d; k=i; } } lines = [w.slice(0,k).join(' '), w.slice(k).join(' ')]; }
     g.lineJoin='round'; g.lineWidth=3; g.strokeStyle='rgba(6,10,18,0.8)'; g.fillStyle=col;
     lines.forEach((t,i)=>{ const y = o.y+ry+Math.max(13*S, 9.5*S+3)+i*(px2+2); g.strokeText(t, o.x, y); g.fillText(t, o.x, y); });
-  } else { g.fillStyle=COL.text; g.fillText(l2, o.x, o.y+ry+13*S); }
+  } else if(numsShown(o)){ g.fillStyle=COL.text; g.fillText(l2, o.x, o.y+ry+13*S); }
   if(asks && carried.has(o) && !earWaits(o)){   // how near is near enough: its reach, while it is carried about looking for something to work on
     g.save(); g.strokeStyle=col; g.globalAlpha=(outside?0.35:1)*0.5; g.lineWidth=1.5; g.setLineDash([5*S,7*S]);
     g.beginPath(); g.arc(o.x,o.y,FAMILY[o.type]==='fx' ? LINK() : CTL_LINK(),0,TAU); g.stroke(); g.restore();

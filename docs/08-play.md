@@ -1,14 +1,19 @@
-# 8. The play tray: instruments for hands and voice
+# 8. The play shelf: instruments for hands and voice
 
-The **play** button opens a third tray: nine instruments you play with your hands in the
-air, with your voice, or, without any camera, with your fingers on the screen. It is the
-tray for Frances. Every instrument follows the table's rules (place it, turn it, slide it,
+**Play** is the first of the tray's three shelves, and the one the tray opens on the first
+time: instruments you play with your hands in the air, with your voice, or, without any
+camera, with your fingers on the screen. It is the shelf for Frances. Seven stand on it
+(drums, harp, marbles, planets, waterphone, theremin, hum), then the **Hands in the air**
+switch; while hands are on, the conductor and the air knob stand after the switch (they stay
+out too on a device where the camera could not be had, since the conductor still follows a
+tapped beat). In simple words the first is called **drums**; in Synth words it keeps its old
+name, air drums. Every instrument follows the table's rules (place it, turn it, slide it,
 flip it) and joins the patching like any generator: put a delay or a reverb between an air
 harp and the centre and the harp goes through it.
 
 Nothing here needs a camera, and nothing asks for one. Every instrument plays by touch
-(the air knob is the one that only hands can work). To play in the air, tap the **hands in
-the air** switch at the end of the play tray. It says what the camera is for before the
+(the air knob is the one that only hands can work). To play in the air, tap the **Hands in
+the air** switch at the end of the play shelf. It says what the camera is for before the
 browser asks ("The camera watches your hands. The picture stays on this device."), then
 turns on the device's own camera, mirrors the picture onto the disc, and tracks hands with
 MediaPipe on the device. Tap it again and the camera goes off. With the overhead table
@@ -134,8 +139,10 @@ the puck sets how long a year takes. While the planets are out every other block
 hidden and silent, and the planets play straight to the centre whatever stands beside
 their block. The sky says what to do ("Touch a world to hear it"), and a **Back to my
 blocks** pill at the bottom of the circle puts the planets away and brings the table back
-(so does Escape, or pulling the block off the circle; with a printed block, lift it). A
-block tapped from the tray while the planets are out sends them back to the tray first.
+(so does Escape, or pulling the block off the circle; with a printed block, lift it). No
+world begins under the pill, the worlds are drawn over it, and a touch on a world that is
+passing over it plays the world. A block tapped from the tray while the planets are out
+sends them back to the tray first.
 
 Everything is playable, in the manner of Holst. Mars gives the 5/4 ostinato on kettle
 drums with col legno beneath and a brass stab; Venus a soft rising horn under celesta

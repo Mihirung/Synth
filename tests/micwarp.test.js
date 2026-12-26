@@ -88,11 +88,10 @@ const WAV = path.join(os.tmpdir(), 'lumatable-mic-220.wav');
     let t0 = performance.now(); while(!mic.voice && performance.now()-t0 < 6000) await new Promise(r=>setTimeout(r,100));
     for(const st of sq.steps) st.on = false; sq.steps[0].on = true; sq.steps[0].deg = scaleSteps().length;   // one step a bar, an octave up on the pads
     sq.arc = 0.3;
-    const an = audio.ctx.createAnalyser(); an.fftSize = 2048; mic.amp.connect(an); const w = new Float32Array(2048);
-    const lv = ()=>{ an.getFloatTimeDomainData(w); let s=0; for(const v of w) s+=v*v; return Math.sqrt(s/w.length); };
-    let hi=0, lo=1, n=0; t0 = performance.now();
-    while(performance.now()-t0 < 4800){ await new Promise(r=>setTimeout(r,40)); const v=lv(); hi=Math.max(hi,v); lo=Math.min(lo,v); n++; }
-    an.disconnect();
+    /* every sample of 4.8 s, in windows of 2048: a look every 40 ms through an analyser missed the one short step a bar whenever the page's timers ran late
+       (a busy machine), and the check failed with the gate working */
+    const heard = []; const tap = pcmTap(mic.amp, (t,d)=>heard.push(new Float32Array(d))); await new Promise(r=>setTimeout(r,4800)); tap.stop();
+    let hi=0, lo=1, n=0, acc=0, k=0; for(const d of heard) for(let i=0;i<d.length;i++){ acc+=d[i]*d[i]; if(++k===2048){ const v=Math.sqrt(acc/k); hi=Math.max(hi,v); lo=Math.min(lo,v); n++; acc=0; k=0; } }
     const names = readout(mic)[1];
     const ev = spawn('env', mic.x - 0.3*TABLE_R, mic.y); const xp = spawn('xpress', mic.x + 0.3*TABLE_R, mic.y); computePatch();
     const more = readout(mic)[1], evRo = readout(ev)[1], xpRo = readout(xp)[1];

@@ -28,10 +28,10 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   const results = [];
   const check = (name, ok, info) => { results.push((ok?'PASS ':'FAIL ')+name+(info?' · '+info:'')); };
 
-  // 1. drawer
+  // 1. the More shelf
   await page.click('#advBtn');
-  const drawerShown = await page.evaluate(()=>getComputedStyle(document.getElementById('dock2')).display!=='none' && document.getElementById('dock2').querySelectorAll('.spawn[data-type]').length);
-  check('advanced drawer opens with pucks', drawerShown===15, 'pucks='+drawerShown);
+  const drawerShown = await page.evaluate(()=>{ const d=document.getElementById('dock2'); return !d.hidden && getComputedStyle(d).visibility==='visible' && getComputedStyle(d).display!=='none' && [...d.querySelectorAll('.srow')].map(r=>r.querySelectorAll('.spawn[data-type]').length).join('+')+' '+[...d.querySelectorAll('.spawn[data-type]')].filter(b=>ADV.has(b.dataset.type)).length; });
+  check('the More shelf opens with its two rows: eleven blocks under Sound and seven under Pattern (import beside them), all fifteen advanced blocks among them', drawerShown==='11+7 15', 'blocks='+drawerShown);
 
   // 2. tuning maths
   const tune = await page.evaluate(()=>{

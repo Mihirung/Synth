@@ -33,9 +33,9 @@ synthesiser.
 | [docs/05-feature-parity.md](docs/05-feature-parity.md) | Parity ledger against the original Reactable |
 | [docs/06-sound-engines.md](docs/06-sound-engines.md) | The analogue sound engines and the theory behind each |
 | [docs/07-advanced.md](docs/07-advanced.md) | The advanced pucks: tuning, envelopes, expression, chance, scenes, motion, warp, sends, stems, and the physical kit |
-| [docs/08-play.md](docs/08-play.md) | The play tray: theremin, air drums, harp, marbles, hum, conductor, air knob and waterphone, by touch, hands or voice |
+| [docs/08-play.md](docs/08-play.md) | The play shelf: drums, harp, marbles, planets, waterphone, theremin, hum, conductor and air knob, by touch, hands or voice |
 | [docs/09-song.md](docs/09-song.md) | The song block: a three-minute pop-song timeline around the rim, takes as draggable blobs, play/pause/stop at the centre, MP3/WAV export |
-| [docs/10-blocks.md](docs/10-blocks.md) | **The manual for the main tray**: every block face by face, with one table of every face on the table |
+| [docs/10-blocks.md](docs/10-blocks.md) | **The manual for the blocks**: the tray's three shelves, what each block is called, and every block face by face, with one table of every face on the table |
 | [hardware/README.md](hardware/README.md) | The printed kit: STL/OBJ parts, marker sheets and cards |
 | [tests/README.md](tests/README.md) | Headless end-to-end tests of the instrument (Playwright) |
 
@@ -92,8 +92,13 @@ most of Phase 2 of the plan:
   printed dot-markers on cubes in-page (position, rotation and an 8-bit ID), calibrates itself
   with four dots, and turns a thumb-and-forefinger pinch into a touch via on-device hand
   tracking. *markers* prints the sheet. See [docs/04-hardware-build.md](docs/04-hardware-build.md).
-- **The advanced drawer**: fifteen further pucks behind a *more* button, so the main tray
-  stays a child's tray. Tuning systems (just, Pythagorean, meantone, Werckmeister,
+- **One tray, three shelves**: a switch of three (Play, Blocks, More) that never moves, and
+  a table that never moves when the shelf changes. The tray opens on Play the first time.
+  Buttons are 64 px wide with 44 px pictures. Every block has one name from the tray to the
+  table, in simple words (tone, tune, echo, wobble) or a synthesiser's (osc, seq, delay,
+  lfo): *Words* behind the door chooses. See [docs/10-blocks.md](docs/10-blocks.md).
+- **The More shelf**: fifteen further blocks, in two rows (Sound and Pattern), so the first
+  two shelves stay a child's. Tuning systems (just, Pythagorean, meantone, Werckmeister,
   Kirnberger, 19- and 31-EDO, neutral thirds, slendro, pelog, with a fader from equal
   temperament to the system), a key puck (eight scales on its faces), envelopes in six
   shapes, velocity and aftertouch (sequencer accents, MIDI, pen pressure, pinch pressure,
@@ -122,7 +127,7 @@ most of Phase 2 of the plan:
   lengths; a clock with tempo, a continuous swing and a click; a mic that tunes itself to
   the key), the turn is the continuous control, and the on-screen slider is the level. A tap
   flips to the next face; the record bodies arm on a double tap.
-- **The play tray**: nine instruments for hands and voice behind a *play* button. A
+- **The play shelf**: nine instruments for hands and voice, the first thing the tray shows. A
   theremin, air drums, a Karplus–Strong harp, marbles that play the rim and everything they
   hit, a hum-to-synth voice follower, a conductor that takes the tempo from your beats, an
   air knob, a **waterphone**: a modal model of the bowl, the brass rods and the sloshing
@@ -131,7 +136,7 @@ most of Phase 2 of the plan:
   counts, every world playable in the manner of Holst, with a God mode of real gravity,
   collisions that merge or shatter worlds, rockets, starships and visitors. All work by
   touch, and nothing asks for a camera or a microphone until it is asked for: the **hands in
-  the air** switch at the end of the play tray (or the table camera) turns on MediaPipe hand
+  the air** switch at the end of the play shelf (or the table camera) turns on MediaPipe hand
   tracking on the device and turns them into air instruments. See [docs/08-play.md](docs/08-play.md).
 - **The song block**: the rim becomes a song: an 88-bar pop song (intro, verses, choruses,
   middle 8, outro), a little song, a twelve-bar blues, an AABA standard, a dance-floor build
@@ -140,9 +145,10 @@ most of Phase 2 of the plan:
   the centre, loop one part, and save the whole song as an MP3 (WAV offline). Song playback never reaches the recorder, so layers
   can be overdubbed without doubling up. See [docs/09-song.md](docs/09-song.md).
 - **Widescreen layout**: on a wide window (16:10 or wider, 1000 px and up, a mouse or trackpad) the
-  tray becomes a column on the left, the header buttons a column on the right, the drawers open
-  beside the tray, and the disc takes the whole height. Squarer windows and phones keep their
-  layouts.
+  tray is a column on the left, the header buttons a column on the right, and the disc takes the
+  whole height. On any other screen wider than it is tall (a tablet on its side) the header stays
+  on top and the tray still stands at the left, which leaves the table bigger than a tray under it
+  would; on an upright screen the tray lies along the bottom.
 - **Printed kit**: [`hardware/print/`](hardware/print/) has a 60 mm cube and round and
   hexagonal 70 mm pucks as STL and OBJ with marker pockets, plus printable marker sheets
   (256 eight-bit ids) and a card per object. For a resin printer, [`hardware/print/kit/`](hardware/print/kit/)
