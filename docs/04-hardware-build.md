@@ -96,9 +96,16 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    bookmark on the phone. The claude.ai artifact link also works for the instrument itself,
    but its sandbox does not pass the camera through, so use Pages (or any static host) for
    the table.
-2. **Print the markers.** Tap **More**, open **Real table** and tap **Markers**; print the sheet at 100 % on matte
-   card. Cut out the discs with a small white margin and stick them on the faces of the
-   bodies (or drop them into the pockets of the printed parts in `hardware/`). The sheet is
+2. **Print the markers.** Tap **More**, open **Real table** and tap **Markers**; print the sheet at 100 %, in
+   colour, on matte card. Each face is a dark square tile 8 mm wider than its marker, with the
+   white disc in the middle, the block's picture in the four corners and its name along the
+   bottom edge, in the block's colour, so a paper block says what it is before it is put on
+   the glass. Cut along the square and stick the tile on a face of its body (the 52 mm sheet's
+   tiles are 60 mm: a 60 mm cube's face), or cut round the white disc for the pockets of the
+   printed parts in `hardware/`. Keep the dark edge when you cut: the camera reads the white
+   disc against the dark round it. The two side strips beside each body's name go on its
+   sides, where no marker goes. On the table the block hides the picture drawn under it, so
+   the table draws the picture again as a badge beside the block's name. The sheet is
    printed one body at a time, in face order: a cube takes six discs, a truncated octahedron
    eight, a two-sided puck two. The faces of one body are the modes of one thing, so a cube
    carries an oscillator's six waves or a reverb's six rooms rather than six unrelated

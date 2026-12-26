@@ -32,19 +32,27 @@ never scrolls.
 
 - **Hush** fades everything out in a third of a second and dims the lines; again, and the
   sound comes back on the next bar. The dot in the middle of the table does the same (with
-  a song block down the middle keeps the song's play and stop). The clock keeps running
-  underneath, so what comes back is in time.
+  a song block down the middle keeps the song's play and stop), and it answers whatever
+  lies across it: a waterphone's rods, a drum pad, the theremin's glow. The clock keeps
+  running underneath, so what comes back is in time.
 - **Start again** opens a card: **Empty table**, **The demo**, **Surprise me** and **My
   tables**. Surprise me deals one of twelve small tables, each a patch in which every block
   has a job, with faces, notes, key, scale and tempo picked at random inside ranges that
-  stay musical. My tables is six places, each a small picture of the table kept there: tap
-  an empty place to keep this table, tap a kept one to open it, press and hold one to keep
-  this table there instead. All four are undo steps.
+  stay musical. A deal that does not come out whole on the screen in hand (a block with no
+  seat, or nothing to work on) is dealt again as another, so a small phone on its side gets
+  the ones that fit, and three small tables stand by for a disc too small for any. My
+  tables is six places, each a small picture of the table kept there: tap an empty place to
+  keep this table, tap a kept one to open it, press and hold one and let go to keep this
+  table there instead. A table kept over another can be put back for four seconds (**Put
+  the old one back**). Each of the four is an undo step when it changes the table: emptying
+  an empty table is not.
 - **Record** records what is heard. While it runs the middle of the table wears a red ring
   and counts the time. When it stops, a card on the table holds the take: its waveform,
   **Play** (the table hushes while the take plays), a title, **Share** (the device's share
   sheet with the file itself, named .webm, .m4a or .ogg for what the recorder made; a
   download where there is no share sheet) and **Keep** (the last ten stay on the device).
+  The take's card steps aside while Help, More or Start again is open and comes back when
+  it shuts; Escape closes it.
 - **More** is the door to everything a grown-up sets once, in three groups. *Music*: tempo,
   key, scale, swing, sound, volume and words. *Keep*: the kept recordings and a link that
   holds the whole table. *Real table*, shut until its heading is tapped: camera, calibrate,
@@ -52,7 +60,10 @@ never scrolls.
 - **Sound** names the engines by character: Clean is the original, and Warm, Fat, Wild and
   Grit are the Moog ladder, the zero-delay ladder, the SEM and the MS-20
   ([06-sound-engines.md](06-sound-engines.md)). **Volume** is for the speakers alone: a
-  recording keeps its own level. **Words** chooses simple names or a synthesiser's.
+  recording keeps its own level. A volume left at (nearly) nothing is a silent table the
+  next day too, so the table says so in its middle ("The volume is turned down. Tap the dot
+  to turn it up."), Hush is lit, and a tap on either turns it back up. **Words** chooses
+  simple names or a synthesiser's.
 - The sound stops while the page is hidden and comes back when it is shown.
 
 ## The tray, and what a block is called
@@ -80,6 +91,45 @@ on a tablet on its side the disc is 362 px in radius where a tray along the bott
 the room of its tallest shelf whichever one is open. On a phone the two rows of More are one
 line each and slide sideways; a block is carried out of a sliding row upwards, across the way
 it slides.
+
+**One picture per block.** Every block has a pictogram, drawn as strokes on a 24-unit grid,
+and one table in the code (`PICTO`) holds all of them. The tray draws its buttons from it,
+the block wears it on the table, the real table draws it as a badge beside a printed block's
+name, and the marker sheets print it in the corners of every face. The set is the one cut
+into the resin kit (`hardware/make_kit.py`); the ones that did not read at tray size were
+redrawn (loops is an arrow going round, hum is somebody singing, steps is footprints, and so
+on), and the filter and growl show the resting pose of the picture they wear on the table.
+None of them is a character from a font, and the typeface itself is inside the file, so the
+page looks the same on every device and with no network.
+
+The shape round the picture is the family: a **rounded square** makes sound, a **circle**
+changes it, a **hexagon** bosses, in the tray, on the table and in the resin kit alike. The
+blocks under More keep a second, inner line as their mark. The hands switch and import are
+not blocks and wear no shape.
+
+On the table the picture is the state wherever it can be:
+
+| block | what its picture shows |
+|---|---|
+| tone, wobble | the wave of the face; on wobble a light rides it at the wobble's speed |
+| loops | the arrow going round, with a light that goes round once a bar |
+| record | the record light: red while it listens, a play mark while it plays back |
+| voice | the microphone, filling with what it hears |
+| filter | what it lets through, low notes on the left: the knee is where the ring is, the bump as tall as the resonance; each face has its own curve |
+| echo | the echoes: as far apart as the time, each as much smaller as the feedback says |
+| growl | a wave that squares off (or folds over, on FOLD) as the drive rises |
+| room | ripples from a point, wider the bigger the room |
+| shimmer | two waves, the second drifting against the first |
+| robot | a wave cut into steps: fewer bits, fewer and bigger steps |
+| tune | its ring of pads, the one that is playing lit |
+| speed | the metronome, in time |
+| envelope, euclid | the envelope's own shape; the rhythm as dots on a ring |
+| waterphone | the bowl, with the water in it |
+| drums, conductor | the drum jumps when a pad is hit; the baton flicks on the beat |
+
+Key, steps, chance, chain and scene also keep their one changing value in the body (the note,
+the count, the per cent, the pattern), under the picture. No block shows a letter code any
+more.
 
 **One name per block.** A block is called the same thing in the tray, under itself on the
 table, in what a waiting block says and in the help. There are two sets of words, chosen by

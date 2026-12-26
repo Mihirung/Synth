@@ -2,8 +2,19 @@
 
 Everything in this folder is generated: run `python3 make_parts.py` to rebuild the
 meshes (and `render_preview.py` for the picture), and the two marker sheets and the cards come straight out of the instrument
-(`markers` in the header, or the `markerSheetHTML()` / `cardsHTML()` functions in
+(**More**, **Real table**, **Markers**, or the `markerSheetHTML()` / `cardsHTML()` functions in
 `prototype/index.html`).
+
+**The marker sheets.** Each face is printed as a dark square tile 8 mm wider than its marker
+(60 mm for the 52 mm sheet, a cube's face): the white disc in the middle, the block's
+pictogram in the four corners, its name along the bottom edge and the face number along the
+top, with a border in the family's colour. Cut along the square for a cube, or round the
+white disc for a pocket. Two side strips per body carry the same picture and name for the
+sides. The pictograms are the instrument's own (`PICTO` in `prototype/index.html`): the set
+below, cut into the resin kit, with the ones that did not read on a screen redrawn there
+(loops, record, hum, wobble, shimmer, robot, express, steps, chain, motion, air knob, and
+stems, which had none). The resin reliefs keep their simpler forms: they are 1 mm strokes in
+a 9 mm box. The cards carry the same pictures.
 
 ![the three parts](preview.png)
 
