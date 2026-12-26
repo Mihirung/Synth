@@ -54,6 +54,16 @@
   .chip b{color:var(--line);font-weight:600}
   .chip:focus-visible{outline:1px solid var(--line);outline-offset:2px}
   .chip.warn{color:var(--dim)}
+  #undoChip.empty{color:var(--dim);opacity:.55}
+  /* the two buttons that end things want a hold on the real table: the ring fills while the pinch (or the finger) stays */
+  .holdRing{display:none;width:13px;height:13px;vertical-align:-2px;margin-right:5px;transform:rotate(-90deg)}
+  .holdRing circle{fill:none;stroke:rgba(255,255,255,.3);stroke-width:2.6}
+  .holdRing .fill{stroke:var(--gen);stroke-dasharray:47.2;stroke-dashoffset:47.2;transition:stroke-dashoffset .14s linear}
+  .chip.holdable .holdRing{display:inline-block}
+  .chip.holding{border-color:var(--gen)}
+  .chip.holding .holdRing .fill{stroke-dashoffset:0;transition:stroke-dashoffset 1.5s linear}
+  #tableNote{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gen);text-align:center;padding:2px 0;pointer-events:none}
+  #tableNote[hidden]{display:none}
   #hint{
     position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;
     width:min(480px,calc(100vw - 32px));max-height:82vh;overflow:auto;box-sizing:border-box;
@@ -95,6 +105,31 @@
   .spawn:focus-visible{outline:1px solid var(--line);outline-offset:2px}
   .spawn{transition:color .15s,transform .15s}
   .spawn:hover{color:var(--text);transform:translateY(-1px)}
+  .spawn.shake{animation:trayShake .2s linear}
+  @keyframes trayShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+  #handsBtn .chipico{border:2px solid var(--dim);border-radius:7px}
+  #handsBtn .chipico svg{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #handsBtn.on{color:var(--text)}
+  #handsBtn.on .chipico{border-color:var(--gen);box-shadow:0 0 10px rgba(255,184,77,.55)}
+  #handsBtn.on .chipico svg{stroke:var(--gen)}
+  /* said before the browser asks for the camera */
+  #handsCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;box-sizing:border-box;width:min(340px,calc(100vw - 32px));
+    padding:20px 22px 18px;border-radius:16px;text-align:center;color:var(--text);
+    background:rgba(9,15,26,.9);border:1px solid rgba(255,184,77,.35);
+    backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+    box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+  #handsCard[hidden]{display:none}
+  #handsCard p{margin:0 0 16px;font-size:16px;line-height:1.5;letter-spacing:.01em}
+  #handsCard .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  #handsCard button{font-family:var(--font);font-size:14px;font-weight:600;letter-spacing:.02em;min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;
+    color:var(--text);background:rgba(12,20,36,.6);border:1px solid rgba(255,255,255,.2)}
+  #handsCard #handsYes{color:var(--ground);background:var(--gen);border-color:var(--gen)}
+  /* where a pinch will land: a ring at the point between thumb and finger that closes to a dot as they meet. It is in the page, not on the canvas, so it shows over the buttons too */
+  .handCur{position:fixed;left:0;top:0;z-index:8;pointer-events:none;box-sizing:border-box;border:2px solid #fff3d6;border-radius:50%;
+    transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,243,214,.45)}
+  .handCur.shut{border-color:var(--gen);background:var(--gen);box-shadow:0 0 14px rgba(255,184,77,.8)}
+  body.calib .handCur{display:none}
+  .chip.aim{border-color:var(--line)}
   .spawn .chipico{width:24px;height:24px;position:relative}
   .chipico.sq{border:2px solid var(--gen);border-radius:5px}
   .chipico.sq.dot::after{content:'';position:absolute;inset:8px;border-radius:2px;background:var(--gen)}
@@ -153,7 +188,14 @@
   #syncPanel #syncInfo{color:var(--text);line-height:1.5;margin-bottom:10px;min-height:1.5em}
   #syncPanel .row{display:flex;gap:6px;flex-wrap:wrap}
   /* while the camera calibrates or refines, nothing may cover the dots: every overlay steps aside (the phone's own screen is often what the camera sees, mirrored to the TV) */
-  body.calib header, body.calib #dock, body.calib #dock2, body.calib #dock3, body.calib #camWrap, body.calib #syncPanel, body.calib #hint{ visibility:hidden; pointer-events:none }
+  body.calib header, body.calib #dock, body.calib #dock2, body.calib #dock3, body.calib #camWrap, body.calib #syncPanel, body.calib #hint, body.calib #handsCard{ visibility:hidden; pointer-events:none }
+  /* the way out of calibration. It is dim on purpose: the camera is looking for one bright dot */
+  #calOut{position:fixed;z-index:11;transform:translate(-50%,0);text-align:center;width:min(380px,72vw)}
+  #calOut[hidden]{display:none}
+  #calOut p{margin:0 0 10px;font-size:15px;line-height:1.4;color:#aab6c6}
+  #calOut p:empty{display:none}
+  #calBack{font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;min-height:48px;padding:10px 24px;
+    border-radius:999px;cursor:pointer;color:#c7d3e0;background:#0a101b;border:1px solid #5a6a7e}
   #camWrap{position:fixed;right:14px;bottom:150px;width:200px;z-index:4;border:1px solid rgba(255,255,255,.12);
     border-radius:10px;overflow:hidden;background:#000;box-shadow:0 8px 30px rgba(0,0,0,.5)}
   #camWrap video{display:block;width:100%;height:auto}
@@ -220,7 +262,7 @@
   }
   /* the physical table (the camera is on): no trays, the disc at full height, the buttons in a column beside it, all inside the middle 16:9 of the picture */
   @media (orientation:landscape){
-    body.table #dock, body.table #dock2, body.table #dock3, body.table #hint{ display:none !important; }
+    body.table #dock, body.table #dock2, body.table #dock3, body.table #hint, body.table #handsCard{ display:none !important; }
     body.table header{ top:0; bottom:0; left:auto; right:var(--safeX,0px); width:112px; flex-direction:column; align-items:stretch; justify-content:center;
       padding:4px 8px 4px 0; gap:0; row-gap:0; background:none; border:0; }
     body.table header > div:first-child{ display:none; }
@@ -228,7 +270,12 @@
     body.table .chips .grp{ display:flex; gap:3px; }
     body.table .chips .grp .chip{ flex:1 1 auto; text-align:center; padding-left:3px; padding-right:3px; }
     body.table .chip{ flex:0 0 auto; text-align:left; white-space:nowrap; font-size:10px; padding:6px 8px; }
-    body.table #markChip, body.table #shareChip, body.table #demoChip, body.table #undoChip, body.table #midiChip, body.table #swingChip{ display:none; }
+    /* the column a pinch can reach: tempo, key, scale, record, undo, calibrate, then (a button's height lower) clear and leave table, which both want a hold */
+    body.table #markChip, body.table #shareChip, body.table #demoChip, body.table #midiChip, body.table #swingChip,
+    body.table #soundChip, body.table #syncChip, body.table #helpChip{ display:none; }
+    body.table .chips .grp{ order:1; } body.table #keyChip{ order:2; } body.table #scaleChip{ order:3; } body.table #recChip{ order:4; }
+    body.table #undoChip{ order:5; } body.table #calChip{ order:6; } body.table #tableNote{ order:7; }
+    body.table #clearChip{ order:8; margin-top:27px; color:var(--text); } body.table #camChip{ order:9; }
     body.table #camWrap{ left:calc(var(--safeX,0px) + 8px); right:auto; bottom:8px; width:112px; }
     body.table #syncPanel{ right:calc(var(--safeX,0px) + 124px); left:auto; top:8px; bottom:auto; width:300px; }
   }
@@ -249,13 +296,14 @@
     <button class="chip" id="recChip">⏺ record</button>
     <button class="chip" id="midiChip" hidden>midi <b id="midiv">off</b></button>
     <button class="chip" id="syncChip" title="align what you see with what you hear">sync <b id="syncv">0 ms</b></button>
-    <button class="chip" id="camChip" title="track printed markers with this device's camera">camera <b id="camv">off</b></button>
+    <button class="chip" id="camChip" title="track printed markers with this device's camera"><svg class="holdRing" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle class="fill" cx="10" cy="10" r="7.5"/></svg><span id="camLbl">camera</span> <b id="camv">off</b></button>
     <button class="chip" id="calChip" hidden>calibrate</button>
     <button class="chip" id="markChip" title="printable marker sheet">markers</button>
     <button class="chip" id="shareChip">share</button>
-    <button class="chip warn" id="undoChip">↶ undo</button>
+    <button class="chip empty" id="undoChip">↶ undo</button>
     <button class="chip warn" id="demoChip">demo</button>
-    <button class="chip warn" id="clearChip">clear</button>
+    <button class="chip warn" id="clearChip"><svg class="holdRing" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle class="fill" cx="10" cy="10" r="7.5"/></svg>clear</button>
+    <span id="tableNote" hidden></span>
     <button class="chip" id="helpChip" aria-label="how to play" title="how to play">?</button>
   </div>
 </header>
@@ -270,6 +318,7 @@
     <h3>Make a sound</h3>
     <p><b>Tap a block</b> in the tray. It hops onto the circle and starts to sing.</p>
     <p><b>Pull it off</b> the circle to put it away.</p>
+    <p>When the circle is full the tray shakes its head. Pull a block off to make room.</p>
     <h3>Colours</h3>
     <p><span class="cg">Yellow</span> blocks <b>make</b> sound.</p>
     <p><span class="cf">Green</span> blocks <b>change</b> sound. Put one near a yellow block.</p>
@@ -279,7 +328,7 @@
     <p><b>Slide the outside curve.</b> That is the small control, like how loud.</p>
     <p><b>Tap the middle.</b> It flips to a new face: a new sound, a new pattern.</p>
     <p><b>Two fingers work too.</b> Hold a block with one finger, put another beside it, and <b>twist</b>: it turns, like a real block. <b>Spread</b> your fingers and it gets louder.</p>
-    <p>Went too far? <b>Undo</b> takes back your last tap, turn or slide, one at a time.</p>
+    <p>Went too far? <b>Undo</b> takes back your last tap, turn or slide, one at a time. It brings back a block you pulled off, too.</p>
     <h3>Lines</h3>
     <p>A line means <b>the sound goes this way</b>. It wiggles when sound is flowing.</p>
     <p><b>Swipe across a line</b> to cut it. <b>Tap the line</b> (anywhere along it) to mend it.</p>
@@ -287,9 +336,9 @@
     <h3>Little tricks</h3>
     <p>Tap the pads around a <span class="cc">seq</span> block to make a tune. Pull a pad out for a higher note: you hear each note as you pull.</p>
     <p>Push two <span class="cg">osc</span> blocks together. They tickle each other.</p>
-    <p>Draw a wiggly line next to an <span class="cg">osc</span>. The wiggle becomes its sound.</p>
+    <p>Put your finger right beside an <span class="cg">osc</span> and draw a wiggly line. The wiggle becomes its sound.</p>
     <p>Tap the tiny keys above an <span class="cg">osc</span> for a piano. Or play the <span class="kbd">A</span> to <span class="kbd">L</span> keys.</p>
-    <p>A <span class="cg">rec</span> block listens for a few bars, then plays it back, round and round. A <span class="cg">mic</span> block hears you.</p>
+    <p>A <span class="cg">rec</span> block listens for a few bars, then plays it back, round and round. A <span class="cg">mic</span> block hears you: tap it once to let it listen.</p>
     <p>Put a <span class="cc">warp</span> (it is under <b>more</b>) next to the <span class="cg">mic</span>. Turn it up for a chipmunk, down for a monster, tap it round to REVERSE for backwards talking, STUTTER for a stammer, FREEZE to hold a note for ever. It works while you sing.</p>
     <p>A <span class="cc">seq</span> block next to the <span class="cg">mic</span> chops your voice into a tune: pull its pads out for higher notes. An <span class="cc">envelope</span> makes each word go <i>pluck</i> or <i>swell</i>. An <span class="cc">express</span> block adds a wobble, a shine, a flutter or a scoop.</p>
     <h3>Make a real song</h3>
@@ -308,13 +357,14 @@
     <p><b>Air drums.</b> Hit the four pads: kick, snare, hat, clap.</p>
     <p><b>Harp.</b> Sweep across the strings.</p>
     <p><b>Marbles.</b> Flick one from the ring. It bounces and plays everything it bumps into.</p>
-    <p><b>Hum.</b> Hum a tune. The table hums it back.</p>
+    <p><b>Hum.</b> Tap it once to let it listen. Then hum a tune. The table hums it back.</p>
     <p><b>Conductor.</b> Tap its ring in time. Everybody follows you.</p>
     <p><b>Waterphone.</b> Hold a rod to bow it. Tap a rod to hit it. Wobble the block to slosh the water. Spooky!</p>
     <p><b>Tap any of them</b> to change it. The drums have six kits (try <b>WOOD</b>: a woodblock, a bongo, a shaker and a cowbell). The harp has six strings (<b>GLASS</b> rings for ages). The waterphone has six moods (<b>RAIN</b> patters all by itself).</p>
-    <p><b>Planets.</b> The whole circle turns into space. Touch the Sun, a planet or a moon to hear it. Run a finger across Saturn's rings. Tap the block for <b>God mode</b>: flick the planets, block them with a finger, and watch them crash and join up.</p>
-    <h3>With a camera</h3>
-    <p>Say <b>yes</b> when it asks to use the camera. Then wave your hands in the air instead of touching.</p>
+    <p><b>Planets.</b> The whole circle turns into space. Touch the Sun, a planet or a moon to hear it. Run a finger across Saturn's rings. Tap the block for <b>God mode</b>: flick the planets, block them with a finger, and watch them crash and join up. Tap <b>Back to my blocks</b> to come home.</p>
+    <h3>Hands in the air</h3>
+    <p>Every one of these plays with a finger on the glass. To play in the air, tap <b>hands in the air</b> at the end of the play tray. The camera watches your hands. The picture stays on this device. Tap it again to switch the camera off.</p>
+    <p>Then wave your hands in the air instead of touching. Bring thumb and finger together to press: a little ring shows where.</p>
     <p>Strike downwards over a drum pad to hit it. Rest a fingertip on a harp string or a waterphone rod to bow it.</p>
   </section>
   <section class="page" data-page="grown" hidden>
@@ -334,18 +384,18 @@
     <p><span class="cf">mod</span> ring, <b>tremolo</b> · <span class="cf">chorus</span> chorus, <b>flanger</b>, <b>phaser</b>, <b>vibrato</b> · <span class="cc">lfo</span> four shapes free-running, then the same four locked to the beat · <span class="cc">clock</span> tempo, <b>swing</b> (any amount, baked into the loops) and a <b>click</b> that the recorder cannot hear.</p>
     <p>Under <b>more</b>: six envelope shapes, six places for pressure to go (including <b>pan</b> and <b>growl</b>), six ways for a sequencer to walk, six chances (<b>ghost</b> notes, <b>dropped</b> bars), six scenes, and warp's <b>stutter</b> and <b>freeze</b>, which work on a loop or on your live voice.</p>
     <h3>Rings, faces, undo</h3>
-    <p>A ring <b>stops at its ends</b>: a filter turned past fully open stays open. Rings that set something circular (where a loop starts, a sequencer's shift, the key) go round. <b>Shift-tap</b> or right-click the middle for the face before. <b>Undo</b> takes back one gesture at a time. Full screen is <span class="kbd">Shift</span>+<span class="kbd">F</span>.</p>
+    <p>A ring <b>stops at its ends</b>: a filter turned past fully open stays open. Rings that set something circular (where a loop starts, a sequencer's shift, the key) go round. <b>Shift-tap</b> or right-click the middle for the face before. <b>Undo</b> takes back one gesture at a time, a change of key, scale, sound, swing or tempo included. Full screen is <span class="kbd">Shift</span>+<span class="kbd">F</span>.</p>
     <h3>The real table</h3>
-    <p>Turn the <b>camera</b> on and the page becomes the table: the trays go, the disc fills the picture, and the buttons stand in a column beside it. A phone's picture is wider than a TV's, so everything keeps to the middle: set the TV's picture size to <b>zoom</b> until the disc fills the screen.</p>
+    <p>Turn the <b>camera</b> on and the page becomes the table: the trays go, the disc fills the picture, and the buttons stand in a column beside it. A phone's picture is wider than a TV's, so everything keeps to the middle: set the TV's picture size to <b>zoom</b> until the disc fills the screen. The camera first finds the screen with four dots. If it cannot, touch the screen (or wait ten seconds) for <b>back to playing</b>.</p>
     <p>The table measures the printed markers and draws each block's ring and curve <b>outside the block</b>, at real size, where the block stands.</p>
     <p><b>Turning is relative.</b> A block keeps its value however you put it down, and turning it moves the value from there. Hold it <b>by its sides</b> and you see the value move as you turn. With a hand over the top the camera cannot see it turn: the value lands when you let go.</p>
     <p>A block under a hand, an arm or a leaning head <b>stays in the music</b>. When a block goes unseen the table blinks a green disc underneath it: a block still standing there hides it, and if the camera sees the green, the block has gone. So a block you <b>lift away</b> leaves within a second.</p>
-    <p><b>Pinch</b> over a button beside the disc to press it. Keep a light on: the markers are lit by the room, and the camera button says <b>more light</b> when it is too dark.</p>
+    <p><b>Pinch</b> over a button beside the disc to press it: a ring shows where the pinch will land and closes as your fingers do. The column is tempo, key, scale, record, undo and calibrate, then <b>clear</b> and <b>leave table</b>, which want the pinch held for a second and a half while their ring fills. Keep a light on: the markers are lit by the room, and the column says <b>more light</b> when it is too dark.</p>
     <h3>The header</h3>
     <p><b>BPM</b>, <b>key</b> and <b>scale</b> keep everything in tune and in time. <b>Sound</b> switches between the original engine and four analogue models. <b>Swing</b> adds groove.</p>
     <p><b>Record</b> saves a performance. <b>Share</b> puts the whole table in a link. <b>Undo</b> is also <span class="kbd">Ctrl</span> <span class="kbd">Z</span>.</p>
     <h3>The real table</h3>
-    <p><b>Camera</b> turns a phone above a flat TV into a tracker for printed cubes. <b>Markers</b> prints them. <b>Sync</b> lines up picture and sound over Bluetooth or a cast.</p>
+    <p><b>Camera</b> turns a phone above a flat TV into a tracker for printed cubes. <b>Markers</b> prints them. <b>Sync</b> lines up picture and sound over Bluetooth or a cast: open it before the camera goes on, and its panel stays up on the real table.</p>
     <p>Cubes have four tricks: put them down, move them, turn them, and flip them to another face. Every face of a cube is one mode of the same thing (the six waves of an oscillator, the six rooms of a reverb), turning is the knob, and the slider on the screen is how loud. Lift a cube and put it straight back to make a recorder record again.</p>
   </section>
 </div>
@@ -382,7 +432,13 @@
   <button class="spawn adv" data-type="air" title="raise a hand to turn the nearest block's ring"><span class="chipico pl c" data-g="✋"></span>air knob</button>
   <button class="spawn adv" data-type="water" title="a waterphone: bow or strike its rods, tilt the water"><span class="chipico pl" data-g="≈"></span>waterphone</button>
   <button class="spawn adv" data-type="spheres" title="the solar system on the disc, and the music of the spheres"><span class="chipico pl" data-g="♄"></span>planets</button>
+  <button class="spawn adv" id="handsBtn" aria-pressed="false" title="play these by waving your hands in the air: the camera watches your hands"><span class="chipico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V7M11 12V5M14 12V6M17 13V9M8 13c0 5 2 7 5 7s4-3 4-7M8 14l-3-3"/></svg></span><span id="handsLbl">hands in the air</span></button>
 </div>
+<div id="handsCard" role="dialog" aria-label="hands in the air" hidden>
+  <p>The camera watches your hands. The picture stays on this device.</p>
+  <div class="row"><button id="handsYes">Watch my hands</button><button id="handsNo">Not now</button></div>
+</div>
+<div id="calOut" hidden><p id="calMsg"></p><button id="calBack">Back to playing</button></div>
 <div id="dock2" aria-label="advanced tray" hidden>
   <div class="lbl">advanced pucks</div>
   <button class="spawn trayBack" id="advBack" title="back to the main tray"><span class="chipico"></span>back</button>
@@ -806,7 +862,7 @@ const hitR = o => { const k=OFF; OFF=offOf(o); const r=(o.type==='seq' || o.type
 const BODYDIM = { cube:{ rise:2.35, reach:1.66, touch:1.17 }, to:{ rise:3.38, reach:2.12, touch:1.9 }, puck:{ rise:0.65, reach:1.38, touch:1.38 } };
 function bodyDim(type){ if(!bodyDim.map){ bodyDim.map={}; for(const b of KIT) for(const [t] of b.runs) bodyDim.map[t]=BODYDIM[b.shape]; } return bodyDim.map[type] || BODYDIM.puck; }
 function offOf(o){ return (o && o.body && TABLE.on && TABLE.unit) ? OFF_BASE + (bodyDim(o.type).reach - BODYDIM.cube.reach)*TABLE.unit : OFF_BASE; }
-function setTable(on){ on = !!on || TABLE.force; if(TABLE.on===on) return; TABLE.on=on; document.body.classList.toggle('table', on); resize(); }
+function setTable(on){ on = !!on || TABLE.force; if(TABLE.on===on) return; TABLE.on=on; document.body.classList.toggle('table', on); syncChips(); resize(); }
 /* two objects close enough to count as pushed together: two printed bodies by their real widths, anything else by the drawn body */
 function bumpR(a,b){ return (a.body && b.body && TABLE.unit) ? (bodyDim(a.type).touch + bodyDim(b.type).touch)*1.25*TABLE.unit : (26*S)*1.75; }
 
@@ -841,7 +897,7 @@ function spawn(type, x, y){
   if(type==='chorus') o.angle = TAU*0.4;
   if(type==='crush') o.angle = TAU*0.5;
   if(type==='rec'){ o.option = 1; o.angle = 0; o.recState = 'idle'; o.ownLoop = null; }   // two bars
-  if(type==='mic') o.micState = 'wait';
+  if(type==='mic') o.micState = 'ask';
   if(type==='tempo') o.angle = ((state.bpm-60)/120)*TAU;
   if(type==='seq'){ o.bank = SEQ_PATTERNS.map(p => p.map(s => s ? {on:true,deg:s[0]} : {on:false,deg:0})); o.steps = o.bank[0]; }
   if(type==='key'){ o.angle = ((state.key+0.5)/12)*TAU; o.option = state.scaleIdx; o.arc = 1/3;    // the slider: octave 0
@@ -864,7 +920,7 @@ function spawn(type, x, y){
   if(type==='drums'){ o.angle = 0.5*TAU; o.padFlash=[-9,-9,-9,-9]; }
   if(type==='harp'){ o.angle = 0.5*TAU; o.strFlash=[]; }
   if(type==='marbles') o.angle = 0.5*TAU;
-  if(type==='hum'){ o.angle = 0.5*TAU; o.humState='wait'; }
+  if(type==='hum'){ o.angle = 0.5*TAU; o.humState='ask'; }
   if(type==='water'){ o.angle = 0.5*TAU; o.rodFlash=[]; o.rodBow={}; o.wsS=0; o.wsV=0; o.handBow={}; }
   if(type==='spheres') o.angle = 0.4*TAU;          // a year in about 16 seconds
   if(type==='song'){ o.angle = 0; song.puck = o; song.lastRange = ''; }   // the ring straight up: the whole song
@@ -892,7 +948,7 @@ function teardownNodes(o){
       try{ v.g.disconnect(); }catch(e){}
     }
     o.activeVoices = null; o.midiHeld = null;
-    if(o.micStream){ try{ o.micStream.getTracks().forEach(tr=>tr.stop()); }catch(e){} }
+    if(o.micStream){ try{ o.micStream.getTracks().forEach(tr=>tr.stop()); }catch(e){} o.micStream = null; }
     for(const c of [...audio.captures]) if(c.obj===o) audio.captures.delete(c);
     try{ if(o.chLfo) o.chLfo.stop(); }catch(e){}
     for(const k of ['vib','trem','bendC','dc','panLfo']) if(o[k]){ try{ o[k].stop(); }catch(e){} }
@@ -900,7 +956,7 @@ function teardownNodes(o){
     if(o.stemTap){ try{ o.stemTap.stop ? o.stemTap.stop() : o.stemTap.disconnect(); }catch(e){} o.stemTap=null; }
     if(o.bus){ try{ o.bus.chL.stop(); }catch(e){} for(const n of o.bus.nodes){ try{ n.disconnect(); }catch(e){} } o.bus=null; }
     try{ if(o.src3) o.src3.stop(); }catch(e){}
-    for(const k of ['src','src2','src3','preF','fmGain','amp','gate','out','an','pan','biq','inG','mk','dl','fb','fbSat','fbLP','dry','wet','depthG','carrier','ring','dryG','shaper','conv','micSrc','chDelay','chLfo','chDepth','vib','vibG','trem','tremG','bendC','thGain','humG','humG2','humG3','humAn',
+    for(const k of ['src','src2','src3','preF','fmGain','amp','clip','gate','out','an','pan','biq','inG','mk','dl','fb','fbSat','fbLP','dry','wet','depthG','carrier','ring','dryG','shaper','conv','micSrc','chDelay','chLfo','chDepth','vib','vibG','trem','tremG','bendC','thGain','humG','humG2','humG3','humAn',
                     'lp','fmt','carG','dc','fbG','dlG','apDepth','ap','apG','panLfo','panG'])
       if(o[k]){ for(const n of (Array.isArray(o[k]) ? o[k] : [o[k]])){ try{ n.disconnect(); }catch(e){} } o[k]=null; }
     if(o.ana){ try{ o.ana.node.disconnect(); }catch(e){} if(o.ana.node.onaudioprocess) o.ana.node.onaudioprocess=null; o.ana=null; }
@@ -1050,7 +1106,7 @@ function readout(o){
                       : o.recState==='armed' ? 'starts next bar…'
                       : o.recState==='recording' ? 'recording…'
                       : 'loop · '+(loopShift(o) ? 'from step '+(loopShift(o)+1)+' · ' : '')+Math.round(o.arc*100)+'%'];
-    case 'mic': return ['MIC · '+fn, o.micState==='wait' ? 'allow microphone…'
+    case 'mic': return ['MIC · '+fn, o.micState==='ask' ? 'Tap to let me listen' : o.micState==='wait' ? 'allow microphone…'
                       : o.micState==='denied' ? 'mic blocked'
                       : (o.option%2===1 && o.micNote!=null ? noteName(o.micNote)+' · ' : 'live · ')+Math.round(o.arc*100)+'%'+(o.voice ? ' · '+micFxNames(o).join(' · ') : '')];
     case 'tempo': return o.option%3===1 ? ['CLOCK · SWING', Math.round(swingAmt()*100)+'% · rebakes the loops']
@@ -1084,15 +1140,15 @@ function readout(o){
 }
 function fmtMs(s){ return s<1 ? Math.round(s*1000)+' ms' : s.toFixed(2)+' s'; }
 function playReadout(o){
-  const hz = hands.mode==='off' ? (hands.failed ? 'no camera · touch' : 'touch, or a camera') : hands.mode==='mirror' ? 'webcam hands' : 'table hands';
+  const air = hands.mode!=='off', hz = hands.mode==='mirror' ? 'hands in the air' : 'table hands';   // every one of these plays by touch; hands are extra, and only when switched on
   switch(o.type){
-    case 'theremin': return ['THEREMIN · '+PLAY_LEGEND.theremin.faces[o.option%3], (o.thActive && o.thMidi!=null ? noteName(Math.round(o.thMidi))+' · ' : '')+thereminOct(o)+' oct · '+hz];
-    case 'drums': return ['AIR DRUMS · '+PLAY_LEGEND.drums.faces[o.option%6], 'level '+Math.round(o.arc*100)+'% · '+hz];
+    case 'theremin': return ['THEREMIN · '+PLAY_LEGEND.theremin.faces[o.option%3], (o.thActive && o.thMidi!=null ? noteName(Math.round(o.thMidi))+' · ' : '')+thereminOct(o)+' oct · '+(air ? hz : 'slide a finger in the glow')];
+    case 'drums': return ['AIR DRUMS · '+PLAY_LEGEND.drums.faces[o.option%6], 'level '+Math.round(o.arc*100)+'% · '+(air ? hz : 'tap the pads')];
     case 'harp': return ['HARP · '+PLAY_LEGEND.harp.faces[o.option%6], noteName(harpRoot(o))+' '+SCALES[state.scaleIdx].name+' · sweep the strings'];
     case 'marbles': return ['MARBLES · '+PLAY_LEGEND.marbles.faces[o.option%4], balls.length+' rolling · flick from the ring'];
-    case 'hum': return ['HUM · '+PLAY_LEGEND.hum.faces[o.option%4], o.humState==='wait' ? 'allow microphone…' : o.humState==='denied' ? 'mic blocked' : (o.humNote!=null ? noteName(o.humNote)+' · ' : 'sing… · ')+(humOct(o)>0?'+':'')+humOct(o)+' oct'];
-    case 'conduct': return ['CONDUCTOR · '+PLAY_LEGEND.conduct.faces[o.option%2], (o.bpmT ? Math.round(o.bpmT)+' BPM felt · ' : 'beat time in the air · ')+hz];
-    case 'air': return ['AIR KNOB · '+PLAY_LEGEND.air.faces[o.option%3], o.hop==='C' ? 'put it by a block' : 'raise a hand · '+hz];
+    case 'hum': return ['HUM · '+PLAY_LEGEND.hum.faces[o.option%4], o.humState==='ask' ? 'Tap to let me listen' : o.humState==='wait' ? 'allow microphone…' : o.humState==='denied' ? 'mic blocked' : (o.humNote!=null ? noteName(o.humNote)+' · ' : 'sing… · ')+(humOct(o)>0?'+':'')+humOct(o)+' oct'];
+    case 'conduct': return ['CONDUCTOR · '+PLAY_LEGEND.conduct.faces[o.option%2], (o.bpmT ? Math.round(o.bpmT)+' BPM felt · ' : '')+(air ? 'beat time in the air · '+hz : 'tap the ring in time')];
+    case 'air': return ['AIR KNOB · '+PLAY_LEGEND.air.faces[o.option%3], o.hop==='C' ? 'put it by a block' : air ? 'raise a hand · '+hz : 'switch on hands in the air'];
     case 'water': return ['WATERPHONE · '+PLAY_LEGEND.water.faces[o.option%6], 'water '+Math.round((o.angle/TAU)*100)+'% · '+(o.ana ? 'hold a rod to bow · tap to strike · move it to slosh' : 'filling…')];
     case 'song': { const [A,B]=songLoopRange(), whole=A===0&&B===songBars(), p=songPartAt(A); return ['SONG · '+songForm().n, (whole ? 'whole song' : 'loop '+(p&&p.n?p.n.toUpperCase():'part'))+' · '+songTimeStr(song.pos)+' / '+songTimeStr(songBars())+(song.playing?' ▶':'')+' · '+song.blobs.filter(b=>b.placed).length+' on the rim']; }
     case 'spheres': return ['PLANETS · '+PLAY_LEGEND.spheres.faces[o.option%2], 'a year every '+Math.round(spheresYearS(o))+' s · '+(o.option%2 ? 'flick a world, block an orbit' : 'touch a world to hear it')];
@@ -1624,7 +1680,7 @@ function startAudio(){
   wow.connect(wowG); wow.start();
   audio = { ctx, master, comp, syncDelay, tap, mediaDest, masterAn, masterWave:new Float32Array(1024), wowG, warmIn, warmDry, warmWet,
             buffers:{}, captures:new Set(), outStage:null };
-  audio.outBus = outBus;
+  audio.outBus = outBus; audio.outEnd = ceil;   // outEnd: what reaches the speakers, for anything that has to measure it
   const feed = (t0, ch) => {
     if(!audio.captures.size) return;
     for(const c of [...audio.captures]){
@@ -1774,18 +1830,7 @@ function buildNodes(o){
     o.amp = ctx.createGain(); o.amp.gain.value = o.arc;
     o.amp.connect(o.out);
     if(micFxWanted(o)) micFxSync(o);   // pucks already beside it (a rebuild): put the voice processor back
-    if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
-      navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true } })
-        .then(stream => {
-          if(!objects.includes(o)){ stream.getTracks().forEach(t=>t.stop()); return; }
-          o.micStream = stream;
-          o.micSrc = ctx.createMediaStreamSource(stream);
-          o.micSrc.connect(o.voice ? o.voice.node : o.amp);
-          o.humAn = ctx.createAnalyser(); o.humAn.fftSize = 2048; o.humBuf = new Float32Array(2048); o.micSrc.connect(o.humAn);   // the TUNED face listens for the pitch
-          o.micState = 'live';
-        })
-        .catch(()=>{ o.micState = 'denied'; });
-    } else o.micState = 'denied';
+    if(ear.ok || o.body) micListen(o); else o.micState = 'ask';
   } else if(o.type==='dist'){
     o.inG = ctx.createGain();
     o.shaper = ctx.createWaveShaper();
@@ -1830,7 +1875,7 @@ function buildNodes(o){
     if(o.type==='master') applyMaster(o);
     if(o.type==='song') songBus().gain.value = o.arc;
   } else if(o.type==='theremin'){
-    o.amp = ctx.createGain(); o.amp.gain.value = 1; o.amp.connect(o.out);
+    o.amp = ctx.createGain(); o.amp.gain.value = PLAY_TRIM.theremin; o.amp.connect(o.out);
     o.thGain = ctx.createGain(); o.thGain.gain.value = 0; o.thGain.connect(o.amp);
     o.src = ctx.createOscillator(); o.src.type='sine'; o.src.frequency.value = 440;
     o.src2 = ctx.createOscillator(); o.src2.type='sine'; o.src2.frequency.value = 880;
@@ -1838,10 +1883,13 @@ function buildNodes(o){
     o.vib = ctx.createOscillator(); o.vib.frequency.value = 5.2; o.vibG = ctx.createGain(); o.vibG.gain.value = 7;   // cents: a real theremin's hand tremor
     o.vib.connect(o.vibG); o.vibG.connect(o.src.detune); o.vibG.connect(o.src2.detune);
     o.src.start(); o.src2.start(); o.vib.start();
-  } else if(o.type==='drums' || o.type==='harp' || o.type==='marbles' || o.type==='spheres'){
-    o.amp = ctx.createGain(); o.amp.gain.value = o.arc; o.amp.connect(o.out);
+  } else if(o.type==='drums' || o.type==='spheres'){
+    o.amp = ctx.createGain(); o.amp.gain.value = playLevel(o); o.amp.connect(o.out);
+  } else if(o.type==='harp' || o.type==='marbles'){   // plucked strings pile up under a fast hand: a soft ceiling on the block itself keeps a sweep from flattening everything else in the limiter
+    o.amp = ctx.createGain(); o.amp.gain.value = playLevel(o);
+    o.clip = ctx.createWaveShaper(); o.clip.curve = softCeil(); o.amp.connect(o.clip); o.clip.connect(o.out);
   } else if(o.type==='water'){
-    o.amp = ctx.createGain(); o.amp.gain.value = o.arc; o.amp.connect(o.out);
+    o.amp = ctx.createGain(); o.amp.gain.value = playLevel(o); o.amp.connect(o.out);
     ensureAnalog().then(()=>{ if(!audio || !objects.includes(o) || o.ana || !o.amp) return;
       o.ana = makeAnalog('water'); o.ana.node.connect(o.amp); waterCfg(o); });
   } else if(o.type==='hum'){
@@ -1851,15 +1899,7 @@ function buildNodes(o){
     o.src = ctx.createOscillator(); o.src.type='sawtooth'; o.src.frequency.value = 220; o.src.connect(o.preF); o.src.start();
     o.src2 = ctx.createOscillator(); o.src2.type='triangle'; o.src2.frequency.value = 220; o.humG2 = ctx.createGain(); o.humG2.gain.value = 0; o.src2.connect(o.humG2); o.humG2.connect(o.preF); o.src2.start();
     o.src3 = ctx.createOscillator(); o.src3.type='triangle'; o.src3.frequency.value = 330; o.humG3 = ctx.createGain(); o.humG3.gain.value = 0; o.src3.connect(o.humG3); o.humG3.connect(o.preF); o.src3.start();
-    if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
-      navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } })
-        .then(stream => {
-          if(!objects.includes(o)){ stream.getTracks().forEach(t=>t.stop()); return; }
-          o.micStream = stream; o.micSrc = ctx.createMediaStreamSource(stream);
-          o.humAn = ctx.createAnalyser(); o.humAn.fftSize = 2048; o.humBuf = new Float32Array(2048);
-          o.micSrc.connect(o.humAn); o.humState = 'live';
-        }).catch(()=>{ o.humState = 'denied'; });
-    } else o.humState = 'denied';
+    if(ear.ok || o.body) micListen(o); else o.humState = 'ask';
   } else if(o.type==='filter'){
     o.inG = ctx.createGain();
     const mode = o.option%FILTER_MODES.length;
@@ -1912,6 +1952,39 @@ function buildNodes(o){
     o.src.connect(o.depthG);
     o.src.start();
   }
+}
+/* Nothing asks for the microphone until the child does: a voice block says "Tap to let me listen" and waits for the tap. Once the answer has
+   been yes (in this visit, or kept by the browser) the next voice block listens as soon as it is put down. So does a printed one on the
+   real table, where putting it down is the asking. */
+const ear = { ok:false };
+const earWaits = o => (o.type==='mic' && o.micState==='ask') || (o.type==='hum' && o.humState==='ask');
+try{ navigator.permissions.query({ name:'microphone' }).then(p=>{ if(p.state!=='granted') return; ear.ok = true; if(audio) for(const o of objects) if(earWaits(o)) micListen(o); }).catch(()=>{}); }catch(e){}
+function micListen(o){
+  const ctx = audio.ctx, key = o.type==='mic' ? 'micState' : 'humState';
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ o[key] = 'denied'; return; }
+  o[key] = 'wait';
+  navigator.mediaDevices.getUserMedia({ audio: o.type==='mic' ? { echoCancellation:true } : { echoCancellation:true, noiseSuppression:true } })
+    .then(stream => {
+      ear.ok = true;
+      if(objects.includes(o) && o.amp && o[key]==='wait' && !o.micStream){
+        o.micStream = stream; o.micSrc = ctx.createMediaStreamSource(stream);
+        if(o.type==='mic') o.micSrc.connect(o.voice ? o.voice.node : o.amp);
+        o.humAn = ctx.createAnalyser(); o.humAn.fftSize = 2048; o.humBuf = new Float32Array(2048); o.micSrc.connect(o.humAn);   // hum follows the pitch, and so does the voice block's TUNED face
+        o[key] = 'live';
+      } else stream.getTracks().forEach(t=>t.stop());
+      for(const q of objects) if(earWaits(q)) micListen(q);   // one yes is enough for every voice block on the table
+    })
+    .catch(()=>{ if(o[key]==='wait') o[key] = 'denied'; });
+}
+/* What a finger plays sits level with what plays itself. Each of these, alone on the table at its default level and played as a hand plays
+   it, has its loudest 400 ms at the speakers within 2 dB of -18 dBFS: tests/ux.test.js measures them and holds them there. (A strummed
+   harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.) */
+const PLAY_TRIM = { harp:2.8, marbles:8, drums:1.6, theremin:1.85, water:1.4, spheres:0.46 };
+const playLevel = o => o.arc*(PLAY_TRIM[o.type]||1);
+let softCurve = null;
+function softCeil(){   // straight up to 0.6, then leaning over to 1
+  if(!softCurve){ const n=2049; softCurve=new Float32Array(n); for(let i=0;i<n;i++){ const x=(i/(n-1))*2-1, a=Math.abs(x); softCurve[i]=Math.sign(x)*(a<=0.6 ? a : 0.6+0.4*Math.tanh((a-0.6)/0.4)); } }
+  return softCurve;
 }
 function inputOf(t){
   if(t==='C') return audio.master;
@@ -2031,11 +2104,11 @@ function applyParams(o){
       o.amp.gain.setTargetAtTime(o.arc*0.22*(OSC_TRIM[o.option]||1), t, 0.02);
     }
   } else if(o.type==='sampler' || o.type==='rec' || o.type==='mic' || o.type==='drums' || o.type==='harp' || o.type==='marbles' || o.type==='hum' || o.type==='spheres'){
-    o.amp.gain.setTargetAtTime(o.arc, t, 0.02);
+    o.amp.gain.setTargetAtTime(playLevel(o), t, 0.02);
   } else if(o.type==='song'){
     songBus().gain.setTargetAtTime(o.arc, t, 0.02);
   } else if(o.type==='water'){
-    o.amp.gain.setTargetAtTime(o.arc, t, 0.02); waterCfg(o);
+    o.amp.gain.setTargetAtTime(playLevel(o), t, 0.02); waterCfg(o);
   } else if(o.type==='dist'){
     o.shaper.curve = makeDistCurve(distDrive(o), o.option%4);
     o.dry.gain.setTargetAtTime(1-o.arc*0.7, t, 0.02);
@@ -3272,6 +3345,7 @@ const pairKey = (a,b) => a.id<b.id ? a.id+'|'+b.id : b.id+'|'+a.id;
 function hardOK(a,b){   // could a, as the source, legally drive b? the same rules the patcher uses
   if(a===b) return false;
   if(a.type==='osc' && b.type==='osc') return false;            // that overlap is already proximity FM
+  if(a.type==='spheres') return false;                          // the planets play straight to the centre, always
   if(FAMILY[a.type]==='gen') return FAMILY[b.type]==='fx';
   if(FAMILY[a.type]==='fx')  return FAMILY[b.type]==='fx';
   if(a.type==='lfo') return ['osc','filter','delay'].includes(b.type);
@@ -3317,6 +3391,7 @@ function computePatch(){
     setHop(e, best?best.id:'C');
   }
   for(const o of objects) if(FAMILY[o.type]==='gen'){
+    if(o.type==='spheres'){ o.hard = null; setHop(o, 'C'); continue; }   // while the planets are out every other block is silent, an effect standing next to them included: through one, they would be too
     if(hardHop(o)) continue;
     const cur = o.hop!=='C' && objects.find(x=>x.id===o.hop);
     let best=null, bd=LINK();
@@ -3361,7 +3436,7 @@ function computePatch(){
     }
     setHop(a, best?best.id:'C');
   }
-  updateSends(); updateSpace(); handsSync();
+  updateSends(); updateSpace();
   // proximity FM between oscillators: the outer one silently modulates the inner
   const oscs = objects.filter(o=>o.type==='osc');
   const FMR = TABLE_R*0.23;
@@ -3540,7 +3615,8 @@ function twistStart(e, x, y){
   if(e.pointerType!=='touch') return false;
   for(const [pid, d0] of drags){
     if(pid===e.pointerId || !d0.obj || !d0.obj.type || !(d0.mode==='move' || d0.mode==='rotate' || d0.mode==='arc')) continue;
-    const o=d0.obj, p1=touchAt.get(pid); if(!p1 || Math.hypot(x-o.x, y-o.y) > hitR(o)+110) continue;
+    const o=d0.obj, p1=touchAt.get(pid); if(!p1 || Math.hypot(x-o.x, y-o.y) > hitR(o)+110*S) continue;
+    const on=objectAt(x,y), z=on ? null : zoneAt(x,y); if((on && on.o!==o) || (z && z.o!==o)) continue;   // a finger that lands on another block, or on its pads or strings, is playing that block
     d0.mode='twist'; d0.tw={ other:e.pointerId, la:Math.atan2(y-p1.y, x-p1.x), d0:Math.hypot(x-p1.x, y-p1.y), arc0:o.arc };
     drags.set(e.pointerId, { mode:'twist2', obj:o, main:pid });
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
@@ -3559,14 +3635,17 @@ function twistMove(dr){
   applyParams(o); if(o.type==='osc' && da) oscTurnTrigger(o);
 }
 canvas.addEventListener('pointerdown', e=>{
+  if(cam.calib){ calibOutShow(''); return; }   // the screen is black and looking for the camera: a touch asks for the way out
   const x=e.clientX, y=e.clientY; touchAt.set(e.pointerId, { x, y });
   if(twistStart(e, x, y)) return;
-  if(spheres.on){   // the sky takes every touch that is not on the planets puck itself
-    const h = objectAt(x,y);
-    if(!(h && h.o===spheres.puck)){ spheresPointerDown(e, x, y); return; }
+  if(spheres.on){   // the sky takes every touch that is not on the planets puck itself or on the way back
+    if(sphBackAt(x,y)){ spheresLeave(); return; }
+    const p = spheres.puck;
+    if(Math.hypot(x-p.x, y-p.y) > hitR(p)){ spheresPointerDown(e, x, y); return; }
   }
   // the "little piano": an open note picker eats taps first; a key is held, and pressure is aftertouch
-  for(const o of objects) if(o.type==='osc' && o.piano){
+  const sky = spheres.on;   // in the sky only the planets block is there to touch: the hidden blocks' little buttons are not
+  for(const o of objects) if(!sky && o.type==='osc' && o.piano){
     const r = pianoRect(o);
     if(x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h){
       const k = Math.min(12, Math.floor((x-r.x)/(r.w/13)));
@@ -3585,15 +3664,15 @@ canvas.addEventListener('pointerdown', e=>{
       return;
     }
   }
-  for(const o of objects) if(o.type==='scene'){   // the scene puck's save button: keep what is playing now on this face
+  for(const o of objects) if(!sky && o.type==='scene'){   // the scene puck's save button: keep what is playing now on this face
     const b=sceneBtn(o);
     if(Math.hypot(x-b.x,y-b.y)<=b.r+4){ sceneCapture(o); sceneMorph(o); addRipple(o.x,o.y,0.4); return; }
   }
-  for(const o of objects) if(o.type==='osc'){   // the little-piano toggle: a key button above the osc
+  for(const o of objects) if(!sky && o.type==='osc'){   // the little-piano toggle: a key button above the osc
     const b=pianoBtn(o);
     if(Math.hypot(x-b.x,y-b.y)<=b.r+4){ o.piano=!o.piano; saveSoon(); return; }
   }
-  if(song.puck){   // the song's transport at the origin, and its blobs, sit on top of everything
+  if(song.puck && !sky){   // the song's transport at the origin, and its blobs, sit on top of everything
     for(const b of songBtns()) if(Math.hypot(x-b.x, y-b.y) <= b.r+4*S){ songButton(b.k); addRipple(b.x, b.y, 0.3); return; }
     const hb = songHandleAt(x,y);
     if(hb){   // the grip at the end of a blob: stretch it along the edge
@@ -3610,7 +3689,7 @@ canvas.addEventListener('pointerdown', e=>{
       return;
     }
   }
-  const hit = objectAt(x,y);
+  const hit = spheres.on ? { o:spheres.puck, d:Math.hypot(x-spheres.puck.x, y-spheres.puck.y) } : objectAt(x,y);   // in the sky the hidden blocks take no touches
   if(hit){
     const { o, d } = hit; OFF = offOf(o); undoArm(e.pointerId);
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
@@ -3659,8 +3738,9 @@ canvas.addEventListener('pointerdown', e=>{
       return;
     }
   }
-  // empty table: begin a stroke — a swipe cuts lines, a doodle can become a waveform
+  // empty table: begin a stroke — a swipe cuts lines, a doodle can become a waveform. Whatever it ends up doing is one undo step
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  undoArm(e.pointerId);
   drags.set(e.pointerId, { mode:'stroke', pts:[{x,y}], cuts:new Set() });
 });
 function zoneAt(x,y){
@@ -3700,12 +3780,10 @@ function segIntersect(a,b,c,d){
   return false;
 }
 function tryAbsorbWave(pts){
-  let cx=0, cy=0;
-  for(const p of pts){ cx+=p.x; cy+=p.y; }
-  cx/=pts.length; cy/=pts.length;
-  let osc=null, bd=170*S;
+  /* a doodle is a wave only for the oscillator it starts beside: within 1.6 of its outer radius. A swipe that merely passes near one used to rewrite its sound. */
+  let osc=null, bd=1.6*R_ARC1();
   for(const o of objects) if(o.type==='osc'){
-    const d = Math.hypot(o.x-cx, o.y-cy);
+    const d = Math.hypot(o.x-pts[0].x, o.y-pts[0].y);
     if(d<bd){ bd=d; osc=o; }
   }
   if(!osc) return;
@@ -3811,8 +3889,9 @@ function endDrag0(e){
   if(dr.mode==='blob'){ songDragEnd(dr.blob, dr.moved); return; }
   if(dr.mode==='stretch'){ songStretchEnd(dr.blob); return; }
   if(dr.mode==='move'){
-    if(distC(dr.obj) > TABLE_R-8){ pushUndo(); destroyObject(dr.obj); }
-    else if(!dr.moved) cycleOption(dr.obj, (e.shiftKey || e.button===2) ? -1 : 1);   // single tap = flip the cube to its next face (shift or the right button: the face before)
+    if(distC(dr.obj) > TABLE_R-8) destroyObject(dr.obj);   // one undo step: the picture taken when the finger went down (undoSettle keeps it)
+    else if(!dr.moved){ if(earWaits(dr.obj)) micListen(dr.obj);                       // "Tap to let me listen": the first tap on a voice block is the asking
+      else cycleOption(dr.obj, (e.shiftKey || e.button===2) ? -1 : 1); }              // single tap = flip the cube to its next face (shift or the right button: the face before)
   }
   if(dr.mode==='key'){
     if(dr.voice) dr.voice.release(Math.max(audio.ctx.currentTime, dr.t0+0.12));
@@ -3868,22 +3947,49 @@ canvas.addEventListener('wheel', e=>{
   applyParams(hit.o);
 }, { passive:false });
 
-/* dock spawning */
+/* dock spawning. A tap lands the block on a free seat; a drag carries it out of the tray under the finger. Nothing is put on the table
+   until it is known which, so a tap never leaves a block where the finger happened to be (it used to: 70 px above the button, which on a
+   tablet is the bottom of the disc, half under the tray). */
+let rimPulseAt = -1e9;
+function trayRefuse(btn){   // no seat: the button shakes its head and the rim pulses once
+  btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+  rimPulseAt = performance.now();
+}
+function traySpawn(type, x, y){   // a block put down while the planets are out would be neither seen nor heard: the planets go back in the tray first
+  if(spheres.on && spheres.puck && !spheres.puck.body) destroyObject(spheres.puck);
+  return spawn(type, x, y);
+}
+function trayTap(btn, snap){
+  const type = btn.dataset.type;
+  if(type==='spheres' && spheres.on){ spheres.puck.flashAt = visNow(); addRipple(spheres.puck.x, spheres.puck.y, 0.6); return null; }   // already out
+  const seat = freeSeat(type, spheres.on && !spheres.puck.body ? spheres.puck : null);
+  if(!seat){ trayRefuse(btn); if(snap) undoKeep(snap); return null; }
+  snap = snap || JSON.stringify(sceneJSON());
+  const o = traySpawn(type, seat.x, seat.y);
+  undoPush(snap); saveSoon(); addRipple(o.x, o.y, 0.75); onPlace(o);
+  return o;
+}
 for(const btn of document.querySelectorAll('.spawn[data-type]')){
+  btn.addEventListener('animationend', ()=>btn.classList.remove('shake'));
+  btn.addEventListener('click', e=>{ if(e.detail===0) trayTap(btn); });   // a keyboard's Enter, or a pinch in the air: there was no pointer to follow
   btn.addEventListener('pointerdown', e=>{
     e.preventDefault();
-    btn.setPointerCapture(e.pointerId);
-    pushUndo();
-    const sx=e.clientX, sy=e.clientY;
-    const o = spawn(btn.dataset.type, e.clientX, e.clientY-70);
-    let moved = false;
-    const move = ev=>{ o.x=ev.clientX; o.y=ev.clientY-70; if(Math.hypot(ev.clientX-sx, ev.clientY-sy) > 8) moved = true; computePatch(); };
-    const up = ()=>{
+    try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+    const sx=e.clientX, sy=e.clientY, snap=JSON.stringify(sceneJSON());
+    let o = null;
+    const move = ev=>{
+      if(!o){ if(Math.hypot(ev.clientX-sx, ev.clientY-sy) <= 8) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70); }
+      o.x=ev.clientX; o.y=ev.clientY-70; computePatch();
+    };
+    const up = ev=>{
       btn.removeEventListener('pointermove', move);
       btn.removeEventListener('pointerup', up);
       btn.removeEventListener('pointercancel', up);
-      if(distC(o) > TABLE_R-8 && !moved){ placeFree(o); computePatch(); }   // a tap: the disc finds it a place
-      if(distC(o) > TABLE_R-8) destroyObject(o); else { saveSoon(); addRipple(o.x,o.y,0.75); onPlace(o); }
+      const tray = btn.parentElement.getBoundingClientRect();
+      const inTray = ev.clientX>=tray.left && ev.clientX<=tray.right && ev.clientY>=tray.top && ev.clientY<=tray.bottom;
+      if(o && (inTray || ev.type==='pointercancel' || distC(o) > TABLE_R-8)){ destroyObject(o); o = null; if(!inTray || ev.type==='pointercancel'){ undoKeep(snap); return; } }
+      if(!o){ if(ev.type!=='pointercancel') trayTap(btn, snap); return; }   // let go inside the tray: a tap, however much the finger wobbled
+      undoPush(snap); saveSoon(); addRipple(o.x,o.y,0.75); onPlace(o);
     };
     btn.addEventListener('pointermove', move);
     btn.addEventListener('pointerup', up);
@@ -3923,15 +4029,57 @@ function onTap(el, fn){
   el.addEventListener('pointerup', e=>{ if(e.pointerType==='mouse') return; last = performance.now(); fn(); });
   el.addEventListener('click', ()=>{ if(performance.now()-last > 600) fn(); });
 }
-/* a tap on a tray button (no drag) puts the object on the disc, in a free spot */
-function placeFree(o){
-  const others = objects.filter(q=>q!==o), gap = R_ARC1()*2.05;
-  const fits = (x,y)=> Math.hypot(x-CX,y-CY) < TABLE_R-R_ARC1()-6*S && others.every(q=>Math.hypot(q.x-x,q.y-y) > gap);
-  for(let r=0.34; r<=0.78; r+=0.14) for(let k=0;k<12;k++){
-    const a = -Math.PI/2 + k/12*TAU + r*3, x = CX+Math.cos(a)*TABLE_R*r, y = CY+Math.sin(a)*TABLE_R*r;
-    if(fits(x,y)){ o.x=x; o.y=y; return; }
+/* A seat for a block tapped out of the tray. The whole of it is on the disc and clear of the centre; it and the two lines of its label are
+   clear of the header, the trays and the edge of the window; it does not stand on another block. Seats are taken round an outer ring first,
+   one beside the last (so an effect lands in reach of the sound before it), then round an inner ring. While there is room no label lies
+   under a neighbour; when that room runs out the labels may touch; when there is no room at all the answer is null: the table is full. */
+const padded = type => type==='seq' || type==='marbles' || type==='conduct' || type==='key';
+function outerR(type){ return padded(type) ? R_PAD1() : R_ARC1(); }
+/* what a hand plays around a play block: the drum pads, the theremin's glow, the waterphone's rods, the harp's strings. It wants room on the disc too */
+function zoneR(type){ return type==='drums' ? drumPadR() : type==='theremin' ? thereminField() : type==='water' ? R_ARC1()+6*S+TABLE_R*0.22 : type==='harp' ? R_ARC1()+6*S+TABLE_R*0.34 : 0; }
+function chromeRects(){
+  const out = [];
+  for(const el of [document.querySelector('header'), $('dock'), $('dock2'), $('dock3'), $('camWrap'), $('syncPanel')]){
+    if(!el || el.hidden) continue; const cs = getComputedStyle(el); if(cs.display==='none' || cs.visibility==='hidden') continue;
+    const r = el.getBoundingClientRect(); if(r.width && r.height) out.push(r);
   }
-  const a = Math.random()*TAU; o.x = CX+Math.cos(a)*TABLE_R*0.45; o.y = CY+Math.sin(a)*TABLE_R*0.45;
+  return out;
+}
+function freeSeat(type, ignore){
+  const R = outerR(type), others = type==='spheres' ? [] : objects.filter(q=>q!==ignore), rects = chromeRects();   // the planets hide every other block while they are out: they need no room among them
+  const lw = 56*S, lh = 30*S, up = (type==='osc' || type==='scene') ? 26*S : 0;   // the label's box under a block; the little button above an oscillator and a scene
+  const label = (x,y,r)=>({ left:x-lw, right:x+lw, top:y+r+4*S, bottom:y+r+4*S+lh });
+  const inRect = (x,y,r,rc)=>{ const nx=Math.max(rc.left,Math.min(rc.right,x)), ny=Math.max(rc.top,Math.min(rc.bottom,y)); return Math.hypot(x-nx,y-ny) < r; };
+  const cross = (a,b)=> a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom;
+  const rmin = R + 22*S, rmax = TABLE_R - 6*S - R, Z = zoneR(type);
+  const ok = (x,y,strict)=>{
+    const d = Math.hypot(x-CX,y-CY); if(d > rmax || d < rmin) return false;
+    const L = label(x,y,R); if(L.bottom > H-2 || y-R-up < 2) return false;
+    for(const rc of rects) if(inRect(x,y,R+4,rc) || cross(L,rc) || (up && inRect(x,y-R-up/2,up/2,rc))) return false;
+    for(const q of others){ const rq = outerR(q.type), dq = Math.hypot(q.x-x,q.y-y);
+      if(dq < R+rq+4*S) return false;
+      if(strict && (dq < Math.max(Z+rq, R+zoneR(q.type)) || inRect(q.x,q.y,rq-6*S,L) || inRect(x,y,R-6*S,label(q.x,q.y,rq)))) return false; }   // while there is room: no block in another's pads or strings, no label under a neighbour
+    return true;
+  };
+  if(rmax < rmin) return null;
+  const rOut = Math.min(rmax, Math.max(rmin, TABLE_R*0.72)), rIn = rOut-(2*R+8*S) >= rmin ? rOut-(2*R+8*S) : 0;
+  let rings = rIn ? [rOut,rIn] : [rOut];
+  if(Z){ const zmax = Math.max(rmin, TABLE_R-4-Z);   // a block with pads or strings round it sits where they fit on the disc: the inner ring first
+    rings = [...new Set((rIn ? [rIn,rOut] : [rOut]).map(r=>Math.min(r, zmax)))]; }
+  for(const strict of [true,false]){
+    for(const r of rings) for(let k=0;k<90;k++){
+      const a = -Math.PI*0.75 + k/90*TAU, x = CX+Math.cos(a)*r, y = CY+Math.sin(a)*r;
+      if(ok(x,y,strict)) return { x, y };
+    }
+  }
+  const step = Math.max(6, 8*S);   // nothing on the rings: anywhere at all, before saying the table is full
+  for(let r=rmax; r>=rmin; r-=step){ const n = Math.max(8, Math.floor(TAU*r/step));
+    for(let k=0;k<n;k++){ const a = -Math.PI*0.75 + k/n*TAU, x = CX+Math.cos(a)*r, y = CY+Math.sin(a)*r; if(ok(x,y,false)) return { x, y }; } }
+  return null;
+}
+function placeFree(o){   // moves a block to a free seat; false (and the block stays put) when the table is full
+  const seat = freeSeat(o.type, o); if(!seat) return false;
+  o.x = seat.x; o.y = seat.y; computePatch(); return true;
 }
 
 /* ================= surface input: TUIO (physical table) =================
@@ -4302,6 +4450,7 @@ function detectMarkers(data, W, Hh){
 async function camStart(){
   if(cam.on) { camStop(); return; }
   if(hands.mode==='mirror') handsEnd();          // the table camera takes over the video element
+  cam.blocked = false;
   try{
     const stream=await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:'environment'}, width:{ideal:CAM_RES[0]}, height:{ideal:CAM_RES[1]}, frameRate:{ideal:30} }, audio:false });
     const v=$('camVideo'); v.srcObject=stream; await v.play();
@@ -4313,9 +4462,9 @@ async function camStart(){
     try{ cam.wake=await navigator.wakeLock.request('screen'); }catch(e){}
     setTable(true);
     if(!cam.H) camCalibrate();
-    if(handsWanted() || new URLSearchParams(location.search).has('hands') || /Android|iPhone|iPad/.test(navigator.userAgent)){ hands.mode='table'; handsStart(); }
+    if(handsWanted() || objects.some(o=>HANDY.has(o.type)) || new URLSearchParams(location.search).has('hands') || /Android|iPhone|iPad/.test(navigator.userAgent)){ hands.mode='table'; handsStart(); }
     camLoop();
-  }catch(e){ $('camv').textContent='blocked'; }
+  }catch(e){ cam.blocked = true; }
   syncChips();
 }
 function camStop(){
@@ -4323,11 +4472,24 @@ function camStop(){
   $('camWrap').hidden=true; $('calChip').hidden=true; cam.calib=null; cam.cand=[]; setTable(false);
   if(cam.wake){ try{ cam.wake.release(); }catch(e){} cam.wake=null; }
   for(const [id,m] of cam.markers){ destroyObject(m.obj); } cam.markers.clear();
-  if(hands.mode==='table'){ hands.mode='off'; hands.list=[]; cam.video=null; }
+  if(hands.mode==='table'){ hands.mode='off'; hands.list=[]; cam.video=null; handCursors([]); }
   syncChips();
-  handsSync();   // play objects still on the table fall back to the device's own camera
+  handsSync();   // hands in the air, if it was switched on, falls back to the device's own camera
 }
-function camCalibrate(){ cam.calib={ step:0, pts:[], stable:0, last:null, warm:0, seen:[], base:null, tStep:performance.now() }; cam.refine=null; syncChips(); }
+function camCalibrate(){ cam.calib={ step:0, pts:[], stable:0, last:null, warm:0, seen:[], base:null, tStep:performance.now() }; cam.refine=null; $('calOut').hidden=true; $('calMsg').textContent=''; syncChips(); }
+/* Calibration always has a way out. A touch anywhere shows it; it shows unasked when ten seconds have gone by on one dot (a tablet's own
+   camera cannot see its own screen, and used to leave a child on a black page for good). */
+function calibOutShow(msg){
+  const box=$('calOut'), c=cam.calib; if(!c) return;
+  if(msg) $('calMsg').textContent = msg;
+  if(!box.hidden) return;
+  box.hidden = false; box.style.left = CX+'px'; box.style.top = (CY+Math.max(14, 16*S))+'px';
+  c.base = null; c.warm = 0; c.seen = []; c.stable = 0; c.last = null; c.tStep = performance.now();   // the camera may see the button: it notes what is bright now before the dot comes back
+}
+function calibLeave(){
+  const had = !!cam.H; cam.calib = null; $('calOut').hidden = true; $('calMsg').textContent = '';
+  if(cam.on && !had) camStop(); else syncChips();   // never calibrated: the camera goes off and the instrument comes back. Calibrated before: that calibration stands
+}
 function camQuadOK(p){ let area=0, sign=0;   // the four dots must make a proper quadrilateral of some size, in order
   for(let i=0;i<4;i++){ const a=p[i], b=p[(i+1)%4], c=p[(i+2)%4], z=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x); if(!z || (sign && Math.sign(z)!==sign)) return false; sign=Math.sign(z); area+=a.x*b.y-b.x*a.y; }
   return Math.abs(area)/2 > cam.w*cam.h/40; }
@@ -4412,7 +4574,7 @@ function camFrame(meta){
       c.x=s.x; c.y=s.y; c.t=tnow; if(++c.n<3) continue;
       cam.cand.splice(cam.cand.indexOf(c),1);
       const {type,variant}=s.mt, lost=cam.lost.get(m.id), back = !!lost && tnow-lost.t<4000, kin = back ? null : camKin(m.id, tnow, s);   // the same body, turned to another face: it keeps its state
-      const o=spawn(type,s.x,s.y); o.body=true;
+      const o=spawn(type,s.x,s.y); o.body=true; if(audio && earWaits(o)) micListen(o);   // a printed voice block: putting it down is the asking
       if(back){ restoreObjectState(o, lost.state); cam.lost.delete(m.id); }
       else if(kin){ restoreObjectState(o, kin); setOption(o, variant % nOptions(type)); }
       else setOption(o, variant % nOptions(type));
@@ -4479,13 +4641,29 @@ function camDrawPreview(found){
    Without it, a play object switches on the device's own camera (a laptop's
    webcam, a tablet's front camera) and the frame is mirrored onto the disc, with
    height read as height in the frame. Either way, MediaPipe Hands runs on-device. */
-const hands = { mode:'off', list:[], stream:null, last:0, failed:false, pumping:false, starting:false, stopT:null };
-function handsWanted(){ return objects.some(o=>HANDY.has(o.type)); }
+const hands = { mode:'off', list:[], stream:null, last:0, failed:false, pumping:false, starting:false, want:false, seen:false };
+/* Nothing asks for the camera until the child does. Every play block works by touch; the one switch at the end of the play tray turns
+   hand tracking on, and says what the camera is for before the browser asks. (Putting a theremin down used to ask a child for the camera.) */
+function handsWanted(){ return hands.want; }
 function handsSync(){
-  const want = handsWanted();
-  if(want){ clearTimeout(hands.stopT); hands.stopT=null; if(hands.mode==='off' && !hands.failed && audio) handsBegin(); }
-  else if(hands.mode==='mirror' && !hands.stopT) hands.stopT = setTimeout(()=>{ hands.stopT=null; if(!handsWanted()) handsEnd(); }, 5000);
+  if(hands.want){ if(hands.mode==='off' && !hands.failed && audio) handsBegin(); }
+  else if(hands.mode==='mirror') handsEnd();
+  handsLook();
 }
+function handsLook(){
+  const b = $('handsBtn'), on = hands.want && hands.mode!=='off';
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('handsLbl').textContent = hands.failed ? hands.failed : on ? 'hands are on' : hands.want ? 'starting' : 'hands in the air';
+}
+async function handsSwitch(){   // the switch: off at once; on only after the sentence, unless the browser has already been told yes
+  if(!audio) return;
+  if(hands.want || hands.mode==='mirror'){ hands.want = false; $('handsCard').hidden = true; handsSync(); return; }
+  hands.failed = false;
+  let granted = hands.seen;
+  if(!granted) try{ granted = (await navigator.permissions.query({ name:'camera' })).state==='granted'; }catch(e){}
+  if(granted) handsOn(); else { $('handsCard').hidden = false; handsLook(); }
+}
+function handsOn(){ $('handsCard').hidden = true; hands.want = true; hands.failed = false; handsSync(); }
 async function handsBegin(){
   if(hands.mode!=='off' || hands.starting) return;
   if(cam.on){ hands.mode='table'; handsStart(); return; }
@@ -4493,16 +4671,16 @@ async function handsBegin(){
   try{
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no camera');
     const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30} }, audio:false });
-    if(!handsWanted() || cam.on){ stream.getTracks().forEach(t=>t.stop()); hands.starting=false; return; }
+    if(!handsWanted() || cam.on){ stream.getTracks().forEach(t=>t.stop()); hands.starting=false; handsLook(); return; }
     const v = $('camVideo'); v.srcObject = stream; await v.play();
     cam.video = v; cam.w = v.videoWidth||640; cam.h = v.videoHeight||480;
     $('camOv').width = cam.w; $('camOv').height = cam.h;
-    hands.stream = stream; hands.mode = 'mirror';
+    hands.stream = stream; hands.mode = 'mirror'; hands.seen = true;
     $('camWrap').hidden = false; $('camWrap').classList.add('mirror'); cam.preview = true;
     $('camStat').textContent = 'hands · wave at the camera';
     handsStart();
-  }catch(e){ hands.failed = true; }
-  hands.starting = false;
+  }catch(e){ handsFail('no camera'); }
+  hands.starting = false; handsLook();
 }
 function handsEnd(){
   if(hands.mode==='mirror'){
@@ -4510,8 +4688,20 @@ function handsEnd(){
     hands.stream = null; $('camWrap').hidden = true; $('camWrap').classList.remove('mirror');
     if(!cam.on) cam.video = null;
   }
-  hands.mode = 'off'; hands.list = [];
+  hands.mode = 'off'; hands.list = []; handCursors([]);
   for(const o of objects) if(o.type==='theremin' && !o.thTouch) thereminSet(o, null);
+}
+/* where each pinch will land: one ring a hand, in the page so that it shows over the buttons as well as over the disc */
+const handCur = [];
+function handCursors(list){
+  for(let i=0; i<Math.max(list.length, handCur.length); i++){
+    let el = handCur[i]; const c = list[i];
+    if(!el){ el = handCur[i] = document.createElement('div'); el.className = 'handCur'; el.hidden = true; document.body.appendChild(el); }
+    if(!c){ el.hidden = true; continue; }
+    const big = TABLE.on && TABLE.unit ? Math.max(18, TABLE.unit*14/26) : Math.max(22, 30*S), d = c.shut ? 10 : 10 + (big-10)*c.open;   // 14 mm across on the real table, closing to a dot as thumb and finger meet
+    el.hidden = false; el.classList.toggle('shut', c.shut);
+    el.style.left = c.x+'px'; el.style.top = c.y+'px'; el.style.width = el.style.height = d+'px';
+  }
 }
 function handsPump(){
   if(hands.pumping) return; hands.pumping = true;
@@ -4543,14 +4733,19 @@ function handsStart(){
       await h.initialize();
       cam.hands=h;
       handsPump();
-    }catch(e){ cam.hands=null; hands.failed=true; $('camStat').textContent+=' · hands unavailable here'; }
+    }catch(e){ handsFail('needs internet'); $('camStat').textContent+=' · hands unavailable here'; }
   };
-  sc.onerror=()=>{ cam.hands=null; hands.failed=true; };
+  sc.onerror=()=>handsFail('needs internet');
   document.head.appendChild(sc);
+}
+function handsFail(why){   // no camera, the answer was no, or the tracker could not be fetched: the switch goes back off and says so for a moment. Touch still plays everything
+  cam.hands = null; cam.handsTried = false; hands.failed = why || 'no camera'; hands.want = false;
+  if(hands.mode==='mirror') handsEnd();
+  handsLook(); setTimeout(()=>{ hands.failed = false; handsLook(); }, 2600);
 }
 function onHands(res){
   const lm=res.multiHandLandmarks||[]; cam.cursors=[];
-  const seen=new Set(), now=performance.now();
+  const seen=new Set(), now=performance.now(), curs=[];
   const dt=Math.max(0.01, Math.min(0.2, (now-(hands.last||now))/1000)); hands.last=now; hands.dt=dt;
   const list=[];
   lm.forEach((pts,i)=>{
@@ -4576,14 +4771,21 @@ function onHands(res){
                 vx: prev ? (p.x-prev.x)/dt : 0, vy: prev ? (p.y-prev.y)/dt : 0,
                 vh: prev ? prev.vh*0.4 + vh*0.6 : vh, strike: prev ? prev.strike : { armed:false, vmin:0 } });
     if(hands.mode!=='mirror' && !cam.H) return;
-    const q = handMap((t.x+f.x)/2, (t.y+f.y)/2);
+    const q = handMap((t.x+f.x)/2, (t.y+f.y)/2), over = pinchButton(q.x,q.y);
+    curs.push({ x:q.x, y:q.y, shut:pinch, open:Math.max(0, Math.min(1, (d-0.38)/0.17)) });   // the ring is where the pinch will land, and closes as the pinch does
+    if(st.aim && (st.aim!==over || pinch)){ st.aim.classList.remove('aim'); st.aim=null; }
+    if(over && !pinch && !st.down){ st.aim=over; over.classList.add('aim'); }               // "you are over this one", before the pinch closes
     const ev=type=>canvas.dispatchEvent(new PointerEvent(type,{clientX:q.x,clientY:q.y,pointerId:st.id,pointerType:'touch',isPrimary:i===0,bubbles:true,pressure:pinch?0.5+0.5*grip:0}));
-    if(pinch && !st.down){ st.down=true; st.btn=pinchButton(q.x,q.y); if(st.btn) st.btn.classList.add('pinched'); else ev('pointerdown'); }   // the phone is out of reach above the table: a pinch on a button presses it
-    else if(pinch && st.down){ if(!st.btn) ev('pointermove'); }
-    else if(!pinch && st.down){ st.down=false; const b=st.btn; st.btn=null; if(b){ b.classList.remove('pinched'); if(pinchButton(q.x,q.y)===b) b.click(); } else ev('pointerup'); }
+    if(pinch && !st.down){ st.down=true; st.btn=over; if(st.btn){ st.btn.classList.add('pinched'); if(st.btn.hold) st.btn.hold.start(); } else ev('pointerdown'); }   // the phone is out of reach above the table: a pinch on a button presses it
+    else if(pinch && st.down){ if(!st.btn) ev('pointermove'); else if(st.btn.hold && over!==st.btn) st.btn.hold.cancel(); }                                         // slid off a button that wants a hold: the hold is off
+    else if(!pinch && st.down){ st.down=false; const b=st.btn; st.btn=null;
+      if(b){ b.classList.remove('pinched'); if(b.hold && b.hold.when()) b.hold.cancel(); else if(over===b) b.click(); } else ev('pointerup'); }
   });
-  cam.handState.forEach((st,i)=>{ if(st && st.down && !seen.has(i)){ st.down=false; if(st.btn){ st.btn.classList.remove('pinched'); st.btn=null; return; }
-    canvas.dispatchEvent(new PointerEvent('pointerup',{clientX:0,clientY:0,pointerId:st.id,pointerType:'touch',bubbles:true})); } });
+  cam.handState.forEach((st,i)=>{ if(!st || seen.has(i)) return;
+    if(st.aim){ st.aim.classList.remove('aim'); st.aim=null; }
+    if(st.down){ st.down=false; if(st.btn){ st.btn.classList.remove('pinched'); if(st.btn.hold) st.btn.hold.cancel(); st.btn=null; return; }
+      canvas.dispatchEvent(new PointerEvent('pointerup',{clientX:0,clientY:0,pointerId:st.id,pointerType:'touch',bubbles:true})); } });
+  handCursors(curs);
   hands.list=list;
   handsPlay();
   if(hands.mode==='mirror' && cam.preview) handsPreview(lm);
@@ -4872,6 +5074,7 @@ function sceneJSON(){
       wave: o.customWave || undefined,
       notes: o.notes || undefined,
       hard: o.hard!=null ? (objects.findIndex(x=>x.id===o.hard) >= 0 ? objects.findIndex(x=>x.id===o.hard) : undefined) : undefined,
+      body: o.body ? true : undefined,   // a printed block the camera is following: undo may change what it is set to, never whether it is there
     })),
   };
 }
@@ -4893,7 +5096,7 @@ function migrateFaces(so){
   else if(so.type==='key'){ const oct = [0,1,-1,2][(so.option||0)%4]; so.option = Math.min(SCALES.length-1, Math.floor((so.arc||0)*SCALES.length)); so.arc = (oct+1)/3; }
   else if(so.type==='send' || so.type==='master'){ const ang = so.angle||0; so.angle = (so.arc||0)*TAU; so.arc = ang/TAU; }
 }
-function loadSceneFrom(sc){
+function loadSceneFrom(sc, bodies){
   if(!sc || ![2,3,4,5,6].includes(sc.v) || !Array.isArray(sc.objects)) return false;
   state.bpm = sc.bpm||112; state.key = sc.key||0; state.scaleIdx = sc.scaleIdx||0;
   state.swingIdx = sc.swingIdx||0; state.swingV = Number.isFinite(sc.swingV) ? sc.swingV : null;
@@ -4902,7 +5105,17 @@ function loadSceneFrom(sc){
   const made = [];
   for(const so of sc.objects){
     if(!FAMILY[so.type]){ made.push(null); continue; }
-    const o = spawn(so.type, CX+so.nx*TABLE_R, CY+so.ny*TABLE_R);
+    let o;
+    if(so.body && bodies){   // a real block: it is where it stands. If it is still on the table it takes its settings back; if it has been lifted away there is nothing to restore
+      let bd = 1e9; for(const q of bodies) if(q.type===so.type && !q._taken){ const d = Math.hypot(q.x-(CX+so.nx*TABLE_R), q.y-(CY+so.ny*TABLE_R)); if(d<bd){ bd=d; o=q; } }
+      if(!o){ made.push(null); continue; }
+      o._taken = true; o.hard = null; o.customWave = null;
+      if(o.type==='seq'){ o.bank = SEQ_PATTERNS.map(p => p.map(s => s ? {on:true,deg:s[0]} : {on:false,deg:0})); o.steps = o.bank[0]; }
+    } else {
+      let nx = so.nx, ny = so.ny; const lim = (TABLE_R-8-R_BODY())/TABLE_R, d = Math.hypot(nx,ny);
+      if(d*TABLE_R > TABLE_R-8){ nx *= lim/d; ny *= lim/d; }   // a picture taken while a block was held past the rim: it comes back inside, never outside the circle
+      o = spawn(so.type, CX+nx*TABLE_R, CY+ny*TABLE_R);
+    }
     made.push(o);
     o.angle=so.angle; o.arc=so.arc; o.option=so.option||0; o.muted=!!so.muted;
     if(o.bank){
@@ -4927,6 +5140,7 @@ function loadSceneFrom(sc){
     while(o.slots.length<SCENE_SLOTS) o.slots.push(null);
     delete o._slotsRaw;
   }
+  if(bodies) for(const q of bodies) delete q._taken;
   return objects.length>0;
 }
 function loadScene(){
@@ -4940,23 +5154,43 @@ const undoStack = [];
 /* One undo step for each gesture on an object: a tap that flips a face, a turn, a slide of the level, a pad, a move. The picture is taken when
    the finger goes down and kept only if something had changed when it lifts (a record block flips a third of a second after its tap). */
 const undoPending = new Map();
+let undoRun = { tag:'', t:-1e9 }, undoSeq = 0;
 function undoArm(id){ undoPending.set(id, JSON.stringify(sceneJSON())); }
 function undoSettle(id){ const snap=undoPending.get(id); if(snap==null) return; undoPending.delete(id);
-  const keep=()=>{ if(JSON.stringify(sceneJSON())===snap) return false; undoStack.push(snap); if(undoStack.length>40) undoStack.shift(); return true; };
-  if(!keep()) setTimeout(keep, 420); }
-function pushUndo(){
-  undoStack.push(JSON.stringify(sceneJSON()));
-  if(undoStack.length > 40) undoStack.shift();
+  if(!undoKeep(snap)){ const seq=undoSeq; setTimeout(()=>{ if(undoSeq===seq) undoKeep(snap); }, 420); } }   // the late look is for a record block's flip; if anything else has been recorded or undone meanwhile, this picture is stale
+function undoLook(){ const c=document.getElementById('undoChip'); if(c){ c.classList.toggle('empty', !undoStack.length); c.setAttribute('aria-disabled', undoStack.length ? 'false' : 'true'); } }   // it looks switched off only when there is nothing to take back
+function undoPush(snap){ undoStack.push(snap); if(undoStack.length>40) undoStack.shift(); undoSeq++; undoRun.tag = ''; undoLook(); }
+function undoKeep(snap){ if(JSON.stringify(sceneJSON())===snap) return false; undoPush(snap); return true; }   // a step only if something changed
+function pushUndo(){ undoPush(JSON.stringify(sceneJSON())); }
+/* a change made in the header (key, scale, sound, swing, tempo) is a step too. A run of nudges on the tempo is one step, not one per press. */
+function undoHeader(tag, run){
+  const now = performance.now();
+  if(!(run && undoRun.tag===tag && now-undoRun.t < 1500)) pushUndo();
+  undoRun = { tag, t:now };
 }
 function doUndo(){
   if(!undoStack.length) return;
-  const snap = undoStack.pop();
-  for(const o of [...objects]) destroyObject(o);
-  try{ loadSceneFrom(JSON.parse(snap)); }catch(e){}
-  if(audio){ for(const o of objects){ if(FAMILY[o.type]!=='ctl') rewireAudio(o);
-    if(o.type==='lfo') rewireCtl(o); if(o.type==='osc'){ applyFm(o); if(o.customWave) applyDrawnWave(o); } applyParams(o); } }
+  undoSeq++;
+  const snap = undoStack.pop(), was = { bpm:state.bpm, key:state.key, scaleIdx:state.scaleIdx, swing:swingAmt(), soundMode:state.soundMode };
+  undoRun.tag = '';
+  /* printed blocks stay where they stand and keep being followed by the camera: they take their settings back in place. Everything else is put away and laid out again. */
+  const bodies = objects.filter(o=>o.body);
+  for(const o of [...objects]) if(!o.body) destroyObject(o);
+  for(const o of bodies) teardownNodes(o);
+  try{ loadSceneFrom(JSON.parse(snap), bodies); }catch(e){}
+  if(audio){
+    for(const o of bodies) buildNodes(o);
+    const bpm = state.bpm; if(bpm!==was.bpm){ state.bpm = was.bpm; setBpm(bpm); }                 // the clock, and the loops that are written at the tempo
+    else if(swingAmt()!==was.swing) buildLoopBuffers();
+    if(state.key!==was.key || state.scaleIdx!==was.scaleIdx) buildTonalBuffers();
+    for(const o of objects){ if(FAMILY[o.type]!=='ctl') rewireAudio(o);
+      if(o.type==='lfo') rewireCtl(o); if(o.type==='osc'){ applyFm(o); if(o.customWave) applyDrawnWave(o); }
+      if(o.type==='key'){ o.lastOct = keyOct(); tonalSoon(); }      // the clock and the key blocks would write their own ring over the tempo and key just restored
+      else if(o.type!=='tempo') applyParams(o); }
+    if(state.soundMode!==was.soundMode) setSoundMode(state.soundMode);
+  }
   computePatch();
-  syncChips();
+  syncChips(); undoLook();
   saveSoon();
 }
 function loadHashScene(){
@@ -4999,24 +5233,54 @@ function syncChips(){
   $('scalev').textContent = SCALES[state.scaleIdx].name;
   $('swingv').textContent = state.swingV!=null ? Math.round(state.swingV*100)+'%' : SWINGS[state.swingIdx].n;
   $('soundv').textContent = state.soundMode==='original' ? 'original' : MODE_CFG[state.soundMode].label;
-  $('camv').textContent = !cam.on ? 'off' : cam.calib ? 'calibrating' : cam.H ? (cam.dim ? 'more light' : 'on') : 'uncalibrated';
+  /* with the camera on, its button is the way out of the real table and wants a hold; what the camera has to say moves to a line of its own */
+  $('camLbl').textContent = cam.on ? 'leave table' : 'camera';
+  $('camv').textContent = cam.on ? '' : cam.blocked ? 'blocked' : 'off';
+  const note = !cam.on || cam.calib ? '' : !cam.H ? 'not calibrated' : cam.dim ? 'more light' : '';
+  $('tableNote').textContent = note; $('tableNote').hidden = !note;
+  $('camChip').classList.toggle('holdable', cam.on); $('clearChip').classList.toggle('holdable', TABLE.on);
   $('calChip').textContent = cam.H ? 'refine · hold to recalibrate' : 'calibrate';
+  undoLook();
 }
-$('bpmDn').addEventListener('click', ()=>setBpm(state.bpm-4));
-$('bpmUp').addEventListener('click', ()=>setBpm(state.bpm+4));
-$('bpmChip').addEventListener('wheel', e=>{ e.preventDefault(); setBpm(state.bpm - Math.sign(e.deltaY)); }, {passive:false});
+/* On the real table a pinch in the air is the least exact way there is to press a button, and the phone that could put things right is out
+   of reach above the TV. So the two buttons that end things, clear and leave table, want a hold there: a second and a half, a ring filling. */
+const HOLD_MS = 1500;
+function holdButton(el, when, fn){
+  let timer = null;
+  const cancel = ()=>{ if(timer){ clearTimeout(timer); timer = null; } el.classList.remove('holding'); };
+  const start = ()=>{ if(!when() || timer) return; el.classList.add('holding');
+    timer = setTimeout(()=>{ timer = null; el.classList.remove('holding'); el.held = performance.now(); fn(); }, HOLD_MS); };
+  el.hold = { start, cancel, when };
+  el.addEventListener('pointerdown', ()=>{ el.held = 0; start(); });
+  for(const ev of ['pointerup','pointerleave','pointercancel']) el.addEventListener(ev, cancel);
+  el.addEventListener('click', e=>{
+    if(el.held && performance.now()-el.held < 15000){ el.held = 0; return; }   // the release that ends a hold is not another press
+    if(when() && e.detail!==0) return;                                          // on the table a tap is not enough (a keyboard's Enter is exact, and is)
+    fn(); });
+}
+function clearTable(){
+  pushUndo();
+  for(const o of [...objects]) destroyObject(o);
+  if(cam.markers.size){ cam.markers.clear(); cam.cand = []; cam.lost.clear(); }   // printed blocks still standing there join again, as new, on the camera's next frames
+}
+$('bpmDn').addEventListener('click', ()=>{ undoHeader('bpm', true); setBpm(state.bpm-4); });
+$('bpmUp').addEventListener('click', ()=>{ undoHeader('bpm', true); setBpm(state.bpm+4); });
+$('bpmChip').addEventListener('wheel', e=>{ e.preventDefault(); undoHeader('bpm', true); setBpm(state.bpm - Math.sign(e.deltaY)); }, {passive:false});
 $('keyChip').addEventListener('click', ()=>{
+  undoHeader('key');
   state.key = (state.key+1)%12; syncChips(); buildTonalBuffers();
   for(const o of objects) if(o.type==='osc') applyParams(o);
   saveSoon();
 });
 $('scaleChip').addEventListener('click', ()=>{
+  undoHeader('scale');
   state.scaleIdx = (state.scaleIdx+1)%SCALES.length; syncChips(); buildTonalBuffers();
   for(const o of objects) if(o.type==='osc') applyParams(o);
   saveSoon();
 });
-$('camChip').addEventListener('click', ()=>{ if(!audio) return; camStart(); if(!cam.on) return;
+holdButton($('camChip'), ()=>cam.on, ()=>{ if(!audio) return; camStart(); if(!cam.on) return;
   try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); }catch(e){} });
+$('calBack').addEventListener('click', calibLeave);
 $('syncChip').addEventListener('click', ()=>{ $('syncPanel').hidden=!$('syncPanel').hidden; });
 $('syncClose').addEventListener('click', ()=>{ $('syncPanel').hidden=true; });
 $('syncRange').addEventListener('input', e=>{ sync.offset=+e.target.value; applySync(); });
@@ -5029,10 +5293,12 @@ $('camWrap').addEventListener('click', ()=>{ cam.preview=false; $('camWrap').hid
 addEventListener('keydown', e=>{ if(e.key==='F' && e.shiftKey && !e.ctrlKey && !e.metaKey){   // Shift+F: plain F is the fourth note of the scale on the keyboard row
   try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(err){} } });
 $('soundChip').addEventListener('click', ()=>{
+  undoHeader('sound');
   const i=(SOUND_MODES.indexOf(state.soundMode)+1)%SOUND_MODES.length;
   setSoundMode(SOUND_MODES[i]);
 });
 $('swingChip').addEventListener('click', ()=>{
+  undoHeader('swing');
   state.swingV = null; state.swingIdx = (state.swingIdx+1)%SWINGS.length; syncChips();
   if(audio) buildLoopBuffers();   // bake the new feel into the loops
   saveSoon();
@@ -5055,8 +5321,15 @@ $('hint').addEventListener('click', e=>{
   for(const p of $('hint').querySelectorAll('.page')) p.hidden = p.dataset.page!==tab.dataset.page;
 });
 $('hintClose').addEventListener('click', ()=>{ $('hint').hidden=true; });
-$('clearChip').addEventListener('click', ()=>{ pushUndo(); for(const o of [...objects]) destroyObject(o); });
+holdButton($('clearChip'), ()=>TABLE.on, clearTable);
 $('undoChip').addEventListener('click', doUndo);
+{ /* the switch answers only a press that began on it. (When a tap on "play" turns the tray's page, the click that follows lands on whatever
+     now lies under the finger, and that is this switch.) */
+  const b = $('handsBtn'); let down = false;
+  b.addEventListener('pointerdown', ()=>{ down = true; });
+  b.addEventListener('click', e=>{ const mine = down || e.detail===0; down = false; if(mine) handsSwitch(); }); }
+$('handsYes').addEventListener('click', handsOn);
+$('handsNo').addEventListener('click', ()=>{ $('handsCard').hidden = true; });
 onTap($('advBtn'), ()=>setAdvDrawer(!advDrawer.open));
 onTap($('playBtn'), ()=>setPlayDrawer(!advDrawer.play));
 onTap($('advBack'), ()=>setAdvDrawer(false));
@@ -5068,6 +5341,7 @@ try{ if(localStorage.getItem('lumatable-play')==='1') setPlayDrawer(true); else 
 const KEY_DEGREES = { a:0, s:1, d:2, f:3, g:4, h:5, j:6, k:7, l:8, ';':9 };
 const keyHeld = {};
 addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ if(cam.calib) calibLeave(); else if(!$('handsCard').hidden) $('handsCard').hidden = true; else if(spheres.on) spheresLeave(); return; }
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); doUndo(); return; }
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   const k = e.key.toLowerCase();
@@ -5158,8 +5432,9 @@ $('importFile').addEventListener('change', async e=>{
     idbPut({ name, sr:mono.sampleRate, beats, data:new Float32Array(d) }).catch(()=>{});   // survives a reload
     pushUndo();
     // spawn a sampler already dialled to the imported loop
-    const o = spawn('sampler', CX, CY - TABLE_R*0.5);
-    o.angle = ((LOOPS.indexOf(name)+0.5)/LOOPS.length)*TAU;
+    const seat = freeSeat('sampler', spheres.on && !spheres.puck.body ? spheres.puck : null) || { x:CX, y:CY-TABLE_R*0.5 };
+    const o = traySpawn('sampler', seat.x, seat.y);
+    setOption(o, LOOPS.indexOf(name));   // the face is the loop (it was the ring before the kit, and an imported loop came up as BEAT)
     if(audio){ rewireAudio(o); applyParams(o); }
   }catch(err){
     $('importBtn').lastChild.textContent = 'failed';
@@ -5525,9 +5800,40 @@ function spheresDraw(){
   for(const f of spheres.fingers.values()){ g.strokeStyle='rgba(255,243,214,0.8)'; g.lineWidth=2; g.beginPath(); g.arc(f.x,f.y,18*S,0,TAU); g.stroke(); }
   if(spheres.flash>0){ g.fillStyle='rgba(255,240,210,'+(spheres.flash*0.35).toFixed(2)+')'; g.fillRect(CX-TABLE_R,CY-TABLE_R,TABLE_R*2,TABLE_R*2); }
   g.restore();
-  if(spheres.note){ g.fillStyle='rgba(255,243,214,'+Math.min(1,spheres.note.t).toFixed(2)+')'; g.font=`600 ${10*S}px "Chakra Petch", sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(spheres.note.txt, CX, CY-TABLE_R+22*S); }
-  g.fillStyle='rgba(199,211,224,0.55)'; g.font=`600 ${9*S}px "Chakra Petch", sans-serif`; g.textAlign='center'; g.textBaseline='top';
-  g.fillText(spheres.god ? 'GOD MODE · flick a world, block an orbit' : 'THE MUSIC OF THE SPHERES · touch a world', CX, CY+TABLE_R-16*S);
+  /* what to do, in words a child can read, at the top of the sky; the way back to her blocks at the bottom */
+  const fs = sphFont(), ty = CY-TABLE_R+Math.max(18, 20*S);
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillStyle='rgba(226,234,243,0.92)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
+  g.fillText(spheres.god ? 'Flick a world. Put a finger in its way.' : 'Touch a world to hear it', CX, ty);
+  if(spheres.note){ g.fillStyle='rgba(255,243,214,'+Math.min(1,spheres.note.t).toFixed(2)+')'; g.font=`600 ${Math.max(11,10*S)}px "Chakra Petch", sans-serif`; g.fillText(spheres.note.txt, CX, ty+fs+8); }
+  const b = sphBackBtn();
+  if(b){
+    g.save(); g.fillStyle='rgba(10,17,30,0.86)'; g.strokeStyle='rgba(255,243,214,0.6)'; g.lineWidth=1.5;
+    g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.h/2); g.fill(); g.stroke();
+    const ax = b.x+b.h*0.5, ay = b.y+b.h/2, k = b.h*0.16;                      // the arrow, drawn: no font has to have it
+    g.strokeStyle='#fff3d6'; g.lineWidth=2.4; g.lineCap='round'; g.lineJoin='round';
+    g.beginPath(); g.moveTo(ax+k*0.6, ay-k); g.lineTo(ax-k*0.6, ay); g.lineTo(ax+k*0.6, ay+k); g.stroke();
+    g.fillStyle='#fff3d6'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`; g.textAlign='left';
+    g.fillText(SPH_BACK, b.x+b.h*0.86, ay+1); g.restore();
+  } else {   // a printed planets block: the way back is to lift it
+    g.fillStyle='rgba(226,234,243,0.8)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
+    g.fillText('Lift the planets block to go back', CX, CY+TABLE_R-Math.max(18, 20*S));
+  }
+}
+const SPH_BACK = 'Back to my blocks';
+function sphFont(){ return Math.max(13, Math.round(12*S)); }
+function sphBackBtn(){   // the pill at the bottom of the sky: as low as it fits inside the circle, 48 px tall at least
+  const p = spheres.puck; if(!spheres.on || !p || p.body) return null;
+  const fs = sphFont(), h = Math.max(48, 40*S);
+  g.save(); g.font=`600 ${fs}px "Chakra Petch", sans-serif`; const w = Math.ceil(g.measureText(SPH_BACK).width + h*1.36); g.restore();
+  const rr = TABLE_R-6-h/2, hw = w/2-h/2, yc = CY + Math.sqrt(Math.max(0, rr*rr-hw*hw));
+  return { x:CX-w/2, y:yc-h/2, w, h };
+}
+function sphBackAt(x,y){ const b = sphBackBtn(); return !!b && x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h; }
+function spheresLeave(){   // the planets go back in the tray and her table comes back; undo brings the sky back
+  const p = spheres.puck; if(!spheres.on || !p || p.body) return;
+  const snap = JSON.stringify(sceneJSON());
+  destroyObject(p); undoPush(snap); addRipple(CX, CY, 0.6);
 }
 /* ---- the orchestra ----
    No samples, so the sections are modelled: strings as three detuned sawtooths
@@ -6486,6 +6792,11 @@ function drawObject0(o){
     g.beginPath(); g.arc(o.x,o.y,rb*0.98,0,TAU); g.stroke(); g.restore();
   }
 
+  if(earWaits(o)){   // a voice block that has not been asked to listen yet: a slow ring that says "tap me"
+    const pu = REDUCED ? 0.6 : 0.5+0.5*Math.sin(performance.now()/380);
+    g.save(); g.strokeStyle=col; g.globalAlpha=(outside?0.35:1)*(0.25+0.55*pu); g.lineWidth=2;
+    g.beginPath(); g.arc(o.x,o.y,rb*(1.0+0.1*pu),0,TAU); g.stroke(); g.restore();
+  }
   // icon
   g.textAlign='center'; g.textBaseline='middle';
   if(o.type==='osc' && o.option===OSC_DRAWN && o.customWave){
@@ -6593,8 +6904,8 @@ function drawObject0(o){
   g.textAlign='center'; g.textBaseline='top';
   g.font=`600 ${9.5*S}px "Chakra Petch", sans-serif`;
   g.fillStyle=col; g.fillText(l1, o.x, o.y+ry);
-  g.font=`500 ${9.5*S}px "Chakra Petch", sans-serif`;
-  g.fillStyle=COL.text; g.fillText(l2, o.x, o.y+ry+13*S);
+  g.font=`${earWaits(o)?600:500} ${9.5*S}px "Chakra Petch", sans-serif`;
+  g.fillStyle=earWaits(o) ? col : COL.text; g.fillText(l2, o.x, o.y+ry+13*S);
 
   // the scene puck's save dot (a small disc glyph above it)
   if(o.type==='scene'){
@@ -6736,6 +7047,7 @@ function frame(){
 }
 function frameBody(){ OFF = OFF_BASE;
   if(!!(cam.calib || cam.refine) !== !!cam.calibUI){ cam.calibUI = !!(cam.calib || cam.refine); document.body.classList.toggle('calib', cam.calibUI); }   // overlays step aside for the dots
+  if(!cam.calib && !$('calOut').hidden) $('calOut').hidden = true;
   if(sync.flash && performance.now()<sync.flash.until){   // the measurement flash: a white frame the camera can't miss
     g.setTransform(DPR,0,0,DPR,0,0); g.fillStyle='#fff'; g.fillRect(0,0,W,H);
     if(gl) glPost(0,0); return;
@@ -6746,6 +7058,7 @@ function frameBody(){ OFF = OFF_BASE;
     if(c.base && t){ g.fillStyle='#fff'; g.beginPath(); g.arc(t.x,t.y,Math.max(14,26*S),0,TAU); g.fill(); }      // no dot until the camera has noted what is already bright
     g.fillStyle = stuck ? '#ffb84d' : '#8a97a8'; g.font=`500 ${fs}px "Chakra Petch", sans-serif`; g.textAlign='center';
     g.fillText(stuck ? `CANNOT SEE DOT ${c.step+1}  ·  the camera must see the whole disc, with nothing standing on the dot` : `CALIBRATING ${Math.min(4,c.step+1)} / 4  ·  keep the camera still`, CX, CY);
+    if(performance.now()-c.tStep > 10000) calibOutShow('I cannot see the screen. Is the phone above the TV?');
     if(gl) glPost(0,0);
     return;
   }
@@ -6795,6 +7108,8 @@ function frameBody(){ OFF = OFF_BASE;
   }
   g.strokeStyle=COL.rim; g.lineWidth=1.5;
   g.beginPath(); g.arc(CX,CY,TABLE_R,0,TAU); g.stroke();
+  { const rp = 1-(nowMs-rimPulseAt)/600;   // "the table is full": the rim answers once
+    if(rp>0){ g.save(); g.strokeStyle='#ffd27a'; g.globalAlpha=0.9*rp; g.lineWidth=2+7*rp; glow('#ffb84d', 16*rp); g.beginPath(); g.arc(CX,CY,TABLE_R-1,0,TAU); g.stroke(); g.restore(); noGlow(); } }
   // glass edge: a faint inner highlight, brighter where the light falls (top-left)
   g.save(); g.lineWidth=2; g.strokeStyle='#a9dcea';
   g.globalAlpha=0.10; g.beginPath(); g.arc(CX,CY,TABLE_R-2.5,0,TAU); g.stroke();
@@ -6869,10 +7184,9 @@ function frameBody(){ OFF = OFF_BASE;
   for(const o of objects) if(!spheres.on || o===spheres.puck) drawObject(o);
   if(!spheres.on) drawBalls();
   if(song.puck && !spheres.on) songDrawTop();
-  if(hands.mode!=='off') for(const hd of hands.list){   // hands over the table: a ring that grows as the hand rises
-    g.save(); g.strokeStyle=hd.pinch?COL.gen:'#fff3d6'; g.globalAlpha=0.8; g.lineWidth=2;
-    g.beginPath(); g.arc(hd.x,hd.y,(12+hd.h*16)*S,0,TAU); g.stroke();
-    g.globalAlpha=0.5; g.beginPath(); g.arc(hd.tip.x,hd.tip.y,4*S,0,TAU); g.stroke(); g.restore(); }
+  if(hands.mode!=='off') for(const hd of hands.list){   // the palm, faintly: its ring grows as the hand rises (a theremin's loudness, the air knob). Where a pinch will land is the ring in the page: see handCursors
+    g.save(); g.strokeStyle='#fff3d6'; g.globalAlpha=0.28; g.lineWidth=1.5;
+    g.beginPath(); g.arc(hd.x,hd.y,(12+hd.h*16)*S,0,TAU); g.stroke(); g.restore(); }
   if(cam.refine && performance.now()>cam.refine.until+1500) cam.refine=null;   // never leave the dots up if the camera loop stalls
   if(cam.refine){ g.save(); g.fillStyle='#fff'; for(const t of refineTargets()){ g.beginPath(); g.arc(t.x,t.y,16*S,0,TAU); g.fill(); } g.restore(); }
   if(cam.markers.size){ g.save(); g.fillStyle='#00ff3c'; for(const e of cam.markers.values()) if(e.probe && Math.floor((performance.now()-e.probe.t0)/e.probe.phase)%2===0){ g.beginPath(); g.arc(e.obj.x,e.obj.y,(cam.unit||26*S)*0.62,0,TAU); g.fill(); } g.restore(); }   // "is the body still there?": see camProbe

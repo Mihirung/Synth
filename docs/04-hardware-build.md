@@ -82,8 +82,10 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
 - **Pinch to touch.** On-device hand tracking (Google's MediaPipe Hands, loaded on demand)
   finds your hands in the camera image; bring thumb and forefinger together over the table
   and that point becomes a touch, exactly as a finger on a touchscreen would: drag a ring,
-  slide an arc, tap a sequencer pad, swipe to cut a line, draw a waveform. A small ring
-  follows each hand so you can see where the pinch will land. Hysteresis stops it fluttering.
+  slide an arc, tap a sequencer pad, swipe to cut a line, draw a waveform. A ring follows
+  each hand at the point between thumb and forefinger, which is where the pinch will land
+  (about 14 mm across on the TV); it closes to a dot as the fingers meet, and it shows over
+  the buttons as well as over the disc. Hysteresis stops it fluttering.
 
 ## 4.3 Setting up
 
@@ -110,7 +112,10 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    column beside it. It keeps the phone awake, opens the rear camera at 1080p and calibrates.
    Keep the phone still for the four dots (about five seconds). Blocks may stay on the table:
    the calibration looks past anything that is already bright. If it cannot see a dot it
-   says so.
+   says so, and calibration always has a way out: touch the screen and **back to playing**
+   appears; after ten seconds on one dot it appears by itself, with "I cannot see the
+   screen. Is the phone above the TV?". If the table had never been calibrated the camera
+   goes off and the ordinary page comes back; if it had, the old calibration stands.
 5. **Make the disc fill the TV.** A phone's picture is wider than a TV's, so mirrored it
    leaves black bars above and below. The table keeps everything inside the middle 16:9 of
    the phone's picture for this reason: set the TV's picture size to *zoom* (LG: Aspect
@@ -120,10 +125,18 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    it at real size. Turn it and its value moves.
 7. **Pinch.** Hold a hand over the table; a ring follows it. Pinch over a block's arc and
    move to set its level. Pinch over a button beside the disc to press it: the phone is out
-   of reach up there, so tempo, record, sync and calibrate are all pressed this way.
+   of reach up there. The column is tempo minus and plus, key, scale, record, undo and
+   calibrate, then, a button's height lower, **clear** and **leave table**. Those two end
+   things, and a pinch in the air is not exact, so they want the pinch (or a finger on the
+   phone) held for a second and a half while a ring on the button fills; letting go early
+   does nothing. Undo works on printed blocks in place: a block the camera is following
+   keeps standing where it is and takes its setting back. Clear resets them: they join
+   again as new on the next frames. There is no "?" in the column.
 
-Tap the small camera preview to hide it once everything is aligned. The **camera** chip
-turns tracking off again; **calibrate** re-runs the four dots if you move the phone or TV.
+Tap the small camera preview to hide it once everything is aligned. **Leave table** (the
+camera button, held) turns tracking off again; **calibrate** re-runs the four dots if you
+move the phone or TV. **Sync** is not in the column: open it before the camera goes on and
+its panel stays up on the real table, with its measure button.
 
 ## 4.3a Playing with physical cubes: the interaction model
 
@@ -191,7 +204,7 @@ The printed parts for all of this are in `hardware/` (a 60 mm cube and round and
   real blocks so that white markers stand out against it, and the detector's thresholds
   follow the picture. In the 3D model that reads every block at 30 lux with the TV at
   300 nits, which is a dim living room. When the markers get too dark for the camera the
-  **camera** button says *more light*. A lamp that reflects in the TV glass is ignored by
+  button column says *more light*. A lamp that reflects in the TV glass is ignored by
   the calibration, but move it off the camera's axis anyway.
 - **Marker size vs distance.** A 52 mm marker wants to be about 65 px across in the picture
   (1.25 px per mm) to read reliably in a soft, grainy picture. The camera is opened at

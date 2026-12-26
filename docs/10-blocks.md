@@ -29,9 +29,21 @@ level on the slider, like everything else.
   a sequencer's shift, the key.
 - **A tap is the next face. A shift-tap, or a right-click, is the face before.**
 - **Undo takes back one gesture**: the last tap, turn, slide, pad or move, and nothing else.
+  A block pulled off the circle is one step and comes back where it stood. A line cut or
+  mended, a drawn wave, and a change of key, scale, sound, swing or tempo in the header are
+  steps too (a run of nudges on the tempo is one). The undo button is dim only when there is
+  nothing to take back. Nothing is ever restored outside the circle.
+- **A tap in the tray lands the block on a free seat**: round an outer ring first, each new
+  block beside the last, so an effect tapped after a sound lands in reach of it; then round
+  an inner ring. A seat is never under the tray or the header, label included. When no seat
+  is left the table is full: the tray button shakes, the rim pulses once and nothing is
+  added. Dragging a block out of the tray still puts it wherever you let go.
 - **Two fingers.** On a touch screen the ring and the arc are a millimetre or so wide. Hold
   the block with one finger, put a second beside it, and twist: it turns, as the real block
-  does. Spread the fingers and its level rises; pinch them and it falls.
+  does. Spread the fingers and its level rises; pinch them and it falls. The second finger
+  has to land on empty glass (or on the same block), no further from the held block than
+  about its own width: a finger that lands on another block plays that block, so two people
+  can turn two neighbours at once.
 - **Faces sit at one loudness.** The six waves, the dirt faces and the sound engines are
   levelled, so turning to another face changes the colour and not the volume. Band-pass and
   high-pass are still quieter than low-pass on a low note, because they remove most of it.
@@ -125,9 +137,10 @@ Six waves, one per face:
   hi-hat at the top, and something like a flute when the resonance is up. Each sequenced note
   gets its own filter, so it is polyphonic like the other waves.
 
-A seventh wave has no face because you draw it: trace a shape beside an oscillator and it
-becomes the tone, synthesised from 24 harmonics. Flipping the block leaves the drawn wave
-behind; draw again to get it back.
+A seventh wave has no face because you draw it: start right beside an oscillator (within
+1.6 times its outer radius) and trace a shape, and it becomes the tone, synthesised from 24
+harmonics. A stroke that starts further away never touches the wave. Flipping the block
+leaves the drawn wave behind; draw again, or undo, to get it back.
 
 Push two oscillators together and the outer one modulates the inner one's frequency.
 
@@ -163,7 +176,10 @@ the song timeline instead. See [docs/09-song.md](09-song.md).
 
 ### mic
 
-Live input, from the moment it is on the table.
+Live input. Nothing asks for the microphone until it is asked for: the block says *Tap to
+let me listen* and waits, and the first tap on it is the asking (it does not flip the
+face). Once the answer has been yes, the next voice block listens as soon as it is put
+down. A printed mic block on the real table listens when it is put down.
 
 - **LIVE** is your voice, unprocessed.
 - **TUNED** is new. The block listens to its own pitch, works out the nearest note of the

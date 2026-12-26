@@ -6,11 +6,21 @@ tray for Frances. Every instrument follows the table's rules (place it, turn it,
 flip it) and joins the patching like any generator: put a delay or a reverb between an air
 harp and the centre and the harp goes through it.
 
-Nothing here needs the camera table. On a laptop or tablet, placing a hand instrument turns
-on the device's own camera, mirrors the picture onto the disc, and tracks hands with
-MediaPipe on the device. With the overhead table camera on, hands are tracked in that view
-instead, through the same calibration the cubes use, and a hand's apparent size is its
-height above the table. Either way the picture never leaves the device.
+Nothing here needs a camera, and nothing asks for one. Every instrument plays by touch
+(the air knob is the one that only hands can work). To play in the air, tap the **hands in
+the air** switch at the end of the play tray. It says what the camera is for before the
+browser asks ("The camera watches your hands. The picture stays on this device."), then
+turns on the device's own camera, mirrors the picture onto the disc, and tracks hands with
+MediaPipe on the device. Tap it again and the camera goes off. With the overhead table
+camera on, hands are tracked in that view instead, through the same calibration the cubes
+use, and a hand's apparent size is its height above the table. Either way the picture
+never leaves the device. The **hum** block waits the same way for the microphone: it says
+*Tap to let me listen*, and the first tap is the asking.
+
+What a hand plays sits level with what plays itself. Each of harp, marbles, drums,
+theremin, waterphone and planets, alone at its default level, has its loudest 400 ms at
+the speakers within 2 dB of -18 dBFS (`tests/ux.test.js` holds them there). A strummed
+harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.
 
 ## The instruments
 
@@ -116,7 +126,12 @@ goes round once), and each carries its real number of moons: Earth 1, Mars 2, Ju
 Saturn 146 with rings, Uranus 28, Neptune 16, plus Ceres in the asteroid belt and Pluto
 with its 5. Sizes and distances are compressed to fit (orbits by a log law, radii by a
 square-root law), otherwise Jupiter would be a pixel and Neptune off the table. Turning
-the puck sets how long a year takes.
+the puck sets how long a year takes. While the planets are out every other block is
+hidden and silent, and the planets play straight to the centre whatever stands beside
+their block. The sky says what to do ("Touch a world to hear it"), and a **Back to my
+blocks** pill at the bottom of the circle puts the planets away and brings the table back
+(so does Escape, or pulling the block off the circle; with a printed block, lift it). A
+block tapped from the tray while the planets are out sends them back to the tray first.
 
 Everything is playable, in the manner of Holst. Mars gives the 5/4 ostinato on kettle
 drums with col legno beneath and a brass stab; Venus a soft rising horn under celesta
@@ -159,7 +174,10 @@ cube with the tempo block, because both set the time. See
 For each hand MediaPipe gives 21 landmarks. The instrument uses the palm centre (the mean
 of wrist and knuckles), the index fingertip, a pinch (thumb tip to index tip, with
 hysteresis, which is also the touch gesture for dragging blocks), an openness measure, and
-a **height**:
+a **height**. The ring that follows a hand is drawn at the pinch point, midway between
+thumb tip and index tip, where the press will land; it closes to a dot as they come
+together, and a button under it is outlined before the pinch closes. The palm keeps only a
+faint ring, which grows with the hand's height:
 
 - with the table camera, height is the hand's apparent size relative to its resting size
   (a hand rising toward the camera grows; the resting size is learned per hand and drifts
