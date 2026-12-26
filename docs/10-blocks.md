@@ -33,11 +33,31 @@ level on the slider, like everything else.
   mended, a drawn wave, and a change of key, scale, sound, swing or tempo in the header are
   steps too (a run of nudges on the tempo is one). The undo button is dim only when there is
   nothing to take back. Nothing is ever restored outside the circle.
-- **A tap in the tray lands the block on a free seat**: round an outer ring first, each new
-  block beside the last, so an effect tapped after a sound lands in reach of it; then round
-  an inner ring. A seat is never under the tray or the header, label included. When no seat
-  is left the table is full: the tray button shakes, the rim pulses once and nothing is
-  added. Dragging a block out of the tray still puts it wherever you let go.
+- **A tap in the tray lands the block where it works.** A green block goes between the
+  yellow block touched last and the centre, in reach of it, after any green blocks that one
+  already plays through, so the change is heard at once. A purple block goes beside a block
+  it can boss, one with no boss yet first, the last touched first. A yellow block takes a
+  free seat: beside a green or purple block that is waiting for a sound if there is one,
+  otherwise round an outer ring, each new block beside the last, then round an inner ring.
+  A seat is never under the tray or the header, label included. When no seat is left the
+  table is full: the tray button shakes, the rim pulses once and nothing is added. Dragging
+  a block out of the tray still puts it wherever you let go.
+- **A block with nothing to work on says so.** A green block that no sound reaches reads
+  *Put me next to a sound* under its name; a purple one names the block it wants (*Put me
+  next to an osc block*). While such a block is dragged, a dashed circle shows its reach:
+  the link forms when the other block's centre is inside it.
+- **A touch goes to the nearest block**, measured from its centre in proportion to its
+  size, not to the newest one; where two rings overlap, each block keeps its own side. The
+  block touched last is drawn on top.
+- **Nothing changes at finger-down.** The level, like the ring, moves with the finger from
+  where it was. A touch on the curve only shows where its handle is.
+- **A tap may wobble 10 px**, on any screen, and still be a tap; within that a block does
+  not move. In the tray, any release with the finger still inside the tray is a tap. On a
+  sequencer's pads only a pull along the spoke changes the pitch; any other wobble toggles
+  the pad.
+- **A poke on bare glass** is answered with a ring and a soft tick in the key, higher
+  towards the rim. A cut or a mend makes a small snip. These go straight to the speakers:
+  no recording hears them.
 - **Two fingers.** On a touch screen the ring and the arc are a millimetre or so wide. Hold
   the block with one finger, put a second beside it, and twist: it turns, as the real block
   does. Spread the fingers and its level rises; pinch them and it falls. The second finger
@@ -53,7 +73,7 @@ level on the slider, like everything else.
 - **An LFO on an oscillator** is a vibrato over the first half of its slider (about half a
   semitone each way at 45 %) and an octave at the top.
 - **A sequencer pad's pitch** is dragged a note for every 9 px away from the block, from
-  where it was, and each note sounds as you pass it.
+  where it was (the first after 10 px), and each note sounds as you pass it.
 - **The table is a stereo field.** With no space puck, a block left of the centre sounds a
   little to the left.
 - **Full screen is Shift+F.** Plain F is the fourth note on the computer keyboard.

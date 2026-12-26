@@ -1,7 +1,8 @@
 // Lumatable: the polish steps, checked on the real page with real touches. Step 1a, the ten bugs: a tray tap always lands on a free seat,
 // a full table says so, planets are heard and have a way back, calibration has a way out, the real table's button column and its holds,
 // a pinch cursor where the pinch lands, the two-finger grip, doodles and undo, one loudness for everything a hand plays, and no camera or
-// microphone until the child asks.   node tests/ux.test.js
+// microphone until the child asks. Step 1b, touch that lands where it is meant: a touch goes to the nearest block, nothing changes at finger-down,
+// one tap tolerance, a tray tap lands the block where it works, a block with nothing to do says so, bare glass answers.   node tests/ux.test.js
 let pw; try{ pw = require('playwright'); }catch(e){ pw = require('/opt/node22/lib/node_modules/playwright'); }
 const { chromium } = pw; const fs=require('fs'), path=require('path'); const ROOT=path.resolve(__dirname,'..');
 const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
@@ -54,18 +55,24 @@ const HELP = ()=>{
   window.HAND=(sx,sy,gap)=>{ const nx=0.5-(sx-CX)/(TABLE_R*2.3), ny=0.5+(sy-CY)/(TABLE_R*2.3), p=[]; for(let i=0;i<21;i++) p.push({ x:nx, y:ny+0.15 });
     p[0]={ x:nx, y:ny+0.2 }; p[9]={ x:nx, y:ny+0.1 }; p[4]={ x:nx-gap/2, y:ny }; p[8]={ x:nx+gap/2, y:ny }; return { multiHandLandmarks:[p] }; };
   window.MID=el=>{ const r=el.getBoundingClientRect(); return { x:r.left+r.width/2, y:r.top+r.height/2 }; };
+  /* the table as it stands: who plays through whom, who is asking for something, and whether every seat is a clean one */
+  window.NOW=()=>{ const s=SEATS(), hop=o=>o.hop==='C' ? 'C' : (objects.find(q=>q.id===o.hop)||{}).type, line=o=>{ const p=[]; for(let q=o, n=0; q.hop!=='C' && n<9; n++){ q=objects.find(z=>z.id===q.hop); if(!q) break; p.push(q.type); } return p; };
+    return { n:objects.length, clean:s.every(q=>q.onDisc && !q.underChrome && !q.onAnother), patch:objects.map(o=>o.type+'>'+hop(o)).join(' '), says:objects.map(o=>wants(o)), lines:Object.fromEntries(objects.filter(o=>FAMILY[o.type]==='gen').map(o=>[o.type, line(o)])) }; };
+  /* the loudest sample on a bus while this is listening, in dBFS */
+  window.PEAK=node=>{ const blocks=[]; const tap=pcmTap(node,(t0,d)=>blocks.push(new Float32Array(d))); return ()=>{ tap.stop(); let pk=0; for(const b of blocks) for(let i=0;i<b.length;i++) pk=Math.max(pk,Math.abs(b[i])); return +(20*Math.log10(Math.max(1e-9,pk))).toFixed(1); }; };
 };
 (async()=>{
   const browser = await chromium.launch({ executablePath:CHROME, args:['--autoplay-policy=no-user-gesture-required','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
   const errors=[]; const res=[]; const check=(n,ok,i)=>res.push((ok?'PASS ':'FAIL ')+n+(i!=null&&i!==''?' · '+(typeof i==='string'?i:JSON.stringify(i)):''));
-  const open = async (viewport, ua)=>{
-    const ctx = await browser.newContext({ viewport, hasTouch:true, isMobile:true, userAgent:ua||IPAD_UA });
+  const open = async (viewport, ua, opts={})=>{   // opts.desktop: a mouse and no touch; opts.before: a look at the page before SWITCH ON is pressed
+    const ctx = await browser.newContext(opts.desktop ? { viewport, userAgent:ua } : { viewport, hasTouch:true, isMobile:true, userAgent:ua||IPAD_UA });
     const page = await ctx.newPage(); page.on('pageerror', e=>errors.push('pageerror: '+e.message));
     await page.route('**/*', r=>{ const u=new URL(r.request().url());
       if(/mediapipe\/hands\/hands\.js$/.test(u.pathname)) return r.fulfill({ status:200, contentType:'application/javascript', body:HANDS_STUB });   // the hand tracker is fetched from a CDN: a stand-in that loads
       if(u.hostname!=='localhost') return r.abort(); const p=path.join(ROOT,u.pathname); if(!fs.existsSync(p)) return r.fulfill({status:404,body:''}); r.fulfill({status:200,contentType:'text/html',body:fs.readFileSync(p)}); });
     await page.addInitScript(MEDIA);
-    await page.goto('http://localhost/prototype/index.html'); await page.tap('#begin'); await page.waitForTimeout(500); await page.evaluate(HELP);
+    await page.goto('http://localhost/prototype/index.html'); if(opts.before) await opts.before(page);
+    if(opts.desktop) await page.click('#begin'); else await page.tap('#begin'); await page.waitForTimeout(500); await page.evaluate(HELP);
     return page;
   };
   const page = await open({ width:1180, height:820 });   // an iPad on its side
@@ -191,7 +198,9 @@ const HELP = ()=>{
     return { on:spheres.on, hop:p.hop, beside:Math.round(dist(p,d)), link:Math.round(LINK()), delayGain:d.out.gain.value, btn:sphBackBtn() }; });
   await page.waitForTimeout(4200);
   await page.evaluate(()=>{ window.CAPP=CAP(); });
-  for(const w of ['Jupiter','Saturn','Mars','Sun']){ const b = await page.evaluate(w=>{ const b=spheres.bodies.find(q=>q.n===w); return { x:b.x, y:b.y }; }, w); await page.touchscreen.tap(b.x, b.y); await page.waitForTimeout(w==='Sun' ? 4200 : 1700); }
+  for(const w of ['Jupiter','Saturn','Mars','Sun']){ const b = await page.evaluate(w=>{ const b=spheres.bodies.find(q=>q.n===w), p=spheres.puck, d=objects.find(o=>o.type==='delay');
+      if(Math.hypot(b.x-p.x,b.y-p.y) < hitR(p)+10){ p.x=d.x-(p.x-d.x); computePatch(); }   // the world about to be touched is under the planets block itself (the demo's delay now stands on Mars's orbit): the block steps to the delay's other side
+      return { x:b.x, y:b.y }; }, w); await page.touchscreen.tap(b.x, b.y); await page.waitForTimeout(w==='Sun' ? 4200 : 1700); }
   const plL = await page.evaluate(()=>CAPP.stop());
   check('planets opened from the demo and standing right beside its delay play straight to the centre', pl0.on && pl0.hop==='C' && pl0.beside<pl0.link, pl0);
   check('planets: Jupiter, Saturn, Mars and the Sun touched from the demo are heard, their loudest 400 ms within 2 dB of -18 dBFS (from the demo it was digital silence; on an empty table 22 dB over the harp)', Math.abs(plL.loud+18)<=2, plL);
@@ -205,12 +214,13 @@ const HELP = ()=>{
   check('a block tapped from the tray while the planets are out leaves the planets first, so it is seen and heard (it used to be added invisible and silent)', !pl2.on && pl2.type==='osc' && pl2.gain>0.9 && pl2.n===8, pl2);
 
   // ---- 6. loudness: what a hand plays -------------------------------------------------------------------------------------------------
-  const loud={}; for(const t of ['harp','marbles','drums','theremin']) loud[t] = await page.evaluate(t=>LOUD(t), t);
-  const wat=[]; for(let i=0;i<5;i++) wat.push((await page.evaluate(()=>LOUD('water'))).loud);
-  loud.water = { loud:+(wat.reduce((a,b)=>a+b,0)/wat.length).toFixed(1), goes:wat };
+  const loud={}; for(const t of ['harp','drums','theremin']) loud[t] = await page.evaluate(t=>LOUD(t), t);
+  const five = async (t, fresh)=>{ const goes=[]; for(let i=0;i<5;i++) goes.push((await page.evaluate(([t,fresh])=>{ if(fresh) ksCache.clear(); return LOUD(t); }, [t,fresh])).loud); return { loud:+(goes.reduce((a,b)=>a+b,0)/goes.length).toFixed(1), goes }; };
+  loud.marbles = await five('marbles', true);   // a fresh pluck for every go: the page keeps each string's burst of noise for the visit, so one visit's bounces are all loud or all soft together
+  loud.water = await five('water');
   const near = t=>Math.abs(loud[t].loud+18)<=2;
   check('harp: a finger swept across the strings at the default level has its loudest 400 ms within 2 dB of -18 dBFS (it was -33)', near('harp'), loud.harp);
-  check('marbles: one marble flicked hard, its bounce off the rim within 2 dB of -18 dBFS (it was -44)', near('marbles'), loud.marbles);
+  check('marbles: one marble flicked hard, its bounce off the rim within 2 dB of -18 dBFS averaged over five goes, a fresh pluck each time (a pluck starts from a burst of noise, so one bounce alone lands up to 2.5 dB either side; it was -44)', near('marbles'), loud.marbles);
   check('drums: the four pads tapped in turn within 2 dB of -18 dBFS', near('drums'), loud.drums);
   check('theremin: a finger held in the glow within 2 dB of -18 dBFS', near('theremin'), loud.theremin);
   check('waterphone: every rod tapped and one bowed, within 2 dB of -18 dBFS averaged over five goes (each strike is a burst of noise, so no two goes are alike)', near('water'), loud.water);
@@ -257,7 +267,7 @@ const HELP = ()=>{
   check('one tap on camera on a tablet starts calibration (a black screen, everything else hidden); a tap anywhere on it shows BACK TO PLAYING, 48 px tall and covering no dot', c0.cam && c0.calib && c0.header==='hidden' && !c0.out && c1.out && c1.btn.h>=48 && c1.dotsClear, { before:c0, after:c1 });
   await page.touchscreen.tap(c1.btn.x, c1.btn.y); await page.waitForTimeout(400); const c2 = await calSt();
   check('BACK TO PLAYING turns the camera off and gives the instrument back, blocks and all (the only way out used to be reloading the page)', !c2.cam && !c2.calib && !c2.table && !c2.out && c2.header==='visible' && c2.n===7 && await page.evaluate(()=>getComputedStyle($('dock')).display!=='none'), c2);
-  await page.tap('#camChip'); await page.waitForTimeout(11500); const c3 = await calSt();
+  await page.tap('#camChip'); await page.waitForTimeout(13000); const c3 = await calSt();   // the ten seconds run from when the dot comes up, about a second and a half after the tap (the camera first notes what is already bright)
   check('ten seconds on a dot the camera cannot see and the way out appears unasked, with "I cannot see the screen. Is the phone above the TV?"', c3.calib && c3.out && c3.msg==='I cannot see the screen. Is the phone above the TV?' && c3.dotsClear, c3);
   await page.keyboard.press('Escape'); await page.waitForTimeout(300); const c4 = await calSt();
   check('Escape is a way out of calibration too', !c4.cam && !c4.calib && c4.header==='visible', c4);
@@ -281,6 +291,161 @@ const HELP = ()=>{
     await DRAG(24, pts); await WT(450); const turned=+(f.angle-a0).toFixed(2), stack=undoStack.length; doUndo(); await WT(80);
     const out={ turned, stack, same:objects.includes(f) && cam.markers.get(901).obj===f && objects.length===1, back:Math.abs(f.angle-a0)<1e-6, sounding:!!f.out && !!f.biq }; cam.markers.clear(); CLR(); return out; });
   check('undo is back in the column, and it gives a printed block its setting back in place: the block the camera is following stays the same block on the table', tun.stack===1 && Math.abs(tun.turned+0.8)<0.05 && tun.same && tun.back && tun.sounding, tun);
+
+  // =====================================================================================================================================
+  // Step 1b: touch that lands where it is meant
+  {   // its own scope: the names of step 1a's checks are free to be used again
+  // ---- 11. a touch goes to the block it is nearest -------------------------------------------------------------------------------------
+  await page.evaluate(()=>{ setTable(false); CLR(); undoStack.length=0; }); await shelf(page, 'main');
+  const ownIn = ()=>page.evaluate(()=>{ CLR(); demoScene(); computePatch();
+    const band=(o,r0,r1)=>{ let n=0, mine=0; for(let a=0;a<360;a+=3) for(const f of [0.1,0.5,0.9]){ const r=r0+(r1-r0)*f, h=objectAt(o.x+Math.cos(a*Math.PI/180)*r, o.y+Math.sin(a*Math.PI/180)*r); n++; if(h && h.o===o) mine++; } return mine/n; };
+    const per=objects.map(o=>({ t:o.type, ring:band(o,R_RING0(),R_RING1()), level:band(o,R_ARC0(),R_ARC1()), pads:o.type==='seq' ? band(o,R_PAD0(),R_PAD1()) : 1 }));
+    let gap=1e9; for(let i=0;i<objects.length;i++) for(let j=i+1;j<objects.length;j++) gap=Math.min(gap, dist(objects[i],objects[j])-hitR(objects[i])-hitR(objects[j]));
+    const lab=o=>{ const R=OUTER(o); return { l:o.x-56*S, r:o.x+56*S, t:o.y+R+6*S, b:o.y+R+29*S }; };
+    const under=objects.filter(o=>objects.some(q=>{ if(q===o) return false; const L=lab(o), nx=Math.max(L.l,Math.min(L.r,q.x)), ny=Math.max(L.t,Math.min(L.b,q.y)); return Math.hypot(q.x-nx,q.y-ny) < OUTER(q); })).map(o=>o.type);
+    return { worst:Math.min(...per.map(p=>Math.min(p.ring,p.level,p.pads))), gap:Math.round(gap), under, patch:objects.map(o=>o.type+'>'+(o.hop==='C' ? 'C' : objects.find(q=>q.id===o.hop).type)).join(' ') }; });
+  const PATCH='sampler>delay sampler>C osc>filter seq>osc filter>delay delay>C lfo>filter';
+  const ownL = await ownIn();
+  await page.setViewportSize({ width:820, height:1180 }); await page.waitForTimeout(300); const ownP = await ownIn();
+  await page.setViewportSize({ width:1180, height:820 }); await page.waitForTimeout(300);
+  check('in the first-load demo on an iPad every block answers for the whole of its own ring, level and pads: no touch zone is inside a neighbour\'s and no label is under a block (the oscillator used to answer for 65 % of its ring and 53 % of its level; a tap on it switched off a sequencer step)', ownL.worst===1 && ownL.gap>=0 && !ownL.under.length, ownL);
+  check('the same holds with the iPad upright, and the demo is still the same patch: oscillator through filter and echo, sequencer on the oscillator, wobble on the filter, beat through the echo, bass straight in', ownP.worst===1 && ownP.gap>=0 && !ownP.under.length && ownL.patch===PATCH && ownP.patch===PATCH, ownP);
+
+  const near = await page.evaluate(async()=>{ CLR(); const a=spawn('osc',CX-150,CY-150), b=spawn('filter',CX-150+86,CY-150); computePatch(); await WT(60);   // 86 px apart: their rings interlock, and the filter is the newer
+    const ring=(R_RING0()+R_RING1())/2, a0=a.angle, b0={ angle:b.angle, arc:b.arc }, out={ fromA:Math.round(ring), fromB:Math.round(86-ring) };
+    FINGER('pointerdown',41,a.x+ring,a.y); out.mine=(drags.get(41)||{}).obj===a; out.mode=(drags.get(41)||{}).mode;
+    for(let i=1;i<=8;i++){ const t=(Math.PI/4)*i/8; FINGER('pointermove',41,a.x+Math.cos(t)*ring,a.y+Math.sin(t)*ring); }
+    const seen=[], d0=window.drawObject; window.drawObject=o=>{ seen.push(o.id); return d0(o); }; await WT(350); window.drawObject=d0;
+    FINGER('pointerup',41,a.x+Math.cos(Math.PI/4)*ring,a.y+Math.sin(Math.PI/4)*ring); await WT(40);
+    out.turned=+(a.angle-a0).toFixed(2); out.other=b.angle===b0.angle && b.arc===b0.arc; out.onTop=seen.length>=2 && seen[seen.length-1]===a.id; return out; });
+  check('where two blocks overlap a touch goes to the one whose centre it is nearer, not to the newer: a finger on the oscillator\'s ring 38 px from its centre and 48 px from a newer filter turns the oscillator an eighth of a turn and leaves the filter alone (the filter used to take it, and its level jumped)', near.mine && near.mode==='rotate' && Math.abs(near.turned-0.79)<0.05 && near.other, near);
+  check('the block being touched is drawn on top of its neighbours', near.onTop, near.onTop);
+
+  // ---- 12. nothing changes at finger-down ----------------------------------------------------------------------------------------------
+  const lv0 = await page.evaluate(async()=>{ CLR(); const o=spawn('osc',CX-150,CY-120); computePatch(); await WT(60); undoStack.length=0; const am=(R_ARC0()+R_ARC1())/2;
+    return { arc:o.arc, angle:o.angle, right:{ x:o.x+am, y:o.y }, upperLeft:{ x:o.x+Math.cos(-2.4)*am, y:o.y+Math.sin(-2.4)*am }, am:Math.round(am) }; });
+  await page.touchscreen.tap(lv0.right.x, lv0.right.y); await page.waitForTimeout(120);
+  const lv1 = await page.evaluate(()=>({ arc:objects[0].arc, shown:performance.now()-(objects[0].arcTap||-1e9) < 1000 }));
+  await page.touchscreen.tap(lv0.upperLeft.x, lv0.upperLeft.y); await page.waitForTimeout(500);
+  const lv2 = await page.evaluate(()=>({ arc:objects[0].arc, angle:objects[0].angle, stack:undoStack.length }));
+  check('a tap on the level curve changes nothing: two real taps, '+lv0.am+' px right of an oscillator and on the curve at its upper left, leave its level at 0.72 (they used to make it 0.83 and then 0.33); the touch shows where the handle is, and is no undo step', lv1.arc===lv0.arc && lv2.arc===lv0.arc && lv2.angle===lv0.angle && lv1.shown && lv2.stack===0, { before:lv0.arc, after:[lv1.arc, lv2.arc], stack:lv2.stack });
+  const slide = await page.evaluate(async()=>{ const o=objects[0], am=(R_ARC0()+R_ARC1())/2, at=a=>[o.x+Math.cos(a)*am, o.y+Math.sin(a)*am], out={ from:o.arc };
+    let a=-2.4; FINGER('pointerdown',42,...at(a)); out.down=o.arc;
+    for(let i=1;i<=9;i++){ a+=Math.PI/36; FINGER('pointermove',42,...at(a)); } out.eighth=o.arc;                                   // 45 degrees along the curve, started nowhere near the handle
+    for(let i=1;i<=24;i++){ a+=Math.PI/36; FINGER('pointermove',42,...at(a)); } out.end=o.arc;                                      // on past the end of the curve
+    for(let i=1;i<=6;i++){ a-=Math.PI/36; FINGER('pointermove',42,...at(a)); } out.back=o.arc;                                      // and 30 degrees back
+    FINGER('pointerup',42,...at(a)); await WT(450); out.stack=undoStack.length; doUndo(); await WT(60); out.undone=objects[0].arc; return out; });
+  check('the level follows the finger from where it was, as the ring does: 45 degrees along the curve adds a sixth (0.72 to 0.89) wherever the finger started; past the end it stops at 1 and comes back the moment the finger does; the whole slide is one undo step', slide.down===slide.from && Math.abs(slide.eighth-slide.from-1/6)<0.005 && slide.end===1 && Math.abs(slide.back-(1-1/9))<0.005 && slide.stack===1 && Math.abs(slide.undone-slide.from)<1e-9, slide);
+
+  // ---- 13. one tap tolerance: 10 px, on any screen -------------------------------------------------------------------------------------
+  const TOL = async()=>{ CLR(); const o=spawn('filter',CX,CY-TABLE_R*0.45); computePatch(); await WT(60); const out={ S:+S.toFixed(2), px:TAP_PX }, at={ x:o.x, y:o.y }, f0=o.option, x=o.x+2, y=o.y;
+    await DRAG(43,[[x,y],[x+6.4,y+6.4],[x+9,y],[x+7,y-3]]); await WT(450); out.wobble={ flipped:o.option===f0+1, slid:+Math.hypot(o.x-at.x,o.y-at.y).toFixed(1) };            // a tap that smears 9 px
+    FINGER('pointerdown',43,x,y); FINGER('pointermove',43,x+5,y); const early=o.x-at.x; FINGER('pointermove',43,x+12,y); const cross=o.x-at.x; FINGER('pointermove',43,x+30,y); FINGER('pointerup',43,x+30,y); await WT(450);
+    out.drag={ early, cross, went:+(o.x-at.x).toFixed(1), flipped:o.option!==f0+1 }; return out; };
+  const tolPad = await page.evaluate(TOL); let phoneCard = null;
+  const phone2 = await open({ width:390, height:844 }, IPAD_UA.replace('iPad','iPhone'), { before:async p=>{ phoneCard = await p.evaluate(()=>{ const r=document.querySelector('#overlay .card').getBoundingClientRect(); return { left:Math.round(r.left), right:Math.round(innerWidth-r.right), w:Math.round(r.width) }; }); } });
+  const tolPhone = await phone2.evaluate(TOL);
+  const tapOK = t=>t.px===10 && t.wobble.flipped && t.wobble.slid===0 && t.drag.early===0 && t.drag.cross===2 && t.drag.went===20 && !t.drag.flipped;
+  check('a tap may wobble 10 px on any screen: a tap that smears 9 px flips the block to its next face and does not move it, on an iPad and on a phone alike (7 px on the iPad and 5 px on the phone used to slide the block and throw the tap away)', tapOK(tolPad) && tapOK(tolPhone), { ipad:tolPad, phone:tolPhone });
+  check('a drag sets off without a jump: the block stays put for the first 10 px of travel and from there moves exactly as far as the finger does (5 px: nothing; 12 px: 2; 30 px: 20)', tolPad.drag.cross===2 && tolPad.drag.went===20 && tolPhone.drag.cross===2 && tolPhone.drag.went===20, { ipad:tolPad.drag, phone:tolPhone.drag });
+
+  const pad = await page.evaluate(async()=>{ CLR(); const q=spawn('seq',CX,CY-TABLE_R*0.3); computePatch(); await WT(60); const i=q.steps.findIndex(s=>s.on), a=-Math.PI/2+i/16*TAU, r=(R_PAD0()+R_PAD1())/2, x=q.x+Math.cos(a)*r, y=q.y+Math.sin(a)*r, tx=-Math.sin(a), ty=Math.cos(a), out={};
+    await DRAG(44,[[x,y],[x+tx*4,y+ty*4],[x+tx*8,y+ty*8]]); await WT(40); out.wobblyTapOff=!q.steps[i].on;                             // 8 px of sideways wobble on a lit pad
+    await DRAG(44,[[x,y],[x+tx*3,y+ty*3]]); await WT(40); out.tapOn=q.steps[i].on; const d0=q.steps[i].deg;
+    const pts=[]; for(let k=0;k<=11;k++) pts.push([x+Math.cos(a)*2*k, y+Math.sin(a)*2*k]); await DRAG(44,pts); await WT(40);              // 22 px straight out along the spoke
+    out.pulled={ on:q.steps[i].on, up:q.steps[i].deg-d0, want:Math.round(22/Math.max(7,9*S)) }; return out; });
+  check('on a sequencer a wobbly tap on a lit pad turns it off (it used to be read as a pull and leave it lit); only a pull along the spoke changes the pitch, a note for every 9 px', pad.wobblyTapOff && pad.tapOn && pad.pulled.on && pad.pulled.up===pad.pulled.want && pad.pulled.up>=2, pad);
+
+  const fld = await page.evaluate(async()=>{ CLR(); const k=spawn('key',CX,CY-TABLE_R*0.4); computePatch(); await WT(60); const a=-Math.PI/2+1/12*TAU, r=(R_PAD0()+R_PAD1())/2, x=k.x+Math.cos(a)*r, y=k.y+Math.sin(a)*r, n0=scaleSteps().join();
+    FINGER('pointerdown',49,x,y); const atDown=scaleSteps().join(); FINGER('pointermove',49,x+5,y+4); FINGER('pointerup',49,x+5,y+4); await WT(40); const tapped=scaleSteps().join();
+    await DRAG(49,[[x,y],[x+12,y+10],[x+30,y+24]]); await WT(40); const out={ n0, atDown, tapped, slid:scaleSteps().join() }; CLR(); return out; });
+  check('nothing changes at finger-down on the key block either: one of its twelve fields is tapped in when the finger lifts (a 6 px wobble still counts), and a finger that lands on a field and slides off changes nothing', fld.atDown===fld.n0 && fld.tapped!==fld.n0 && fld.slid===fld.tapped, fld);
+
+  const slip = await page.evaluate(async()=>{ CLR(); await WT(30); const el=document.querySelector('#dock .spawn[data-type="osc"]'), r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+0.5, tray=el.parentElement.getBoundingClientRect();
+    const P=(type,x,y)=>el.dispatchEvent(new PointerEvent(type,{ clientX:x, clientY:y, pointerId:9, pointerType:'touch', bubbles:true, isPrimary:true }));
+    P('pointerdown',x,y); P('pointermove',x+1,y-5); P('pointermove',x+2,y-9.4); P('pointerup',x+2,y-9.4); await WT(60); return { outside:y-9.4<tray.top, travel:+Math.hypot(2,9.4).toFixed(1), seats:SEATS() }; });
+  check('a tray tap that slips 9.6 px and lifts just outside the tray still puts the block on a seat (past 8 px it used to become a drag that dropped the block under the finger, or nowhere)', slip.outside && slip.seats.length===1 && slip.seats[0].onDisc && !slip.seats[0].underChrome && slip.seats[0].far<=0.8, slip);
+
+  // ---- 14. a block tapped from the tray lands where it works ---------------------------------------------------------------------------
+  const tapIn = async (p, types)=>{ for(const t of types){ const dock = await p.evaluate(t=>document.querySelector('.spawn[data-type="'+t+'"]').parentElement.id, t); await shelf(p, dock==='dock2' ? 'more' : dock==='dock3' ? 'play' : 'main'); await trayTap(p, `#${dock} .spawn[data-type="${t}"]`, 'icon'); } await shelf(p, 'main'); };
+  const third = async p=>{ await p.evaluate(()=>CLR()); await tapIn(p, ['osc','filter','seq']);
+    return p.evaluate(()=>{ const t=NOW(), [o,f,q]=objects, toC=Math.atan2(CY-o.y,CX-o.x), toF=Math.atan2(f.y-o.y,f.x-o.x);
+      return { patch:t.patch, clean:t.clean, says:t.says.join('|'), between:Math.hypot(f.x-CX,f.y-CY) < Math.hypot(o.x-CX,o.y-CY) && Math.abs(Math.atan2(Math.sin(toF-toC),Math.cos(toF-toC)))*180/Math.PI <= 40,
+        oscFilter:Math.round(dist(o,f)), link:Math.round(LINK()), seqOsc:Math.round(dist(q,o)), ctl:Math.round(CTL_LINK()), zonesApart:dist(o,f)>=hitR(o)+hitR(f)-0.5 && dist(q,o)>=hitR(q)+hitR(o)-0.5 }; }); };
+  const th = await third(page), thPh = await third(phone2);
+  check('oscillator, filter, sequencer tapped in turn all land working: the filter between the oscillator and the centre and in reach, so the oscillator plays through it, and the sequencer beside the oscillator, playing it (the sequencer used to land 228 px away against a reach of 175, playing nothing)',
+    th.patch==='osc>filter filter>C seq>osc' && th.clean && th.between && th.oscFilter<th.link && th.seqOsc<th.ctl && th.says==='||' && th.zonesApart, th);
+  check('the same three taps land working on a phone, where the reach is 95 px', thPh.patch==='osc>filter filter>C seq>osc' && thPh.clean && thPh.between && thPh.says==='||', thPh);
+
+  await page.evaluate(()=>CLR()); await tapIn(page, ['osc','sampler']);
+  const touchRing = (p, i)=>p.evaluate(async i=>{ const o=objects[i], r=(R_RING0()+R_RING1())/2; FINGER('pointerdown',45,o.x-r,o.y); FINGER('pointerup',45,o.x-r,o.y); await WT(450); }, i);
+  await touchRing(page, 0); await tapIn(page, ['delay']); const last1 = await page.evaluate(()=>NOW());
+  await touchRing(page, 1); await tapIn(page, ['reverb']); const last2 = await page.evaluate(()=>NOW());
+  check('a green block goes to the yellow block touched last: with an oscillator and a loop on the table (the loop the newer), touch the oscillator and tap delay, and the oscillator plays through the delay; then touch the loop and tap reverb, and the loop plays through the reverb, the oscillator still through its delay',
+    last1.lines.osc.includes('delay') && last2.lines.sampler.includes('reverb') && last2.lines.osc.includes('delay') && last2.clean && last2.says.join('')==='', { afterDelay:last1.patch, afterReverb:last2.patch });
+
+  await page.evaluate(()=>CLR()); await tapIn(page, ['osc','filter','delay','reverb']);
+  const chain = await page.evaluate(()=>{ const path=[]; let q=objects[0], ok=true; for(let n=0;n<8 && q.hop!=='C';n++){ const t=objects.find(z=>z.id===q.hop); ok=ok && dist(q,t)<LINK(); path.push(t.type); q=t; } return { path:path.join('>'), inReach:ok, says:objects.map(o=>wants(o)).join('|'), clean:SEATS().every(s=>s.onDisc && !s.underChrome && !s.onAnother) }; });
+  check('three green blocks tapped after one oscillator all land in its line: the sound passes through the filter, the delay and the reverb on its way to the centre, and none of them is left with nothing to do', chain.path.split('>').sort().join()==='delay,filter,reverb' && chain.inReach && chain.says==='|||' && chain.clean, chain);
+
+  await page.evaluate(()=>CLR()); await tapIn(page, ['osc','osc','seq','seq','lfo']);
+  const boss = await page.evaluate(()=>{ const [a,b,s1,s2,l]=objects; return { first:s1.hop===b.id, second:s2.hop===a.id, wobble:l.hop===a.id || l.hop===b.id, reach:[dist(s1,b),dist(s2,a)].every(d=>d<CTL_LINK()), clean:SEATS().every(s=>s.onDisc && !s.underChrome && !s.onAnother) }; });
+  check('a purple block goes beside a block it can boss that has no boss yet: two oscillators and two sequencers end up one on each (the first on the oscillator touched last), and a wobble tapped next lands on one of them too', boss.first && boss.second && boss.wobble && boss.reach && boss.clean, boss);
+
+  await page.evaluate(()=>CLR()); await tapIn(page, ['env','chance','warp','send']); const idle = await page.evaluate(()=>({ line2:objects.map(o=>readout(o)[1]), unbound:objects.some(o=>/unbound/.test(readout(o).join(' '))) }));
+  await page.evaluate(()=>CLR()); await tapIn(page, ['filter']); idle.line2.push(await page.evaluate(()=>readout(objects[0])[1]));
+  check('a green or purple block with nothing to work on says so in words under it, naming what it wants as the tray names it (they used to read "unbound", or nothing)', idle.line2.join('|')==='Put me next to an osc block|Put me next to a seq block|Put me next to a loops block|Put me next to a green block|Put me next to a sound' && !idle.unbound, idle.line2);
+  await tapIn(page, ['osc']); const given = await page.evaluate(()=>NOW());
+  await page.evaluate(()=>CLR()); await tapIn(page, ['seq']); const asked = await page.evaluate(()=>readout(objects[0])[1]); await tapIn(page, ['osc']); const given2 = await page.evaluate(()=>NOW());
+  check('a yellow block tapped while a green or purple block is waiting takes the free seat beside it: the filter that said "Put me next to a sound" is playing the oscillator tapped next, and a sequencer that said "Put me next to an osc block" is playing the one tapped after it', given.patch==='filter>C osc>filter' && given.says.join('')==='' && given.clean && asked==='Put me next to an osc block' && given2.patch==='seq>osc osc>C' && given2.says.join('')==='' && given2.clean, { filter:given.patch, seq:given2.patch });
+
+  const reach = await page.evaluate(async()=>{ CLR(); const f=spawn('filter',CX-TABLE_R*0.3,CY+TABLE_R*0.1); computePatch(); await WT(60);
+    const lit=()=>{ let n=0; const R=LINK(); for(let a=0;a<360;a+=1){ const c=Math.cos(a*Math.PI/180), s=Math.sin(a*Math.PI/180); if(Math.hypot(f.x+c*R-CX,f.y+s*R-CY)>TABLE_R-12) continue;
+        let best=0; for(const dr of [-1.5,-0.75,0,0.75,1.5]){ const d=g.getImageData(Math.round((f.x+c*(R+dr))*DPR),Math.round((f.y+s*(R+dr))*DPR),1,1).data; if(d[1]>d[0]+15) best=Math.max(best,d[1]); } if(best>50) n++; } return n; };   // the picture may be drawn at half size on a slow machine: look a pixel either side of the line
+    await WT(250); const out={ still:lit(), words:readout(f)[1] };
+    FINGER('pointerdown',46,f.x,f.y); FINGER('pointermove',46,f.x+8,f.y); out.tapSoFar=carried.has(f); FINGER('pointermove',46,f.x+30,f.y+10); FINGER('pointermove',46,f.x+40,f.y+14); await WT(350); out.carried=carried.has(f); out.dragged=lit();
+    FINGER('pointerup',46,f.x+40,f.y+14); await WT(350); out.after=lit(); out.left=carried.has(f); return out; });
+  check('while a block with nothing to work on is dragged, its reach is drawn round it as a dashed circle, and goes when the finger lifts', reach.words==='Put me next to a sound' && reach.still<8 && !reach.tapSoFar && reach.carried && reach.dragged>=40 && reach.after<8 && !reach.left, reach);
+
+  // ---- 15. bare glass answers, and what a stroke does is shown --------------------------------------------------------------------------
+  const tick = ()=>page.evaluate(()=>{ window.TICK={ ui:PEAK(audio.uiBus), out:PEAK(audio.outEnd), pokes:pokes.length, stack:undoStack.length }; });
+  await page.evaluate(()=>{ CLR(); undoStack.length=0; }); await page.waitForTimeout(700); await tick(); await page.waitForTimeout(150);
+  const spot = await page.evaluate(()=>({ x:CX+TABLE_R*0.4, y:CY+TABLE_R*0.3, cx:CX, cy:CY }));
+  await page.touchscreen.tap(spot.x, spot.y); await page.waitForTimeout(160); await page.touchscreen.tap(spot.cx, spot.cy); await page.waitForTimeout(600);
+  const poked = await page.evaluate(()=>({ rings:pokes.length-TICK.pokes, at:pokes.slice(-2).map(p=>[Math.round(p.x),Math.round(p.y)]), tick:TICK.ui(), recorded:TICK.out(), stack:undoStack.length-TICK.stack }));
+  check('a poke on bare glass is answered: a ring opens where the finger landed (on the centre dot too) and a soft tick sounds, its peak between -40 and -18 dBFS; nothing a recording could hear is made, and it is no undo step (a touch on the empty table used to do nothing at all)', poked.rings===2 && Math.abs(poked.at[0][0]-spot.x)<=1 && Math.abs(poked.at[1][0]-spot.cx)<=1 && poked.tick>-40 && poked.tick<-18 && poked.recorded<-70 && poked.stack===0, poked);
+  const snipped = await page.evaluate(async()=>{ CLR(); const s=spawn('sampler',CX-TABLE_R*0.5,CY); s.arc=0; applyParams(s); computePatch(); await WT(300); const mx=(s.x+CX)/2;
+    let h=PEAK(audio.uiBus); await WT(120); await DRAG(47,[[mx,CY-50],[mx,CY-25],[mx,CY],[mx,CY+25],[mx,CY+50]]); await WT(500); const out={ cut:s.muted, cutSound:h(), marked:performance.now()-(s.cutAt||-1e9)<1500 };
+    h=PEAK(audio.uiBus); await WT(120); await DRAG(47,[[mx,CY+2],[mx+6,CY+5],[mx+8,CY+2]]); await WT(500); out.mended=!s.muted; out.mendSound=h(); return out; });
+  check('a line cut by a swipe makes a small snip and its mark swells so the eye finds it; a tap on the line that wobbles 8 px mends it, with a snip of its own', snipped.cut && snipped.cutSound>-40 && snipped.marked && snipped.mended && snipped.mendSound>-40, snipped);
+  const fly = await page.evaluate(async()=>{ CLR(); const o=spawn('osc',CX-TABLE_R*0.3,CY-TABLE_R*0.3); computePatch(); await WT(60); const R=R_ARC1(), pts=[]; for(let i=0;i<=24;i++) pts.push([o.x+R*1.3+i*4, o.y+Math.sin(i/24*TAU*2)*16]);
+    await DRAG(48,pts); const out={ drawn:o.option===OSC_DRAWN, flying:!!doodleFx && doodleFx.id===o.id && doodleFx.pts.length>=20 }; await WT(700); out.landed=!doodleFx; out.flashed=visNow()-o.flashAt<1; return out; });
+  check('a doodle that becomes a wave is shown becoming it: the drawn line flies into the oscillator and the block flashes as it arrives', fly.drawn && fly.flying && fly.landed && fly.flashed, fly);
+
+  // ---- 16. small finish defects --------------------------------------------------------------------------------------------------------
+  await page.evaluate(()=>CLR()); await trayTap(page, '#dock .spawn[data-type="song"]', 'icon'); await page.waitForTimeout(300);
+  const fin = await page.evaluate(()=>{ const rules=[]; for(const sh of document.styleSheets){ let rs; try{ rs=sh.cssRules; }catch(e){ continue; } for(const r of rs){ if(r.selectorText && /:hover/.test(r.selectorText)) rules.push('bare '+r.selectorText); if(r.media && r.cssRules) for(const q of r.cssRules) if(q.selectorText && /:hover/.test(q.selectorText) && !/hover:\s*hover/.test(r.conditionText||r.media.mediaText)) rules.push(r.media.mediaText+' '+q.selectorText); } }
+    const b=document.querySelector('#dock .spawn[data-type="song"]'), cs=getComputedStyle(b), dim=getComputedStyle(document.querySelector('#dock .spawn[data-type="osc"]')).color;
+    const glyphs=[...document.querySelectorAll('#dock3 .chipico')].map(i=>(i.dataset.g||'')+getComputedStyle(i,'::after').content.replace(/^"|"$|none|normal/g,'')).filter(t=>/[^\x20-\x7e]/.test(t));
+    return { hoverRules:rules, lit:cs.color!==dim || !/none|matrix\(1, 0, 0, 1, 0, 0\)/.test(cs.transform), glyphs, drawn:document.querySelectorAll('#dock3 .chipico svg').length, record:$('recChip').textContent, recordEmoji:/[\u23e9-\u23fa]/.test($('recChip').textContent),
+      playTitle:getComputedStyle(document.querySelector('#dock3 .lbl')).color, moreTitle:getComputedStyle(document.querySelector('#dock2 .lbl')).color }; });
+  check('after a tap a tray button is not left lit and raised: every hover style is inside a hover-capable media query, and the button just tapped looks like its neighbours', !fin.hoverRules.length && !fin.lit, fin);
+  check('no picture in the play tray depends on a font having the character: the air knob\'s hand (a yellow emoji in a purple frame), the theremin, marbles, conductor, waterphone and planets are drawn, and the record button\'s dot is too', !fin.glyphs.length && fin.drawn>=7 && fin.record==='record' && !fin.recordEmoji, { glyphs:fin.glyphs, drawn:fin.drawn, record:fin.record });
+  check('the play tray\'s title is its own warm colour, not the more tray\'s purple', fin.playTitle==='rgb(160, 138, 90)' && fin.moreTitle==='rgb(143, 127, 166)', { play:fin.playTitle, more:fin.moreTitle });
+  const colFit = await page.evaluate(async()=>{ CLR(); cam.on=true; cam.H=[1,0,0,0,1,0,0,0,1]; $('calChip').hidden=false; setTable(true); syncChips(); await WT(150);
+    const over=[...document.querySelectorAll('header .chip')].filter(b=>getComputedStyle(b).display!=='none' && !b.hidden && b.scrollWidth>b.clientWidth).map(b=>b.id+' '+b.scrollWidth+'/'+b.clientWidth), cal=$('calChip').textContent, col=document.querySelector('header .chips').getBoundingClientRect();
+    cam.on=false; cam.H=null; $('calChip').hidden=true; setTable(false); syncChips(); await WT(100); return { over, cal, fits:col.top>=0 && col.bottom<=innerHeight }; });
+  check('on the real table no button\'s words run out of its pill: after calibration "refine" and "hold to recalibrate" stand on two lines (one line ran 90 px past the border)', !colFit.over.length && /refine/.test(colFit.cal) && /hold to recalibrate/.test(colFit.cal) && colFit.fits, colFit);
+  const rowsOf = p=>p.evaluate(async()=>{ const rows=id=>{ const k=[...$(id).children].filter(c=>c.tagName==='BUTTON' && c.offsetParent), tops=[...new Set(k.map(c=>Math.round(c.getBoundingClientRect().top)))]; return tops.map(t=>k.filter(c=>Math.round(c.getBoundingClientRect().top)===t).length); };
+    const out={ main:rows('dock') }; setPlayDrawer(true); await WT(150); out.play=rows('dock3'); setAdvDrawer(true); await WT(150); out.more=rows('dock2'); setAdvDrawer(false); await WT(100); return out; });
+  const rows = await rowsOf(phone2), even = r=>Math.max(...r)-Math.min(...r)<=1;
+  check('on a phone the switch-on card keeps a margin of 16 px at each side (it was as wide as the screen), and every tray breaks into rows of equal length: no button alone on the last row (MORE stood by itself on a third)', phoneCard.left>=16 && phoneCard.right>=16 && even(rows.main) && even(rows.play) && even(rows.more) && rows.main.reduce((a,b)=>a+b,0)===18, { card:phoneCard, rows });
+  await phone2.context().close();
+  const desk = await open({ width:1024, height:768 }, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36', { desktop:true });
+  const mark = await desk.evaluate(()=>{ const w=document.querySelector('.wordmark'), t=document.querySelector('.tag'), r=w.getBoundingClientRect(); return { shown:getComputedStyle(w).display!=='none', lines:Math.round(r.height/parseFloat(getComputedStyle(w).lineHeight||'20')) || 1, h:Math.round(r.height), tag:getComputedStyle(t).display, tagLines:t.getClientRects().length }; });
+  check('in a 1024 px desktop window the wordmark stays on one line and the tagline steps aside rather than breaking in two', mark.shown && mark.h<=24 && (mark.tag==='none' || mark.tagLines<=1), mark);
+  await desk.context().close();
+  }
 
   console.log(res.join('\n')); if(errors.length) console.log('page errors:', errors.slice(0,5));
   await browser.close(); process.exit(res.some(r=>r.startsWith('FAIL')) || errors.length ? 1 : 0);

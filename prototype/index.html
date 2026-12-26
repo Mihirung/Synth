@@ -31,9 +31,11 @@
     position:fixed;top:0;left:0;right:0;display:flex;align-items:center;flex-wrap:nowrap;
     justify-content:space-between;padding:10px 14px;pointer-events:none;z-index:2;gap:12px;
   }
+  header > div:first-child{flex:0 0 auto;white-space:nowrap}
   .wordmark{font-weight:600;font-size:15px;letter-spacing:.32em;color:var(--text)}
   .wordmark span{color:var(--line);text-shadow:0 0 14px rgba(127,216,232,.55)}
   .tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-left:12px}
+  @media (max-width:1400px){ .tag{display:none} }
   .chips,#dock,#syncPanel,.chip,.spawn{box-sizing:border-box}
   .chips{display:flex;gap:6px;pointer-events:auto;align-items:center;
     flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;padding:4px 0;
@@ -50,7 +52,7 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 4px 18px rgba(0,0,0,.35);
     transition:background .15s,border-color .15s;
   }
-  .chip:hover{background:rgba(20,32,54,.72);border-color:rgba(127,216,232,.38)}
+  @media (hover:hover){ .chip:hover{background:rgba(20,32,54,.72);border-color:rgba(127,216,232,.38)} }   /* on glass a hover sticks to the last thing touched and reads as "selected" */
   .chip b{color:var(--line);font-weight:600}
   .chip:focus-visible{outline:1px solid var(--line);outline-offset:2px}
   .chip.warn{color:var(--dim)}
@@ -62,6 +64,7 @@
   .chip.holdable .holdRing{display:inline-block}
   .chip.holding{border-color:var(--gen)}
   .chip.holding .holdRing .fill{stroke-dashoffset:0;transition:stroke-dashoffset 1.5s linear}
+  .chip small{font-size:inherit} .chip small::before{content:' · '}
   #tableNote{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gen);text-align:center;padding:2px 0;pointer-events:none}
   #tableNote[hidden]{display:none}
   #hint{
@@ -86,7 +89,7 @@
   #hint .kbd{display:inline-block;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:0 6px;font-size:12px;color:var(--text)}
   #hintClose{position:absolute;top:10px;right:12px;background:none;border:0;color:var(--dim);
     font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}
-  #hintClose:hover{color:var(--text)}
+  @media (hover:hover){ #hintClose:hover{color:var(--text)} }
   #helpChip{font-weight:600;min-width:34px;text-align:center}
   #dock{
     position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:3;
@@ -104,8 +107,9 @@
   }
   .spawn:focus-visible{outline:1px solid var(--line);outline-offset:2px}
   .spawn{transition:color .15s,transform .15s}
-  .spawn:hover{color:var(--text);transform:translateY(-1px)}
+  @media (hover:hover){ .spawn:hover{color:var(--text);transform:translateY(-1px)} }
   .spawn.shake{animation:trayShake .2s linear}
+  .rowBreak{flex:0 0 100%;height:0;margin:-1px 0}
   @keyframes trayShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
   #handsBtn .chipico{border:2px solid var(--dim);border-radius:7px}
   #handsBtn .chipico svg{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -159,10 +163,14 @@
   .chipico.pl::after{content:attr(data-g);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     color:var(--gen);font-size:9px;font-weight:600;letter-spacing:0;font-family:var(--font)}
   .chipico.pl.c{border-color:var(--ctl)} .chipico.pl.c::after{color:var(--ctl)}
+  /* pictures drawn as strokes in the frame's own colour: no font has to have the character */
+  .chipico.pl{color:var(--gen)} .chipico.pl.c{color:var(--ctl)}
+  .chipico svg{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .recDot{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:currentColor;margin-right:.55em;vertical-align:-.02em}
+  .recDot.sq{border-radius:1px}
   #playBtn .chipico{border:2px dashed var(--gen);border-radius:7px;opacity:.85}
   #playBtn .chipico::after{content:'+';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gen);font-size:15px;line-height:1}
   #playBtn.open .chipico::after{content:'−'}
-  #dock3 .lbl{color:#a08a5a}
   #dock3{border-color:rgba(255,184,77,.28);background:rgba(30,22,12,.55)}
   #camWrap.mirror video,#camWrap.mirror canvas{transform:scaleX(-1)}
   #advBtn .chipico{border:2px dashed var(--ctl);border-radius:50%;opacity:.8}
@@ -175,9 +183,10 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 44px rgba(0,0,0,.5)}
   #dock2[hidden],#dock3[hidden]{display:none}
   #dock2 .lbl,#dock3 .lbl{width:100%;text-align:center;font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:#8f7fa6;padding:0 0 3px}
+  #dock3 .lbl{color:#a08a5a}
   .trayBack{display:none;color:var(--text)}
   .trayBack .chipico{border:2px solid var(--dim);border-radius:50%}
-  .trayBack .chipico::after{content:'‹';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:18px;line-height:1;padding-bottom:3px}
+  .trayBack .chipico::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;border-left:2px solid var(--text);border-bottom:2px solid var(--text);transform:translate(-30%,-50%) rotate(45deg)}   /* a drawn chevron: no font has to have one */
   #syncPanel{position:fixed;top:54px;right:16px;z-index:5;width:300px;padding:14px 16px;border-radius:14px;
     background:rgba(10,17,30,.72);border:1px solid rgba(255,255,255,.1);
     backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
@@ -208,7 +217,7 @@
   }
   .card{
     text-align:center;padding:34px 42px;border:1px solid rgba(255,255,255,.1);border-radius:18px;
-    background:rgba(9,15,26,.68);max-width:360px;
+    background:rgba(9,15,26,.68);max-width:446px;box-sizing:border-box;margin:0 16px;
     backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
     box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);
   }
@@ -276,6 +285,7 @@
     body.table .chips .grp{ order:1; } body.table #keyChip{ order:2; } body.table #scaleChip{ order:3; } body.table #recChip{ order:4; }
     body.table #undoChip{ order:5; } body.table #calChip{ order:6; } body.table #tableNote{ order:7; }
     body.table #clearChip{ order:8; margin-top:27px; color:var(--text); } body.table #camChip{ order:9; }
+    body.table .chip small{ display:block; font-size:8px; letter-spacing:.06em; color:var(--dim); margin-top:2px; } body.table .chip small::before{ content:none; }
     body.table #camWrap{ left:calc(var(--safeX,0px) + 8px); right:auto; bottom:8px; width:112px; }
     body.table #syncPanel{ right:calc(var(--safeX,0px) + 124px); left:auto; top:8px; bottom:auto; width:300px; }
   }
@@ -293,7 +303,7 @@
     <button class="chip" id="scaleChip"><b id="scalev">penta</b></button>
     <button class="chip" id="soundChip" title="sound engine">sound <b id="soundv">original</b></button>
     <button class="chip" id="swingChip">swing <b id="swingv">off</b></button>
-    <button class="chip" id="recChip">⏺ record</button>
+    <button class="chip" id="recChip"><i class="recDot"></i>record</button>
     <button class="chip" id="midiChip" hidden>midi <b id="midiv">off</b></button>
     <button class="chip" id="syncChip" title="align what you see with what you hear">sync <b id="syncv">0 ms</b></button>
     <button class="chip" id="camChip" title="track printed markers with this device's camera"><svg class="holdRing" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle class="fill" cx="10" cy="10" r="7.5"/></svg><span id="camLbl">camera</span> <b id="camv">off</b></button>
@@ -323,9 +333,10 @@
     <p><span class="cg">Yellow</span> blocks <b>make</b> sound.</p>
     <p><span class="cf">Green</span> blocks <b>change</b> sound. Put one near a yellow block.</p>
     <p><span class="cc">Purple</span> blocks <b>boss</b> other blocks. Put one right next to a block.</p>
+    <p>Tap a green or purple block and it hops in <b>next to a block it can help</b>. If there is nothing for it to do, it tells you what it wants. Drag it and a dotted circle shows how far it can reach.</p>
     <h3>Every block has three tricks</h3>
     <p><b>Turn the inside ring.</b> That is the big control, like how high the note is.</p>
-    <p><b>Slide the outside curve.</b> That is the small control, like how loud.</p>
+    <p><b>Slide the outside curve.</b> That is the small control, like how loud. Nothing jumps when you touch it: it moves with your finger from where it is.</p>
     <p><b>Tap the middle.</b> It flips to a new face: a new sound, a new pattern.</p>
     <p><b>Two fingers work too.</b> Hold a block with one finger, put another beside it, and <b>twist</b>: it turns, like a real block. <b>Spread</b> your fingers and it gets louder.</p>
     <p>Went too far? <b>Undo</b> takes back your last tap, turn or slide, one at a time. It brings back a block you pulled off, too.</p>
@@ -334,6 +345,7 @@
     <p><b>Swipe across a line</b> to cut it. <b>Tap the line</b> (anywhere along it) to mend it.</p>
     <p><b>Push two blocks together</b> until they bump. Now they are <b>joined with a red line</b> and they stay joined, even if you drag them far apart. Bump them again to let go.</p>
     <h3>Little tricks</h3>
+    <p>Poke the empty glass. It answers with a ring and a little tick.</p>
     <p>Tap the pads around a <span class="cc">seq</span> block to make a tune. Pull a pad out for a higher note: you hear each note as you pull.</p>
     <p>Push two <span class="cg">osc</span> blocks together. They tickle each other.</p>
     <p>Put your finger right beside an <span class="cg">osc</span> and draw a wiggly line. The wiggle becomes its sound.</p>
@@ -384,6 +396,8 @@
     <p><span class="cf">mod</span> ring, <b>tremolo</b> · <span class="cf">chorus</span> chorus, <b>flanger</b>, <b>phaser</b>, <b>vibrato</b> · <span class="cc">lfo</span> four shapes free-running, then the same four locked to the beat · <span class="cc">clock</span> tempo, <b>swing</b> (any amount, baked into the loops) and a <b>click</b> that the recorder cannot hear.</p>
     <p>Under <b>more</b>: six envelope shapes, six places for pressure to go (including <b>pan</b> and <b>growl</b>), six ways for a sequencer to walk, six chances (<b>ghost</b> notes, <b>dropped</b> bars), six scenes, and warp's <b>stutter</b> and <b>freeze</b>, which work on a loop or on your live voice.</p>
     <h3>Rings, faces, undo</h3>
+    <p>A touch goes to the block whose <b>centre is nearest</b> (for its size), and the block you touch comes to the front. A tap may wobble up to 10 px, on any screen, and still be a tap; a tray tap is a tap as long as the finger lifts inside the tray. The level, like the ring, moves from where it was: touching the curve only shows its handle.</p>
+    <p>A block tapped from the tray <b>lands where it works</b>. A green one goes between the yellow block you touched last and the centre, after any green ones that block already plays through. A purple one goes beside a block it can boss, one with no boss yet first. A yellow one takes a free seat, beside a green or purple block that is waiting for a sound if there is one.</p>
     <p>A ring <b>stops at its ends</b>: a filter turned past fully open stays open. Rings that set something circular (where a loop starts, a sequencer's shift, the key) go round. <b>Shift-tap</b> or right-click the middle for the face before. <b>Undo</b> takes back one gesture at a time, a change of key, scale, sound, swing or tempo included. Full screen is <span class="kbd">Shift</span>+<span class="kbd">F</span>.</p>
     <h3>The real table</h3>
     <p>Turn the <b>camera</b> on and the page becomes the table: the trays go, the disc fills the picture, and the buttons stand in a column beside it. A phone's picture is wider than a TV's, so everything keeps to the middle: set the TV's picture size to <b>zoom</b> until the disc fills the screen. The camera first finds the screen with four dots. If it cannot, touch the screen (or wait ten seconds) for <b>back to playing</b>.</p>
@@ -423,15 +437,15 @@
 <div id="dock3" aria-label="play tray" hidden>
   <div class="lbl">play with your hands and voice</div>
   <button class="spawn trayBack" id="playBack" title="back to the main tray"><span class="chipico"></span>back</button>
-  <button class="spawn adv" data-type="theremin" title="a theremin: wave a hand in its field"><span class="chipico pl" data-g="⌇"></span>theremin</button>
+  <button class="spawn adv" data-type="theremin" title="a theremin: wave a hand in its field"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5v15M6 19.5h6M14 9.5c1.4 1.5 1.4 3.5 0 5M17 7c2.8 3 2.8 7 0 10"/></svg></span>theremin</button>
   <button class="spawn adv" data-type="drums" title="air drums: hit the pads with your hands or fingers"><span class="chipico pl" data-g="DR"></span>air drums</button>
   <button class="spawn adv" data-type="harp" title="a harp: sweep across its strings"><span class="chipico pl" data-g="|||"></span>harp</button>
-  <button class="spawn adv" data-type="marbles" title="flick marbles that play the rim and everything they hit"><span class="chipico pl" data-g="∘∘"></span>marbles</button>
+  <button class="spawn adv" data-type="marbles" title="flick marbles that play the rim and everything they hit"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="14.5" r="3.4"/><circle cx="16.5" cy="8.5" r="2.4"/><path d="M15.5 16.5l2.5 2"/></svg></span>marbles</button>
   <button class="spawn adv" data-type="hum" title="hum or sing: the table plays your tune"><span class="chipico pl" data-g="HUM"></span>hum</button>
-  <button class="spawn adv" data-type="conduct" title="beat time in the air and the table follows"><span class="chipico pl c" data-g="♩"></span>conductor</button>
-  <button class="spawn adv" data-type="air" title="raise a hand to turn the nearest block's ring"><span class="chipico pl c" data-g="✋"></span>air knob</button>
-  <button class="spawn adv" data-type="water" title="a waterphone: bow or strike its rods, tilt the water"><span class="chipico pl" data-g="≈"></span>waterphone</button>
-  <button class="spawn adv" data-type="spheres" title="the solar system on the disc, and the music of the spheres"><span class="chipico pl" data-g="♄"></span>planets</button>
+  <button class="spawn adv" data-type="conduct" title="beat time in the air and the table follows"><span class="chipico pl c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 18.5L16.5 6.5M5 20l1.5-1.5M14 16.5c1.8 1.6 4.2 1.2 5.5-.8M16 19.5c1.2.6 2.6.5 3.7-.2"/></svg></span>conductor</button>
+  <button class="spawn adv" data-type="air" title="raise a hand to turn the nearest block's ring"><span class="chipico pl c"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="4.6"/><path d="M12 15v-3.4M5.5 9.5a8 8 0 0 1 12.5-1.6M18.2 4.6v3.4h-3.4"/></svg></span>air knob</button>
+  <button class="spawn adv" data-type="water" title="a waterphone: bow or strike its rods, tilt the water"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13.5h14c0 3.6-3 6-7 6s-7-2.4-7-6zM8.5 13.5V8M12 13.5V4.5M15.5 13.5V9"/></svg></span>waterphone</button>
+  <button class="spawn adv" data-type="spheres" title="the solar system on the disc, and the music of the spheres"><span class="chipico pl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M7.9 13.6C5 15 3.4 16.3 3.9 17.1c.7 1.2 5-.1 9.5-2.7s7.6-5.7 6.9-6.9c-.4-.7-2.2-.5-4.6.4"/></svg></span>planets</button>
   <button class="spawn adv" id="handsBtn" aria-pressed="false" title="play these by waving your hands in the air: the camera watches your hands"><span class="chipico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V7M11 12V5M14 12V6M17 13V9M8 13c0 5 2 7 5 7s4-3 4-7M8 14l-3-3"/></svg></span><span id="handsLbl">hands in the air</span></button>
 </div>
 <div id="handsCard" role="dialog" aria-label="hands in the air" hidden>
@@ -810,8 +824,24 @@ let W=0, H=0, DPR=1, CX=0, CY=0, TABLE_R=300, S=1;
    body that stands on the object (OFF_BASE for a cube, the commonest body). */
 const TABLE = { on:false, unit:0, force:/[?&]table\b/.test(location.search) };
 let OFF = 0, OFF_BASE = 0;
+/* a tray that needs more than one row gets rows of equal length: no button left alone on the last one (on a phone MORE stood by itself on a third row) */
+function trayEven(){
+  for(const id of ['dock','dock2','dock3']){
+    const el = document.getElementById(id); if(!el) continue;
+    const clear = ()=>{ for(const b of el.querySelectorAll('.rowBreak')) b.remove(); }; clear();
+    if(el.hidden || WIDE.matches || getComputedStyle(el).display==='none') continue;
+    const kids = [...el.children].filter(c=>c.tagName==='BUTTON' && c.offsetParent), count = ()=>new Set(kids.map(c=>c.offsetTop)).size;
+    let rows = count(); if(rows < 2) continue;
+    for(let go=0; go<3; go++){
+      clear(); const base = Math.floor(kids.length/rows), extra = kids.length%rows; let k = 0;
+      for(let r=0; r<rows-1; r++){ k += base+(r<extra ? 1 : 0); const br = document.createElement('i'); br.className = 'rowBreak'; kids[k-1].after(br); }
+      if(count() <= rows) break; rows++;   // a row of long names did not fit: one more row
+    }
+  }
+}
 function resize(){
   const oCX=CX, oCY=CY, oR=TABLE_R, had = TABLE_R > 0 && objects.length;
+  trayEven();
   DPR = Math.min(devicePixelRatio || 1, 2) * RES_SCALE;
   W = innerWidth; H = innerHeight;
   canvas.width = W*DPR; canvas.height = H*DPR;
@@ -869,6 +899,10 @@ function bumpR(a,b){ return (a.body && b.body && TABLE.unit) ? (bodyDim(a.type).
 /* ================= model ================= */
 let nextId = 1;
 const objects = [];
+/* the order blocks were last touched in. The one touched last is drawn on top, and a green block tapped from the tray goes to work on the yellow one touched last */
+let zTop = 0;
+const touched = o => { o.z = ++zTop; };
+const TAP_PX = 10;   // one tap tolerance for the whole page, in CSS px and not scaled with the blocks: a finger's wobble does not shrink with the picture (it was 6 scaled px on a block, 1.3 mm on a tablet, 0.7 mm on a phone)
 let audio = null;
 const distC = o => Math.hypot(o.x-CX, o.y-CY);
 const dist  = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
@@ -885,7 +919,7 @@ function defaults(type){
 }
 function spawn(type, x, y){
   const o = { id:nextId++, type, x, y, angle:0, arc:defaults(type).arc,
-              option:0, muted:false, hop:'C', gated:false, flashAt:-9 };
+              option:0, muted:false, hop:'C', gated:false, flashAt:-9, z:++zTop };
   if(type==='osc') o.angle = (26/48)*TAU;
   if(type==='filter') o.angle = TAU*0.62;
   if(type==='delay'){ o.option = 1; o.angle = 0.4*TAU; }   // an eighth, feedback 34 %
@@ -1084,7 +1118,21 @@ function vowelName(o){ const p = Math.max(0, Math.min(3.999, (o.angle/TAU)*4)); 
 function stemBars(o){ return STEM_BARS[seg(o,6)]; }
 function sceneCross(o){ return o.arc*4; }   // bars
 function xpressDepth(o){ return o.angle/TAU; }
-function readout(o){
+/* A green or purple block with nothing to work on says what it wants, in place of its numbers (it used to say "unbound", or nothing). The names are the
+   ones on the tray, so the sentence points at something she can see. */
+const WANTS = { seq:'osc', lfo:'osc', env:'osc', xpress:'osc', warp:'sampler', steps:'seq', euclid:'seq', chance:'seq', chain:'seq' };
+function trayWord(type){ const b = document.querySelector('.spawn[data-type="'+type+'"]'); return b ? b.textContent.trim().toLowerCase() : type; }
+function fxFed(o, n){ return objects.some(q=>q.hop===o.id && (FAMILY[q.type]==='gen' || q.type==='send' || (FAMILY[q.type]==='fx' && (n||0)<8 && fxFed(q, (n||0)+1)))); }
+function wants(o){
+  const fam = FAMILY[o.type];
+  if(fam==='fx') return fxFed(o) ? '' : 'Put me next to a sound';
+  if(fam!=='ctl' || o.hop!=='C' || !(CTL_ON[o.type] || BIND[o.type])) return '';
+  if(o.type==='send') return 'Put me next to a green block';
+  const w = WANTS[o.type] && trayWord(WANTS[o.type]);
+  return w ? 'Put me next to '+(/^[aeiou]/.test(w) ? 'an ' : 'a ')+w+' block' : 'Put me next to a block';
+}
+function readout(o){ const r = readout0(o), w = wants(o); if(w) r[1] = w; return r; }
+function readout0(o){
   const fn = faceName(o);
   switch(o.type){
     case 'osc': return ['OSC · '+(o.option===OSC_DRAWN ? 'DRAWN' : BASIC_LEGEND.osc.faces[o.option%OSC_WAVES.length]),
@@ -1117,19 +1165,19 @@ function readout(o){
       return ['KEY · '+NOTE_NAMES[state.key]+' '+(own ? st.length+' notes' : SCALES[state.scaleIdx].name),
               'octave '+(keyOct()>0?'+':'')+(keyOct()/12)+(own ? ' · tap the ring' : '')]; }
     case 'tune': return ['TUNING · '+tuneSys(o).n, 'A = '+tuneRef(o).toFixed(1)+' Hz · '+Math.round(tuneAmt(o)*100)+'% of the way'];
-    case 'env': return ['ENVELOPE · '+ENV_SHAPES[o.option%ENV_SHAPES.length].n, fmtMs(envAttack(o))+' ▲ · '+fmtMs(envRelease(o))+' ▼'+(o.hop==='C'?' · unbound': (objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
+    case 'env': return ['ENVELOPE · '+ENV_SHAPES[o.option%ENV_SHAPES.length].n, fmtMs(envAttack(o))+' ▲ · '+fmtMs(envRelease(o))+' ▼'+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
     case 'xpress': return ['EXPRESS · '+fn, 'velocity '+Math.round(xpressDepth(o)*100)+'% · '+(o.arc<0.4?'soft':o.arc>0.6?'hard':'linear')+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
-    case 'steps': return ['WALK · '+fn, stepsLen(o)+' steps · '+stepsRate(o).n+(o.hop==='C'?' · unbound':'')];
-    case 'euclid': return ['EUCLID · '+fn, euclidHits(o)+' hits · rot '+euclidRot(o)+(o.hop==='C'?' · unbound':'')];
-    case 'chance': return ['CHANCE · '+fn, Math.round(chanceProb(o)*100)+'% · human '+Math.round(o.arc*100)+'%'+(o.hop==='C'?' · unbound':'')];
-    case 'chain': return ['CHAIN · '+fn, 'every '+chainEvery(o)+' bar'+(chainEvery(o)>1?'s':'')+' · '+chainCount(o)+' patterns'+(o.hop==='C'?' · unbound':'')];
+    case 'steps': return ['WALK · '+fn, stepsLen(o)+' steps · '+stepsRate(o).n];
+    case 'euclid': return ['EUCLID · '+fn, euclidHits(o)+' hits · rot '+euclidRot(o)];
+    case 'chance': return ['CHANCE · '+fn, Math.round(chanceProb(o)*100)+'% · human '+Math.round(o.arc*100)+'%'];
+    case 'chain': return ['CHAIN · '+fn, 'every '+chainEvery(o)+' bar'+(chainEvery(o)>1?'s':'')+' · '+chainCount(o)+' patterns'];
     case 'scene': return ['SCENE · '+fn+(o.slots[o.option%SCENE_SLOTS]?'':' (empty)'),
                           'morph '+Math.round((o.angle/TAU)*100)+'% · fade '+(sceneCross(o)<0.05?'instant':sceneCross(o).toFixed(1)+' bars')];
-    case 'motion': return ['MOTION · '+fn, motionBars(o)+' bar'+(motionBars(o)>1?'s':'')+' · '+(o.hop==='C'?'unbound':o.motionHas?'looping':'move the target')];
+    case 'motion': return ['MOTION · '+fn, motionBars(o)+' bar'+(motionBars(o)>1?'s':'')+' · '+(o.motionHas?'looping':'move the target')];
     case 'warp': { const q = o.hop!=='C' && objects.find(x=>x.id===o.hop), f = o.option%6;
       const what = f===4 ? 'slice '+(Math.floor(warpSlice(o)*16)+1)+' of 16' : f===5 ? 'at '+Math.round(warpSlice(o)*100)+'%' : (warpSemis(o)>0?'+':'')+warpSemis(o)+' st';
-      return ['WARP · '+fn, what+' · grain '+Math.round(warpGrain(o)*1000)+' ms'+(o.hop==='C'?' · unbound': q && q.type==='mic' ? ' · live on the mic' : '')]; }
-    case 'send': return ['SEND · '+fn, 'level '+Math.round(sendLevel(o)*100)+'% · reach '+Math.round(sendReach(o)/TABLE_R*100)+'%'+(o.hop==='C'?' · unbound':'')];
+      return ['WARP · '+fn, what+' · grain '+Math.round(warpGrain(o)*1000)+' ms'+(q && q.type==='mic' ? ' · live on the mic' : '')]; }
+    case 'send': return ['SEND · '+fn, 'level '+Math.round(sendLevel(o)*100)+'% · reach '+Math.round(sendReach(o)/TABLE_R*100)+'%'];
     case 'space': return ['SPACE · '+fn, 'width '+Math.round(spaceWidth(o)*100)+'%'];
     case 'master': return ['MASTER · '+fn, 'volume '+Math.round(masterVol(o)*100)+'% · glue '+Math.round(masterGlue(o)*100)+'%'];
     case 'theremin': case 'drums': case 'harp': case 'marbles': case 'hum': case 'conduct': case 'air': case 'water': case 'spheres': case 'song': return playReadout(o);
@@ -1148,7 +1196,7 @@ function playReadout(o){
     case 'marbles': return ['MARBLES · '+PLAY_LEGEND.marbles.faces[o.option%4], balls.length+' rolling · flick from the ring'];
     case 'hum': return ['HUM · '+PLAY_LEGEND.hum.faces[o.option%4], o.humState==='ask' ? 'Tap to let me listen' : o.humState==='wait' ? 'allow microphone…' : o.humState==='denied' ? 'mic blocked' : (o.humNote!=null ? noteName(o.humNote)+' · ' : 'sing… · ')+(humOct(o)>0?'+':'')+humOct(o)+' oct'];
     case 'conduct': return ['CONDUCTOR · '+PLAY_LEGEND.conduct.faces[o.option%2], (o.bpmT ? Math.round(o.bpmT)+' BPM felt · ' : '')+(air ? 'beat time in the air · '+hz : 'tap the ring in time')];
-    case 'air': return ['AIR KNOB · '+PLAY_LEGEND.air.faces[o.option%3], o.hop==='C' ? 'put it by a block' : air ? 'raise a hand · '+hz : 'switch on hands in the air'];
+    case 'air': return ['AIR KNOB · '+PLAY_LEGEND.air.faces[o.option%3], air ? 'raise a hand · '+hz : 'switch on hands in the air'];
     case 'water': return ['WATERPHONE · '+PLAY_LEGEND.water.faces[o.option%6], 'water '+Math.round((o.angle/TAU)*100)+'% · '+(o.ana ? 'hold a rod to bow · tap to strike · move it to slosh' : 'filling…')];
     case 'song': { const [A,B]=songLoopRange(), whole=A===0&&B===songBars(), p=songPartAt(A); return ['SONG · '+songForm().n, (whole ? 'whole song' : 'loop '+(p&&p.n?p.n.toUpperCase():'part'))+' · '+songTimeStr(song.pos)+' / '+songTimeStr(songBars())+(song.playing?' ▶':'')+' · '+song.blobs.filter(b=>b.placed).length+' on the rim']; }
     case 'spheres': return ['PLANETS · '+PLAY_LEGEND.spheres.faces[o.option%2], 'a year every '+Math.round(spheresYearS(o))+' s · '+(o.option%2 ? 'flick a world, block an orbit' : 'touch a world to hear it')];
@@ -1681,6 +1729,7 @@ function startAudio(){
   audio = { ctx, master, comp, syncDelay, tap, mediaDest, masterAn, masterWave:new Float32Array(1024), wowG, warmIn, warmDry, warmWet,
             buffers:{}, captures:new Set(), outStage:null };
   audio.outBus = outBus; audio.outEnd = ceil;   // outEnd: what reaches the speakers, for anything that has to measure it
+  audio.uiBus = ctx.createGain(); audio.uiBus.connect(syncDelay);   // the table's own small sounds (a poke, a snip): heard, never recorded
   const feed = (t0, ch) => {
     if(!audio.captures.size) return;
     for(const c of [...audio.captures]){
@@ -1978,8 +2027,10 @@ function micListen(o){
 }
 /* What a finger plays sits level with what plays itself. Each of these, alone on the table at its default level and played as a hand plays
    it, has its loudest 400 ms at the speakers within 2 dB of -18 dBFS: tests/ux.test.js measures them and holds them there. (A strummed
-   harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.) */
-const PLAY_TRIM = { harp:2.8, marbles:8, drums:1.6, theremin:1.85, water:1.4, spheres:0.46 };
+   harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.) A plucked string starts from a burst of noise, so one marble's
+   bounce lands anywhere within 2.5 dB of its mean: the marbles' figure is that mean (-17.9 over fifteen bounces at 7.6; at 8 it was -17.4, and one visit
+   to the page in three measured outside the 2 dB). */
+const PLAY_TRIM = { harp:2.8, marbles:7.6, drums:1.6, theremin:1.85, water:1.4, spheres:0.46 };
 const playLevel = o => o.arc*(PLAY_TRIM[o.type]||1);
 let softCurve = null;
 function softCeil(){   // straight up to 0.6, then leaning over to 1
@@ -3408,7 +3459,7 @@ function computePatch(){
     if(hardHop(l)) continue;
     let best=null, bd=CTL_LINK();
     for(const t of objects){
-      if(t===l || !['osc','filter','delay'].includes(t.type)) continue;
+      if(t===l || !CTL_ON.lfo.includes(t.type)) continue;
       const d = dist(l,t);
       if(d<bd){ bd=d; best=t; }
     }
@@ -3417,7 +3468,7 @@ function computePatch(){
   for(const q of objects) if(q.type==='seq'){
     if(hardHop(q)) continue;
     let best=null, bd=CTL_LINK();
-    for(const t of objects) if(t.type==='osc' || t.type==='sampler' || t.type==='rec' || t.type==='mic'){
+    for(const t of objects) if(CTL_ON.seq.includes(t.type)){
       const d = dist(q,t);
       if(d<bd){ bd=d; best=t; }
     }
@@ -3573,12 +3624,43 @@ function motionTick(o){
 
 /* ================= surface input: pointers ================= */
 const drags = new Map();
+const carried = new Set();   // blocks being moved by a finger, on the table or out of the tray: one with nothing to work on shows its reach meanwhile
+/* The table answering a touch, as opposed to the music: a poke on bare glass, a line cut or mended. These go past the compressor like the metronome,
+   so no recording hears them, and they are quiet: a tick, not a note. */
+function uiTick(hz, level, after){
+  if(!audio) return;
+  const t = audio.ctx.currentTime+(after||0), os = audio.ctx.createOscillator(), gn = audio.ctx.createGain();
+  os.type = 'sine'; os.frequency.value = hz;
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(level, t+0.003); gn.gain.setTargetAtTime(0.0001, t+0.006, 0.016);
+  os.connect(gn); gn.connect(audio.uiBus); os.start(t); os.stop(t+0.15);
+}
+/* a poke on bare glass: a ring where the finger landed and a soft tick, higher towards the rim and always a note of the key. (A touch on the empty table
+   used to do nothing at all, and the glowing centre is the first thing a child touches.) */
+const pokes = [];
+let pokeAt = -1e9;
+function poke(x,y){
+  const now = performance.now();
+  pokes.push({ x, y, t:now }); if(pokes.length>8) pokes.shift();
+  addRipple(x, y, 0.45);
+  if(now-pokeAt < 45) return;   // a whole palm is one tick, not five
+  pokeAt = now;
+  const st = scaleSteps(), n = st.length, i = Math.min(2*n-1, Math.floor(Math.min(0.999, Math.hypot(x-CX,y-CY)/TABLE_R)*2*n));
+  uiTick(440*Math.pow(2, (72+state.key+st[i%n]+12*Math.floor(i/n)-69)/12), 0.085);
+}
+/* a line cut or mended: two quick ticks, falling for a cut and rising for a mend, and its mark swells for a moment so the eye finds what the finger did */
+function snip(o){
+  o.cutAt = performance.now();
+  uiTick(o.muted ? 2400 : 1500, 0.07); uiTick(o.muted ? 1500 : 2400, 0.07, 0.055);
+}
+/* Which block a touch is for: the one whose centre is nearest in proportion to its size. Where two blocks stand close their rings overlap, and
+   the newest used to take every touch in the overlap: in the demo a third of the oscillator's ring answered for the sequencer beside it. */
 function objectAt(x,y){
+  let best = null, bk = 2;
   for(let i=objects.length-1;i>=0;i--){
-    const o = objects[i], d = Math.hypot(x-o.x, y-o.y);
-    if(d <= hitR(o)) return { o, d };
+    const o = objects[i], d = Math.hypot(x-o.x, y-o.y), k = d/hitR(o);
+    if(k <= 1 && k < bk){ bk = k; best = { o, d }; }
   }
-  return null;
+  return best;
 }
 function connAt(x,y){   // the nearest audio line within a finger's width of the touch
   let best=null, bd=22*S;
@@ -3691,15 +3773,10 @@ canvas.addEventListener('pointerdown', e=>{
   }
   const hit = spheres.on ? { o:spheres.puck, d:Math.hypot(x-spheres.puck.x, y-spheres.puck.y) } : objectAt(x,y);   // in the sky the hidden blocks take no touches
   if(hit){
-    const { o, d } = hit; OFF = offOf(o); undoArm(e.pointerId);
+    const { o, d } = hit; OFF = offOf(o); undoArm(e.pointerId); touched(o);
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
-    if(o.type==='key' && d > R_ARC1()+4 && d <= R_PAD1()+4){    // build a scale note by note
-      const i = noteIndexAt(o,x,y);
-      if(!o.notes) o.notes = stepsToNotes(SCALES[o.option % SCALES.length].steps);
-      o.notes[i] = !o.notes[i];
-      if(!o.notes.some(Boolean)) o.notes[i] = true;              // never leave the table with no notes at all
-      tonalSoon(); for(const q of objects) if(q.type==='osc') applyParams(q);
-      o.flashAt = visNow(); addRipple(o.x, o.y, 0.35); saveSoon();
+    if(o.type==='key' && d > R_ARC1()+4 && d <= R_PAD1()+4){    // build a scale note by note: a field is tapped in or out when the finger lifts, like a sequencer's pad
+      drags.set(e.pointerId, { mode:'note', obj:o, idx:noteIndexAt(o,x,y), sx:x, sy:y, far:0 });
       return;
     }
     if(o.type==='seq' && d > R_ARC1()+4 && d <= R_PAD1()+4){
@@ -3719,14 +3796,17 @@ canvas.addEventListener('pointerdown', e=>{
     } else if(d <= R_RING1()){
       drags.set(e.pointerId, { mode:'rotate', obj:o, off:pAngle(o,x,y)-o.angle });
     } else {
-      drags.set(e.pointerId, { mode:'arc', obj:o });
-      applyArcFromPointer(o,x,y);
+      /* nothing changes at finger-down. The level moves with the finger from where it was, as the ring does; a touch on the curve only shows where its
+         handle is. (It used to jump to the finger: a near miss of the body was a sudden jump in loudness, or a block gone quiet.) */
+      drags.set(e.pointerId, { mode:'arc', obj:o, la:pAngle(o,x,y) });
+      o.arcTap = performance.now();
     }
     return;
   }
   // the play objects' zones: drum pads, harp strings, the theremin's field
   const z = zoneAt(x,y);
   if(z){
+    touched(z.o);
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
     if(z.kind==='pad'){ drumHit(z.o, z.pad, 0.6+0.4*pointerPress(e)); drags.set(e.pointerId, { mode:'drum', obj:z.o, pad:z.pad }); return; }
     if(z.kind==='field'){ thereminTouch(z.o, x, y); drags.set(e.pointerId, { mode:'theremin', obj:z.o }); return; }
@@ -3741,7 +3821,8 @@ canvas.addEventListener('pointerdown', e=>{
   // empty table: begin a stroke — a swipe cuts lines, a doodle can become a waveform. Whatever it ends up doing is one undo step
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
   undoArm(e.pointerId);
-  drags.set(e.pointerId, { mode:'stroke', pts:[{x,y}], cuts:new Set() });
+  drags.set(e.pointerId, { mode:'stroke', pts:[{x,y}], cuts:new Set(), far:0 });
+  if(!connAt(x,y)) poke(x,y);   // bare glass answers every touch; a touch on a line waits to see whether it is a tap (mend or cut)
 });
 function zoneAt(x,y){
   for(let i=objects.length-1;i>=0;i--){
@@ -3779,6 +3860,7 @@ function segIntersect(a,b,c,d){
   if(o4===0 && on(c,b,d)) return true;
   return false;
 }
+let doodleFx = null;
 function tryAbsorbWave(pts){
   /* a doodle is a wave only for the oscillator it starts beside: within 1.6 of its outer radius. A swipe that merely passes near one used to rewrite its sound. */
   let osc=null, bd=1.6*R_ARC1();
@@ -3808,7 +3890,9 @@ function tryAbsorbWave(pts){
   osc.customWave = y.map(v=>Math.round(v*1000)/1000);
   const wasNoise = osc.option===5; osc.option = OSC_DRAWN;
   if(wasNoise && audio) rebuildNodes(osc); else applyDrawnWave(osc);
-  osc.flashAt = audio ? audio.ctx.currentTime : 0;
+  { const cx = (x0+x1)/2, ys = pts.map(p=>p.y), cy = (Math.min(...ys)+Math.max(...ys))/2, id = osc.id;   // shown: the line she drew flies into the block, and the block flashes as it arrives
+    doodleFx = { pts:pts.slice(), cx, cy, id, t:performance.now() };
+    setTimeout(()=>{ const q = objects.find(z=>z.id===id); if(q) q.flashAt = visNow(); }, 300); }
   saveSoon();
 }
 canvas.addEventListener('pointermove', e=>{
@@ -3817,12 +3901,15 @@ canvas.addEventListener('pointermove', e=>{
   const { obj } = dr, x=e.clientX, y=e.clientY; OFF = obj && obj.type ? offOf(obj) : OFF_BASE; touchAt.set(e.pointerId, { x, y });
   if(dr.mode==='twist' || dr.mode==='twist2'){ twistMove(dr); return; }
   if(dr.mode==='sky'){ spheresPointerMove(e, x, y); return; }
-  if(dr.mode==='blob'){ song.dragX = x; song.dragY = y; if(!dr.moved && Math.hypot(x-dr.sx, y-dr.sy) > 8*S){ dr.moved = true; songLift(dr.blob, x, y); } return; }
+  if(dr.mode==='blob'){ song.dragX = x; song.dragY = y; if(!dr.moved && Math.hypot(x-dr.sx, y-dr.sy) > TAP_PX){ dr.moved = true; songLift(dr.blob, x, y); } return; }
   if(dr.mode==='stretch'){ songStretch(dr.blob, x, y); return; }
   if(dr.mode==='move'){
+    if(!dr.moved){   // still a tap: the block stays where it is (a 7 px wobble used to slide it 7 px and throw the tap away)
+      const far = Math.hypot(x-dr.sx, y-dr.sy); if(far <= TAP_PX) return;
+      dr.moved = true; dr.dx -= (x-dr.sx)/far*TAP_PX; dr.dy -= (y-dr.sy)/far*TAP_PX; carried.add(obj);   // and it sets off from where it stands, from the moment the tolerance was passed: no jump to catch the finger up
+    }
     const ox=obj.x, oy=obj.y;
     obj.x = x+dr.dx; obj.y = y+dr.dy;
-    if(Math.hypot(x-dr.sx, y-dr.sy) > 6*S) dr.moved = true;
     if(obj.type==='water') waterSlosh(obj, (obj.x-ox)/TABLE_R*10 + (obj.y-oy)/TABLE_R*6);
     computePatch(); saveSoon();
   } else if(dr.mode==='rotate'){
@@ -3832,13 +3919,14 @@ canvas.addEventListener('pointermove', e=>{
     applyParams(obj);
     if(obj.type==='osc') oscTurnTrigger(obj);
   } else if(dr.mode==='arc'){
-    applyArcFromPointer(obj,x,y);
+    const a = pAngle(obj,x,y); let da = a-dr.la; if(da>Math.PI) da-=TAU; if(da<-Math.PI) da+=TAU; dr.la = a;
+    if(da){ obj.arc = Math.max(0, Math.min(1, obj.arc + da/ARC_SPAN)); applyParams(obj); }
   } else if(dr.mode==='key'){
     setPressure(obj, pointerPress(e), 'pointer');
   } else if(dr.mode==='bow'){
     const now = performance.now(), dtm = Math.max(0.008, (now-dr.lt)/1000);
     const sp = Math.hypot(x-dr.lx, y-dr.ly)/dtm; dr.lx=x; dr.ly=y; dr.lt=now;
-    if(Math.hypot(x-dr.sx, y-dr.sy) > 6*S) dr.moved = true;
+    if(Math.hypot(x-dr.sx, y-dr.sy) > TAP_PX) dr.moved = true;
     const press = e.pointerType==='mouse' ? dr.press : 0.4+0.6*pointerPress(e);
     const rod = waterRodAt(obj,x,y);
     if(rod>=0 && rod!==dr.rod){ waterBow(obj, dr.rod, false, 0, 0, 'p'+e.pointerId); dr.rod = rod; waterBow(obj, rod, true, press, 0.3, 'p'+e.pointerId); }
@@ -3848,10 +3936,14 @@ canvas.addEventListener('pointermove', e=>{
     const pad = drumPadAt(obj,x,y); if(pad>=0 && pad!==dr.pad){ dr.pad=pad; drumHit(obj, pad, 0.6+0.4*pointerPress(e)); }
   } else if(dr.mode==='theremin'){
     thereminTouch(obj,x,y);
+  } else if(dr.mode==='note'){
+    dr.far = Math.max(dr.far, Math.hypot(x-dr.sx, y-dr.sy));
   } else if(dr.mode==='flick'){
     dr.pts.push({x,y,t:performance.now()}); if(dr.pts.length>12) dr.pts.shift();
   } else if(dr.mode==='pad'){
-    if(Math.hypot(x-dr.sx,y-dr.sy) > 6*S) dr.moved = true;
+    /* a pad's pitch is pulled out along its spoke, so only travel towards or away from the block is a pull. Any other wobble is still a tap (it used to be read
+       as a pull, which forces the step on: a wobbly tap on a lit pad left it lit) */
+    if(Math.abs(Math.hypot(x-obj.x,y-obj.y) - Math.hypot(dr.sx-obj.x,dr.sy-obj.y)) > TAP_PX) dr.moved = true;
     if(dr.moved){
       const st = obj.steps[dr.idx], maxDeg = scaleSteps().length*2 - 1;
       if(dr.deg0==null){ dr.deg0 = st.on ? st.deg : 0; dr.d0 = Math.hypot(dr.sx-obj.x, dr.sy-obj.y); }
@@ -3866,13 +3958,14 @@ canvas.addEventListener('pointermove', e=>{
   } else if(dr.mode==='stroke'){
     const prev = dr.pts[dr.pts.length-1];
     if(dr.pts.length < 500) dr.pts.push({x,y});
+    dr.far = Math.max(dr.far||0, Math.hypot(x-dr.pts[0].x, y-dr.pts[0].y));
     for(const o of objects) if(o.type==='harp' && harpSweep(o, prev, {x,y}, 0.85)) dr.plucked = true;
     if(dr.harp) return;
     for(const o of objects){
       if(FAMILY[o.type]==='ctl' || o.fmTo || dr.cuts.has(o.id)) continue;
       const seg = connEnds(o);
       if(seg && segIntersect(prev, {x,y}, {x:seg.x1,y:seg.y1}, {x:seg.x2,y:seg.y2})){
-        setMuted(o, !o.muted);
+        setMuted(o, !o.muted); snip(o);
         dr.cuts.add(o.id);
       }
     }
@@ -3883,6 +3976,7 @@ function endDrag0(e){
   const dr = drags.get(e.pointerId);
   drags.delete(e.pointerId); touchAt.delete(e.pointerId);
   if(!dr) return;
+  if(dr.obj) carried.delete(dr.obj);
   if(dr.mode==='twist'){ drags.delete(dr.tw.other); saveSoon(); return; }        // either finger lifting ends the grip
   if(dr.mode==='twist2'){ drags.delete(dr.main); saveSoon(); return; }
   if(dr.mode==='sky'){ spheresPointerUp(e, dr); return; }
@@ -3906,10 +4000,18 @@ function endDrag0(e){
     const p0=dr.pts[0], p1=dr.pts[dr.pts.length-1];
     const mx=p1.x-p0.x, my=p1.y-p0.y, moved=Math.hypot(mx,my);
     const dtm=Math.max(0.03,(p1.t-p0.t)/1000), sp=moved/dtm;
-    const dx = moved>10 ? mx : p1.x-dr.obj.x, dy = moved>10 ? my : p1.y-dr.obj.y;   // a flick's direction, or straight out from the puck
-    const speed = moved>10 ? Math.max(TABLE_R*0.5, Math.min(TABLE_R*2.2, sp*0.8)) : TABLE_R*0.9;
+    const dx = moved>TAP_PX ? mx : p1.x-dr.obj.x, dy = moved>TAP_PX ? my : p1.y-dr.obj.y;   // a flick's direction, or straight out from the puck
+    const speed = moved>TAP_PX ? Math.max(TABLE_R*0.5, Math.min(TABLE_R*2.2, sp*0.8)) : TABLE_R*0.9;
     if(Math.hypot(dx,dy)>2) launchBall(dr.obj, dx, dy, speed);
     addRipple(p1.x,p1.y,0.3);
+  }
+  if(dr.mode==='note' && dr.far <= TAP_PX){
+    const o = dr.obj, i = dr.idx;
+    if(!o.notes) o.notes = stepsToNotes(SCALES[o.option % SCALES.length].steps);
+    o.notes[i] = !o.notes[i];
+    if(!o.notes.some(Boolean)) o.notes[i] = true;              // never leave the table with no notes at all
+    tonalSoon(); for(const q of objects) if(q.type==='osc') applyParams(q);
+    o.flashAt = visNow(); addRipple(o.x, o.y, 0.35); saveSoon();
   }
   if(dr.mode==='pad' && !dr.moved){
     const st = dr.obj.steps[dr.idx];
@@ -3921,9 +4023,9 @@ function endDrag0(e){
   }
   if(dr.mode==='stroke' && !dr.harp){
     const p0 = dr.pts[0], p = dr.pts[dr.pts.length-1];
-    if(Math.hypot(p.x-p0.x, p.y-p0.y) < 14*S && dr.cuts.size===0){   // a tap (a wobbly finger still counts) on a line cuts or mends it
-      const c = connAt(p.x, p.y);
-      if(c){ setMuted(c, !c.muted); addRipple(p.x, p.y, 0.3); }
+    if((dr.far||0) <= TAP_PX && dr.cuts.size===0){   // a tap (a wobbly finger still counts) on a line cuts or mends it
+      const c = connAt(p0.x, p0.y) || connAt(p.x, p.y);
+      if(c){ setMuted(c, !c.muted); snip(c); addRipple(p.x, p.y, 0.3); }
     } else if(dr.cuts.size===0 && !dr.plucked && dr.pts.length >= 12){
       tryAbsorbWave(dr.pts);
     }
@@ -3932,13 +4034,6 @@ function endDrag0(e){
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('contextmenu', e=>e.preventDefault());
 canvas.addEventListener('pointercancel', endDrag);
-function applyArcFromPointer(o,x,y){
-  const a = ((pAngle(o,x,y)) % TAU + TAU) % TAU;
-  let rel = (a-ARC_START+TAU) % TAU;
-  if(rel > ARC_SPAN) rel = rel < ARC_SPAN + (TAU-ARC_SPAN)/2 ? ARC_SPAN : 0;
-  o.arc = Math.max(0, Math.min(1, rel/ARC_SPAN));
-  applyParams(o);
-}
 canvas.addEventListener('wheel', e=>{
   const hit = objectAt(e.clientX, e.clientY);
   if(!hit) return;
@@ -3962,7 +4057,7 @@ function traySpawn(type, x, y){   // a block put down while the planets are out 
 function trayTap(btn, snap){
   const type = btn.dataset.type;
   if(type==='spheres' && spheres.on){ spheres.puck.flashAt = visNow(); addRipple(spheres.puck.x, spheres.puck.y, 0.6); return null; }   // already out
-  const seat = freeSeat(type, spheres.on && !spheres.puck.body ? spheres.puck : null);
+  const seat = landSeat(type, spheres.on && !spheres.puck.body ? spheres.puck : null);
   if(!seat){ trayRefuse(btn); if(snap) undoKeep(snap); return null; }
   snap = snap || JSON.stringify(sceneJSON());
   const o = traySpawn(type, seat.x, seat.y);
@@ -3978,7 +4073,7 @@ for(const btn of document.querySelectorAll('.spawn[data-type]')){
     const sx=e.clientX, sy=e.clientY, snap=JSON.stringify(sceneJSON());
     let o = null;
     const move = ev=>{
-      if(!o){ if(Math.hypot(ev.clientX-sx, ev.clientY-sy) <= 8) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70); }
+      if(!o){ if(Math.hypot(ev.clientX-sx, ev.clientY-sy) <= TAP_PX) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70); carried.add(o); }
       o.x=ev.clientX; o.y=ev.clientY-70; computePatch();
     };
     const up = ev=>{
@@ -3987,6 +4082,7 @@ for(const btn of document.querySelectorAll('.spawn[data-type]')){
       btn.removeEventListener('pointercancel', up);
       const tray = btn.parentElement.getBoundingClientRect();
       const inTray = ev.clientX>=tray.left && ev.clientX<=tray.right && ev.clientY>=tray.top && ev.clientY<=tray.bottom;
+      if(o) carried.delete(o);
       if(o && (inTray || ev.type==='pointercancel' || distC(o) > TABLE_R-8)){ destroyObject(o); o = null; if(!inTray || ev.type==='pointercancel'){ undoKeep(snap); return; } }
       if(!o){ if(ev.type!=='pointercancel') trayTap(btn, snap); return; }   // let go inside the tray: a tap, however much the finger wobbled
       undoPush(snap); saveSoon(); addRipple(o.x,o.y,0.75); onPlace(o);
@@ -4045,7 +4141,7 @@ function chromeRects(){
   }
   return out;
 }
-function freeSeat(type, ignore){
+function seatTest(type, ignore){   // the rules of a seat for this kind of block: ok(x, y, strict)
   const R = outerR(type), others = type==='spheres' ? [] : objects.filter(q=>q!==ignore), rects = chromeRects();   // the planets hide every other block while they are out: they need no room among them
   const lw = 56*S, lh = 30*S, up = (type==='osc' || type==='scene') ? 26*S : 0;   // the label's box under a block; the little button above an oscillator and a scene
   const label = (x,y,r)=>({ left:x-lw, right:x+lw, top:y+r+4*S, bottom:y+r+4*S+lh });
@@ -4058,9 +4154,15 @@ function freeSeat(type, ignore){
     for(const rc of rects) if(inRect(x,y,R+4,rc) || cross(L,rc) || (up && inRect(x,y-R-up/2,up/2,rc))) return false;
     for(const q of others){ const rq = outerR(q.type), dq = Math.hypot(q.x-x,q.y-y);
       if(dq < R+rq+4*S) return false;
-      if(strict && (dq < Math.max(Z+rq, R+zoneR(q.type)) || inRect(q.x,q.y,rq-6*S,L) || inRect(x,y,R-6*S,label(q.x,q.y,rq)))) return false; }   // while there is room: no block in another's pads or strings, no label under a neighbour
+      if(strict && (dq < Math.max(Z+rq, R+zoneR(q.type)) || inRect(q.x,q.y,rq-6*S,L) || inRect(x,y,R-6*S,label(q.x,q.y,rq)))) return false;   // while there is room: no block in another's pads or strings, no label under a neighbour
+      if(strict && q.hop!=='C' && q.hop!==undefined && dq < CTL_LINK() && bossable(q.type, { type })){ const t = others.find(z=>z.id===q.hop); if(t && dq < dist(q,t)+2) return false; } }   // nor a purple block's attention taken from the block it is working on
+    if(strict && inRect(CX,CY,18*S,L)) return false;   // nor a label over the centre
     return true;
   };
+  return { ok, R, rmin, rmax, Z, others };
+}
+function freeSeat(type, ignore){
+  const { ok, R, rmin, rmax, Z } = seatTest(type, ignore);
   if(rmax < rmin) return null;
   const rOut = Math.min(rmax, Math.max(rmin, TABLE_R*0.72)), rIn = rOut-(2*R+8*S) >= rmin ? rOut-(2*R+8*S) : 0;
   let rings = rIn ? [rOut,rIn] : [rOut];
@@ -4080,6 +4182,89 @@ function freeSeat(type, ignore){
 function placeFree(o){   // moves a block to a free seat; false (and the block stays put) when the table is full
   const seat = freeSeat(o.type, o); if(!seat) return false;
   o.x = seat.x; o.y = seat.y; computePatch(); return true;
+}
+/* Where a block tapped out of the tray lands depends on what it is for, so that it lands working. A green block goes between the yellow block touched
+   last and the centre, in reach, so the change is heard at once (after any green blocks that one already plays through). A purple block goes beside a block
+   it can boss: one with no boss yet if there is one, the last touched first. A yellow block takes a free seat (beside a green or purple block that is waiting for one,
+   if there is one: see genSeat), and so does anything with nothing on the table to work on (a green or purple one then says what it wants: see wants). It used to be the next free seat whatever the block: the third tap landed a sequencer
+   out of reach of the oscillator it was meant for, playing nothing. */
+const CTL_ON = { lfo:['osc','filter','delay'], seq:['osc','sampler','rec','mic'] };   // what the two purple blocks of the main tray work on; the advanced ones are in BIND
+function bossable(type, t){ const a = CTL_ON[type] || BIND[type]; return !!a && (a==='any' ? !(ADV.has(t.type) || PLAY.has(t.type)) : a.includes(t.type)); }
+const hitOf = type => padded(type) ? R_PAD1()+4 : R_ARC1()+6;
+function landSeat(type, ignore){
+  const fam = FAMILY[type], T = seatTest(type, ignore);
+  const seat = T.rmax < T.rmin ? null : fam==='fx' ? fxSeat(type, T) : fam==='ctl' ? ctlSeat(type, T) : genSeat(type, T);
+  return seat || freeSeat(type, ignore);
+}
+/* the best seat round a block c, between lo and hi from its centre: every place on sixteen rings round it is tried, the cheapest first. A place costs by how far
+   it is turned from the favourite direction (turn(a), in quarter turns) and by how far it is from the favourite distance, `want`: nearer than that the two
+   blocks' touch zones overlap, which costs four times what standing off does */
+function ringSeat(T, c, lo, hi, want, turn, good, strict){
+  if(lo > hi) return null;
+  const cand = [], rings = [want]; for(let k=0;k<=14;k++) rings.push(lo+(hi-lo)*k/14);
+  for(const d of rings) for(let j=0;j<72;j++){ const a = j/72*TAU-Math.PI; cand.push({ d, a, w:turn(a) + (d<want ? (want-d)*6 : (d-want)*1.5)/hi }); }
+  cand.sort((p,q)=>p.w-q.w);
+  for(const p of cand){ const x = c.x+Math.cos(p.a)*p.d, y = c.y+Math.sin(p.a)*p.d; if(T.ok(x,y,strict) && good(x,y,strict)) return { x, y }; }
+  return null;
+}
+const turnFrom = (a,b)=>Math.abs(Math.atan2(Math.sin(a-b), Math.cos(a-b)));
+function fxSeat(type, T){
+  const gens = T.others.filter(q=>FAMILY[q.type]==='gen' && q.type!=='spheres' && !q.fmTo).sort((a,b)=>(b.z||0)-(a.z||0)), fxs = T.others.filter(q=>FAMILY[q.type]==='fx'), L = LINK();
+  /* the yellow block touched last; if there is no seat that works on it, the one before, and so on. For each: the block and the green ones it already plays
+     through, in order. The new one goes after the last of them if there is room between it and the centre, else one step back up the line, as far as beside the
+     yellow block itself; wherever it goes in, the line carries on through it to the block that came next, so nothing that was heard drops out. */
+  for(const g0 of gens){
+    const chain = [g0]; for(let q=g0, n=0; q.hop!=='C' && n<12; n++){ q = fxs.find(f=>f.id===q.hop); if(!q) break; chain.push(q); }
+    for(const strict of [true,false]) for(let i=chain.length-1;i>=0;i--){
+      const src = chain[i], next = chain[i+1]; if(src.hard) continue;   // a secured line is not for breaking into
+      const lo = T.R+outerR(src.type)+4*S+0.6, hi = L-3, want = Math.max(lo, Math.min(hi, hitOf(type)+hitOf(src.type)));   // close by, but neither block's touch zone inside the other's
+      const a0 = Math.atan2(CY-src.y, CX-src.x), turn = a=>turnFrom(a,a0)/(Math.PI/2);
+      const good = (x,y,strict)=>{ const d = Math.hypot(x-src.x,y-src.y), dc = Math.hypot(x-CX,y-CY);
+        if(i===0){ if(next && d >= dist(src,next)*0.85-1) return false;                    // a yellow block holds on to the green one it has unless the new one is clearly nearer
+                   if(!fxs.every(f=>f===next || d < dist(src,f)-1)) return false; }
+        else { if(dc >= distC(src)-8*S-1) return false;                                    // green feeds green only towards the centre
+               if(!fxs.every(f=>f===src || distC(f) >= distC(src)-8*S || d < dist(src,f)-1)) return false; }
+        if(next){ const dn = Math.hypot(x-next.x,y-next.y);                                 // and on to the one that came next
+          if(dn >= L-1 || distC(next) >= dc-8*S-1 || !fxs.every(f=>f===next || distC(f) >= dc-8*S || dn < Math.hypot(x-f.x,y-f.y)-1)) return false; }
+        if(strict) for(const q of gens){ if(q===g0) continue;                               // tidy: no other yellow block's sound is taken over on the way
+          const dq = Math.hypot(x-q.x,y-q.y), cur = q.hop!=='C' && fxs.find(f=>f.id===q.hop);
+          if(dq < L && (cur ? dq < dist(q,cur)*0.85 : true)) return false; }
+        return true; };
+      const seat = ringSeat(T, src, lo, hi, want, turn, good, strict);
+      if(seat) return seat;
+    }
+  }
+  return null;
+}
+/* a yellow block takes a free seat. If a green or purple block is standing there waiting for a sound it could work on, the free seat is the one beside it
+   (a tidy one, or none): the block that said "Put me next to a sound" is given one */
+function genSeat(type, T){
+  const L = LINK(), LC = CTL_LINK(), fxs = T.others.filter(q=>FAMILY[q.type]==='fx');
+  const waiting = T.others.filter(q=>(FAMILY[q.type]==='fx' || bossable(q.type, { type })) && wants(q)).sort((a,b)=>(b.z||0)-(a.z||0));
+  for(const w of waiting){
+    const fx = FAMILY[w.type]==='fx', reach = fx ? L-3 : LC-2, lo = T.R+outerR(w.type)+4*S+0.6, want = Math.max(lo, Math.min(reach, hitOf(type)+hitOf(w.type)));
+    const out = Math.atan2(w.y-CY, w.x-CX);
+    const turn = fx ? a=>turnFrom(a,out)/(Math.PI/2)                                                    // the sound comes in from outside: the green block stays between it and the centre
+                    : a=>Math.min(turnFrom(a,out+Math.PI/2), turnFrom(a,out-Math.PI/2)+0.02)/(Math.PI/2);
+    const good = (x,y)=>!fx || fxs.every(f=>f===w || Math.hypot(x-w.x,y-w.y) < Math.hypot(x-f.x,y-f.y)-1);   // the nearest green block has to be the one that is waiting
+    const seat = ringSeat(T, w, lo, reach, want, turn, good, true);
+    if(seat) return seat;
+  }
+  return null;
+}
+function ctlSeat(type, T){
+  const can = T.others.filter(q=>bossable(type, q)); if(!can.length) return null;
+  const rank = q=>{ const b = T.others.filter(c=>FAMILY[c.type]==='ctl' && c.hop===q.id); return !b.length ? 0 : b.some(c=>c.type===type) ? 2 : 1; };   // no boss at all, then none of this kind, then any
+  const order = can.map(q=>({ q, r:rank(q) })).sort((a,b)=>a.r-b.r || (b.q.z||0)-(a.q.z||0)).map(e=>e.q), L = CTL_LINK();
+  for(const t of order) for(const strict of [true,false]){
+    const lo = T.R+outerR(t.type)+4*S+0.6, hi = L-2, want = Math.max(lo, Math.min(hi, Math.max(L*0.8, hitOf(type)+hitOf(t.type))));
+    const out = Math.atan2(t.y-CY, t.x-CX);   // beside it, as seen from the centre: not on its line, not beyond the rim. Clockwise first, as the seats go
+    const turn = a=>Math.min(turnFrom(a,out+Math.PI/2), turnFrom(a,out-Math.PI/2)+0.02)/(Math.PI/2);
+    const good = (x,y)=>{ const d = Math.hypot(x-t.x,y-t.y); return can.every(q=>q===t || d < Math.hypot(x-q.x,y-q.y)-1); };   // it bosses the nearest block it can: that has to be this one
+    const seat = ringSeat(T, t, lo, hi, want, turn, good, strict);
+    if(seat) return seat;
+  }
+  return null;
 }
 
 /* ================= surface input: TUIO (physical table) =================
@@ -5204,22 +5389,26 @@ function loadHashScene(){
 function demoScene(){
   for(const o of [...objects]) destroyObject(o);
   const P = (nx,ny)=>[CX+nx*TABLE_R, CY+ny*TABLE_R];
-  if(W<760 || H<540){   // a small screen: a light, legible patch that doesn't crowd
-    const beat = spawn('sampler', ...P(-0.50,-0.34)); beat.option=1; beat.angle=0;   // BEAT, from the top of the bar. One object per quadrant
-    const osc  = spawn('osc',     ...P(0.50,-0.34)); osc.angle=(26/48)*TAU; osc.arc=0.6;
-    const flt  = spawn('filter',  ...P(-0.40, 0.40)); flt.angle=TAU*0.6; flt.arc=0.25;
-    const seq  = spawn('seq',     ...P(0.42, 0.38));
+  if(W<760 || H<540){   // a small screen: four blocks, and every one of them at work. The oscillator plays through the filter, the sequencer plays the oscillator, the beat goes straight in
+    const beat = spawn('sampler', ...P(0.36, 0.46)); beat.option=1; beat.angle=0;   // BEAT, from the top of the bar
+    const osc  = spawn('osc',     ...P(0.00,-0.52)); osc.angle=(26/48)*TAU; osc.arc=0.6;
+    const flt  = spawn('filter',  ...P(-0.37,-0.18)); flt.angle=TAU*0.6; flt.arc=0.25;
+    const seq  = spawn('seq',     ...P(0.50,-0.40));
     computePatch();
     if(audio){ for(const o of objects){ rewireAudio(o); rewireCtl(o); applyParams(o); } }
     saveSoon(); return;
   }
-  const beat = spawn('sampler', ...P(-0.50,-0.12)); beat.option=1; beat.angle=0;             // BEAT, from the top of the bar
-  const bass = spawn('sampler', ...P(-0.44, 0.36)); bass.option=3; bass.angle=0; bass.arc=0.85; // BASS
-  const osc = spawn('osc', ...P(0.58,-0.20)); osc.angle=(26/48)*TAU; osc.arc=0.62;
-  const seq = spawn('seq', ...P(0.63, 0.12));
-  const flt = spawn('filter', ...P(0.30,-0.08)); flt.angle=TAU*0.60; flt.arc=0.22;
-  const dly = spawn('delay', ...P(0.06, 0.02)); dly.option=2; dly.angle=0.42*TAU; dly.arc=0.30;   // a dotted-eighth echo: feedback a third, a third wet
-  const lfo = spawn('lfo', ...P(0.16,-0.38)); lfo.angle=TAU*0.40; lfo.arc=0.30;
+  /* The same patch as ever (the oscillator through the filter and the echo, the sequencer on the oscillator, the wobble on the filter, the beat through the echo,
+     the bass straight in), laid out so that no block's touch zone is inside a neighbour's and no label lies under a block or a line: in the first layout a third of the
+     oscillator's ring answered for the sequencer. Found by search over these constraints, with 1.6 % of the radius to spare on each; and the patch is the same whichever order the blocks are put down in
+     (a yellow block holds on to the green one it has unless another is 15 % nearer). */
+  const beat = spawn('sampler', ...P(0.39, 0.54)); beat.option=1; beat.angle=0;             // BEAT, from the top of the bar
+  const bass = spawn('sampler', ...P(-0.71, 0.05)); bass.option=3; bass.angle=0; bass.arc=0.85; // BASS
+  const osc = spawn('osc', ...P(0.02,-0.42)); osc.angle=(26/48)*TAU; osc.arc=0.62;
+  const seq = spawn('seq', ...P(-0.46,-0.53));
+  const flt = spawn('filter', ...P(0.38,-0.02)); flt.angle=TAU*0.60; flt.arc=0.22;
+  const dly = spawn('delay', ...P(0.00, 0.32)); dly.option=2; dly.angle=0.42*TAU; dly.arc=0.30;   // a dotted-eighth echo: feedback a third, a third wet
+  const lfo = spawn('lfo', ...P(0.77,-0.17)); lfo.angle=TAU*0.40; lfo.arc=0.30;
   computePatch();
   if(audio){ for(const o of objects){ rewireAudio(o); rewireCtl(o); applyParams(o); } }
   saveSoon();
@@ -5239,7 +5428,7 @@ function syncChips(){
   const note = !cam.on || cam.calib ? '' : !cam.H ? 'not calibrated' : cam.dim ? 'more light' : '';
   $('tableNote').textContent = note; $('tableNote').hidden = !note;
   $('camChip').classList.toggle('holdable', cam.on); $('clearChip').classList.toggle('holdable', TABLE.on);
-  $('calChip').textContent = cam.H ? 'refine · hold to recalibrate' : 'calibrate';
+  { const want = cam.H ? 'refine<small>hold to recalibrate</small>' : 'calibrate'; if($('calChip').dataset.face!==want){ $('calChip').dataset.face = want; $('calChip').innerHTML = want; } }   // two lines in the real table's column, where one ran 90 px out of its pill
   undoLook();
 }
 /* On the real table a pinch in the air is the least exact way there is to press a button, and the phone that could put things right is out
@@ -5363,6 +5552,7 @@ $('midiChip').addEventListener('click', ()=>{
 
 /* record the performance and hand the listener a file */
 let recording = null;
+const recFace = on => { $('recChip').innerHTML = on ? '<i class="recDot sq"></i>stop' : '<i class="recDot"></i>record'; };   // the dot and the square are drawn: the characters for them turn into colour emoji on some devices
 $('recChip').addEventListener('click', async ()=>{
   if(!audio) return;
   if(!recording){
@@ -5372,7 +5562,7 @@ $('recChip').addEventListener('click', async ()=>{
     mr.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
     recording = { mr, chunks };
     mr.start(1000);
-    $('recChip').textContent = '⏹ stop';
+    recFace(true);
     return;
   }
   const { mr, chunks } = recording; recording = null;
@@ -5392,8 +5582,8 @@ $('recChip').addEventListener('click', async ()=>{
       document.body.appendChild(a); a.click(); a.remove();
     }catch(e){}
   }
-  if(!done && window.claude){ $('recChip').textContent='saves in the hosted build'; setTimeout(()=>{ $('recChip').textContent='⏺ record'; }, 2500); return; }
-  $('recChip').textContent = '⏺ record';
+  if(!done && window.claude){ $('recChip').textContent='saves in the hosted build'; setTimeout(()=>recFace(false), 2500); return; }
+  recFace(false);
 });
 
 /* imported loops persist in IndexedDB, so they are back after a reload */
@@ -6554,9 +6744,10 @@ function drawConnection(o){
     g.beginPath(); g.moveTo(x0,y0); g.lineTo(x0+ux*L,y0+uy*L); g.stroke();
     g.setLineDash([]);
     const mx=x0+ux*L/2, my=y0+uy*L/2, pulse=0.6+0.4*Math.sin(performance.now()/400);
-    g.strokeStyle=COL.line; g.globalAlpha=0.35+0.35*pulse; g.lineWidth=2;
-    g.beginPath(); g.arc(mx,my,9*S,0,TAU); g.stroke();
-    g.beginPath(); g.moveTo(mx-4*S,my); g.lineTo(mx+4*S,my); g.moveTo(mx,my-4*S); g.lineTo(mx,my+4*S); g.stroke();
+    const fresh=Math.max(0, 1-(performance.now()-(o.cutAt||-1e9))/2000), k=1+0.9*fresh*(REDUCED ? 1 : 0.6+0.4*Math.sin(performance.now()/90));   // just cut: the mark is big for two seconds, so the eye finds what the finger did
+    g.strokeStyle=COL.line; g.globalAlpha=Math.min(1, 0.35+0.35*pulse+0.5*fresh); g.lineWidth=2;
+    g.beginPath(); g.arc(mx,my,9*S*k,0,TAU); g.stroke();
+    g.beginPath(); g.moveTo(mx-4*S*k,my); g.lineTo(mx+4*S*k,my); g.moveTo(mx,my-4*S*k); g.lineTo(mx,my+4*S*k); g.stroke();
     g.restore(); return;
   }
   g.beginPath();
@@ -6615,9 +6806,11 @@ function drawObject0(o){
     g.strokeStyle=col; glow(col, 6);
     g.beginPath(); g.arc(o.x,o.y,am,ARC_START,ARC_START+ARC_SPAN*o.arc); g.stroke();
     noGlow();
-    const ha=ARC_START+ARC_SPAN*o.arc;
-    g.fillStyle=COL.text;
-    g.beginPath(); g.arc(o.x+Math.cos(ha)*am, o.y+Math.sin(ha)*am, 4*S, 0, TAU); g.fill();
+    const ha=ARC_START+ARC_SPAN*o.arc, hx=o.x+Math.cos(ha)*am, hy=o.y+Math.sin(ha)*am;
+    const tapF=Math.max(0, 1-(performance.now()-(o.arcTap||-1e9))/450); let held=false; for(const dr of drags.values()) if(dr.obj===o && dr.mode==='arc') held=true;
+    if(tapF>0){ g.save(); g.strokeStyle=col; g.globalAlpha*=tapF; g.lineWidth=2; g.beginPath(); g.arc(hx,hy,(5+9*(1-tapF))*S,0,TAU); g.stroke(); g.restore(); }   // a touch on the curve changes nothing: it shows where the handle is
+    g.fillStyle=held ? '#ffffff' : COL.text;
+    g.beginPath(); g.arc(hx, hy, (held ? 5.5 : 4+1.5*tapF)*S, 0, TAU); g.fill();
   }
   // loop-recorder state ring
   if(o.type==='rec' && audio){
@@ -6899,13 +7092,23 @@ function drawObject0(o){
   }
 
   // readout
-  const [l1,l2] = readout(o);
+  let [l1,l2] = readout(o), asks = earWaits(o) || !!wants(o);   // a block that is waiting for something says so in its own colour
+  if(asks && !earWaits(o)) for(const dr of drags.values()) if(dr.obj===o && (dr.mode==='rotate' || dr.mode==='arc' || dr.mode==='twist')){ l2 = readout0(o)[1]; asks = false; }   // but its numbers while it is being turned or slid: nothing is hidden from the hand that is setting it
   const ry = o.type==='seq' ? R_PAD1()+6*S : R_ARC1()+6*S;
   g.textAlign='center'; g.textBaseline='top';
   g.font=`600 ${9.5*S}px "Chakra Petch", sans-serif`;
   g.fillStyle=col; g.fillText(l1, o.x, o.y+ry);
-  g.font=`${earWaits(o)?600:500} ${9.5*S}px "Chakra Petch", sans-serif`;
-  g.fillStyle=earWaits(o) ? col : COL.text; g.fillText(l2, o.x, o.y+ry+13*S);
+  const px2 = Math.max(asks?11:0, 9.5*S);
+  g.font=`${asks?600:500} ${px2}px "Chakra Petch", sans-serif`;
+  if(asks){   // a sentence, and the one line on the table that has to be read: never smaller than 11 px, on two lines where the blocks are small, and on a dark edge so it reads across a line
+    let lines = [l2]; if(g.measureText(l2).width > 3.2*R_ARC1()){ const w = l2.split(' '); let k = 1, best = 1e9; for(let i=1;i<w.length;i++){ const d = Math.abs(w.slice(0,i).join(' ').length - l2.length/2); if(d<best){ best=d; k=i; } } lines = [w.slice(0,k).join(' '), w.slice(k).join(' ')]; }
+    g.lineJoin='round'; g.lineWidth=3; g.strokeStyle='rgba(6,10,18,0.8)'; g.fillStyle=col;
+    lines.forEach((t,i)=>{ const y = o.y+ry+Math.max(13*S, 9.5*S+3)+i*(px2+2); g.strokeText(t, o.x, y); g.fillText(t, o.x, y); });
+  } else { g.fillStyle=COL.text; g.fillText(l2, o.x, o.y+ry+13*S); }
+  if(asks && carried.has(o) && !earWaits(o)){   // how near is near enough: its reach, while it is carried about looking for something to work on
+    g.save(); g.strokeStyle=col; g.globalAlpha=(outside?0.35:1)*0.5; g.lineWidth=1.5; g.setLineDash([5*S,7*S]);
+    g.beginPath(); g.arc(o.x,o.y,FAMILY[o.type]==='fx' ? LINK() : CTL_LINK(),0,TAU); g.stroke(); g.restore();
+  }
 
   // the scene puck's save dot (a small disc glyph above it)
   if(o.type==='scene'){
@@ -7153,6 +7356,20 @@ function frameBody(){ OFF = OFF_BASE;
     g.stroke(); g.restore();
   }
 
+  for(const p of pokes){   // a poke on bare glass: a ring opens where the finger landed
+    const f = (nowMs-p.t)/420; if(f>=1) continue;
+    g.save(); g.strokeStyle=COL.line; g.lineWidth=2; g.globalAlpha=0.75*(1-f);
+    g.beginPath(); g.arc(p.x,p.y,(REDUCED ? 16 : 7+24*(1-Math.pow(1-f,2)))*S,0,TAU); g.stroke();
+    g.fillStyle=COL.line; g.globalAlpha=0.6*(1-f); g.beginPath(); g.arc(p.x,p.y,3*S,0,TAU); g.fill(); g.restore();
+  }
+  if(doodleFx){   // a doodle that has become a wave: the drawn line flies into its oscillator
+    const f = (nowMs-doodleFx.t)/300, t = objects.find(q=>q.id===doodleFx.id);
+    if(f>=1 || !t) doodleFx = null;
+    else { const e = REDUCED ? 0 : f*f*(3-2*f), k = 1-e*0.85;
+      g.save(); g.strokeStyle=COL.gen; g.globalAlpha=0.8*(1-f*0.5); g.lineWidth=2; g.lineJoin='round'; g.beginPath();
+      doodleFx.pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](t.x+(p.x-doodleFx.cx)*k+(doodleFx.cx-t.x)*(1-e), t.y+(p.y-doodleFx.cy)*k+(doodleFx.cy-t.y)*(1-e)));
+      g.stroke(); g.restore(); }
+  }
   const ph = ((beatPhase()%1)+1)%1;
   const ease = Math.pow(1-ph,2.2);
   // master output level (VU) drives a steady ring around the centre
@@ -7181,7 +7398,7 @@ function frameBody(){ OFF = OFF_BASE;
   }
   g.restore();
 
-  for(const o of objects) if(!spheres.on || o===spheres.puck) drawObject(o);
+  for(const o of objects.slice().sort((a,b)=>(a.z||0)-(b.z||0))) if(!spheres.on || o===spheres.puck) drawObject(o);   // in the order they were last touched: the one under the finger is on top
   if(!spheres.on) drawBalls();
   if(song.puck && !spheres.on) songDrawTop();
   if(hands.mode!=='off') for(const hd of hands.list){   // the palm, faintly: its ring grows as the hand rises (a theremin's loudness, the air knob). Where a pinch will land is the ring in the page: see handCursors
@@ -7200,6 +7417,7 @@ function frameBody(){ OFF = OFF_BASE;
 addEventListener('resize', resize);
 if(TABLE.force) setTable(true);
 resize();
+try{ document.fonts.ready.then(()=>resize()); }catch(e){}   // the trays are measured in the page's own typeface: once it has arrived they may need fewer rows
 if(!loadHashScene() && !loadScene()) demoScene();
 loadSync(); applySync();
 syncChips();
