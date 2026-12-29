@@ -2,9 +2,9 @@
 
 **Play** is the first of the tray's three shelves, and the one the tray opens on the first
 time: instruments you play with your hands in the air, with your voice, or, without any
-camera, with your fingers on the screen. It is the shelf for Frances. Seven stand on it
-(drums, harp, marbles, planets, waterphone, theremin, hum), then the **Hands in the air**
-switch; while hands are on, the conductor and the air knob stand after the switch (they stay
+camera, with your fingers on the screen. It is the shelf for Frances. Eight stand on it
+(drums, harp, marbles, planets, waterphone, theremin, hum, my voice), then the **Hands in the
+air** switch; while hands are on, the conductor and the air knob stand after the switch (they stay
 out too on a device where the camera could not be had, since the conductor still follows a
 tapped beat). In simple words the first is called **drums**; in Synth words it keeps its old
 name, air drums. Every instrument follows the table's rules (place it, turn it, slide it,
@@ -19,15 +19,17 @@ turns on the device's own camera, mirrors the picture onto the disc, and tracks 
 MediaPipe on the device. Tap it again and the camera goes off. With the overhead table
 camera on, hands are tracked in that view instead, through the same calibration the cubes
 use, and a hand's apparent size is its height above the table. Either way the picture
-never leaves the device. (On a phone, where five buttons share a row once the two hands
-blocks are out, the switch wears the one word **Hands**: its words stay inside its own
-button.) The **hum** block waits the same way for the microphone: it says
-*Tap to let me listen*, and the first tap is the asking.
+never leaves the device. (On a phone, where six buttons share a row once the two hands
+blocks are out, the switch wears the one word **Hands**, and **Hands on** while they are on:
+its words stay inside its own button.) The **hum** block waits the same way for the microphone: it says
+*Tap to let me listen*, and the first tap is the asking. The **my voice** block says *Hold my
+middle and sing*, and the first hold is the asking.
 
 Tapped out of the tray, each of them says what it is at once: the harp strums its strings,
 the drums play a short fill in time, a marble is flicked at the rim, the waterphone takes one
 soft strike and the theremin swoops once. The hint under the block stays until a hand has
-played it.
+played it. A my voice block has nothing to say until it has been given a sound; a second one
+arrives with the first one's sound, a third above it, and says it.
 
 **Hush** in the header (or a tap on the dot in the middle of the table) makes every one of
 them quiet at once, and brings them back on the next bar. **Press and hold the dot** and the
@@ -58,6 +60,7 @@ harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.
 | **harp** | sweep across the strings that fan out from it, or tap one string to pluck it | sweep a fingertip across them in the air | root note (C3–C5) | level | HARP · NYLON · STEEL · BELL · GLASS · KOTO |
 | **marbles** | flick from the ring around it to launch a marble | pinch on the ring and flick | energy: speed and how many bounces | level | FLICK · ONE A BAR · TWO A BAR · EVERY BEAT |
 | **hum** | hum or sing into the microphone | — | octave, −2 to +2 | level | FOLLOW · NOTES · HARMONY · OCTAVES |
+| **my voice** | hold its middle and make a sound (two seconds at most); let go and it is an instrument | — | its note, in the key, an octave either side of the one it was made on | level | ME · CHIPMUNK · MONSTER · BACKWARDS · ROBOT |
 | **conductor** | tap its ring in time | beat time in the air; strikes are beats | — | how quickly the tempo follows | TEMPO · TEMPO + DYNAMICS |
 | **air knob** | — | sits by any block; raise a hand to turn that block's ring | — | — | TURN · SLIDE · BOTH |
 | **waterphone** | hold a rod to bow it, tap one to strike it, move or turn the puck to slosh the water | a resting fingertip bows, a fast one strikes, a sweep over the bowl tilts it, a strike over the bowl is a mallet on the dome | how much water | level | WHALE · STORM · GONG · GHOST · RAIN · DEEP |
@@ -69,7 +72,10 @@ table's scale, which is what makes it playable by a child; GLIDE adds a long por
 A first note also kicks any filter envelope, so it sits in a patch like any voice.
 
 **Air drums.** Four pads around the puck: kick and snare below, hat and clap above, drawn
-large enough to hit without looking. The kit is synthesised at start-up from the same
+large enough to hit without looking. On a touch screen the pads go with the block: a finger
+and a half deep beyond its rings, bigger on an empty table and smaller as it fills (they were
+a fixed 36 % of the table, and on the first table of a tablet lay across the rim and a
+neighbour's rings). With a mouse and on the real table they are 36 % of the table as before. The kit is synthesised at start-up from the same
 generators as the loops (a pitched sine drop, a noise-and-tone snare, a differentiated
 noise hat, a three-burst clap, sine-sweep toms, a long crash). ON THE GRID snaps every hit
 to the nearest sixteenth, so air drumming stays in time with the loops even with camera
@@ -103,6 +109,40 @@ gated on level), so the octave is right and silence is silence. FOLLOW slides wi
 inflection; NOTES snaps to the scale and retriggers; HARMONY adds a third and a fifth in
 key; OCTAVES adds an octave above and below. It has its own microphone input, separate
 from the mic object.
+
+**My voice.** A sampler in one gesture. Hold the middle of the block: once the finger has
+rested there for 0.4 s the block listens to the microphone, and to nothing else, for as long
+as the finger stays, two seconds at most. A red ring fills round it meanwhile and the
+speakers are turned down, so the take is the child and not the table coming back through the
+microphone. Let go: the silence before and after is cut away, the sound is brought to one
+loudness (a whisper and a shout come out level), and it plays back at once. A finger that
+lifts just as the listening starts is still a tap, and a take with nothing in it is not kept.
+
+From then on the block is played like a tone. The note the sound was made on is found (the
+same autocorrelation as hum, looked at a dozen times along the sound, the middle value
+taken), and that note is the middle of the ring: turning it goes an octave down and an octave
+up through the notes of the key, each said as the ring reaches it. A sound with no note of
+its own (a clap, a spoken word) is taken to be on the home note. A **tune** block beside it
+plays it, each step the same sound read faster or slower; so do the keys of its **little
+piano**, which opens once the block has a sound, and a **marble** that hits it. A tune's gate
+is a share of a sixteenth, too short for a voice: its notes on this block are held four times
+as long, each until the next one cuts it short. Left to itself the block comes round in time
+like a loop, twice a bar for a short sound, once a bar for one of about a second, every other
+bar for the longest (not while its piano is open: then a hand is playing it).
+
+Its faces: **ME** is the sound as it was made. **CHIPMUNK** is an octave up and twice as
+fast, **MONSTER** an octave down and half as fast, as a tape would do it. **BACKWARDS** is
+the sound end to end. **ROBOT** is the same words on one note: the sound is cut into short
+overlapping slices and each is put back with every part of it starting in step, which removes
+its own melody and leaves the slices' rate as its pitch; that rate is the note it was made
+on, so the robot is in tune and a tune played on it lands exactly on its notes.
+
+The sound is kept on the device (IndexedDB) and the kept table says whose it is, so it is
+there after a reload, in a table kept under My tables, and after an Undo; a new take is one
+Undo step. It does not travel in a share link. The microphone is asked for by the first hold
+and by nothing before it, is open while a block listens and for a few seconds after, and is
+then shut: a phone or tablet can play more quietly, or through its small speaker, for as
+long as a page holds its microphone open.
 
 **Conductor.** Beat time in the air (or tap its ring) and the whole table takes your tempo:
 the spacing of the last few beats becomes the BPM, smoothed by the slider. On the second
@@ -191,7 +231,12 @@ every minute or two a **visitor** from outside drops in, warbles at a couple of 
 and leaves. In God mode ships can be grabbed and thrown too, and become tiny bodies
 under gravity until they hit something.
 
-**In the printed kit** these nine sit on four bodies, grouped by what they are rather than
+**My voice is a block of the screen only.** It has no printed marker and is in neither the
+marker list nor the kit, so no printed marker changed its number when it arrived. On the real
+table it can be put down from the tray with a pinch, but its recording gesture is a held
+finger on glass.
+
+**In the printed kit** the other nine sit on four bodies, grouped by what they are rather than
 by what they do: the **air** cube is the theremin's three faces and the air knob's three,
 both being a hand in the air; the **balls** cube is marbles and planets, both spheres moving
 on the disc; the **voice** cube is the mic and hum; and the conductor shares the **clock**
@@ -227,6 +272,10 @@ velocity. That one detector serves the drums and the conductor.
   honest about it.
 - **Two hands, not ten.** MediaPipe is set to two hands. The theremin, drums and harp are
   written for that; a crowd around the table plays with fingers on the glass as before.
+- **My voice has met no real microphone yet.** The hold, the trimming, the tuning and the
+  five faces are checked with a stand-in microphone that sings one note. A real voice on a
+  real tablet has not been tried: the browser's own question, how far the echo canceller keeps
+  the table out of a take, and how a tablet's sound changes while its microphone is open.
 - **Strikes are vertical.** A sideways swipe is not a hit (it plucks the harp instead). At
   a webcam, a strike is a drop in the frame, so the pad you hit is the one under your hand
   at the bottom of the stroke.

@@ -129,9 +129,12 @@ most of Phase 2 of the plan:
   lengths; a clock with tempo, a continuous swing and a click; a mic that tunes itself to
   the key), the turn is the continuous control, and the on-screen slider is the level. A tap
   flips to the next face; the record bodies arm on a double tap.
-- **The play shelf**: nine instruments for hands and voice, the first thing the tray shows. A
+- **The play shelf**: ten instruments for hands and voice, the first thing the tray shows. A
   theremin, air drums, a Karplus–Strong harp, marbles that play the rim and everything they
-  hit, a hum-to-synth voice follower, a conductor that takes the tempo from your beats, an
+  hit, a hum-to-synth voice follower, **my voice** (hold the block, make a sound for up to two
+  seconds, and it is an instrument: its ring is its note in the key, a tune block and the
+  little piano play it, and it has five faces: me, chipmunk, monster, backwards, robot; it is
+  kept on the device with its table), a conductor that takes the tempo from your beats, an
   air knob, a **waterphone**: a modal model of the bowl, the brass rods and the sloshing
   water, bowed by holding a rod, struck by tapping one, bent by moving the puck or tilting
   the cube, and **planets**: the disc becomes an orrery with real periods and real moon

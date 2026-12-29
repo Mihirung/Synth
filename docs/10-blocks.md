@@ -79,8 +79,8 @@ them: **Play**, **Blocks**, **More**. The switch never moves, so the way in and 
 are the same button. The first time the page is opened the tray shows Play; after that it
 opens on the shelf it was left on.
 
-- **Play**: drums, harp, marbles, planets, waterphone, theremin, hum, then the **Hands in
-  the air** switch. While hands are on, the conductor and the air knob stand after it
+- **Play**: drums, harp, marbles, planets, waterphone, theremin, hum, my voice, then the
+  **Hands in the air** switch. While hands are on, the conductor and the air knob stand after it
   ([08-play.md](08-play.md)).
 - **Blocks**: loops, tone, voice, record, tune, song, filter, echo, room, growl, wobble,
   speed.
@@ -192,7 +192,10 @@ It keeps that place while it is free and goes back under the block when the way 
 clear for a moment. It also stands clear of what its own block draws: the drums' pads, a
 harp's strings, a waterphone's rods, the key block's twelve dots, an open piano. On a table
 so full that the only place left for a label is on a block or on another label, that label
-is not printed: it comes up while its block is touched and for two seconds after. Labels are
+is not printed: it comes up while its block is touched and for two seconds after. What a
+block is asking for (*Put me next to a sound*) is the one label that is never hidden: it
+looks further out for a free place, and failing that is written on a dark plate of its own
+where it lies. Labels are
 written after every block has been drawn, with a dark edge behind the letters, on a sheet
 of their own over the picture: no block or line is painted over a word, and the words stay
 sharp when the picture drops its resolution to keep its frame rate. On the real table the
@@ -234,7 +237,20 @@ down a notch; on a phone five blocks at 1.3 times fill the disc, and a sixth may
 nothing to do (it says what it wants, and takes nobody's sound). Moving a block by hand
 never changes anybody's size: sizes are looked at again only when a block arrives or
 leaves. Blocks the table itself has seated are never grown into each other. With a mouse,
-and on the real table, sizes do not change. The first table (the demo) stands at 1.2 times
+and on the real table, sizes do not change.
+
+**The table makes room.** A block is given its seat with the others standing where they were
+put, and they were put there when the blocks were bigger and the table emptier. So when a tap
+finds no seat where the block would work, or none at all, the blocks the table seated itself
+and that no hand has moved since are laid out again, at the size they are and then a notch
+smaller at a time, in the order they came and the new one after them, each by the same rules
+as when it was tapped (a block that had nothing to work on goes last, into what room is left). That is taken only
+if every one of them finds a seat and who feeds whom, and who bosses whom, comes out as it
+was: nothing that is heard changes but the new block, and a block that had nothing to work on
+still has nothing. They glide to their places as the new block flies in, and one Undo takes
+it away and puts them back. A block a hand has placed stays where the hand put it. (A phone
+used to refuse the seventh to ninth block with a third of its glass free; it takes eleven
+again.) The tray shakes its head only when even that finds no room. The first table (the demo) stands at 1.2 times
 on a tablet, with room left for an eighth block.
 
 **The first table.** Seven blocks, each one heard doing its job: a beat through an echo, a
@@ -266,7 +282,11 @@ level, so six taps build a chord. Blocks laid by a kept table or the demo are wh
 
 **Where a tapped block lands.** A green block goes between its sound and the middle; one
 that carries a line on goes only a little nearer the middle than the last, to whichever side
-has room, so the line winds in and there is a place for the next. When the places a block
+has room, so the line winds in and there is a place for the next. A line is laid out for
+three green blocks; when a fourth comes the table is laid out again with the line planned for
+four (not on a phone, where a fourth has no room): filter, echo, room and growl are a row in
+the tray, and tapped left to right after a tone they make one line, every one of them
+working. When the places a block
 ought to go are taken, every place on the disc is tried against the rules of the patch
 itself, and the block lands wherever it has something to do and nothing that was heard is
 lost.
@@ -343,7 +363,11 @@ back at full rate on the next frame. A hushed table rests.
 ghost of a fingertip shows them on that block: it turns the ring, slides the curve, taps the
 middle, a loop of a couple of seconds each, with the words under the block. Each stops the
 moment she does it herself; what she has not tried comes round once more, and then the ghost
-goes. It changes nothing and plays nothing. **Help** shows them again (and **Show me** on
+goes. It changes nothing and plays nothing. The lesson's words come before a play block's own
+hint (the drums say *Turn the ring* while the ghost turns it, and *Tap the pads* again after),
+never before what a block is asking for. **Help** shows them again, on a block that is wholly
+clear of the sheet, fingertip and all; where every block is under it (a phone) the lesson
+waits, and the picture rests while it does (and **Show me** on
 its Three tricks card shuts the help first). Until that first block, the first button of the
 open shelf breathes.
 
@@ -471,6 +495,7 @@ already had an equivalent we kept ours.
 | **lfo** (wobble) | SINE · SAW · SQUARE · TRIANGLE, then the same four marked SYNC | rate | depth |
 | **tempo** (speed) | TEMPO · SWING · CLICK | BPM, swing amount, or click pitch | click level |
 | **song** | POP SONG · LITTLE SONG · BLUES · AABA · BUILD · FREE | which part to loop | song level |
+| **my voice** (sample) | ME · CHIPMUNK · MONSTER · BACKWARDS · ROBOT | its note, in the key, an octave either side of the one it was made on | level |
 
 The advanced pucks are in [docs/07-advanced.md](07-advanced.md), the hand and voice
 instruments in [docs/08-play.md](08-play.md), the song timeline in
@@ -496,7 +521,14 @@ key sounds it, for as long as it stays, and the block takes that note; slide alo
 and each one plays as the finger comes to it. The horseshoe opens towards the rim, where
 the button is, so every key lies on the table wherever the block stands; the low notes are
 at its left end, or at the bottom when its ends are one above the other. Tap the button
-again to put the keys away. (It was a strip of thirteen keys 2.6 mm wide.)
+again to put the keys away. (It was a strip of thirteen keys 2.6 mm wide.) A **my voice**
+block has the same piano once it has a sound, from the note it was made on.
+
+A neighbour inside the horseshoe keeps its own rings (below) while most of the keys are in
+the clear. When more than half of them would give way (every note there is, thirteen keys in two rows, on a table as full as the
+first one) the piano lies on top instead, whole, on a dark ground of its own, and the blocks
+under it wait until it is shut. While the keys are out the block's name stands in the
+opening, by the button, or waits: it is not written somewhere far off.
 
 Near the rim the button slides round the block to where there is glass, so it can always
 be reached. The chromatic scale stands in two rows, as on a piano: the eight notes of the
@@ -556,6 +588,9 @@ Imported audio appears as extra faces on screen (a loop of your own is fitted to
 Records the whole table for a number of bars, then loops it. **The face is the length**: 1, 2,
 4, 8 or 16 bars, which is a whole verse at the top setting. The ring shifts where the loop
 starts, as it does for **loops**.
+
+The take is kept on the device with the table: it is still on the block after a reload, in
+a table kept under My tables, and after an Undo. (It used to be gone when the page closed.)
 
 A **double tap** on its middle arms it; it starts on the next bar, and counts the bar in:
 its red ring is four pieces, and one goes out with each beat. (A tap on its dots only ever

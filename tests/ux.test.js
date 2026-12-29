@@ -19,7 +19,10 @@
 // on the first block by the ghost of a finger, a pinch answered where the hand is; and eight repairs to step 4 (sizes that follow the count, seats that work, the little piano). Step 6a,
 // a demo that sings and a sound for every tap: a first table that is bright, two bars long and has every block heard at work, on five screens; every tray tap answered with
 // sound; a second block of a kind that is not the first again; a green block alone that plays a note through itself and a tune block alone that plays itself; the dive under a
-// held dot; a wobble that keeps the bar.   node tests/ux.test.js
+// held dot; a wobble that keeps the bar. Step 6b, my voice as a tune, things that survive a reload, and the roll-up: a block that listens while its middle is held and is then played
+// like a tone (its ring, a tune block, the little piano, a marble), five faces, a sound and a record block's take that come back with the table; the ladder played rung by rung on
+// three screens; and nine repairs to step 5 (a table that makes room, a line of four green blocks, the lesson beside the help, a held block that is no longer there, a piano that
+// is whole, drum pads that go with the block).   node tests/ux.test.js
 let pw; try{ pw = require('playwright'); }catch(e){ pw = require('/opt/node22/lib/node_modules/playwright'); }
 const { chromium } = pw; const fs=require('fs'), path=require('path'); const ROOT=path.resolve(__dirname,'..');
 const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
@@ -466,7 +469,7 @@ const HELP = ()=>{
   const rowsOf = p=>p.evaluate(()=>{ const rows=r=>{ const k=[...r.children].filter(c=>c.tagName==='BUTTON' && !c.hidden), tops=[...new Set(k.map(c=>Math.round(c.getBoundingClientRect().top)))]; return tops.map(t=>k.filter(c=>Math.round(c.getBoundingClientRect().top)===t).length); };
     return { play:rows($('dock3').querySelector('.srow')), main:rows($('dock').querySelector('.srow')), more:[...$('dock2').querySelectorAll('.srow')].map(rows) }; });
   const rows = await rowsOf(phone2), even = r=>Math.max(...r)-Math.min(...r)<=1;
-  check('on a phone the switch-on card keeps a margin of 16 px at each side (it was as wide as the screen), and every shelf of the tray breaks into rows of equal length: play four and four, blocks six and six, and each of More\'s two rows one line that slides sideways. No button stands alone on a last row (MORE stood by itself on a third)', phoneCard.left>=16 && phoneCard.right>=16 && rows.main.join()==='6,6' && rows.play.join()==='4,4' && rows.more.join('|')==='11|8', { card:phoneCard, rows });
+  check('on a phone the switch-on card keeps a margin of 16 px at each side (it was as wide as the screen), and every shelf of the tray breaks into rows of equal length: play five and four, blocks six and six, and each of More\'s two rows one line that slides sideways. No button stands alone on a last row (MORE stood by itself on a third)', phoneCard.left>=16 && phoneCard.right>=16 && rows.main.join()==='6,6' && rows.play.join()==='5,4' && rows.more.join('|')==='11|8', { card:phoneCard, rows });
   await phone2.context().close();
   const desk = await open({ width:1024, height:768 }, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36', { desktop:true });
   const mark = await desk.evaluate(()=>{ const w=document.querySelector('.wordmark'), t=document.querySelector('.tag'), r=w.getBoundingClientRect(); return { shown:getComputedStyle(w).display!=='none', lines:Math.round(r.height/parseFloat(getComputedStyle(w).lineHeight||'20')) || 1, h:Math.round(r.height), tag:getComputedStyle(t).display, tagLines:t.getClientRects().length }; });
@@ -748,11 +751,11 @@ const HELP = ()=>{
   const fresh = await open({ width:1180, height:820 }); fresh.TOUCH = true;   // a device that has never seen the page
   const first = await fresh.evaluate(TRAY_NOW), all = await fresh.evaluate(()=>{ const t=[...document.querySelectorAll('.spawn[data-type]')].map(b=>b.dataset.type); return { n:t.length, once:new Set(t).size, missing:Object.keys(FAMILY).filter(k=>!t.includes(k)), rows:[...document.querySelectorAll('#dock2 .lbl')].map(l=>l.textContent+':'+[...l.nextElementSibling.children].filter(c=>c.tagName==='BUTTON').length).join('|'), old:['playBack','advBack'].filter(id=>$(id)).length }; });
   const three = await walk(fresh);
-  check('the very first time, the tray opens on the play shelf: drums, harp, marbles, planets, waterphone, theremin, hum, then the hands in the air switch (the play tray was the seventeenth button of the first tray, behind a dashed plus)', first.shelf==='play' && first.shown==='dock3' && first.swOn==='playBtn' && first.order==='drums,harp,marbles,spheres,water,theremin,hum,handsBtn', { shelf:first.shelf, shown:first.shown, order:first.order });
+  check('the very first time, the tray opens on the play shelf: drums, harp, marbles, planets, waterphone, theremin, hum, my voice, then the hands in the air switch (the play tray was the seventeenth button of the first tray, behind a dashed plus)', first.shelf==='play' && first.shown==='dock3' && first.swOn==='playBtn' && first.order==='drums,harp,marbles,spheres,water,theremin,hum,vox,handsBtn', { shelf:first.shelf, shown:first.shown, order:first.order });
   check('one switch of three (Play, Blocks, More) chooses the shelf, each part at least 48 px, the lit one the shelf that shows. Blocks is loops, tone, voice, record, tune, song, filter, echo, room, growl, wobble, speed; More is two named rows, Sound with eleven blocks and Pattern with seven and import',
     first.swWords==='Play|Blocks|More' && three.every(t=>t.swSmall===0 && t.swSeen) && three.map(t=>t.shelf+':'+t.shown+':'+t.swOn).join(' ')==='play:dock3:playBtn blocks:dock:blocksBtn more:dock2:advBtn' && three[1].order==='sampler,osc,mic,rec,seq,song,filter,delay,reverb,dist,lfo,tempo'
     && three[2].order==='chorus,crush,mod,key,tune,env,xpress,warp,send,space,master,steps,euclid,chance,chain,scene,motion,stems,importBtn' && all.rows==='Sound:11|Pattern:8', { words:first.swWords, shelves:three.map(t=>t.order), rows:all.rows });
-  check('nothing has left the tray: all thirty-nine kinds of block are on a shelf, each once, and the two back buttons have gone because the switch is the way back', all.n===39 && all.once===39 && !all.missing.length && all.old===0, all);
+  check('nothing has left the tray: all forty kinds of block are on a shelf, each once, and the two back buttons have gone because the switch is the way back', all.n===40 && all.once===40 && !all.missing.length && all.old===0, all);
   await fresh.reload(); await fresh.tap('#begin'); await fresh.waitForTimeout(500); await fresh.evaluate(HELP);
   const again = await fresh.evaluate(TRAY_NOW); await fresh.tap('#blocksBtn'); await fresh.waitForTimeout(120); await fresh.reload(); await fresh.tap('#begin'); await fresh.waitForTimeout(500); await fresh.evaluate(HELP);
   const again2 = await fresh.evaluate(TRAY_NOW);
@@ -779,7 +782,7 @@ const HELP = ()=>{
   const hd1 = await fresh.evaluate(TRAY_NOW); await trayTap(fresh, '#dock3 .spawn[data-type="conduct"]', 'icon'); await trayTap(fresh, '#dock3 .spawn[data-type="air"]', 'icon');
   const hdN = await fresh.evaluate(()=>({ got:objects.slice(-2).map(o=>o.type).join(), clean:SEATS().every(q=>q.onDisc && !q.underChrome && !q.onAnother), label:$('handsLbl').textContent, mode:hands.mode }));
   await fresh.evaluate(()=>{ for(const o of objects.filter(o=>o.type==='conduct' || o.type==='air')) destroyObject(o); }); await fresh.tap('#handsBtn'); await fresh.waitForTimeout(300); const hd2 = await fresh.evaluate(TRAY_NOW);
-  check('with hands in the air switched on, the conductor and the air knob stand after the switch and land on the table at a tap; switched off, they step back. The table does not move for either', hd0.order==='drums,harp,marbles,spheres,water,theremin,hum,handsBtn' && hd1.order==='drums,harp,marbles,spheres,water,theremin,hum,handsBtn,conduct,air' && !hd1.narrow.length && hdN.got==='conduct,air' && hdN.clean && hdN.mode==='mirror' && hdN.label==='Hands are on'
+  check('with hands in the air switched on, the conductor and the air knob stand after the switch and land on the table at a tap; switched off, they step back. The table does not move for either', hd0.order==='drums,harp,marbles,spheres,water,theremin,hum,vox,handsBtn' && hd1.order==='drums,harp,marbles,spheres,water,theremin,hum,vox,handsBtn,conduct,air' && !hd1.narrow.length && hdN.got==='conduct,air' && hdN.clean && hdN.mode==='mirror' && hdN.label==='Hands are on'
     && hd2.order===hd0.order && hd1.table===hd0.table && hd2.table===hd0.table && hd1.blocks===hd0.blocks && hd1.sw===hd0.sw, { off:hd0.order, on:hd1.order, placed:hdN, table:[hd0.table, hd1.table, hd2.table] });
 
   // ---- 32. one name per block, from the tray to the table, in both sets of words ----------------------------------------------------------
@@ -791,7 +794,7 @@ const HELP = ()=>{
     const help=$('hint').textContent.replace(/\s+/g,' '); return { bad, twice, says, demo:demo.join('|'), help:[/Tap the pads around an? \w+ block/.exec(help)[0], /right beside an? \w+ block/.exec(help)[0], /An? \w+ block hears you/.exec(help)[0]], names:Object.fromEntries(types.map(t=>[t,(NAMES[t]||{})[w]])) }; };
   const simple = await page.evaluate(WORDS_OF, 'simple'), synth = await page.evaluate(WORDS_OF, 'synth'); await page.evaluate(()=>setWords('simple', false));
   const SIMPLE = { osc:'tone', sampler:'loops', rec:'record', mic:'voice', song:'song', seq:'tune', filter:'filter', delay:'echo', dist:'growl', reverb:'room', chorus:'shimmer', crush:'robot', mod:'ring', lfo:'wobble', tempo:'speed', drums:'drums', harp:'harp', marbles:'marbles', spheres:'planets', water:'waterphone', theremin:'theremin', hum:'hum' };
-  check('every block has one name, the same in the tray and under the block on the table, whichever face it shows: all thirty-nine kinds, every face, in simple words (seven names used to change on the way: REC landed as RECORD, DRIVE as DIRT, VERB as REVERB, CHORUS as MOD, SEQ as SEQUENCER, TEMPO as CLOCK, STEPS as WALK)', !simple.bad.length && Object.keys(simple.names).length===39, simple.bad.slice(0,6));
+  check('every block has one name, the same in the tray and under the block on the table, whichever face it shows: all forty kinds, every face, in simple words (seven names used to change on the way: REC landed as RECORD, DRIVE as DIRT, VERB as REVERB, CHORUS as MOD, SEQ as SEQUENCER, TEMPO as CLOCK, STEPS as WALK)', !simple.bad.length && Object.keys(simple.names).length===40, simple.bad.slice(0,6));
   check('the simple names are a child\'s: tone, loops, record, voice, song, tune, filter, echo, growl, room, shimmer, robot, ring, wobble, speed, and drums, harp, marbles, planets, waterphone, theremin, hum; the demo reads Loops, Tone, Tune, Filter, Echo, Wobble', Object.entries(SIMPLE).every(([t,n])=>simple.names[t]===n) && simple.demo==='Loops · beat|Loops · bass|Tone · saw|Tune · A|Filter · low|Echo · 1/8·|Wobble · sine · in time', { demo:simple.demo });
   check('Words, behind the door, changes the whole set at once: in Synth words the tray and the table both say osc, mic, rec, seq, delay, reverb, drive, chorus, crush, mod, LFO, tempo, with the faces a synthesiser gives them', !synth.bad.length && ['osc','mic','rec','seq','delay','reverb','drive','chorus','crush','mod','LFO','tempo','air drums'].join()===['osc','mic','rec','seq','delay','reverb','dist','chorus','crush','mod','lfo','tempo','drums'].map(t=>synth.names[t]).join() && synth.demo==='Loops · beat|Loops · bass|Osc · saw|Seq · A|Filter · LP|Delay · 1/8·|LFO · sin · sync', { bad:synth.bad.slice(0,6), demo:synth.demo });
   check('no label says the same word twice (it was CRUSH · CRUSH and HARP · HARP; it is Robot and Harp), in either set of words', !simple.twice.length && !synth.twice.length, { simple:simple.twice, synth:synth.twice });
@@ -826,7 +829,7 @@ const HELP = ()=>{
     await land2.waitForTimeout(120); const full = await land2.evaluate(()=>({ shook:SHOOK, apart:SEATS().every(q=>q.onDisc && !q.onAnother) }));
     lying.push(Object.assign({ at:w+'x'+h, n:types.length, bad, full:n }, full, await land2.evaluate(()=>({ R:Math.round(TABLE_R), S:+S.toFixed(2) })))); }
   check('on a phone held sideways (844 by 390, 844 by 340 with the browser\'s bars, 667 by 375) every block in the tray lands on an empty table, whole on the disc; only a table that really is full refuses, and then the button shakes (on an empty table SEQ, MARBLES, CONDUCTOR and KEY used to be refused, and 25 of 39 blocks at the shorter height)',
-    lying.length===3 && lying.every(l=>l.n===37 && !l.bad.length && l.full>=4 && l.full<14 && l.shook===14-l.full && l.apart), lying.map(l=>l.bad.length ? l : l.at+' R'+l.R+' holds '+l.full));
+    lying.length===3 && lying.every(l=>l.n===38 && !l.bad.length && l.full>=4 && l.full<14 && l.shook===14-l.full && l.apart), lying.map(l=>l.bad.length ? l : l.at+' R'+l.R+' holds '+l.full));
 
   // ---- 36. repair: on a small table green and purple blocks still land working ---------------------------------------------------------------
   const work = async (p, types)=>{ await p.evaluate(()=>CLR()); for(const t of types) await tapType(p, t); return p.evaluate(()=>{ const t=NOW(); return { patch:t.patch, says:t.says.join('|'), n:t.n, hidden:objects.filter(o=>seatHidden(o)).map(o=>o.type), reach:[Math.round(LINK()), Math.round(CTL_LINK())], R:Math.round(TABLE_R) }; }); };
@@ -1021,8 +1024,8 @@ const HELP = ()=>{
     const box=[...new Set(btns.concat([$('handsBtn'),$('importBtn')]).map(b=>{ const r=b.querySelector('.chipico').getBoundingClientRect(); return b.closest('.shelf').hidden && document.body.classList.contains('tray-side') ? '44x44' : Math.round(r.width)+'x'+Math.round(r.height); }))].join(); for(const b of hid) b.hidden=true;
     const tools=['handsBtn','importBtn'].map(id=>{ const svg=$(id).querySelector('.chipico svg'); return { id, drawn:!!svg && svg.querySelector('path').getAttribute('d')===PICTO[id==='handsBtn' ? 'hands' : 'import'], frame:!!svg.querySelector('.fr') }; });
     return { n:btns.length, inTable:TUIO_TYPES.filter(t=>!PICTO[t]), fams, bad, box, tools, zoom:getComputedStyle(btns[0].querySelector('.chipico')).zoom }; });
-  check('one table of pictograms draws the tray: each of the 39 blocks has a picture in it, and its button is that picture as an inline SVG inside its family\'s shape (a rounded square for the 11 that make sound, a circle for the 7 that change it, a hexagon for the 21 that boss, the advanced ones with their inner line), in the family\'s colour, 44 px across with no zoom; the hands switch and import are drawn from it too and wear no block\'s shape; nothing is a character or a CSS box',
-    tray.n===39 && !tray.inTable.length && !tray.bad.length && tray.fams.gen===11 && tray.fams.fx===7 && tray.fams.ctl===21 && tray.box==='44x44' && tray.tools.every(t=>t.drawn && !t.frame) && (tray.zoom==='1' || tray.zoom==='normal'), tray);
+  check('one table of pictograms draws the tray: each of the 40 blocks has a picture in it, and its button is that picture as an inline SVG inside its family\'s shape (a rounded square for the 12 that make sound, a circle for the 7 that change it, a hexagon for the 21 that boss, the advanced ones with their inner line), in the family\'s colour, 44 px across with no zoom; the hands switch and import are drawn from it too and wear no block\'s shape; nothing is a character or a CSS box',
+    tray.n===40 && !tray.inTable.length && !tray.bad.length && tray.fams.gen===12 && tray.fams.fx===7 && tray.fams.ctl===21 && tray.box==='44x44' && tray.tools.every(t=>t.drawn && !t.frame) && (tray.zoom==='1' || tray.zoom==='normal'), tray);
 
   // on the table: its family's shape, its picture, and no letter codes
   const onTable = await page.evaluate(async()=>{ CLR(); await WT(60); const out={ shapes:[], noPicture:[], texts:[], small:[] }, P=CanvasRenderingContext2D.prototype, LIVE=new Set(['osc','lfo','filter','delay','dist','reverb','chorus','crush','env','euclid','water']);
@@ -1196,7 +1199,7 @@ const HELP = ()=>{
       for(const b of document.querySelectorAll('.spawn[data-type]')){ const t=b.dataset.type; CLR(); const o=spawn(t, CX, CY-TABLE_R*0.4); computePatch();
         for(let f=0; f<nOptions(t); f++){ setOption(o, f); const l1=readout(o)[0]; if(!/^[A-Z]/.test(l1) || (l1.match(caps)||[]).some(x=>!keep.has(x))) bad.push(w+' '+l1); if(f===0 && w==='simple') seen.push(l1); } } }
     setWords('simple', false); CLR(); state.key=0; state.scaleIdx=0; state.bpm=112; return { bad, n:seen.length, some:seen.slice(0,8) }; });
-  check('every block\'s label, on every face, in both sets of words, starts with a capital and is otherwise in small letters: the only capitals left are letters and codes (a pattern or a scene A to F, a note, 12-TET, LFO, a synthesiser\'s LP and HP)', !cases.bad.length && cases.n===39, cases);
+  check('every block\'s label, on every face, in both sets of words, starts with a capital and is otherwise in small letters: the only capitals left are letters and codes (a pattern or a scene A to F, a note, 12-TET, LFO, a synthesiser\'s LP and HP)', !cases.bad.length && cases.n===40, cases);
 
   // ---- 47. a label is never under a block, another label, the rim, the header or the tray ------------------------------------------------------------
   const PLACE = async()=>{ CLR(); const out={};
@@ -1376,7 +1379,7 @@ const HELP = ()=>{
     narrow.push(await p.evaluate(async()=>{ const out={ w:innerWidth, min:{}, R:[], cy:[], trayH:[] };
       for(const sh of ['play','blocks','more']){ setShelf(sh); await WT(120); out.min[sh]=+Math.min(...[...document.querySelectorAll('#'+SHELVES[sh]+' .spawn')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect().width)).toFixed(1); out.R.push(TABLE_R); out.cy.push(CY); out.trayH.push($('tray').offsetHeight); }
       out.ico=+document.querySelector('#dock .spawn .chipico').getBoundingClientRect().width.toFixed(1); out.slides=document.querySelector('#dock .srow').classList.contains('scrolls');
-      /* the hands switch, with the two hands blocks out beside it: five buttons to a row */
+      /* the hands switch, with the two hands blocks out beside it: eleven buttons, six and five to a row */
       setShelf('play'); hands.noCam=true; handsLook(); await WT(150);
       const fits=()=>{ const l=$('handsLbl'), b=$('handsBtn').getBoundingClientRect(), rg=document.createRange(); rg.selectNodeContents(l); const t=rg.getBoundingClientRect(), nx=document.querySelector('.spawn[data-type="conduct"] .nm'), rn=document.createRange(); rn.selectNodeContents(nx); const n=rn.getBoundingClientRect();
         return { txt:l.textContent, over:+Math.max(b.left-t.left, t.right-b.right).toFixed(1), gap:+(n.left-t.right).toFixed(1), lines:Math.round(t.height/13) }; };
@@ -1389,8 +1392,8 @@ const HELP = ()=>{
   check('tray buttons are 64 px wide or more on a phone 360 and 375 px wide and in a window 700 px wide, on every shelf, with 44 px pictures: a row that cannot give its buttons that much slides instead (the twelve blocks were squeezed to 59 px at 360). The table is where it was whichever shelf is open',
     narrow.every(n=>Object.values(n.min).every(v=>v>=64) && n.ico>=43.5 && new Set(n.R).size===1 && new Set(n.cy).size===1 && new Set(n.trayH).size===1) && narrow[0].slides && w700.min>=64, { narrow:narrow.map(n=>({ w:n.w, min:n.min, slides:n.slides, R:n.R[0] })), w700 });
   const handsIpad = await page.evaluate(async()=>{ setShelf('play'); await WT(120); handsFit(); const t=$('handsLbl').textContent; setShelf('blocks'); return t; });
-  check('on a phone, with the two hands blocks out beside it, the hands switch\'s words stay inside its own button on one line and clear of the next button\'s name: where "Hands in the air" does not fit it says "Hands" (it ran 14 px into "Conductor"). The shelf is no taller and the table has not moved; down the side of a tablet it still says "Hands in the air"',
-    narrow.every(n=>n.cols===10 && Object.values(n.hands).every(f=>f.over<=0.5 && f.gap>=4 && f.lines===1) && n.hands['Hands in the air'].txt==='Hands' && n.hands['Hands are on'].txt==='Hands are on' && n.handsR===n.R[0] && n.handsTray===n.trayH[0]) && handsIpad==='Hands in the air', { phones:narrow.map(n=>({ w:n.w, hands:n.hands })), handsIpad });
+  check('on a phone, with the two hands blocks out beside it, the hands switch\'s words stay inside its own button on one line and clear of the next button\'s name: where "Hands in the air" does not fit it says "Hands", and "Hands on" for "Hands are on" (it ran 14 px into "Conductor"). The shelf is no taller and the table has not moved; down the side of a tablet it still says "Hands in the air"',
+    narrow.every(n=>n.cols===11 && Object.values(n.hands).every(f=>f.over<=0.5 && f.gap>=4 && f.lines===1) && n.hands['Hands in the air'].txt==='Hands' && n.hands['Hands are on'].txt==='Hands on' && n.handsR===n.R[0] && n.handsTray===n.trayH[0]) && handsIpad==='Hands in the air', { phones:narrow.map(n=>({ w:n.w, hands:n.hands })), handsIpad });
 
   // two fingers at the tray at once: two blocks, two undo steps
   const cdp5 = await page.context().newCDPSession(page);
@@ -2081,6 +2084,9 @@ const HELP = ()=>{
       && self7.alone && self7.own>0.005 && self7.speakers>-40 && self7.line && self7.says && self7.joined.hop && !self7.joined.alone && self7.joined.gated && self7.joined.own<0.0005 && self7.joined.tone>0.005, { fed7, unfed7, small7, self7 });
 
   // ---- 6a.8 press and hold the dot: the table dives, and comes back; a tap is still Hush ----------------------------------------------------------------------------
+  /* (How bright the first table is, is held by 6a.1. Here the top after the dive is compared with the top before it: the loops' hats and snare are noise drawn afresh each time the loops are written,
+     and in the whole suite, where they have been written several times, the same table measures 8 to 9 % above 1 kHz where it measures 10 % when this block runs alone. Against a fixed 8 % a dive that
+     came back whole failed.) */
   const dive7 = await page.evaluate(async()=>{ await LAID(); undoStack.length=0; const out={}, top=async()=>BANDS(await TAKE(audio.outEnd, audio.ctx.currentTime+0.05, 2*BAR())).hi;
     const resp=()=>{ const f=new Float32Array([100,1000,8000,16000]), m=new Float32Array(4), p=new Float32Array(4); audio.diveF.getFrequencyResponse(f,m,p); return [...m].map(v=>+v.toFixed(3)).join()+'|'+[...p].map(v=>+v.toFixed(3)).join(); };
     out.rest=resp(); out.before=await top();
@@ -2089,8 +2095,8 @@ const HELP = ()=>{
     FINGER('pointerdown', 72, CX, CY); await WT(120); FINGER('pointerup', 72, CX, CY); await WT(500); out.tap={ hush:hush.on, dive:dive.on }; FINGER('pointerdown', 73, CX, CY); FINGER('pointerup', 73, CX, CY); await WT(200); out.tap2=hush.on;
     /* a finger that wanders off the dot before the hold begins is drawing, not diving */
     FINGER('pointerdown', 74, CX, CY); await WT(100); FINGER('pointermove', 74, CX+40, CY+10); await WT(500); out.wander=dive.on; FINGER('pointerup', 74, CX+40, CY+10); await WT(2600); hushSet(false); return out; });
-  check('press and hold the dot in the middle and the whole table dives: after four tenths of a second a low-pass on everything sweeps down (nothing above 1 kHz is left, the cut-off is under 400 Hz) for as long as the finger stays; lifted, the top is back within a second and the filter passes everything through untouched again. Nothing is hushed, nothing is stored and it is not an undo step. A tap on the dot is still Hush, and a finger that wanders off the dot is not a dive',
-    dive7.rest==='1,1,1,1|0,0,0,0' && dive7.before>=8 && !dive7.early.dive && dive7.held.dive && !dive7.held.hush && dive7.held.top<1 && dive7.held.cut<400 && dive7.held.k>0.9 && !dive7.after.dive && !dive7.after.hush && dive7.after.top>=8 && dive7.after.rest==='1,1,1,1|0,0,0,0' && dive7.after.undo===0 && dive7.after.n===7
+  check('press and hold the dot in the middle and the whole table dives: after four tenths of a second a low-pass on everything sweeps down (nothing above 1 kHz is left, the cut-off is under 400 Hz) for as long as the finger stays; lifted, the top is back within a second (the share of the sound above 1 kHz is what it was before the dive, to within 15 %) and the filter passes everything through untouched again. Nothing is hushed, nothing is stored and it is not an undo step. A tap on the dot is still Hush, and a finger that wanders off the dot is not a dive',
+    dive7.rest==='1,1,1,1|0,0,0,0' && dive7.before>=6 && !dive7.early.dive && dive7.held.dive && !dive7.held.hush && dive7.held.top<1 && dive7.held.cut<400 && dive7.held.k>0.9 && !dive7.after.dive && !dive7.after.hush && dive7.after.top>=0.85*dive7.before && dive7.after.rest==='1,1,1,1|0,0,0,0' && dive7.after.undo===0 && dive7.after.n===7
       && dive7.tap.hush && !dive7.tap.dive && !dive7.tap2 && !dive7.wander, dive7);
 
   // ---- 6a.9 a wobble that keeps time keeps the bar ----------------------------------------------------------------------------------------------------------------
@@ -2104,6 +2110,263 @@ const HELP = ()=>{
 
   for(const p of [fone7, land7, port7, desk7]) await p.context().close();
   await page.evaluate(()=>{ CLR(); toastHide(); popClose(); setShelf('blocks'); if(hush.on) hushSet(false); undoStack.length=0; undoLook(); });
+  }
+
+  // ================= step 6b: my voice as a tune, things that survive a reload, and the roll-up; and nine repairs to step 5 =================
+  {
+  const PHONE8 = IPAD_UA.replace('iPad','iPhone'), DESK8 = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+  /* what these checks listen and press with: the note a block is sounding, a finger held on a block, a table emptied, and a stand-in microphone that can be
+     told what it hears (a steady note, a note that comes late and dies away, nothing at all, or a refusal) */
+  const H8 = ()=>{
+    window.PITCH8=async (o, ms)=>{ const an=o.an, w=new Float32Array(an.fftSize); let best=null; const t0=performance.now(); while(performance.now()-t0<ms){ an.getFloatTimeDomainData(w); const r=autoCorrelate(w, audio.ctx.sampleRate); if(r.f>0 && (!best || r.rms>best.rms)) best=r; await WT(20); } return best ? +best.f.toFixed(1) : -1; };
+    window.LEVEL8=async (o, ms)=>{ const an=o.an, w=new Float32Array(an.fftSize); let pk=0; const t0=performance.now(); while(performance.now()-t0<ms){ an.getFloatTimeDomainData(w); for(let i=0;i<w.length;i+=2) pk=Math.max(pk, Math.abs(w[i])); await WT(20); } return +(20*Math.log10(Math.max(1e-9,pk))).toFixed(1); };
+    window.HOLD8=async (o, ms, id)=>{ FINGER('pointerdown',id||81,o.x,o.y); await WT(ms); FINGER('pointerup',id||81,o.x,o.y); await WT(80); };
+    window.TAP8=async (x, y, id)=>{ FINGER('pointerdown',id||82,x,y); await WT(40); FINGER('pointerup',id||82,x,y); await WT(60); };
+    window.EMPTY8=async()=>{ CLR(); growSet(); AUD.length=0; balls.length=0; if(hush.on) hushSet(false); toastHide(); popClose(); undoStack.length=0; undoLook(); await WT(450); };
+    window.LAND8=async()=>{ for(let i=0;i<80 && objects.some(o=>o.fly);i++) await WT(25); await WT(40); };
+    window.WHO8=()=>objects.map(o=>o.type+'>'+(o.hop==='C' ? 'C' : (objects.find(q=>q.id===o.hop)||{}).type)).join(' ');
+    window.PK8=node=>{ let pk=0; const tap=pcmTap(node,(t0,d)=>{ for(let i=0;i<d.length;i++) pk=Math.max(pk, Math.abs(d[i])); }); return ()=>{ tap.stop(); return +(20*Math.log10(Math.max(1e-9,pk))).toFixed(1); }; };
+    window.MIC8=kind=>{ if(voxIn.stream){ try{ voxIn.stream.getTracks().forEach(t=>t.stop()); }catch(e){} } clearTimeout(voxIn.timer); voxIn.stream=voxIn.src=null; window.GUM=window.GUM||{ calls:[] };
+      navigator.mediaDevices.getUserMedia=async c=>{ GUM.calls.push(c && c.video ? 'video' : 'audio'); if(kind==='none'){ const e=new Error('denied'); e.name='NotAllowedError'; throw e; }
+        const ac=GUM.ac||(GUM.ac=new AudioContext()); if(ac.state!=='running'){ try{ await ac.resume(); }catch(e){} }
+        const os=ac.createOscillator(), gn=ac.createGain(), d=ac.createMediaStreamDestination(), t=ac.currentTime; os.frequency.value=220; os.connect(gn); gn.connect(d); os.start();
+        if(kind==='quiet') gn.gain.value=0;
+        else if(kind==='late'){ gn.gain.setValueAtTime(0, t); gn.gain.setValueAtTime(1, t+0.5); gn.gain.exponentialRampToValueAtTime(0.06, t+1.0); gn.gain.setValueAtTime(0, t+1.02); }   // half a second of nothing, a note that dies away over half a second, nothing
+        else gn.gain.value=0.5;
+        return d.stream; }; };
+    window.NOTE8=(o, v)=>{ const m=69+12*Math.log2(v.rate*midiToF(o.option%5===4 ? o.vox.robotRoot : o.vox.root)/(o.option%5===1 ? 2 : o.option%5===2 ? 0.5 : 1)/440); return +m.toFixed(2); };   // the note a voice of hers is on, from how fast it is read
+    window.INKEY8=m=>Math.abs(m-Math.round(m))<0.06 && scaleSteps().includes((((Math.round(m)-state.key)%12)+12)%12);
+  };
+  const fone8 = await open({ width:390, height:844 }, PHONE8), desk8 = await open({ width:1440, height:900 }, DESK8, { desktop:true }), new8 = await open({ width:1180, height:820 }, undefined, { fresh:true });
+  for(const p of [page, fone8, desk8, new8]) await p.evaluate(H8);
+  const near = (a, b, pc)=>Math.abs(a-b) <= b*(pc||3)/100;
+  const taps = async (p, order, gap)=>{ const row=[]; for(const t of order){ const n0=await p.evaluate(()=>objects.length); await tapType(p, t); await p.waitForTimeout(gap||350); row.push(await p.evaluate(([t,n0])=>t+(objects.length>n0 ? '' : ' X'), [t,n0])); } return row; };
+
+  // ---- R9 (check5-9). the first block a first-run child is led to: the drums, on the first table ---------------------------------------------------------------------
+  const r9 = await new8.evaluate(async()=>{ const out={ breathe:[...document.querySelectorAll('.spawn.breathe')].map(b=>b.dataset.type) }; await WT(900);
+    const o=trayTap(document.querySelector('.spawn[data-type="drums"]')); await LAND8(); await WT(1500);
+    const Z=drumPadR(), k0=OFF; out.zone=Math.round(Z); out.k=+GROW.to.toFixed(2); out.pastRim=Math.round(Math.hypot(o.x-CX,o.y-CY)+Z-TABLE_R);
+    out.inPads=Math.round(Math.max(0, ...objects.filter(q=>q!==o).map(q=>Z+outerR(q.type)-Math.hypot(q.x-o.x,q.y-o.y))));   // how far the deepest neighbour's drawn rings reach into the pads
+    out.lost=+seatTest('drums', o).taken(o.x, o.y).toFixed(2); out.depth=Math.round(Z-R_ARC1()-ARC_SLOP()); out.say=o.lab && o.lab.l2.join(' '); out.ghost=teachSay(o); out.lesson=TEACH.o===o.id; out.used=!!o.used; return out; });
+  check('R9: the drums are the first block a first-run child is led to, and their pads now go with the block: a finger and a half deep whatever the size (they were a fixed 36 % of the table). Tapped onto the first table of a tablet they lose under a tenth of their pads to neighbours and the rim (it was a fifth), reach no more than 16 px past the rim (23) and no neighbour\'s rings lie more than 12 px into them (43)',
+    r9.breathe.join()==='drums' && r9.lost<=0.1 && r9.pastRim<=16 && r9.inPads<=12 && r9.depth>=36, r9);
+  // ---- R4 (check5-4). the lesson's words are on the block the breathing button leads to ---------------------------------------------------------------------------------
+  check('R4: on the drums, the first block of a first run, the words under the block are the lesson\'s ("Turn the ring") while the ghost of a finger shows it, not the block\'s own hint; the hint ("Tap the pads") is what the block says once the lesson has moved on from it',
+    r9.lesson && r9.ghost==='Turn the ring' && r9.say==='Turn the ring' && !r9.used, { say:r9.say, ghost:r9.ghost });
+  const r4b = await new8.evaluate(async()=>{ teachEnd(false); await WT(250); const o=objects.find(q=>q.type==='drums'); const hint=o.lab.l2.join(' '); CLR(); const f=spawn('filter', CX-TABLE_R*0.4, CY); TEACH.o=f.id; TEACH.t0=performance.now()-100; await WT(300); const asks=f.lab.l2.join(' '); teachEnd(false); CLR(); return { hint, asks }; });
+  check('R4: a block that is asking for something goes on asking: a filter with no sound says "Put me next to a sound" under the ghost too; and the drums say "Tap the pads" again when no lesson is on them', r4b.hint==='Tap the pads' && r4b.asks==='Put me next to a sound', r4b);
+  await new8.context().close();
+
+  // ---- R1 (check5-1). the tray refuses only a table that is full -------------------------------------------------------------------------------------------------------
+  await fone8.evaluate(()=>EMPTY8()); const r1a = await taps(fone8, ['sampler','osc','seq','sampler','filter','osc']);
+  const r1a0 = await fone8.evaluate(()=>({ at:objects.map(o=>[o.id, o.x, o.y]), who:WHO8(), k:+GROW.to.toFixed(2), undo:undoStack.length }));
+  r1a.push(...await taps(fone8, ['seq'])); await fone8.waitForTimeout(500);
+  const r1a1 = await fone8.evaluate(at0=>{ const now=objects.map(o=>[o.id, o.x, o.y]), moved=at0.filter(a=>{ const b=now.find(q=>q[0]===a[0]); return b && Math.hypot(a[1]-b[1], a[2]-b[2])>4; }).length, t=objects[objects.length-1];
+    return { n:objects.length, moved, who:WHO8(), k:+GROW.to.toFixed(2), tune:t.type, bosses:(objects.find(q=>q.id===t.hop)||{}).type, idle:objects.filter(o=>wants(o)).length, clean:SEATS().every(q=>q.onDisc && !q.onAnother), shake:document.querySelectorAll('.spawn.shake').length, undo:undoStack.length }; }, r1a0.at);
+  await fone8.tap('#undoChip'); await fone8.waitForTimeout(800);
+  const r1a2 = await fone8.evaluate(at0=>({ n:objects.length, back:objects.length===at0.length && objects.every((o,i)=>Math.hypot(o.x-at0[i][1], o.y-at0[i][2])<1.5), who:WHO8() }), r1a0.at);
+  check('R1: on a phone, loops, tone, tune, loops, filter, tone and then a second tune: the seventh tap lands, bossing a block (it was refused, with a third of the glass free). The blocks the table had seated itself shuffle up to make room, a notch smaller, and who plays through whom is exactly as it was; nothing stands on anything',
+    r1a.every(t=>!/X/.test(t)) && r1a1.n===7 && r1a1.moved>=3 && r1a1.tune==='seq' && ['osc','sampler'].includes(r1a1.bosses) && r1a1.idle===0 && r1a1.clean && r1a1.shake===0 && r1a1.who.startsWith(r1a0.who) && r1a1.k<r1a0.k, { before:r1a0.who, after:r1a1 });
+  check('R1: making room is part of the tap that asked for it: one Undo takes the new block away and puts every other block back where it stood', r1a1.undo===r1a0.undo+1 && r1a2.n===6 && r1a2.back && r1a2.who===r1a0.who, r1a2);
+  await fone8.evaluate(()=>EMPTY8()); const r1b = await taps(fone8, ['sampler','osc','filter','delay','seq','reverb','lfo','dist','tempo','sampler','osc']);
+  const r1b1 = await fone8.evaluate(()=>({ n:objects.length, k:+GROW.to.toFixed(2), clean:SEATS().every(q=>q.onDisc && !q.onAnother), working:objects.filter(o=>!wants(o)).length }));
+  check('R1: a phone takes eleven blocks again, easing to its own size as it fills (it stopped at eight, at 1.1 times, and refused everything after)', r1b.every(t=>!/X/.test(t)) && r1b1.n===11 && r1b1.k===1 && r1b1.clean && r1b1.working>=9, { row:r1b.join(' '), r1b1 });
+  const r1full = await fone8.evaluate(async()=>{ let n=0; for(let i=0;i<12;i++){ const b=document.querySelector('.spawn[data-type="seq"]'), n0=objects.length; trayTap(b); await LAND8(); if(objects.length===n0){ n++; break; } } return { refused:n, n:objects.length, shake:performance.now()-rimPulseAt < 600 ? 1 : 0, clean:SEATS().every(q=>q.onDisc && !q.onAnother) }; });
+  check('R1: and a table that really is full still says so: the button shakes its head and nothing lands on another block', r1full.refused===1 && r1full.shake===1 && r1full.clean && r1full.n>=11, r1full);
+  await page.evaluate(()=>EMPTY8()); const r1c = await taps(page, ['sampler','osc','seq','sampler','filter','osc','seq','delay','seq']);
+  const r1c1 = await page.evaluate(()=>({ n:objects.length, idle:objects.filter(o=>wants(o)).map(o=>o.type), clean:SEATS().every(q=>q.onDisc && !q.underChrome && !q.onAnother), tunes:objects.filter(o=>o.type==='seq').map(o=>(objects.find(q=>q.id===o.hop)||{}).type).join() }));
+  check('R1: on a tablet the ninth tap of loops, tone, tune, loops, filter, tone, tune, echo, tune lands too, and all three tunes have a block to boss (the third was refused with eight blocks on the table)', r1c.every(t=>!/X/.test(t)) && r1c1.n===9 && !r1c1.idle.length && r1c1.clean && r1c1.tunes.split(',').every(t=>t==='osc' || t==='sampler'), { row:r1c.join(' '), r1c1 });
+
+  // ---- R2 (check5-2). the fourth green block of a line lands working ---------------------------------------------------------------------------------------------------
+  const r2 = []; for(const order of [['osc','filter','delay','reverb','dist'], ['sampler','filter','delay','reverb','dist'], ['osc','filter','delay','dist','reverb']]){ await page.evaluate(()=>EMPTY8()); const row = await taps(page, order);
+    r2.push(await page.evaluate(row=>{ const gen=objects.find(o=>FAMILY[o.type]==='gen'), line=[]; for(let q=gen, n=0; q && q.hop!=='C' && n<9; n++){ q=objects.find(z=>z.id===q.hop); if(q) line.push(q.type); }
+      return { row:row.join(' '), line:line.join('>'), asks:objects.filter(o=>wants(o)).map(o=>o.type), k:+GROW.to.toFixed(2), clean:SEATS().every(q=>q.onDisc && !q.underChrome && !q.onAnother) }; }, row)); }
+  check('R2: on a tablet a tone and then filter, echo, room, growl, the row of green blocks tapped left to right, make one line of four: every one of them lands working and nothing says "Put me next to a sound" (the fourth found the last place before the middle taken). The same after a loop, and with growl before room',
+    r2.every(r=>!/X/.test(r.row) && !r.asks.length && r.line.split('>').length===4 && r.clean && r.k>=1.1), r2);
+
+  // ---- R3 (check5-3), R5 (check5-5). Help replays the three tricks beside the sheet; a lesson waiting unseen lets the picture rest ----------------------------------------
+  const r3 = await page.evaluate(async()=>{ await EMPTY8(); turnShow(()=>demoScene(), 'swap'); await WT(1200); const out={ rows:[] }, sheetL=()=>$('hint').getBoundingClientRect().left;
+    for(const t of ['filter','delay','lfo','osc']){ const o=objects.find(q=>q.type===t); touched(o); teachEnd(false); popOpen('hint'); await WT(700);
+      const T=objects.find(q=>q.id===TEACH.o), p=teachPose(performance.now()+400), k0=OFF; OFF=T ? offOf(T) : 0; const reach=T ? R_ARC1()+22 : 0; OFF=k0;
+      out.rows.push({ last:t, on:T && T.type, clear:T ? Math.round(sheetL()-(T.x+reach)) : null, shown:!!p, hid:!!TEACH.hid }); popClose(); await WT(300); teachEnd(false); }
+    return out; });
+  check('R3: Help shows the three tricks again on a block that is wholly clear of the sheet, fingertip and all, whichever block was touched last: after the filter, the echo or the wobble (which stand at the sheet\'s edge on a tablet) it is another block, and the ghost is drawn (after the filter it was chosen and then never shown)',
+    r3.rows.every(r=>r.on && r.clear>=0 && r.shown && !r.hid) && r3.rows[3].on==='osc', r3.rows);
+  const r5 = await fone8.evaluate(async()=>{ await EMPTY8(); spawn('filter', CX, CY+TABLE_R*0.55); computePatch(); growSet(); await WT(3200);
+    const rate=async ms=>{ const a={ raf:REST.raf, drawn:REST.drawn }; await WT(ms); return +((REST.drawn-a.drawn)/Math.max(1, REST.raf-a.raf)).toFixed(2); };
+    const out={ before:await rate(1500) }; popOpen('hint'); await WT(2500); out.lesson=!!TEACH.o; out.hid=!!TEACH.hid; out.open=await rate(2000); out.resting=REST.on;
+    popClose(); await WT(500); out.afterClose={ lesson:!!TEACH.o, shown:!!teachPose(performance.now()+600), awake:!REST.on }; teachEnd(false); CLR(); return out; });
+  check('R5: on a phone the help covers the table, and the lesson it starts waits under it: while it waits unseen the picture rests, one frame in three (every frame was drawn for as long as Help stayed open). The loops begin, and the picture wakes, when the help is shut',
+    r5.before<=0.5 && r5.lesson && r5.hid && r5.open<=0.5 && r5.resting && r5.afterClose.lesson && r5.afterClose.shown && r5.afterClose.awake, r5);
+
+  // ---- R6 (check5-6). what a block is asking for is never hidden ----------------------------------------------------------------------------------------------------------
+  await fone8.evaluate(()=>EMPTY8()); await taps(fone8, ['sampler','osc','filter','delay','seq','reverb','lfo','dist']); await fone8.waitForTimeout(4500);
+  const r6 = await fone8.evaluate(()=>objects.filter(o=>wants(o)).map(o=>{ const L=o.lab, onBody=objects.filter(q=>q!==o).some(q=>{ const nx=Math.max(L.x,Math.min(L.x+L.w,q.x)), ny=Math.max(L.y,Math.min(L.y+L.h,q.y)); return Math.hypot(q.x-nx,q.y-ny) < R_BODY(); });
+    return { t:o.type, says:L.l2.join(' '), show:+L.show.toFixed(2), hid:!!L.hid, onBody, onGlass:L.x>=2 && L.x+L.w<=innerWidth-2 && L.y>=2 && L.y+L.h<=innerHeight-2, why:L.why }; }));
+  check('R6: on a crowded phone a block with nothing to work on still says so, four seconds on: "Put me next to a sound" is on the glass, shown, and not across another block (it lay over a neighbour for two seconds and then hid for good). A name may wait for a touch; the one sentence that says why a block is silent may not',
+    r6.length>=1 && r6.every(r=>/^Put me next to/.test(r.says) && r.show===1 && !r.hid && !r.onBody && r.onGlass), r6);
+
+  // ---- R7 (check5-7). a block still held when the table is laid out again is not put away afterwards --------------------------------------------------------------------
+  const r7 = await page.evaluate(async()=>{ const out={}; await EMPTY8(); turnShow(()=>demoScene(), 'swap'); await WT(1200);
+    const lp=objects.find(q=>q.type==='sampler'), r=(R_RING0()+R_RING1())/2, pts=[]; for(let i=0;i<=6;i++){ const a=-0.3+i*0.1; pts.push([lp.x+Math.cos(a)*r, lp.y+Math.sin(a)*r]); } await DRAG(71, pts); await WT(300); out.undo0=undoStack.length;
+    const o=objects.find(q=>q.type==='osc'), a=Math.atan2(o.y-CY,o.x-CX), ox=CX+Math.cos(a)*(TABLE_R+30), oy=CY+Math.sin(a)*(TABLE_R+30);
+    FINGER('pointerdown',72,o.x,o.y); for(let i=1;i<=10;i++){ FINGER('pointermove',72,o.x+(ox-o.x)*i/10,o.y+(oy-o.y)*i/10); await WT(15); } await WT(200); out.held={ away:!!o.away, drags:drags.size };
+    doUndo(); await WT(700); out.swapped={ n:objects.length, drags:drags.size, undo:undoStack.length, pending:undoPending.size };
+    const ui=PK8(audio.uiBus); FINGER('pointermove',72,ox+2,oy+2); await WT(60); FINGER('pointerup',72,ox,oy); await WT(700);
+    out.let={ n:objects.length, undo:undoStack.length, pill:!$('toast').hidden, leavers:leavers.length, ui:ui() }; return out; });
+  check('R7: a finger still holding a block past the rim when the other hand taps Undo: the table is laid out again and that touch is over. Lifting the finger puts nothing away: no shrinking picture, no falling sound, no "Put it back" and no extra step for Undo (all four used to happen, for a block that was no longer there)',
+    r7.held.away && r7.held.drags===1 && r7.swapped.n===7 && r7.swapped.drags===0 && r7.swapped.pending===0 && r7.swapped.undo===r7.undo0-1 && r7.let.n===7 && r7.let.undo===r7.swapped.undo && !r7.let.pill && r7.let.leavers===0 && r7.let.ui<-60, r7);
+
+  // ---- R8 (check5-8). every note there is, on the first table: the piano is whole --------------------------------------------------------------------------------------
+  const r8 = await page.evaluate(async()=>{ const out={}; await EMPTY8(); turnShow(()=>demoScene(), 'swap'); await WT(1200); const o=objects.find(q=>q.type==='osc'), b=pianoBtn(o); await TAP8(b.x, b.y); await WT(500);
+    const look=()=>{ const G=pianoGeo(o), nr=pianoNear(o, G); return { keys:G.keys.length, hid:G.keys.filter(k=>pianoHid(o, G, k, nr)).length, top:pianoOnTop(o, G, nr), plays:G.keys.filter(k=>{ const p=pianoKeyPos(o, k.i); return pianoPlayAt(o, p.x, p.y)===k.i; }).length,
+      onDisc:G.keys.every(k=>{ const p=pianoKeyPos(o, k.i); return Math.hypot(p.x-CX,p.y-CY)<=TABLE_R; }), lab:o.lab ? { shown:o.lab.show>0.5, far:Math.round(Math.hypot(o.lab.x+o.lab.w/2-o.x, o.lab.y+o.lab.h/2-o.y)) } : null }; };
+    out.penta=look(); const was=state.scaleIdx; state.scaleIdx=SCALES.findIndex(x=>x.name==='chroma'); syncChips(); for(const q of objects) applyParams(q); o.pbase=null; stir(); await WT(700); out.chroma=look();
+    /* a key that lies over a neighbour plays its note, and the neighbour under it does not turn */
+    const G=pianoGeo(o), nr=pianoNear(o, G), k=G.keys.find(k=>pianoHid(o, G, k, nr)), p=pianoKeyPos(o, k.i), under=objectAt(p.x, p.y), a0=under ? under.o.angle : null; FINGER('pointerdown',73,p.x,p.y); await WT(120); const dr=drags.get(73);
+    out.key={ mode:dr && dr.mode, on:dr && dr.obj===o, note:noteName(oscMidi(o)), want:noteName(G.notes[k.i]), under:under && under.o.type, turned:under ? under.o.angle!==a0 : false }; FINGER('pointerup',73,p.x,p.y); await WT(200);
+    state.scaleIdx=was; syncChips(); for(const q of objects) applyParams(q); o.piano=false; await WT(200); return out; });
+  check('R8: with every note there is, the tone\'s little piano on the first table of a tablet shows all thirteen keys, in two rows, and every one of them plays (four of thirteen were left, scattered, where neighbours stood): with more than half its keys in the way of other blocks the piano lies on top, on a dark ground of its own, and a finger on a key there plays the key. Its name is not thrown outside the rim, 250 px away: it waits until the keys are shut. With five notes the neighbours keep their rings, as before',
+    r8.chroma.keys===13 && r8.chroma.top && r8.chroma.plays===13 && r8.chroma.onDisc && r8.chroma.lab && (!r8.chroma.lab.shown || r8.chroma.lab.far<170) && r8.key.mode==='key' && r8.key.on && r8.key.note===r8.key.want && !r8.key.turned && !r8.penta.top && r8.penta.plays===r8.penta.keys-r8.penta.hid, r8);
+
+  // ---- 6b.1 my voice: a block in the play shelf, and on no printed sheet -------------------------------------------------------------------------------------------------
+  const v1 = await page.evaluate(()=>{ const b=document.querySelector('#dock3 .spawn[data-type="vox"]'); return { order:[...document.querySelectorAll('#dock3 .spawn')].map(x=>x.dataset.type||x.id).join(), name:b && b.querySelector('.nm').textContent, icon:!!(b && b.querySelector('.chipico svg path')), cls:b && b.querySelector('.chipico').className,
+    fam:FAMILY.vox, tuio:TUIO_TYPES.includes('vox'), nTypes:TUIO_TYPES.length, kit:KIT.some(k=>k.runs.some(r=>r[0]==='vox')), faces:FACES.vox===undefined, mark:markerId('vox',0), faceNames:PLAY_LEGEND.vox.faces.join(), nFaces:nOptions('vox'), onPaper:/my voice|"vox"/i.test(markerSheetHTML(60)+cardsHTML()), synth:nameOf('vox','synth') }; });
+  check('my voice is a block in the play shelf, after hum and before the hands switch, with a picture and a name of its own; it has five faces (me, chipmunk, monster, backwards, robot); and it is a block of the screen only: it is in neither the list of printed markers nor the kit, so no printed marker has changed its number (39 types, as before) and no sheet or card shows it',
+    v1.order==='drums,harp,marbles,spheres,water,theremin,hum,vox,handsBtn,conduct,air' && v1.name==='My voice' && v1.icon && /gen/.test(v1.cls) && v1.fam==='gen' && !v1.tuio && v1.nTypes===39 && !v1.kit && v1.faces && v1.mark<0 && v1.faceNames==='ME,CHIPMUNK,MONSTER,BACKWARDS,ROBOT' && v1.nFaces===5 && !v1.onPaper, v1);
+
+  // ---- 6b.2 it lands asking for nothing, and says what to do ---------------------------------------------------------------------------------------------------------------
+  await page.evaluate(async()=>{ await EMPTY8(); MIC8('steady'); GUM.calls.length=0; window.__v={ ui:PK8(audio.uiBus), out:PK8(audio.outEnd) }; }); await tapType(page, 'vox'); await page.waitForTimeout(900);
+  const v2 = await page.evaluate(()=>{ const o=objects.find(q=>q.type==='vox'); return { n:objects.length, l1:o.lab.l1, l2:o.lab.l2.join(' '), say:o.lab.say, calls:GUM.calls.length, ui:__v.ui(), out:__v.out(), piano:pianoHas(o), onDisc:SEATS()[0].onDisc, st:o.voxState }; });
+  check('tapped from the tray it lands with the soft landing sound and says, in its own colour, "Hold my middle and sing". Nothing has asked for the microphone: the hold is the asking', v2.n===1 && v2.l1==='My voice' && v2.l2==='Hold my middle and sing' && v2.say && v2.calls===0 && v2.ui>-40 && v2.out<-60 && !v2.piano && v2.onDisc, v2);
+
+  // ---- 6b.3 hold its middle: it listens to the microphone, the speakers turned down; let go: it plays back at once ----------------------------------------------------------
+  const v3 = await page.evaluate(async()=>{ const o=objects.find(q=>q.type==='vox'), out={}, vol=()=>+(audio.vol.gain.value/(VOL*VOL)).toFixed(2), u0=undoStack.length;
+    FINGER('pointerdown',81,o.x,o.y); await WT(220); out.early={ st:o.voxState, rec:!!o.voxRec, calls:GUM.calls.length };   // a tap's length: nothing yet
+    await WT(680); out.mid={ st:o.voxState, rec:!!o.voxRec, calls:GUM.calls.join(), l2:o.lab.l2.join(' '), vol:vol(), ring:o.voxRec ? +((performance.now()-o.voxRec.t0)/2000).toFixed(2) : 0 }; const at=[o.x,o.y].join();
+    FINGER('pointermove',81,o.x+34,o.y+20); await WT(80); out.still=[o.x,o.y].join()===at; await WT(420); const cap=CAP(); FINGER('pointerup',81,o.x+34,o.y+20); await WT(90);
+    out.after={ st:o.voxState, has:!!o.vox, dur:o.vox && +o.vox.dur.toFixed(2), root:o.vox && +o.vox.root.toFixed(2), tuned:!!(o.vox && o.vox.tuned), face:o.option, undo:undoStack.length-u0, at:[o.x,o.y].join()===at, id:o.voxId };
+    out.hz=await PITCH8(o, 500); await WT(2700); out.loud=cap.stop().loud; out.vol1=vol(); out.l1=o.lab.l1; out.piano=pianoHas(o); out.note=noteName(voxMidi(o)); return out; });
+  check('hold its middle and, once the finger has rested there (0.4 s), it listens: the microphone is asked for now and only now, the block says "Listening…", a ring fills round it, and the speakers are turned down so that the take is her and not the table. A wobble of the finger does not slide the block',
+    v3.early.st!=='rec' && !v3.early.rec && v3.early.calls===0 && v3.mid.st==='rec' && v3.mid.rec && v3.mid.calls==='audio' && v3.mid.l2==='Listening…' && v3.mid.vol<=0.15 && v3.mid.ring>0.1 && v3.mid.ring<0.6 && v3.still, { early:v3.early, mid:v3.mid, still:v3.still });
+  check('let go and what it heard is its sound: it plays back at once, on the note it was sung on (the microphone sang A at 220 Hz: the block is on A3 and sounds at 220 Hz within 3 %), the speakers come back up, and the take is one step for Undo. Nothing flipped and nothing moved',
+    v3.after.st==='have' && v3.after.has && v3.after.dur>0.8 && v3.after.dur<1.5 && Math.abs(v3.after.root-57)<0.3 && v3.after.tuned && v3.after.face===0 && v3.after.undo===1 && v3.after.at && near(v3.hz, 220) && v3.vol1>=0.95 && v3.l1==='My voice' && v3.note==='A3' && v3.piano, v3);
+  check('alone on the table at its default level its loudest 400 ms at the speakers is within 2.5 dB of -18 dBFS, level with the other things a hand plays', Math.abs(v3.loud+18)<=2.5, v3.loud);
+
+  // ---- 6b.4 its faces: me, chipmunk, monster, backwards, robot -----------------------------------------------------------------------------------------------------------------
+  const v4 = await page.evaluate(async()=>{ const o=objects.find(q=>q.type==='vox'), out=[]; for(let i=0;i<5;i++){ await TAP8(o.x, o.y, 83); await WT(120); const said=faceSay(o), hz=await PITCH8(o, 650); out.push({ face:o.option, said, l1:o.lab.l1, hz, robot:o.vox.robotRoot ? +o.vox.robotRoot.toFixed(2) : null }); await WT(250); }
+    const V=o.vox, e=d=>{ let a=0, b=0; const n=d.length>>2; for(let i=0;i<n;i++){ a+=d[i]*d[i]; b+=d[d.length-1-i]*d[d.length-1-i]; } return a/(b+1e-12); }; return { rows:out, pcm:V.pcm.length, rev:V.rev ? V.rev.length : 0, flip:V.rev ? Array.from({length:50},(_,i)=>Math.abs(V.rev.getChannelData(0)[i]-V.pcm[V.pcm.length-1-i])<1e-6).every(Boolean) : false }; });
+  check('a tap on its middle is the next face, heard as it turns up: chipmunk is the same sound an octave up and twice as fast (440 Hz), monster an octave down (110 Hz), backwards the sound end to end, robot the same words on one note (her own note: 220 Hz), and the fifth tap is "Me" again. The label says "My voice · chipmunk" and so on, and plain "My voice" for her own',
+    v4.rows.map(r=>r.said).join()==='Chipmunk,Monster,Backwards,Robot,Me' && near(v4.rows[0].hz, 440) && near(v4.rows[1].hz, 110) && near(v4.rows[2].hz, 220) && near(v4.rows[3].hz, 220) && near(v4.rows[4].hz, 220) && Math.abs(v4.rows[4].robot-57)<0.15 && v4.rev===v4.pcm && v4.flip && v4.rows[0].l1==='My voice · chipmunk' && v4.rows[3].l1==='My voice · robot' && v4.rows[4].l1==='My voice', v4);
+
+  // ---- 6b.5 the ring is its note, in the key; left to itself it comes round in time ----------------------------------------------------------------------------------------------
+  const v5 = await page.evaluate(async()=>{ const o=objects.find(q=>q.type==='vox'), out={}, r=(R_RING0()+R_RING1())/2, pts=[]; for(let i=0;i<=8;i++){ const a=0.2+i*0.1; pts.push([o.x+Math.cos(a)*r, o.y+Math.sin(a)*r]); }
+    const v0=o.voxLast; await DRAG(84, pts); out.note=noteName(voxMidi(o)); out.said=valueOf(o,'ring'); out.again=o.voxLast!==v0 && Math.abs(NOTE8(o, o.voxLast)-60)<0.06; out.hz=await PITCH8(o, 500); out.ticks=ringTicks(o).length; out.home=ringTicks(o).filter(t=>t[1]).length;
+    o.angle=0; applyParams(o); out.low=noteName(voxMidi(o)); o.angle=TURN_MAX; applyParams(o); out.high=noteName(voxMidi(o)); o.angle=TAU/2; applyParams(o); await WT(200);
+    const seen=[]; let last=o.voxAt; const t1=performance.now(); while(performance.now()-t1 < 4500){ if(o.voxAt!==last){ last=o.voxAt; seen.push(+(((last-transport.anchor)/stepDur())%16).toFixed(2)); } await WT(25); } out.steps=seen; out.every=voxEvery(o); return out; });
+  check('its ring is its note: a quarter of a turn takes it from A3 to C4, the next note of the key but one, it says the new note as it gets there (262 Hz within 3 %) and "C4" is what the big number beside it reads. The ring reaches an octave down and an octave up (A2 to A4), with a tick for each note of the key',
+    v5.note==='C4' && v5.said==='C4' && v5.again && near(v5.hz, 261.6) && v5.low==='A2' && v5.high==='A4' && v5.ticks===11 && v5.home===1, v5);
+  check('left to itself it comes round in time like a loop: a sound of about a second is said once a bar, on the bar line', v5.every===16 && v5.steps.length>=2 && v5.steps.every(s=>Math.abs(s)<0.06 || Math.abs(s-16)<0.06), { every:v5.every, steps:v5.steps });
+
+  // ---- 6b.6 a tune block plays it; so do the little piano and a marble -----------------------------------------------------------------------------------------------------------
+  await tapType(page, 'seq'); await page.waitForTimeout(700);
+  const v6 = await page.evaluate(async()=>{ const o=objects.find(q=>q.type==='vox'), q=objects.find(z=>z.type==='seq'), out={ bossed:q.hop===o.id, gated:!!o.gated, asks:wants(q) }, notes=new Set(); let last=null; const t0=performance.now();
+    while(performance.now()-t0 < 2400){ const v=o.voxLast; if(v && v!==last){ last=v; notes.add(NOTE8(o, v)); } await WT(15); } out.notes=[...notes].sort((a,b)=>a-b); out.inKey=out.notes.every(INKEY8); out.level=await LEVEL8(o, 600);
+    destroyObject(q); computePatch(); await WT(300); out.free=!o.gated; return out; });
+  check('a tune block tapped from the tray lands beside it and plays it: her sound on the notes of the tune, three or more different ones, every one a note of the key, each the same sound read faster or slower; the block stops coming round by itself while the tune has it', v6.bossed && v6.gated && !v6.asks && v6.notes.length>=3 && v6.inKey && v6.level>-30 && v6.free, v6);
+  const v7 = await page.evaluate(async()=>{ const o=objects.find(q=>q.type==='vox'), out={}, b=pianoBtn(o); await TAP8(b.x, b.y, 85); await WT(450); out.open=!!o.piano; const keys=pianoKeys(o); out.keys=keys.map(noteName).join(' ');
+    const G=pianoGeo(o), i=2, p=pianoKeyPos(o, i); out.wide=Math.round(Math.min(...G.keys.map(k=>pianoKeyPos(o, k.i).w))); FINGER('pointerdown',86,p.x,p.y); await WT(60); const dr=drags.get(86); out.mode=dr && dr.mode; out.hz=await PITCH8(o, 450); out.want=+pitchHz(keys[i]).toFixed(1); out.on=noteName(voxMidi(o)); out.held=!!(dr && dr.voice && !dr.voice.done);
+    FINGER('pointerup',86,p.x,p.y); await WT(150); out.let=!!(dr && dr.voice && dr.voice.done); await TAP8(b.x, b.y, 85); await WT(200); out.shut=!o.piano; o.angle=TAU/2; applyParams(o);
+    const t0=o.voxAt; ballPlays(o, null, 0.8, audio.ctx.currentTime+0.02); await WT(120); out.ball={ played:o.voxAt>t0, note:o.voxLast ? NOTE8(o, o.voxLast) : null }; out.ball.inKey=out.ball.note!=null && INKEY8(out.ball.note); return out; });
+  check('it has the little piano too, once it has a sound: the notes of the key from her own note up, as keys a finger wide; a key held sounds her voice on that note for as long as the finger stays, and the ring follows. A marble that hits the block plays it on a note of the key',
+    v7.open && v7.keys.split(' ').length>=5 && v7.wide>=44 && v7.mode==='key' && near(v7.hz, v7.want) && v7.held && v7.let && v7.shut && v7.ball.played && v7.ball.inKey, v7);
+
+  // ---- 6b.7 two seconds at most; silence cut away; a slow tap is still a tap; nothing heard is nothing kept ------------------------------------------------------------------------
+  const v8 = await page.evaluate(async()=>{ const o=objects.find(q=>q.type==='vox'), out={}, id0=o.voxId;
+    FINGER('pointerdown',87,o.x,o.y); await WT(2750); out.long={ st:o.voxState, rec:!!o.voxRec, dur:+o.vox.dur.toFixed(2), fresh:o.voxId!==id0, sounding:await LEVEL8(o, 250) }; FINGER('pointerup',87,o.x,o.y); await WT(300);
+    MIC8('late'); const id1=o.voxId; await HOLD8(o, 2300, 87); const d=o.vox.pcm, sr=o.vox.sr, e=(a,b)=>{ let s=0; for(let i=a;i<b;i++) s+=d[i]*d[i]; return Math.sqrt(s/(b-a)); };
+    out.trim={ fresh:o.voxId!==id1, dur:+o.vox.dur.toFixed(2), head:+e(0, Math.round(sr*0.06)).toFixed(3), tail:+e(d.length-Math.round(sr*0.06), d.length).toFixed(3) };
+    const id2=o.voxId, f0=o.option; await HOLD8(o, 470, 87); await WT(200); out.slow={ face:o.option-f0, same:o.voxId===id2, st:o.voxState }; setOption(o, 0);
+    MIC8('quiet'); await HOLD8(o, 1300, 87); await WT(300); out.quiet={ same:o.voxId===id2, l2:o.lab.l2.join(' '), st:o.voxState }; await WT(3000); out.quiet.later=o.lab.l2.join(' ');
+    MIC8('none'); CLR(); const n=spawn('vox', CX, CY-TABLE_R*0.5); computePatch(); growSet(); await WT(500); await HOLD8(n, 1100, 87); await WT(200); out.none={ st:n.voxState, l2:n.lab.l2.join(' '), has:!!n.vox };
+    MIC8('steady'); await HOLD8(n, 1300, 87); await WT(200); out.retry={ st:n.voxState, has:!!n.vox }; return out; });
+  check('it listens for two seconds at most: a finger left on it for longer finds the ring full, the take made (2 s) and the block already saying it back',
+    v8.long.st==='have' && !v8.long.rec && v8.long.fresh && v8.long.dur>1.8 && v8.long.dur<=2.01 && v8.long.sounding>-40, v8.long);
+  check('the silence round a sound is cut away: half a second of nothing, a note that dies over half a second and more nothing come out as a sound of about 0.6 s that starts on its note (its first 60 ms are louder than its last)', v8.trim.fresh && v8.trim.dur>0.42 && v8.trim.dur<0.8 && v8.trim.head>0.1 && v8.trim.head>v8.trim.tail*3, v8.trim);
+  check('a slow tap is still a tap: a finger that lifts just as the block starts to listen flips the face and the sound she had is kept. A take with nothing in it is not kept either: the block says "I heard nothing. Hold me and sing" for a moment and has the sound it had',
+    v8.slow.face===1 && v8.slow.same && v8.slow.st==='have' && v8.quiet.same && v8.quiet.st==='have' && v8.quiet.l2==='I heard nothing. Hold me and sing' && v8.quiet.later!==v8.quiet.l2, { slow:v8.slow, quiet:v8.quiet });
+  check('where the microphone is refused the block says "The microphone is blocked" and nothing breaks; allowed on the next hold, it records', v8.none.st==='denied' && v8.none.l2==='The microphone is blocked' && !v8.none.has && v8.retry.st==='have' && v8.retry.has, { none:v8.none, retry:v8.retry });
+
+  // ---- 6b.8 a second one is the same sound, a third above; a new take can be undone ------------------------------------------------------------------------------------------
+  await tapType(page, 'vox'); await page.waitForTimeout(250);
+  const v9 = await page.evaluate(async()=>{ const [a, b]=objects.filter(q=>q.type==='vox'), out={ n:objects.length, same:b.vox===a.vox && b.voxId===a.voxId, notes:[noteName(voxMidi(a)), noteName(voxMidi(b))], heard:await LEVEL8(b, 700), level:b.arc };
+    const id0=a.voxId, u0=undoStack.length; await HOLD8(a, 1200, 88); await WT(200); out.take={ fresh:a.voxId!==id0, undo:undoStack.length-u0, other:b.voxId===id0 }; doUndo(); await WT(800);
+    const a2=objects.filter(q=>q.type==='vox')[0]; out.undone={ back:a2.voxId===id0, has:!!a2.vox, n:objects.length }; return out; });
+  check('a second my voice block arrives with the first one\'s sound, a third above it (C4 over A3) and a little quieter, and says it as it lands: two of them sing together. A new take on one of them leaves the other as it was, and one Undo brings the sound before it back',
+    v9.n===2 && v9.same && v9.notes.join()==='A3,C4' && v9.heard>-40 && v9.level===0.6 && v9.take.fresh && v9.take.undo===1 && v9.take.other && v9.undone.back && v9.undone.has && v9.undone.n===2, v9);
+
+  // ---- 6b.9 what she recorded survives a reload: her voice block's sound, a record block's take; and a table kept in My tables keeps them ---------------------------------------
+  const keep8 = await page.evaluate(async()=>{ await EMPTY8(); MIC8('steady'); for(const r of await idbAll('sounds')) await idbDel(r.id, 'sounds'); const v=spawn('vox', CX-TABLE_R*0.45, CY-TABLE_R*0.3); spawn('sampler', CX+TABLE_R*0.45, CY-TABLE_R*0.3); const rc=spawn('rec', CX, CY+TABLE_R*0.5); computePatch(); growSet(); await WT(400);
+    await HOLD8(v, 1300, 89); setOption(v, 1); v.angle=TAU/2+0.8; applyParams(v); armRec(rc); for(let i=0;i<120 && rc.recState!=='play';i++) await WT(100);
+    await idbPut({ id:'vjunk', kind:'vox', sr:48000, data:new Float32Array(64), root:60 }, 'sounds'); slotKeep(0); await WT(1100);
+    return { vox:{ id:v.voxId, dur:+v.vox.dur.toFixed(3), root:+v.vox.root.toFixed(2), note:noteName(voxMidi(v)), face:v.option }, rec:{ st:rc.recState, id:rc.loopId, dur:rc.ownLoop ? +rc.ownLoop.buffer.duration.toFixed(2) : 0, beats:rc.ownLoop && rc.ownLoop.beats }, kept:(await idbAll('sounds')).map(r=>r.kind).sort().join(), scene:/"vs":"v/.test(localStorage.getItem('lumatable-scene')) && /"rl":"r/.test(localStorage.getItem('lumatable-scene')) }; });
+  await page.reload(); const asleep8 = await page.evaluate(async()=>{ await new Promise(r=>setTimeout(r, 700)); const v=objects.find(q=>q.type==='vox'), rc=objects.find(q=>q.type==='rec'); return { vox:!!(v && v.vox), id:v && v.voxId, wait:!!(rc && rc.loopWait), st:rc && rc.recState }; });
+  await page.tap('#begin'); await page.waitForTimeout(700); await page.evaluate(HELP); await page.evaluate(H8);
+  const back8 = await page.evaluate(async()=>{ const v=objects.find(q=>q.type==='vox'), rc=objects.find(q=>q.type==='rec'), out={ n:objects.length };
+    out.vox={ id:v.voxId, has:!!v.vox, dur:v.vox && +v.vox.dur.toFixed(3), root:v.vox && +v.vox.root.toFixed(2), note:noteName(voxMidi(v)), face:v.option, l1:v.lab && v.lab.l1, st:v.voxState }; out.rec={ st:rc.recState, id:rc.loopId, dur:rc.ownLoop ? +rc.ownLoop.buffer.duration.toFixed(2) : 0, beats:rc.ownLoop && rc.ownLoop.beats };
+    out.voxHz=await PITCH8(v, 2400); out.recLevel=await LEVEL8(rc, 2400); await WT(4200); out.tidy=(await idbAll('sounds')).map(r=>r.id).sort(); return out; });
+  check('her voice block\'s sound survives a reload: the table comes back with the block on the face and the note it was left on, with the same sound (to the sample), and it is singing again after Switch on, an octave up as a chipmunk on C4 (523 Hz within 3 %). The sound was there before Switch on, read from the device',
+    keep8.scene && asleep8.vox && asleep8.id===keep8.vox.id && back8.vox.has && back8.vox.id===keep8.vox.id && back8.vox.dur===keep8.vox.dur && back8.vox.root===keep8.vox.root && back8.vox.note===keep8.vox.note && back8.vox.face===1 && near(back8.voxHz, 523.3), { keep:keep8.vox, asleep8, back:back8.vox, hz:back8.voxHz });
+  check('a record block\'s take survives a reload too: it comes back playing its two bars, the same length as it was recorded, and is heard (it came back empty, saying "Double-tap to record")', keep8.rec.st==='play' && keep8.rec.dur>3 && asleep8.wait && back8.rec.st==='play' && back8.rec.id===keep8.rec.id && back8.rec.dur===keep8.rec.dur && back8.rec.beats===8 && back8.recLevel>-40, { keep:keep8.rec, back:back8.rec, level:back8.recLevel });
+  check('the sounds a kept table points at are kept on the device and the ones nothing points at are thrown away when the page next opens: her voice and her take are there, the stray one is gone', keep8.kept==='rec,vox,vox' && back8.tidy.length===2 && !back8.tidy.includes('vjunk') && back8.tidy.includes(keep8.vox.id) && back8.tidy.includes(keep8.rec.id), { before:keep8.kept, after:back8.tidy });
+  const slot8 = await page.evaluate(async()=>{ clearTable(); await WT(600); const empty=objects.length; slotOpen(0); await WT(900); const v=objects.find(q=>q.type==='vox'), rc=objects.find(q=>q.type==='rec'); const out={ empty, n:objects.length, vox:!!(v && v.vox), rec:rc && rc.recState, level:rc ? await LEVEL8(rc, 2400) : -99 };
+    try{ localStorage.removeItem('lumatable-tables'); }catch(e){} tables.fill(null); slotsDraw(); await EMPTY8(); return out; });
+  check('a table kept under My tables keeps them as well: emptied and opened again, the voice block has its sound and the record block is playing its take', slot8.empty===0 && slot8.n===3 && slot8.vox && slot8.rec==='play' && slot8.level>-40, slot8);
+
+  // ---- 6b.10 on a phone and with a mouse ---------------------------------------------------------------------------------------------------------------------------------------
+  await fone8.evaluate(async()=>{ await EMPTY8(); MIC8('steady'); }); await tapType(fone8, 'vox'); await fone8.waitForTimeout(600);
+  const v10 = await fone8.evaluate(async()=>{ const o=objects.find(q=>q.type==='vox'), out={ hint:o.lab.l2.join(' '), btn:Math.round(document.querySelector('.spawn[data-type="vox"]').getBoundingClientRect().width) }; await HOLD8(o, 1300, 90); out.has=!!o.vox; out.hz=await PITCH8(o, 500); await WT(2300); out.l1=o.lab.l1; out.l2=o.lab.l2.length; out.onDisc=SEATS()[0].onDisc; return out; });
+  await desk8.evaluate(async()=>{ await EMPTY8(); MIC8('steady'); setShelf('play'); }); await desk8.click('#dock3 .spawn[data-type="vox"] .chipico'); await desk8.waitForTimeout(800);
+  const vd = await desk8.evaluate(()=>{ const o=objects.find(q=>q.type==='vox'); return o ? { x:o.x, y:o.y } : null; }); await desk8.mouse.move(vd.x, vd.y); await desk8.mouse.down(); await desk8.waitForTimeout(1300); await desk8.mouse.up(); await desk8.waitForTimeout(150);
+  const v11 = await desk8.evaluate(async()=>{ const o=objects.find(q=>q.type==='vox'); return { has:!!o.vox, hz:await PITCH8(o, 500), face:o.option }; });
+  check('on a phone the same: the button is a finger wide, the block says what to do, a held finger makes the take and it sings (220 Hz); with a mouse, a held button is the held finger', v10.hint==='Hold my middle and sing' && v10.btn>=64 && v10.has && near(v10.hz, 220) && v10.l1==='My voice' && v10.onDisc && v11.has && near(v11.hz, 220) && v11.face===0, { phone:v10, mouse:v11 });
+
+  // ---- 6b.11 the roll-up: the ladder, rung by rung ------------------------------------------------------------------------------------------------------------------------------
+  /* every block there is can be had from a tray and lands on the table; every face of every block can be reached, forwards and back */
+  const ru1 = await page.evaluate(async()=>{ await EMPTY8(); const out={ missing:[], bad:[], faces:[] }, types=Object.keys(FAMILY), st0={ key:state.key, sc:state.scaleIdx, bpm:state.bpm, sv:state.swingV, si:state.swingIdx };
+    for(const t of types) if(!document.querySelector('.spawn[data-type="'+t+'"]')) out.missing.push(t);
+    for(const t of types){ CLR(); growSet(); const b=document.querySelector('.spawn[data-type="'+t+'"]'); if(!b) continue; const o=trayTap(b); await LAND8(); const s=SEATS()[0]; if(!o || !s || !s.onDisc || s.underChrome) out.bad.push(t);
+      else { const n=nOptions(t), seen=new Set([o.option]); for(let i=0;i<n+1;i++){ stepFace(o, 1); seen.add(o.type==='osc' ? o.option%OSC_WAVES.length : o.option%n); } const fwd=seen.size; const at=o.option; stepFace(o, -1); const backOk=n<2 || o.option!==at; if(fwd<n || !backOk) out.faces.push(t+':'+fwd+'/'+n); }
+      if(spheres.on) spheresLeave(); AUD.length=0; balls.length=0; }
+    await EMPTY8(); state.key=st0.key; state.scaleIdx=st0.sc; state.swingV=st0.sv; state.swingIdx=st0.si; if(state.bpm!==st0.bpm) setBpm(st0.bpm); syncChips(); buildLoopBuffers(); buildTonalBuffers(); await WT(300); out.n=types.length; out.shelves=['dock3','dock','dock2'].map(id=>document.querySelectorAll('#'+id+' .spawn[data-type]').length).join(); return out; });
+  check('nothing has been taken out of the instrument: every one of its forty block types has a button on one of the three shelves, lands on the table from it, and every face of every block can be stepped to and back from', ru1.n===40 && !ru1.missing.length && !ru1.bad.length && !ru1.faces.length, ru1);
+  /* the four rungs, played on three screens */
+  const RUNGS = async()=>{ const out={ at:innerWidth+'x'+innerHeight }, G=id=>{ const r=$(id).getBoundingClientRect(); return Math.round(Math.min(r.width, r.height)); };
+    // day one, alone: the first table sings, the five buttons are there, a play block lands and is heard, the ring is a finger's width, a block put away can be put back
+    await EMPTY8(); turnShow(()=>demoScene(), 'swap'); await WT(1500); const c=CAP(); await WT(2300); out.sings=c.stop().loud; out.partners=objects.every(o=>!wants(o)); out.btns=['helpChip','undoChip','againChip','hushChip','recChip','moreChip'].map(G).join();
+    out.band=+(R_SPLIT()-R_BODY()).toFixed(1); out.mm=+((R_SPLIT()-R_BODY())*0.21).toFixed(1); out.name=Math.round(labPx1());
+    await EMPTY8(); const pk=PK8(audio.outEnd); const h=trayTap(document.querySelector('.spawn[data-type="harp"]')); await LAND8(); await WT(900); out.harp={ heard:pk(), onDisc:SEATS()[0].onDisc, hint:h.lab && h.lab.l2.join(' ') };
+    const u0=undoStack.length, a=Math.atan2(h.y-CY,h.x-CX), pts=[]; for(let i=0;i<=10;i++) pts.push([h.x+Math.cos(a)*(TABLE_R+40-Math.hypot(h.x-CX,h.y-CY))*i/10, h.y+Math.sin(a)*(TABLE_R+40-Math.hypot(h.x-CX,h.y-CY))*i/10]); await DRAG(91, pts); await WT(400); out.away={ n:objects.length, pill:!$('toast').hidden && /Put it back/.test($('toast').textContent) };
+    doUndo(); await WT(700); out.back=objects.length===1 && objects[0].type==='harp';
+    // week one: tone, filter, echo, tune: every one of them lands working; a face can be stepped back by its dots
+    await EMPTY8(); for(const t of ['osc','filter','delay','seq']){ trayTap(document.querySelector('.spawn[data-type="'+t+'"]')); await LAND8(); await WT(120); } await WT(500); out.week={ who:WHO8(), asks:objects.filter(o=>wants(o)).length };
+    const f=objects.find(o=>o.type==='filter'), rp=(R_ARC0()+R_ARC1())/2, f0=f.option; await TAP8(f.x+rp*Math.sin(0.22), f.y+rp*Math.cos(0.22), 92); const f1=f.option; await TAP8(f.x-rp*Math.sin(0.22), f.y+rp*Math.cos(0.22), 92); out.dots=TOUCH.matches || !TABLE.on ? [f0, f1, f.option].join() : '';
+    // month three: the song block and her own voice are on the first two shelves; key and envelope are on More, and the help's own pages (not Grown-ups) say what they are for; there is somewhere to keep a table
+    out.month={ song:document.querySelector('.spawn[data-type="song"]').closest('.shelf').id, vox:document.querySelector('.spawn[data-type="vox"]').closest('.shelf').id, key:document.querySelector('.spawn[data-type="key"]').closest('.shelf').id, env:document.querySelector('.spawn[data-type="env"]').closest('.shelf').id,
+      help:(()=>{ const t=[...document.querySelectorAll('#hint .page:not([data-page="grown"])')].map(p=>p.textContent).join(' '); return { env:/envelope\s+block next to/.test(t.replace(/\s+/g,' ')), key:/key\s+block anywhere/.test(t.replace(/\s+/g,' ')), voice:/Hold its middle and sing/.test(t), song:/Make a real song/.test(t) }; })(), slots:document.querySelectorAll('#slots .slot').length };
+    // the grown-up's rung: nothing behind the door has gone
+    out.adult={ engines:SOUND_MODES.length, tunings:TUNINGS.length, door:['bpmChip','keyChip','scaleChip','swingChip','soundChip','shareChip','camChip','calChip','markChip','syncChip','midiChip'].filter(id=>!$(id)).join(), more:document.querySelectorAll('#dock2 .spawn[data-type]').length };
+    await EMPTY8(); return out; };
+  const ru = []; for(const p of [page, fone8, desk8]) ru.push(await p.evaluate(RUNGS));
+  check('the ladder, day one, on a tablet, a phone and a desktop: the first table sings (-30 dBFS or more) with every block at work; Help, Undo, Start again, Hush, Record and the door are 44 px or more; a harp tapped from the play shelf lands on the table, strums and says "Sweep the strings"; the band a finger turns the ring by is 5 mm or more wide on a tablet and 3 mm on a phone (it was 3.5 and 1.8); names are 13 px or more; a block pulled off leaves a "Put it back" and Undo brings it back',
+    ru.every(r=>r.sings>-30 && r.partners && r.btns.split(',').every(v=>+v>=44) && r.harp.heard>-40 && r.harp.onDisc && r.harp.hint==='Sweep the strings' && r.name>=13 && r.away.n===0 && r.away.pill && r.back) && ru[0].mm>=5 && ru[1].mm>=2.9, ru.map(r=>({ at:r.at, sings:r.sings, btns:r.btns, mm:r.mm, name:r.name, harp:r.harp, away:r.away, back:r.back })));
+  check('week one, on all three: tone, filter, echo and tune tapped one after another all land working (the tone plays through the filter and the echo, the tune plays the tone, nothing asks to be put anywhere), and a tap on a block\'s dots steps its face on and back',
+    ru.every(r=>r.week.who==='osc>filter filter>delay delay>C seq>osc' && r.week.asks===0 && /^(\d+),(\d+),\1$/.test(r.dots) && r.dots.split(',')[0]!==r.dots.split(',')[1]), ru.map(r=>({ at:r.at, week:r.week, dots:r.dots })));
+  check('month three and beyond: the song block is on the blocks shelf and her own voice on the play shelf; key and envelope are one shelf on, and the help\'s own pages (not the grown-ups\' one) say what each is for; there are six places to keep a table. For the grown-up nothing has gone: five sound engines, eleven tunings, every button behind the door, eighteen blocks on the More shelf',
+    ru.every(r=>r.month.song==='dock' && r.month.vox==='dock3' && r.month.key==='dock2' && r.month.env==='dock2' && r.month.help.env && r.month.help.key && r.month.help.voice && r.month.help.song && r.month.slots===6 && r.adult.engines===5 && r.adult.tunings===11 && r.adult.door==='' && r.adult.more===18), ru.map(r=>({ at:r.at, month:r.month, adult:r.adult })));
+
+  for(const p of [fone8, desk8]) await p.context().close();
+  await page.evaluate(async()=>{ await EMPTY8(); setShelf('blocks'); for(const r of await idbAll('sounds')) await idbDel(r.id, 'sounds'); });
   }
 
   console.log(res.join('\n')); if(errors.length) console.log('page errors:', errors.slice(0,5));
