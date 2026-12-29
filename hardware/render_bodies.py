@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render the bodies kit to one picture: every body in the same isometric view, the codes painted as they look after the
-wipe (dots and rings dark, fields light, the theme glyphs light). Writes bodies.svg (to --out); a browser makes the PNG."""
+wipe (dots and rings dark, fields light, the pictures light). Writes bodies.svg (to --out); a browser makes the PNG."""
 import math, os, sys, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from render_kit import render
@@ -9,8 +9,8 @@ import make_kit as K
 
 
 def painted_for(m):
-    """painted = at a code face's plane (the dots and the ring), not raised to the field"""
-    planes = [(f[3], K._dot(f[0], f[3])) for f, _ in getattr(m, 'faces', [])]
+    """painted = at a face's plane (the dots and the ring of a code face, the ground of a face that carries the picture large), not raised"""
+    planes = [(f[3], K._dot(f[0], f[3])) for f, _ in getattr(m, 'faces', [])] + [(f[3], K._dot(f[0], f[3])) for f in getattr(m, 'plain', [])]
     def painted(a, b, c):
         for n, d in planes:
             if all(abs(p[0]*n[0] + p[1]*n[1] + p[2]*n[2] - d) < 1e-6 for p in (a, b, c)):
@@ -27,7 +27,7 @@ if __name__ == '__main__':
     rows = (len(K.KIT) + cols - 1) // cols
     W, H = cols * cw, rows * ch + 44
     body = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W, H, W, H),
-            '<rect width="100%%" height="100%%" fill="#0b1220"/>',
+            '<rect width="100%" height="100%" fill="#0b1220"/>',
             '<text x="%d" y="26" fill="#8a97a8" font-family="sans-serif" font-size="13" text-anchor="middle" letter-spacing="3">THE BODIES KIT · EVERY FUNCTION ON 32 BODIES · A FACE IS A MODE, THE TURN IS THE CONTROL, THE SLIDER IS THE LEVEL</text>' % (W // 2)]
     for i, e in enumerate(K.KIT):
         m = K.body_of(e)

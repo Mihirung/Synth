@@ -10,11 +10,9 @@ meshes (and `render_preview.py` for the picture), and the two marker sheets and 
 pictogram in the four corners, its name along the bottom edge and the face number along the
 top, with a border in the family's colour. Cut along the square for a cube, or round the
 white disc for a pocket. Two side strips per body carry the same picture and name for the
-sides. The pictograms are the instrument's own (`PICTO` in `prototype/index.html`): the set
-below, cut into the resin kit, with the ones that did not read on a screen redrawn there
-(loops, record, hum, wobble, shimmer, robot, express, steps, chain, motion, air knob, and
-stems, which had none). The resin reliefs keep their simpler forms: they are 1 mm strokes in
-a 9 mm box. The cards carry the same pictures.
+sides. The pictograms are the instrument's own (`PICTO` in `prototype/index.html`), the ones
+in the tray and on the glass. The cards carry the same pictures, and so do the resin faces
+(*Where the pictures come from*, below).
 
 ![the three parts](preview.png)
 
@@ -118,11 +116,13 @@ experimental set puts **twelve objects on one body**: a regular dodecahedron, 10
 opposite faces, with a 54 mm marker in relief on every face. Opposite faces are parallel, so
 whichever face is down, the face on top is flat to the camera. Because the sides are other
 faces, the object's identity moves into the corners: **the object's glyph, in relief, in all
-five corners** of its face (a wave, a coil, a spool, a mic, a funnel, three bars, a zigzag, a
-bell, two circles, a crown of dashes…), so a face reads from any side and needs no words.
-The glyphs rise to the field level, so the same wipe that colours the code leaves them light
-on the dark ring. `tests/faces.test.js` checks that the detector still reads every id with
-the glyphs there, down to 0.8 pixels per millimetre.
+five corners** of its face (a wave, an arrow going round, the record light, a microphone, the
+filter's curve, three echoes, a ring of pads…), so a face reads from any side and needs no
+words. It is the block's picture from the instrument, 5.5 to 8.5 mm across on a die: as big
+as stays on the pentagon. The glyphs rise to the field level, so the same wipe that colours the
+code leaves them light on the dark ring. `tests/faces.test.js` checks that the detector still
+reads every id with a glyph there, down to 0.8 pixels per millimetre, and `tests/kit.test.js`
+reads both dice back out of their files.
 
 - `d12-set-1.stl`: osc, sampler, rec, mic, song, water, theremin, drums, harp, marbles, hum, spheres
 - `d12-set-4.stl`: filter, delay, dist, reverb, chorus, crush, mod, seq, lfo, tempo, conduct, air
@@ -163,10 +163,32 @@ modes of one thing?** The rule that decides it:
 
 Three shapes, chosen by how many modes the thing has: a **cube** for six, a **truncated
 octahedron** (eight hexagonal faces, opposite faces parallel, the six squares free for the
-theme) for eight, a **two-sided puck** for two. Every code face carries the body's theme
-glyph in its corners, as on the experimental set; a face without a code (the squares of a
-truncated octahedron, the two spare faces of the motion cube) carries the theme large, so
-the body reads from any side without a word on it.
+body's picture) for eight, a **two-sided puck** for two. Every code face carries **its own block's
+picture** in its corners, the one that block wears in the tray, on the glass and on a printed
+tile. So a cube that holds two blocks says which face is which: the balls cube has marbles on
+four faces and the ringed planet on two, the voice cube a microphone on two and a singer on
+four. A face without a code (the squares of a truncated octahedron, the two spare faces of
+the motion cube, the clock's one) carries the body's picture large, so the body reads from
+any side without a word on it.
+
+**Where the pictures come from.** Nothing is drawn in this folder. `node export_glyphs.js`
+reads the instrument's one table of pictograms out of `prototype/index.html` and writes
+`glyphs.json`; `make_kit.py` cuts that file and refuses to run while it is behind the page.
+(The kit used to carry its own lines, and twelve of its pictures had drifted from the
+screen; they were also cut mirrored, which a wave hid and an arrow does not.) Each picture
+is written twice. *Whole* is the page's picture as drawn, stroke a twelfth of its box, for a
+face that carries it large. *Corner* is for the corner of a code face: a stroke a ninth of
+the box (1 mm in 9 mm), in the largest box up to 9 mm that keeps the picture 3.5 mm clear
+of the disc and 0.4 mm inside the edges of its face. That is 8.4 to 9 mm on a cube, 5.4 to
+8.9 mm on a truncated octahedron and 5.5 to 8.5 mm on a die; the send puck has no corners
+and wears none. A relief is not a screen: two ridges nearer than 0.4 mm print as one, so the
+exporter measures what would close up and eight pictures are changed by a rule, each from
+the page's own geometry rather than redrawn. The conductor loses its smaller beat mark and
+the harp its shortest string; the planet's ring is cut short where it goes behind; the hum's
+head, the crown's band, the two links of the chain and the ripple under the pressed
+fingertip are moved apart; the metronome's case is a quarter wider. Change a picture on the
+page, then run `node export_glyphs.js`, `python3 make_kit.py --bodies` and
+`python3 check_kit.py`.
 
 | Body | Shape | Faces (modes) | Turn | Slider |
 |---|---|---|---|---|
@@ -251,8 +273,12 @@ one appears, so the hand-over of state waits for the old face to be unseen for 1
 `python3 make_kit.py --bodies` writes all of them to `print/bodies/` (`--body lfo,send` for
 a few); `python3 check_kit.py` reads every code back out of every mesh in its own face
 frame (the dots that stand at the painted level, decoded like the camera does) and fails on
-a mirrored, rotated or mislabelled face; `python3 render_bodies.py` draws the picture.
-`tests/kit.test.js` and `tests/kit-dsp.test.js` cover the faces in the instrument.
+a mirrored, rotated or mislabelled face, and reads the picture in every corner the same way:
+the right block's, upright, not mirrored, on the face and clear of the disc. `python3
+render_bodies.py` draws the picture. `tests/kit.test.js` and `tests/kit-dsp.test.js` cover
+the faces in the instrument, and `tests/kit.test.js` also reads the printed files: every
+face of every STL through the instrument's own detector, and every corner picture laid over
+the page's.
 
 ## Camera geometry: leaning faces, and why the camera need not be overhead
 

@@ -164,7 +164,10 @@ most of Phase 2 of the plan:
   whole kit. The **bodies kit** ([`hardware/print/bodies/`](hardware/print/bodies/)) puts every
   function on 32 bodies, the faces of each body being the modes of one thing: 28 cubes, three
   truncated octahedra (the LFO, the key, the tuning) and a two-sided send puck, 191 code faces,
-  each read back out of its mesh by `check_kit.py`. See [hardware/README.md](hardware/README.md).
+  each read back out of its mesh by `check_kit.py`. The picture in the corners of a resin face
+  is the block's own pictogram from the instrument: `hardware/export_glyphs.js` writes the
+  page's table out for the kit, so screen, paper and resin cannot drift apart. See
+  [hardware/README.md](hardware/README.md).
 - **Physical-table ready** (PC route): open the page with `?tuio=ws://localhost:8765` and run
   [`prototype/tuio-bridge.js`](prototype/tuio-bridge.js) to drive it from reacTIVision's
   TUIO stream instead of the mouse (fiducial class IDs map to object types in blocks of

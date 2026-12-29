@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Render the experimental many-faced set: a dodecahedron and the glyph cube in the isometric view, and one
-face straight on so the corner glyphs can be seen. Writes kit-faces.svg (to --out); a browser makes the PNG."""
+"""Render the experimental many-faced set: a dodecahedron and the cube with pictures in the isometric view, and one
+face straight on so the corner pictures can be seen. Writes kit-faces.svg (to --out); a browser makes the PNG."""
 import math, os, sys, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from render_kit import render
@@ -57,7 +57,7 @@ if __name__ == '__main__':
     painted_flat = lambda a, b, c: all(abs(p[2] - 50.0) < 1e-6 for p in (a, b, c))
     body.append(render(fm, 1230, 290, 3.6, painted_flat, ax=0.0, az=0.0))
     body.append('<text x="1230" y="520" fill="#e6edf5" font-family="sans-serif" font-size="14" text-anchor="middle" letter-spacing="2">ONE FACE, STRAIGHT ON</text>')
-    body.append('<text x="1230" y="538" fill="#8a97a8" font-family="sans-serif" font-size="10.5" text-anchor="middle">the code in the middle, the object\'s glyph in the five corners, dark after the wipe</text>')
+    body.append('<text x="1230" y="538" fill="#8a97a8" font-family="sans-serif" font-size="10.5" text-anchor="middle">the code in the middle, the block\'s own picture in the five corners, light after the wipe</text>')
     body.append('</svg>')
     open(args.out, 'w').write('\n'.join(body))
     print('written', args.out)

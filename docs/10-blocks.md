@@ -103,10 +103,13 @@ it slides.
 **One picture per block.** Every block has a pictogram, drawn as strokes on a 24-unit grid,
 and one table in the code (`PICTO`) holds all of them. The tray draws its buttons from it,
 the block wears it on the table, the real table draws it as a badge beside a printed block's
-name, and the marker sheets print it in the corners of every face. The set is the one cut
-into the resin kit (`hardware/make_kit.py`); the ones that did not read at tray size were
-redrawn (loops is an arrow going round, hum is somebody singing, steps is footprints, and so
-on), and the filter and growl show the resting pose of the picture they wear on the table.
+name, and the marker sheets print it in the corners of every face. The resin kit cuts the
+same table in relief in the corners of its faces (`hardware/export_glyphs.js` writes it out
+for `hardware/make_kit.py`, and a check fails while the kit's copy is behind the page), so a
+block is one picture in the tray, on the glass, on paper and in resin. The set began as the
+one cut into the resin kit; the ones that did not read at tray size were redrawn (loops is
+an arrow going round, hum is somebody singing, steps is footprints, and so on), and the
+filter and growl show the resting pose of the picture they wear on the table.
 None of them is a character from a font, and the typeface itself is inside the file, so the
 page looks the same on every device and with no network.
 

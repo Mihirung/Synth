@@ -41,7 +41,7 @@ if __name__ == '__main__':
     rows = (len(names) + cols - 1) // cols
     W, H = cols * cw, rows * ch + 40
     body = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W, H, W, H),
-            '<rect width="100%%" height="100%%" fill="#0b1220"/>',
+            '<rect width="100%" height="100%" fill="#0b1220"/>',
             '<text x="%d" y="26" fill="#8a97a8" font-family="sans-serif" font-size="13" text-anchor="middle" letter-spacing="3">THE RESIN KIT · MARKERS IN RELIEF (%s) · 70 mm BODIES</text>' % (W // 2, args.relief.upper())]
     for i, name in enumerate(names):
         kind, half, height, prof, tex, note = K.DESIGNS[name]

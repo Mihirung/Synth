@@ -850,12 +850,15 @@ const NAMES = {
   steps:{ simple:'steps', synth:'steps' },     euclid:{ simple:'euclid', synth:'euclid' },  chance:{ simple:'chance', synth:'chance' }, chain:{ simple:'chain', synth:'chain' },
   scene:{ simple:'scene', synth:'scene' },     motion:{ simple:'motion', synth:'motion' },  stems:{ simple:'stems', synth:'stems' },
 };
-/* One picture for each block, drawn as strokes on a 24-unit grid: the set cut into the resin kit (hardware/make_kit.py), with the ones that did not read at tray
-   size redrawn. This one table is what the tray shows (inline SVG, inside the family's shape), what a block wears on the table (canvas: see drawGlyph, which draws the
-   live ones from it), the badge beside a printed block's name on the real table, and what the printed marker sheets carry in their corners. So a block is the same
-   picture in the tray, on the glass and in the hand. An entry is SVG path data: the stroked part, then after a bar the filled part. No picture is a character
-   from a font: those changed with the device, and some arrived as colour emoji. (The tray's pictures were CSS boxes and font characters, and eleven blocks wore
-   two-letter codes on the table.) */
+/* One picture for each block, drawn as strokes on a 24-unit grid. This one table is what the tray shows (inline SVG, inside the family's shape), what a block wears
+   on the table (canvas: see drawGlyph, which draws the live ones from it), the badge beside a printed block's name on the real table, what the printed marker
+   sheets carry in their corners, and what the resin kit cuts in relief in the corners of its faces: hardware/export_glyphs.js reads this table out of the page and
+   writes hardware/glyphs.json, hardware/make_kit.py cuts that, and tests/kit.test.js fails while the file is behind the page. So a block is the same picture in the
+   tray, on the glass and in the hand, paper or resin. (The set began as the one cut into the resin kit, with the ones that did not read at tray size redrawn; the
+   kit then kept its own old lines, and twelve of its pictures were no longer these.) An entry is SVG path data: the stroked part, then after a bar the filled
+   part. Keep an entry to plain strings and OVAL(): the exporter runs these lines by themselves, outside the page. No picture is a character from a font: those
+   changed with the device, and some arrived as colour emoji. (The tray's pictures were CSS boxes and font characters, and eleven blocks wore two-letter codes on
+   the table.) */
 const OVAL = (x,y,r,ry)=>`M${x+r} ${y}a${r} ${ry||r} 0 1 1 ${-2*r} 0a${r} ${ry||r} 0 1 1 ${2*r} 0z`;   // a circle, or an ellipse
 const PICTO = {
   // yellow: makes sound
@@ -5797,25 +5800,27 @@ const TUIO_TYPES = ['osc','sampler','seq','filter','delay','mod','lfo','dist','r
    Every function of the table on the fewest bodies. A face is a mode (the discrete choice), the turn is the
    continuous control, the on-screen slider is the level or intensity. The faces of one body are modes of one
    thing, so being mutually exclusive is the point. Shapes: a two-sided puck (2 faces), a cube (6), a truncated
-   octahedron (8 hexagonal faces; its six squares carry the theme). `runs` lists (type, faces) in face order;
-   `twice` marks the bodies worth printing two of. hardware/make_kit.py reads this table. */
+   octahedron (8 hexagonal faces; its six squares carry the body's picture large). `runs` lists (type, faces) in
+   face order; `twice` marks the bodies worth printing two of; `theme` says in words what the body's faces wear,
+   which is its blocks' pictures from PICTO (it used to name the old relief: a coil, a funnel, a bell).
+   hardware/make_kit.py reads this table. */
 const KIT = [
   { body:'osc',      shape:'cube', runs:[['osc',6]],                   theme:'a wave',            twice:true },
-  { body:'loops',    shape:'cube', runs:[['sampler',6]],               theme:'a coil' },
-  { body:'record',   shape:'cube', runs:[['rec',5],['stems',1]],       theme:'a spool' },
-  { body:'voice',    shape:'cube', runs:[['mic',2],['hum',4]],         theme:'ripples from a mouth' },
+  { body:'loops',    shape:'cube', runs:[['sampler',6]],               theme:'an arrow going round' },
+  { body:'record',   shape:'cube', runs:[['rec',5],['stems',1]],       theme:'the record light' },
+  { body:'voice',    shape:'cube', runs:[['mic',2],['hum',4]],         theme:'a microphone and a singer' },
   { body:'drums',    shape:'cube', runs:[['drums',6]],                 theme:'a drum' },
   { body:'harp',     shape:'cube', runs:[['harp',6]],                  theme:'strings' },
   { body:'water',    shape:'cube', runs:[['water',6]],                 theme:'a bowl and its rods' },
-  { body:'balls',    shape:'cube', runs:[['marbles',4],['spheres',2]], theme:'spheres' },
-  { body:'air',      shape:'cube', runs:[['theremin',3],['air',3]],    theme:'a hand in the air' },
-  { body:'filter',   shape:'cube', runs:[['filter',6]],                theme:'a funnel' },
-  { body:'delay',    shape:'cube', runs:[['delay',6]],                 theme:'steps' },
-  { body:'reverb',   shape:'cube', runs:[['reverb',6]],                theme:'a bell' },
-  { body:'dirt',     shape:'cube', runs:[['dist',4],['crush',2]],      theme:'a jagged star' },
-  { body:'mod',      shape:'cube', runs:[['mod',2],['chorus',4]],      theme:'a twisted twin' },
+  { body:'balls',    shape:'cube', runs:[['marbles',4],['spheres',2]], theme:'marbles and a ringed planet' },
+  { body:'air',      shape:'cube', runs:[['theremin',3],['air',3]],    theme:'a theremin and an air knob' },
+  { body:'filter',   shape:'cube', runs:[['filter',6]],                theme:'the curve it lets through' },
+  { body:'delay',    shape:'cube', runs:[['delay',6]],                 theme:'echoes, each one smaller' },
+  { body:'reverb',   shape:'cube', runs:[['reverb',6]],                theme:'ripples from a point' },
+  { body:'dirt',     shape:'cube', runs:[['dist',4],['crush',2]],      theme:'a squared wave and a stepped one' },
+  { body:'mod',      shape:'cube', runs:[['mod',2],['chorus',4]],      theme:'a crossed ring and two waves' },
   { body:'lfo',      shape:'to',   runs:[['lfo',8]],                   theme:'one slow wave' },
-  { body:'seq',      shape:'cube', runs:[['seq',6]],                   theme:'a crown of studs', twice:true },
+  { body:'seq',      shape:'cube', runs:[['seq',6]],                   theme:'a ring of pads', twice:true },
   { body:'walk',     shape:'cube', runs:[['steps',6]],                 theme:'footprints' },
   { body:'euclid',   shape:'cube', runs:[['euclid',6]],                theme:'dots on a ring' },
   { body:'chance',   shape:'cube', runs:[['chance',6]],                theme:'the pips of a die' },
@@ -5824,14 +5829,14 @@ const KIT = [
   { body:'tuning',   shape:'to',   runs:[['tune',8]],                  theme:'a tuning fork' },
   { body:'envelope', shape:'cube', runs:[['env',6]],                   theme:'an envelope' },
   { body:'express',  shape:'cube', runs:[['xpress',6]],                theme:'a pressed fingertip' },
-  { body:'scene',    shape:'cube', runs:[['scene',6]],                 theme:'a camera' },
+  { body:'scene',    shape:'cube', runs:[['scene',6]],                 theme:'a viewfinder' },
   { body:'motion',   shape:'cube', runs:[['motion',4]],                theme:'a loop' },
   { body:'warp',     shape:'cube', runs:[['warp',6]],                  theme:'grains' },
   { body:'send',     shape:'puck', runs:[['send',2]],                  theme:'an arrow' },
   { body:'space',    shape:'cube', runs:[['space',6]],                 theme:'left and right' },
   { body:'master',   shape:'cube', runs:[['master',6]],                theme:'a crown' },
-  { body:'clock',    shape:'cube', runs:[['tempo',3],['conduct',2]],   theme:'a pendulum' },
-  { body:'song',     shape:'cube', runs:[['song',6]],                  theme:'a record' },
+  { body:'clock',    shape:'cube', runs:[['tempo',3],['conduct',2]],   theme:'a metronome and a baton' },
+  { body:'song',     shape:'cube', runs:[['song',6]],                  theme:'a note' },
 ];
 const FACES = {}, BODY_OF = {};                        // physical faces per type, and which body carries it
 for(const b of KIT) for(const [t,n] of b.runs){ FACES[t] = n; BODY_OF[t] = b.body; }

@@ -21,7 +21,7 @@ node tests/song.test.js              # the song: a real take becomes a blob, blo
 node tests/micwarp-dsp.test.js       # the live voice processor (pucks on a mic), numerically: the shifter, the seq's gates, envelope words, express vibrato/bright/tremolo (no browser)
 node tests/micwarp.test.js           # pucks beside a mic block: a fake microphone's 220 Hz comes out at 440 under warp, a seq gates it, envelope and express bind, unbinding and rebuilds
 node tests/phone.test.js             # iPhone emulation: the tray along the bottom with its three shelves in one place, tap-to-place; on a desktop the tray stands at the side
-node tests/kit.test.js               # the bodies kit: 32 bodies and 191 ids, every type through every face, the new faces (waves, filters, delays, rooms, dirt, mod, the clock and its unrecordable click, key and tuning dice, walks, Euclid, chance, chains, scenes, warp's stutter and freeze, send, space, master, song shapes, kits, strings, the tuned voice), a body flipped on the table keeps its state, old scenes migrate, the sheets by body
+node tests/kit.test.js               # the bodies kit: 32 bodies and 191 ids, every type through every face, the new faces (waves, filters, delays, rooms, dirt, mod, the clock and its unrecordable click, key and tuning dice, walks, Euclid, chance, chains, scenes, warp's stutter and freeze, send, space, master, song shapes, kits, strings, the tuned voice), a body flipped on the table keeps its state, old scenes migrate, the sheets by body; then the resin kit's pictures: hardware/glyphs.json is the page's pictogram table as it stands, every picture can be cut at 1 mm in 9 mm, the exporter flattens curves as the browser draws them, every face of every printed STL reads through the page's own detector, and every corner picture laid over the page's matches it and is not its mirror image (about a minute and a half)
 node tests/kit-dsp.test.js           # the voice processor's new faces, numerically: TUNED, FREEZE, STUTTER, GROWL, PERC (no browser)
 node tests/original.test.js          # the gestures taken from the Reactable Live! manual: hardlinks (by hand and by code, beating a nearer target, undone by a second bump, and never made by merely placing a block), the tonality object's twelve fields, an envelope turning an oscillator into something you play by turning it (including that a jittering camera angle cannot machine-gun it), and that ordinary proximity patching is undisturbed
 node tests/fixes.test.js             # the play-test fixes: loops in tune at any tempo and joining mid-bar, takes on the grid at the level they were played, the output limiter, faces at one loudness, rings that stop at their ends, undo per gesture, the previous face, LFO depth, pad pitch, stereo, two-finger twist
@@ -29,8 +29,11 @@ node tests/ux.test.js                # the polish steps, on an iPad and a phone 
 node tests/table.test.js             # the physical table played by the 3D model: table mode, real-size controls, height correction, relative turning, hardlinks by real width, twin bodies, sliding, dim rooms, a pinch on a button, a block under a hand for 6.5 s, a block taken away, calibration with blocks on the table and a late picture (about four minutes)
 ```
 
-`hardware/check_kit.py` (pure Python) decodes every code face of the bodies kit out of its
-mesh and fails on a mirrored, rotated or mislabelled face.
+`hardware/check_kit.py` (pure Python) decodes every code face of the bodies kit, the two
+dice and the four-face cube out of its mesh and fails on a mirrored, rotated or mislabelled
+face; it reads the picture in every corner back too (the right block's, upright, not
+mirrored, on the face), and fails if `hardware/glyphs.json` is behind the page's pictures.
+`node hardware/export_glyphs.js --check` says the same of that file without a browser.
 
 Each prints a PASS/FAIL line per check and exits non-zero on any failure or page error.
 Screenshots land in `tests/shots/`. Set `PLAYWRIGHT_CHROMIUM` to your Chromium binary if

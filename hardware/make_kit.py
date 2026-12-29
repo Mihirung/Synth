@@ -26,8 +26,12 @@ The bodies kit (--bodies) is the third set: every function of the table on the f
 instrument's KIT table. A face is a mode, the turn is the continuous control, the on-screen slider the level.
 Cubes carry six faces of one thing (the oscillator's six waves, the delay's six times), truncated octahedra
 carry eight (the LFO's four shapes twice, the key's eight scales, eight tunings), and the send is a two-sided
-puck. The theme of each body is a glyph in every corner of its faces and, large, on any face without a code
-(the squares of a truncated octahedron, the blank faces of a cube).
+puck. Every code face carries its own block's picture in its corners, and a face without a code (the squares of a
+truncated octahedron, the blank faces of a cube) carries the body's picture large.
+
+The pictures are the instrument's own. glyphs.json is written from the page's PICTO table by export_glyphs.js
+(node hardware/export_glyphs.js), so a block is the same picture in the tray, on the glass, on a printed tile and
+in resin. Nothing is drawn here: change a picture on the page, run the exporter, then this.
 
 Run:  python3 make_kit.py                 writes print/kit/*.stl (deboss)
       python3 make_kit.py --relief emboss --obj --out somewhere
@@ -38,7 +42,7 @@ Run:  python3 make_kit.py                 writes print/kit/*.stl (deboss)
       python3 make_kit.py --bodies        the bodies kit, 32 bodies, to print/bodies
       python3 make_kit.py --body lfo,send one or two bodies of it
 """
-import math, os, re, sys, argparse
+import math, os, re, sys, json, hashlib, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_parts import Mesh, normal, polygon_radius
 
@@ -98,6 +102,11 @@ def marker_id(type_, variant=0):
     if variant < 4:
         return TYPES.index(type_) * 4 + variant
     return len(TYPES) * 4 + EXTRA.index((type_, variant))
+
+
+def marker_type(mid):
+    """the block a marker id belongs to"""
+    return EXTRA[mid - len(TYPES) * 4][0] if mid >= len(TYPES) * 4 else TYPES[mid >> 2]
 
 
 # ---------------------------------------------------------------- outlines
@@ -245,15 +254,14 @@ def marker_face(m, frame, ring_out, D, mid, relief='deboss', depth=0.6, glyph=No
     cc = P(0, 0, zD)
     for k in range(NC):
         tri(cc, c0z[k], c0z[(k + 1) % NC])
-    # the object's glyph, in relief in every corner of the face (deboss only: it rises to the field level and wipes clean)
-    if glyph and corners and relief == 'deboss':
+    # the block's picture, in relief in every corner of the face (deboss only: it rises to the field level and wipes clean)
+    if glyph in GLYPHS and corners and relief == 'deboss':
+        G, stroke = GLYPHS[glyph]['corner'], PICTURES['corner']['stroke']
         rmax = max(math.hypot(pt[0] - o[0], pt[1] - o[1]) for pt in ring_out)
-        room = rmax - R - 3.5
-        if room >= 5.0:
-            size = min(9.0, room)
+        size, out = corner_box(G, stroke, rmax - R - CLEAR, math.pi / 2 - math.pi / corners)
+        if size >= SMALLEST:
             for k in range(corners):
-                a = corner0 + TAU * k / corners
-                glyph_shells(m, P, GLYPHS[glyph], R + 3.5 + size / 2, a, size, -0.3, zF)
+                glyph_shells(m, P, G, stroke, R + CLEAR + out, corner0 + TAU * k / corners, size, -0.3, zF)
 
 
 def wall(tri, inner_level, outer_level, solid_inside=None):
@@ -267,98 +275,127 @@ def wall(tri, inner_level, outer_level, solid_inside=None):
         tri(outer_level[i], outer_level[j], inner_level[j]); tri(outer_level[i], inner_level[j], inner_level[i])
 
 
-# ---------------------------------------------------------------- glyphs: a pictogram per object, strokes in a unit box (y up)
-def _arc(cx, cy, r, a0, a1, n=10):
-    return [(cx + r * math.cos(a0 + (a1 - a0) * i / n), cy + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
-
-GLYPHS = {
-    'osc':      [[(x / 8, 0.5 + 0.32 * math.sin(TAU * x / 8)) for x in range(9)]],
-    'sampler':  [[(0.5 + (0.1 + 0.36 * t / 12) * math.cos(TAU * t / 4.8), 0.5 + (0.1 + 0.36 * t / 12) * math.sin(TAU * t / 4.8)) for t in range(13)]],
-    'rec':      [_arc(0.5, 0.5, 0.42, 0, TAU, 12), _arc(0.5, 0.5, 0.12, 0, TAU, 6)],
-    'mic':      [_arc(0.5, 0.62, 0.22, 0, math.pi, 8) + [(0.28, 0.35), (0.72, 0.35), (0.72, 0.62)], [(0.5, 0.35), (0.5, 0.05)], [(0.3, 0.05), (0.7, 0.05)]],
-    'song':     [_arc(0.38, 0.28, 0.16, 0, TAU, 10), [(0.54, 0.28), (0.54, 0.9), (0.82, 0.8)]],
-    'water':    [_arc(0.5, 0.6, 0.42, math.pi, TAU, 10), [(0.3, 0.6), (0.3, 0.95)], [(0.5, 0.6), (0.5, 1.0)], [(0.7, 0.6), (0.7, 0.95)]],
-    'theremin': [[(0.2, 0.05), (0.2, 0.95)], _arc(0.68, 0.55, 0.2, 0, TAU, 12), [(0.68, 0.35), (0.68, 0.05)]],
-    'drums':    [_arc(0.5, 0.65, 0.4, 0, TAU, 12), [(0.15, 0.2), (0.6, 0.75)], [(0.85, 0.2), (0.4, 0.75)]],
-    'harp':     [[(0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.1)], [(0.5, 0.1), (0.5, 0.55)], [(0.7, 0.1), (0.7, 0.75)]],
-    'marbles':  [_arc(0.3, 0.3, 0.17, 0, TAU, 10), _arc(0.7, 0.32, 0.15, 0, TAU, 10), _arc(0.5, 0.68, 0.19, 0, TAU, 10)],
-    'hum':      [_arc(0.2, 0.5, 0.2, -0.9, 0.9, 6), _arc(0.2, 0.5, 0.42, -0.9, 0.9, 8), _arc(0.2, 0.5, 0.64, -0.9, 0.9, 10)],
-    'spheres':  [_arc(0.5, 0.5, 0.26, 0, TAU, 10), [(0.02, 0.35), (0.98, 0.65)]],
-    'filter':   [[(0.1, 0.9), (0.9, 0.9), (0.58, 0.5), (0.58, 0.1), (0.42, 0.1), (0.42, 0.5), (0.1, 0.9)]],
-    'delay':    [[(0.15, 0.1), (0.15, 0.9)], [(0.45, 0.1), (0.45, 0.65)], [(0.75, 0.1), (0.75, 0.42)]],
-    'dist':     [[(0.05, 0.3), (0.25, 0.8), (0.45, 0.2), (0.65, 0.8), (0.85, 0.2), (0.97, 0.5)]],
-    'reverb':   [_arc(0.15, 0.5, 0.22, -1.1, 1.1, 6), _arc(0.15, 0.5, 0.48, -1.1, 1.1, 8), _arc(0.15, 0.5, 0.74, -1.1, 1.1, 10)],
-    'chorus':   [_arc(0.38, 0.5, 0.3, 0, TAU, 10), _arc(0.62, 0.5, 0.3, 0, TAU, 10)],
-    'crush':    [[(0.1, 0.1), (0.5, 0.1), (0.5, 0.5), (0.1, 0.5), (0.1, 0.1)], [(0.5, 0.5), (0.9, 0.5), (0.9, 0.9), (0.5, 0.9), (0.5, 0.5)]],
-    'mod':      [_arc(0.5, 0.5, 0.42, 0, TAU, 12), [(0.3, 0.3), (0.7, 0.7)], [(0.3, 0.7), (0.7, 0.3)]],
-    'lfo':      [[(x / 8, 0.5 + 0.38 * math.sin(TAU * x / 8 * 0.5)) for x in range(9)]],
-    'tempo':    [[(0.2, 0.1), (0.8, 0.1), (0.62, 0.9), (0.38, 0.9), (0.2, 0.1)], [(0.5, 0.2), (0.7, 0.75)]],
-    'conduct':  [[(0.1, 0.1), (0.85, 0.85)], _arc(0.85, 0.85, 0.08, 0, TAU, 8)],
-    'air':      [_arc(0.5, 0.5, 0.42, 0, TAU, 12), [(0.5, 0.5), (0.5, 0.92)]],
-    'seq':      [_arc(0.5, 0.5, 0.42, k * TAU / 8 - 0.18, k * TAU / 8 + 0.18, 2) for k in range(8)],
-    # the bodies kit's themes
-    'walk':     [[(0.08, 0.15), (0.32, 0.62), (0.58, 0.3), (0.9, 0.85)], [(0.72, 0.85), (0.9, 0.85), (0.9, 0.67)]],
-    'euclid':   [_arc(0.5, 0.5, 0.42, k * TAU / 8 - 0.16, k * TAU / 8 + 0.16, 2) for k in (0, 2, 3, 5, 6)],
-    'chance':   [_arc(x, y, 0.09, 0, TAU, 8) for x, y in ((0.22, 0.22), (0.78, 0.22), (0.5, 0.5), (0.22, 0.78), (0.78, 0.78))],
-    'chain':    [_arc(0.34, 0.5, 0.24, 0, TAU, 12), _arc(0.66, 0.5, 0.24, 0, TAU, 12)],
-    'key':      [_arc(0.24, 0.5, 0.16, 0, TAU, 10), [(0.4, 0.5), (0.95, 0.5)], [(0.78, 0.5), (0.78, 0.3)], [(0.9, 0.5), (0.9, 0.34)]],
-    'tuning':   [[(0.34, 0.95), (0.34, 0.5), (0.5, 0.36), (0.66, 0.5), (0.66, 0.95)], [(0.5, 0.36), (0.5, 0.05)]],
-    'envelope': [[(0.05, 0.1), (0.25, 0.9), (0.4, 0.55), (0.7, 0.55), (0.95, 0.1)]],
-    'express':  [_arc(0.5, 0.36, 0.2, 0, TAU, 10), _arc(0.5, 0.36, 0.4, 0.4, math.pi - 0.4, 8), _arc(0.5, 0.36, 0.58, 0.6, math.pi - 0.6, 8)],
-    'scene':    [[(0.1, 0.32), (0.1, 0.1), (0.32, 0.1)], [(0.68, 0.1), (0.9, 0.1), (0.9, 0.32)], [(0.9, 0.68), (0.9, 0.9), (0.68, 0.9)], [(0.32, 0.9), (0.1, 0.9), (0.1, 0.68)], _arc(0.5, 0.5, 0.1, 0, TAU, 8)],
-    'motion':   [_arc(0.3, 0.5, 0.2, 0, TAU, 12), _arc(0.7, 0.5, 0.2, 0, TAU, 12)],
-    'warp':     [_arc(x, y, 0.06, 0, TAU, 6) for x, y in ((0.2, 0.3), (0.45, 0.75), (0.7, 0.25), (0.85, 0.6), (0.35, 0.45), (0.6, 0.55))],
-    'send':     [[(0.05, 0.5), (0.9, 0.5)], [(0.65, 0.25), (0.9, 0.5), (0.65, 0.75)]],
-    'space':    [_arc(0.5, 0.5, 0.42, 0, TAU, 14), [(0.5, 0.08), (0.5, 0.92)], [(0.2, 0.35), (0.45, 0.35)], [(0.12, 0.5), (0.45, 0.5)], [(0.2, 0.65), (0.45, 0.65)]],
-    'master':   [[(0.1, 0.15), (0.1, 0.7), (0.3, 0.45), (0.5, 0.85), (0.7, 0.45), (0.9, 0.7), (0.9, 0.15), (0.1, 0.15)]],
-}
-BODY_GLYPH = { 'loops': 'sampler', 'record': 'rec', 'voice': 'hum', 'balls': 'marbles', 'dirt': 'dist', 'clock': 'tempo', 'reverb': 'reverb', 'mod': 'chorus' }
+# ---------------------------------------------------------------- the pictures: the instrument's own, from glyphs.json
+def page_fingerprint():
+    """the sum of the page's picture table as it stands (comments and white space do not count), taken the way
+    export_glyphs.js takes it; None if the page is not there to read"""
+    try:
+        html = open(os.path.join(HERE, '..', 'prototype', 'index.html'), encoding='utf-8').read()
+        block = re.search(r"const OVAL = [^\n]*\nconst PICTO = \{[\s\S]*?\n\};", html).group(0)
+    except Exception:
+        return None
+    plain = re.sub(r"\s+", '', ''.join(re.sub(r"\s*//.*$", '', line) for line in block.split('\n')))
+    return hashlib.sha256(plain.encode('utf-8')).hexdigest()[:16]
 
 
-def theme_glyph(body):
-    """the glyph a body carries in its corners and on its blank faces"""
-    return BODY_GLYPH.get(body, body) if BODY_GLYPH.get(body, body) in GLYPHS else None
+def picture_table():
+    try:
+        return json.load(open(os.path.join(HERE, 'glyphs.json'), encoding='utf-8'))
+    except Exception:
+        return None
 
 
-def glyph_shells(m, P, strokes, radius, angle, size, z0, z1, width=1.0):
-    """extrude a glyph's strokes as rounded stadium prisms, one closed shell per segment, kept in m.shells: they
-    overlap the face and each other, and the slicer unions them. Sized to `size` mm, centred `radius` from the
-    face centre along `angle`, the glyph's 'up' pointing outward"""
+PICTURES = picture_table()
+GLYPHS = PICTURES['glyphs'] if PICTURES else {}
+
+
+def pictures_stale():
+    """why the pictures cannot be cut as they are, or '' when glyphs.json is the page's table as it stands"""
+    if not PICTURES:
+        return 'hardware/glyphs.json is missing: run  node hardware/export_glyphs.js'
+    now = page_fingerprint()
+    if now is not None and now != PICTURES.get('page'):
+        return 'hardware/glyphs.json is out of date with PICTO in prototype/index.html: run  node hardware/export_glyphs.js'
+    return ''
+
+
+CLEAR = 3.5      # mm of dark ring between the disc and a corner picture: what the detector is tried with
+EDGE = 0.4       # mm a corner picture keeps from the edges of its face
+BOX = 9.0        # mm, the largest corner picture; its stroke is a ninth of its box
+SMALLEST = 4.0   # mm: a corner with less room than this stays bare
+
+
+def corner_box(G, stroke, room, beta):
+    """where a picture goes in the corner of a face, and how big: (size of its box in mm, how far the box's middle is
+    beyond the circle CLEAR outside the disc). The picture is upright toward the corner and its lowest ink stands on
+    that circle, so a wide low picture (a wave, a key) does not waste the room under it. `room` further out along the
+    same line is the corner itself, whose two edges close in at the half-angle beta: a point of ink at (x, y) in the
+    box, r of the box wide, is (room - (y - low) size) sin(beta) - |x - 1/2| size cos(beta) - r size from the nearer
+    edge, and that must be EDGE or more. The box is the largest that allows, BOX at most.
+    (The old box was the same for every picture and reached the corner: on a die or a truncated octahedron its far
+    side hung over the edges of the face.)"""
+    sb, cb = math.sin(beta), math.cos(beta)
+    ink = [(x, y, stroke / 2) for st in G['strokes'] for x, y in st] + [(x, y, 0.0) for f in G['fills'] for x, y in f]
+    low = min(y - r for x, y, r in ink)
+    size = BOX
+    for x, y, r in ink:
+        size = min(size, (room * sb - EDGE) / ((y - low) * sb + abs(x - 0.5) * cb + r))
+    return size, (0.5 - low) * size
+
+
+def ears(loop):
+    """a simple anticlockwise outline as triangles (index triples), by clipping ears: only the outline's own corners
+    are used, so a prism's walls meet its lid edge for edge"""
+    cr = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    idx, out = list(range(len(loop))), []
+    while len(idx) > 3:
+        n, ear = len(idx), 0                                 # if no ear is found (a flat sliver), clip the first corner rather than turn for ever
+        for k in range(n):
+            i, j, l = idx[k - 1], idx[k], idx[(k + 1) % n]
+            a, b, c = loop[i], loop[j], loop[l]
+            if cr(a, b, c) <= 1e-12:
+                continue                                     # a hollow or flat corner is no ear
+            if any(q not in (i, j, l) and cr(a, b, loop[q]) >= 0 and cr(b, c, loop[q]) >= 0 and cr(c, a, loop[q]) >= 0 for q in idx):
+                continue                                     # another corner lies inside it
+            ear = k; break
+        out.append((idx[ear - 1], idx[ear], idx[(ear + 1) % n])); del idx[ear]
+    out.append(tuple(idx))
+    return out
+
+
+def prism(m, P, loop, tris, z0, z1):
+    """a closed shell: the outline `loop` (anticlockwise, face-plane mm) from z0 up to z1, its lid and floor as `tris`"""
+    top = [P(x, y, z1) for x, y in loop]
+    bot = [P(x, y, z0) for x, y in loop]
+    sh = Mesh()
+    for a, b, c in tris:
+        sh.tri(top[a], top[b], top[c])                       # the lid, facing +n
+        sh.tri(bot[a], bot[c], bot[b])                       # the floor, facing -n
+    for i in range(len(loop)):
+        j = (i + 1) % len(loop)
+        sh.tri(bot[i], bot[j], top[j]); sh.tri(bot[i], top[j], top[i])   # the wall, facing outward
+    m.shells.append(sh)
+
+
+def glyph_shells(m, P, G, stroke, radius, angle, size, z0, z1):
+    """a picture in relief: every stroke segment a prism with round ends (so every joint is round), every filled
+    outline a prism of its own. They are closed shells kept in m.shells: they overlap the face and one another, and
+    the slicer unions them. The picture's box is `size` mm, centred `radius` from the middle of the face along
+    `angle`, its 'up' pointing outward. Seen from outside the body it is not mirrored: its 'right' is a quarter turn
+    clockwise from its 'up'. (It used to be a quarter turn the other way, which nobody saw while the pictures were
+    a wave, a ring and a row of bars. An arrow that goes round, or a curve that falls away to the right, shows it.)"""
     if not hasattr(m, 'shells'):
         m.shells = []
     ca, sa = math.cos(angle), math.sin(angle)
-    # unit box -> face plane: x across (tangential), y up (radial outward)
     def T(x, y):
         X = (x - 0.5) * size; Y = (y - 0.5) * size + radius
-        return (Y * ca - X * sa, Y * sa + X * ca)          # radial axis along `angle`, tangential across
-    half = width / 2
-    for st in strokes:
+        return (Y * ca + X * sa, Y * sa - X * ca)
+    half = stroke * size / 2
+    nc = 4 if half < 0.75 else 6                             # steps round each end: a 1 mm ridge needs few
+    for st in G['strokes']:
         pts = [T(x, y) for x, y in st]
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            dx, dy = x1 - x0, y1 - y0
-            L = math.hypot(dx, dy)
-            if L < 1e-6:
+            if math.hypot(x1 - x0, y1 - y0) < 1e-6:
                 continue
-            ux, uy = dx / L, dy / L
-            base = math.atan2(uy, ux)
-            loop = []                                    # a stadium, anticlockwise: round the far end, back along the left, round the near end
-            for i in range(5):
-                a = base - math.pi / 2 + math.pi * i / 4
-                loop.append((x1 + half * math.cos(a), y1 + half * math.sin(a)))
-            for i in range(5):
-                a = base + math.pi / 2 + math.pi * i / 4
-                loop.append((x0 + half * math.cos(a), y0 + half * math.sin(a)))
-            top = [P(x, y, z1) for x, y in loop]
-            bot = [P(x, y, z0) for x, y in loop]
-            n = len(loop)
-            ct, cb = P((x0 + x1) / 2, (y0 + y1) / 2, z1), P((x0 + x1) / 2, (y0 + y1) / 2, z0)
-            sh = Mesh()
-            for i in range(n):
-                j = (i + 1) % n
-                sh.tri(ct, top[i], top[j])                   # top, facing +n
-                sh.tri(cb, bot[j], bot[i])                   # bottom, facing -n
-                sh.tri(bot[i], bot[j], top[j]); sh.tri(bot[i], top[j], top[i])   # side, outward
-            m.shells.append(sh)
+            base = math.atan2(y1 - y0, x1 - x0)
+            loop = [(x1 + half * math.cos(base - math.pi / 2 + math.pi * i / nc), y1 + half * math.sin(base - math.pi / 2 + math.pi * i / nc)) for i in range(nc + 1)]    # round the far end
+            loop += [(x0 + half * math.cos(base + math.pi / 2 + math.pi * i / nc), y0 + half * math.sin(base + math.pi / 2 + math.pi * i / nc)) for i in range(nc + 1)]   # and back round the near one
+            prism(m, P, loop, [(0, i, i + 1) for i in range(1, len(loop) - 1)], z0, z1)   # it bulges nowhere inward, so a fan from one corner is its lid
+    for f in G['fills']:
+        loop = [T(x, y) for x, y in f]
+        if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(loop, loop[1:] + loop[:1])) < 0:
+            loop.reverse()
+        prism(m, P, loop, ears(loop), z0, z1)
 
 
 # ---------------------------------------------------------------- bodies
@@ -427,6 +464,7 @@ def cube(type_, size=60.0, D=52.0, relief='deboss', variants=(0, 1, 2, 3)):
         ((0, h, 0),  (0, 0, 1), (1, 0, 0), (0, 1, 0)),
         ((0, -h, 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)),
     ]
+    m.faces = []
     for fi, (o, u, v, n) in enumerate(frames):
         P = lambda x, y, z: (o[0] + u[0]*x + v[0]*y + n[0]*z, o[1] + u[1]*x + v[1]*y + n[1]*z, o[2] + u[2]*x + v[2]*y + n[2]*z)
         ring = []
@@ -435,7 +473,8 @@ def cube(type_, size=60.0, D=52.0, relief='deboss', variants=(0, 1, 2, 3)):
             t = outline('square', a, h)
             ring.append(P(t * math.cos(a), t * math.sin(a), 0))
         if fi < len(variants):
-            marker_face_general(m, (o, u, v, n), ring, D, marker_id(type_, variants[fi]), relief, glyph=type_ if type_ in GLYPHS else None, corners=4, corner0=math.pi / 4)
+            marker_face_general(m, (o, u, v, n), ring, D, marker_id(type_, variants[fi]), relief, glyph=type_, corners=4, corner0=math.pi / 4)
+            m.faces.append(((o, u, v, n), marker_id(type_, variants[fi])))
         else:
             c = P(0, 0, 0)
             for i in range(N_SIDE):
@@ -445,13 +484,16 @@ def cube(type_, size=60.0, D=52.0, relief='deboss', variants=(0, 1, 2, 3)):
 
 
 def blank_face(m, frame, ring, glyph=None, size=0.0):
-    """a face with no code: flat, with the theme glyph standing 0.6 mm proud in the middle"""
+    """a face with no code: flat, with the body's picture standing 0.6 mm proud in the middle, as the page draws it"""
     o, u, v, n = frame
     for i in range(len(ring)):
         m.tri(o, ring[i], ring[(i + 1) % len(ring)])
-    if glyph and size > 0:
+    if glyph in GLYPHS and size > 0:
         P = lambda x, y, z: (o[0] + u[0]*x + v[0]*y + n[0]*z, o[1] + u[1]*x + v[1]*y + n[1]*z, o[2] + u[2]*x + v[2]*y + n[2]*z)
-        glyph_shells(m, P, GLYPHS[glyph], 0.0, math.pi / 2, size, -0.3, 0.6, width=1.6)   # 'up' along +v
+        glyph_shells(m, P, GLYPHS[glyph]['whole'], PICTURES['whole']['stroke'], 0.0, math.pi / 2, size, -0.3, 0.6)   # 'up' along +v
+        if not hasattr(m, 'plain'):
+            m.plain = []
+        m.plain.append(frame)
 
 
 def edge_ring(corners, per_edge):
@@ -466,9 +508,10 @@ def edge_ring(corners, per_edge):
 
 
 def cube_faces(name, faces, size=60.0, D=52.0, relief='deboss', glyph=None):
-    """a cube: up to six (type, face) codes in relief, in the order top, bottom, +x, -x, +y, -y; a face without a code is blank
-    with the theme glyph large in the middle. The frames are right-handed with the normal outward, so every code reads
-    correctly when its face is up."""
+    """a cube: up to six (type, face) codes in relief, in the order top, bottom, +x, -x, +y, -y, each with its own type's
+    picture in its corners (a cube that holds two blocks, the marbles and the planets, says which face is which); a face
+    without a code is blank with the body's picture (`glyph`) large in the middle. The frames are right-handed with the
+    normal outward, so every code and every picture reads correctly when its face is up."""
     m, h = Mesh(), size / 2
     frames = [
         ((0, 0, h),  (1, 0, 0), (0, 1, 0), (0, 0, 1)),
@@ -488,7 +531,7 @@ def cube_faces(name, faces, size=60.0, D=52.0, relief='deboss', glyph=None):
             ring.append(P(t * math.cos(a), t * math.sin(a), 0))
         if fi < len(faces):
             mid = marker_id(*faces[fi])
-            marker_face_general(m, (o, u, v, n), ring, D, mid, relief, glyph=glyph, corners=4, corner0=math.pi / 4)
+            marker_face_general(m, (o, u, v, n), ring, D, mid, relief, glyph=faces[fi][0], corners=4, corner0=math.pi / 4)
             m.faces.append(((o, u, v, n), mid))
         else:
             blank_face(m, (o, u, v, n), ring, glyph, size * 0.5)
@@ -535,8 +578,8 @@ def puck2(name, faces, half=35.0, height=16.0, D=60.0, relief='deboss', glyph=No
 
 
 def trunc_oct(name, faces, across=88.0, D=52.0, relief='deboss', glyph=None):
-    """a truncated octahedron: eight hexagonal faces carry codes (any without a code is blank); the six squares carry the theme
-    glyph. `across` is the distance between opposite hexagons. Vertices are the permutations of (0, +-1, +-2); a face's
+    """a truncated octahedron: eight hexagonal faces carry codes (any without a code is blank); the six squares carry the body's
+    picture. `across` is the distance between opposite hexagons. Vertices are the permutations of (0, +-1, +-2); a face's
     outline is sampled along its edges so the hexagons and the squares share every edge point."""
     from itertools import permutations
     V = set()
@@ -569,7 +612,7 @@ def trunc_oct(name, faces, across=88.0, D=52.0, relief='deboss', glyph=None):
         ring = edge_ring(pts, PER)
         if fi < len(hexes) and fi < len(faces):
             mid = marker_id(*faces[fi])
-            marker_face_general(m, (c, u, v, n), ring, D, mid, relief, glyph=glyph, corners=6, corner0=0.0)
+            marker_face_general(m, (c, u, v, n), ring, D, mid, relief, glyph=faces[fi][0], corners=6, corner0=0.0)
             m.faces.append(((c, u, v, n), mid))
         else:
             side = math.dist(pts[0], pts[1])
@@ -580,7 +623,7 @@ def trunc_oct(name, faces, across=88.0, D=52.0, relief='deboss', glyph=None):
 
 def body_of(entry, relief='deboss'):
     """one body of the bodies kit, from its KIT entry"""
-    g = theme_glyph(entry['body'])
+    g = entry['faces'][0][0]                     # the body's own picture, for a face without a code: its first block's
     name = '%s-%s' % (entry['shape'], entry['body'])
     if entry['shape'] == 'cube':
         return cube_faces(name, entry['faces'], relief=relief, glyph=g)
@@ -636,7 +679,7 @@ def dodecahedron(types, across=100.0, D=54.0, relief='deboss', name=None):
     ri_unit = max(_dot(n0, p) for p in V)
     sc = (across / 2) / ri_unit
     V = [(p[0] * sc, p[1] * sc, p[2] * sc) for p in V]
-    m = Mesh()
+    m = Mesh(); m.faces = []
     NP = 60                                    # 6 degree steps: twelve per 72 degree edge, symmetric about every edge midpoint
     for fi, n in enumerate(normals):
         dots = sorted(V, key=lambda p: -_dot(n, p))[:5]
@@ -654,7 +697,8 @@ def dodecahedron(types, across=100.0, D=54.0, relief='deboss', name=None):
             ring.append(tuple(c[k] + u[k] * t * math.cos(a) + v[k] * t * math.sin(a) for k in range(3)))
         t = types[fi] if fi < len(types) else None
         if t:
-            marker_face_general(m, (c, u, v, n), ring, D, marker_id(t, 0), relief, glyph=t if t in GLYPHS else None, corners=5)
+            marker_face_general(m, (c, u, v, n), ring, D, marker_id(t, 0), relief, glyph=t, corners=5)
+            m.faces.append(((c, u, v, n), marker_id(t, 0)))
         else:
             for i in range(NP):
                 m.tri(c, ring[i], ring[(i + 1) % NP])
@@ -738,7 +782,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--relief', default='deboss', choices=['deboss', 'emboss'])
     ap.add_argument('--obj', action='store_true')
-    ap.add_argument('--out', default=os.path.join(HERE, 'print', 'kit'))
+    ap.add_argument('--out', default='', help='where to write (print/bodies for the bodies kit, print/kit for everything else)')
     ap.add_argument('--only', default='')
     ap.add_argument('--cube', default='')
     ap.add_argument('--hex', default='')
@@ -748,7 +792,10 @@ if __name__ == '__main__':
     ap.add_argument('--bodies', action='store_true', help='the bodies kit: every function on the fewest bodies (cubes, truncated octahedra, a two-sided puck)')
     ap.add_argument('--body', default='', help='named bodies of the bodies kit, e.g. lfo,send,osc')
     args = ap.parse_args()
+    args.out = args.out or os.path.join(HERE, 'print', 'bodies' if args.bodies or args.body else 'kit')
     os.makedirs(args.out, exist_ok=True)
+    if (args.bodies or args.body or args.cube or args.d12 or args.d12_set) and pictures_stale():   # a kit cut from an old table is how the resin drifted from the screen
+        sys.exit(pictures_stale())
     made = False
     if args.bodies or args.body:
         want = [x for x in args.body.split(',') if x]
