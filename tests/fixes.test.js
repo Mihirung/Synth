@@ -77,7 +77,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   check('an LFO on pitch is a vibrato at its default depth: about 54 cents each way at 45 % (it was four semitones)', Math.abs(ms.cents-54)<4, ms.cents.toFixed(0)+' cents');
   check('a pad\'s pitch is dragged a note for every 9 px and each note is heard', ms.pad.bound && ms.pad.to===ms.pad.expect && ms.pad.heard>=3, ms.pad);
   check('the table is a stereo field without a space puck: left of the centre sounds to the left', ms.pan[0]<-0.15 && ms.pan[1]>0.15, ms.pan.join(' / '));
-  check('the first patch has a beat and a bass (it had two beats)', ms.demo.includes('LOOPS · BEAT') && ms.demo.includes('LOOPS · BASS') && ms.demo.some(d=>d.startsWith('ECHO · 1/8')), ms.demo.filter(d=>/LOOPS|ECHO/.test(d)).join(', '));   // the delay is called echo in simple words, the default
+  check('the first patch has a beat and a bass (it had two beats)', ms.demo.includes('Loops · beat') && ms.demo.includes('Loops · bass') && ms.demo.some(d=>d.startsWith('Echo · 1/8')), ms.demo.filter(d=>/Loops|Echo/.test(d)).join(', '));   // the delay is called echo in simple words, the default
   await page.evaluate(()=>{ CLR(); window.__fs=0; document.documentElement.requestFullscreen=()=>{ window.__fs++; return Promise.resolve(); }; });
   await page.keyboard.press('f'); await page.waitForTimeout(80); const f1=await page.evaluate(()=>window.__fs); await page.keyboard.press('Shift+F'); await page.waitForTimeout(80); const f2=await page.evaluate(()=>window.__fs);
   check('F plays the fourth note and no longer goes full screen; Shift+F does', f1===0 && f2===1, `${f1} then ${f2}`);

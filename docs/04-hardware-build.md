@@ -105,7 +105,11 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    printed parts in `hardware/`. Keep the dark edge when you cut: the camera reads the white
    disc against the dark round it. The two side strips beside each body's name go on its
    sides, where no marker goes. On the table the block hides the picture drawn under it, so
-   the table draws the picture again as a badge beside the block's name. The sheet is
+   the table draws the picture again as a badge beside the block's name. The purple blocks
+   are printed in violet now (it stays apart from the green for red-green colour-blind eyes);
+   a sheet printed before still reads, since the camera reads the dots and not the colour.
+   On the real table sizes, labels and touch bands are what they were: the blocks there are
+   real, and nothing grows or shrinks with their number. The sheet is
    printed one body at a time, in face order: a cube takes six discs, a truncated octahedron
    eight, a two-sided puck two. The faces of one body are the modes of one thing, so a cube
    carries an oscillator's six waves or a reverb's six rooms rather than six unrelated

@@ -26,6 +26,14 @@ never leaves the device. The **hum** block waits the same way for the microphone
 them quiet at once, and brings them back on the next bar. **Record** takes down whatever is
 played, by hand or by block, and shows the take on a card to play, keep or share.
 
+Each instrument says what to do with it under its name (*Tap the pads*, *Sweep the strings*,
+*Flick a marble from the ring*, *Slide a finger in the glow*, *Tap a rod, or hold it*) until
+it has been done once. Its name stands clear of what it draws round itself: outside the
+drums' pads, on the side of a harp its strings do not fan to, beyond a waterphone's rods.
+On a touch screen the blocks are bigger while the table is empty (see `docs/10-blocks.md`),
+and an instrument tapped onto a crowded table makes the others a little smaller rather than
+landing with its pads under them.
+
 What a hand plays sits level with what plays itself. Each of harp, marbles, drums,
 theremin, waterphone and planets, alone at its default level, has its loudest 400 ms at
 the speakers within 2 dB of -18 dBFS (`tests/ux.test.js` holds them there). A strummed
@@ -37,7 +45,7 @@ harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.
 |---|---|---|---|---|---|
 | **theremin** | drag a finger in its field: nearer the puck is higher | on the table, the puck is the antenna: a hand closer to it is higher, a second hand's height is the volume; at a webcam, pitch runs left to right | range, 1–4 octaves | level | FREE · IN KEY · GLIDE |
 | **air drums** | tap the four pads around it; slide onto another pad for a roll | strike downward over a pad; the depth of the strike is the velocity | kit pitch | level | FREE · ON THE GRID · BIG KIT · TOMS · ELECTRO · WOOD |
-| **harp** | sweep across the strings that fan out from it | sweep a fingertip across them in the air | root note (C3–C5) | level | HARP · NYLON · STEEL · BELL · GLASS · KOTO |
+| **harp** | sweep across the strings that fan out from it, or tap one string to pluck it | sweep a fingertip across them in the air | root note (C3–C5) | level | HARP · NYLON · STEEL · BELL · GLASS · KOTO |
 | **marbles** | flick from the ring around it to launch a marble | pinch on the ring and flick | energy: speed and how many bounces | level | FLICK · ONE A BAR · TWO A BAR · EVERY BEAT |
 | **hum** | hum or sing into the microphone | — | octave, −2 to +2 | level | FOLLOW · NOTES · HARMONY · OCTAVES |
 | **conductor** | tap its ring in time | beat time in the air; strikes are beats | — | how quickly the tempo follows | TEMPO · TEMPO + DYNAMICS |

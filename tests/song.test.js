@@ -26,7 +26,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     const parts = songParts();
     return { inTray, on: song.puck===p, bars: songBars(), parts: parts.map(x=>x.n).join(','), range: songLoopRange().join('-'), ro: readout(p)[0], secs: Math.round(songBars()*barDur()) };
   });
-  check('song puck in the tray; placed, the rim is 88 bars: intro, verses, choruses, middle 8, outro', s1.inTray && s1.on && s1.bars===88 && s1.parts==='intro,verse 1,chorus,verse 2,chorus,middle 8,last chorus,outro' && s1.range==='0-88' && /^SONG · POP SONG/.test(s1.ro), JSON.stringify(s1));
+  check('song puck in the tray; placed, the rim is 88 bars: intro, verses, choruses, middle 8, outro', s1.inTray && s1.on && s1.bars===88 && s1.parts==='intro,verse 1,chorus,verse 2,chorus,middle 8,last chorus,outro' && s1.range==='0-88' && /^Song · pop song/.test(s1.ro), JSON.stringify(s1));
 
   // 2. a real take: an osc plays, the rec block is tapped, one bar later a blob floats beside it (and the rec does not loop)
   const s2 = await page.evaluate(async()=>{
@@ -89,7 +89,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     cycleOption(p); const little = songForm().n+':'+songBars(); setOption(p, 5); const free = songForm().n+':'+songBars(); setOption(p, 0); const pop = songForm().n+':'+songBars(); const blues = (setOption(p, 2), songBars()), aaba = (setOption(p, 3), songBars()), build = (setOption(p, 4), songBars()); setOption(p, 0);
     return { paused, held, src0, stopped, loop, lp, inLoop, little, free, pop, blues, aaba, build, still: song.blobs.map(b=>b.bar).join(',') };
   });
-  check('pause holds the bar, stop goes home, the ring loops the chorus (bars 24–32), faces flip the shape and the blobs keep their bars', s5.paused && s5.held && s5.src0===0 && s5.stopped && s5.loop==='24-32' && /loop CHORUS/.test(s5.lp) && s5.inLoop && s5.little==='LITTLE SONG:40' && s5.free==='FREE:64' && s5.pop==='POP SONG:88' && s5.blues===48 && s5.aaba===64 && s5.build===72 && s5.still==='20,20,40', JSON.stringify(s5));
+  check('pause holds the bar, stop goes home, the ring loops the chorus (bars 24–32), faces flip the shape and the blobs keep their bars', s5.paused && s5.held && s5.src0===0 && s5.stopped && s5.loop==='24-32' && /loop chorus/.test(s5.lp) && s5.inLoop && s5.little==='LITTLE SONG:40' && s5.free==='FREE:64' && s5.pop==='POP SONG:88' && s5.blues===48 && s5.aaba===64 && s5.build===72 && s5.still==='20,20,40', JSON.stringify(s5));
 
   // 6. saving: an offline render of the rim, then a file (WAV here: the MP3 encoder cannot load without the network)
   const s6 = await page.evaluate(async()=>{

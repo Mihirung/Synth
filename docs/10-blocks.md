@@ -153,21 +153,82 @@ table, in what a waiting block says and in the help. There are two sets of words
 
 Loops, song, filter, harp, marbles, planets, waterphone, theremin, hum and everything else
 under More have one name in both. A face that would only say the name again is left out
-(HARP, not HARP · HARP), and in simple words the filter's faces read LOW, HIGH, BAND rather
+(Harp, not Harp · harp), and in simple words the filter's faces read low, high, band rather
 than LP, HP, BP.
+
+**The label.** Line one under a block is its name and its face, written as a sentence is:
+*Tone · sine*, *Echo · 1/8*, *Loops · beat*. It is 13 to 16 px and never smaller (it was
+small capitals at 10 px on a tablet and 5.9 px on a phone). What stays in capitals is what
+is a letter or a code and not a word: a pattern or a scene (A to F), a note, 12-TET, LFO, a
+synthesiser's LP and HP.
 
 **The numbers.** In simple words a block at rest shows its name and its face and nothing
 else. Its numbers (the line a synthesiser would print: hertz, milliseconds, per cent) come
-up under it while it is touched and stay for two seconds after. A block that is waiting for
-something, recording, or asking for the microphone always says so. In Synth words, and on
-the real table, the numbers are always there.
+up under the name while it is touched and stay for two seconds after, at 11 px or more. A
+block that is waiting for something, recording, or asking for the microphone always says
+so. In Synth words, and on the real table, the numbers are always there. On a phone a block
+wears its name only. **While a finger turns a ring or slides a level, what it is being set
+to is written large beside the block**, above it where there is room (a hand comes from
+below), so the hand does not cover it: the note on a tone block, the frequency on a filter,
+the per cent on a level.
+
+**A hint, until it has been done once.** A block that is played by hand says what to do
+under its name, in its own colour: *Tap the pads*, *Sweep the strings*, *Flick a marble from
+the ring*, *Slide a finger in the glow*, *Tap a rod, or hold it*. The hint goes after the
+first time. A recorder that is not recording says *Double-tap to record*.
+
+**Where a label stands.** Under its block. If something is in the way there (another block,
+another label, the rim, the header, the tray, the dot in the middle, the song's clock) it
+stands above the block, then at its right, then at its left: the first place that is free.
+It keeps that place while it is free and goes back under the block when the way has been
+clear for a moment. It also stands clear of what its own block draws: the drums' pads, a
+harp's strings, a waterphone's rods, the key block's twelve dots, an open piano. Labels are
+written after every block has been drawn, with a dark edge behind the letters, on a sheet
+of their own over the picture: no block or line is painted over a word, and the words stay
+sharp when the picture drops its resolution to keep its frame rate. On the real table the
+labels are where and as big as they were, under the block and sized with the printed
+markers.
+
+## Rings, faces and sizes
+
+**The ring is drawn as the main control.** It is a track in the block's own colour with a
+round handle on it (the family's colour with a white core), and on a block whose ring is a
+pitch it carries a faint tick for every note of the scale, the home notes longer. The level
+curve is the second control: a thinner line with a smaller handle. Whichever one a finger
+is on is thicker and brighter while it is held. (The ring used to be a 2 px line in the
+rim's grey with a 3 px tick, and the curve the bright one.)
+
+**The two touch bands meet.** Everything between the body and half way to the curve turns
+the ring; everything from there outward slides the level, and on a touch screen the level
+answers 12 px beyond its drawn line (6 px under a mouse). There is no dead gap. A tap on
+the ring changes nothing: its handle rocks once, to say that it turns.
+
+**Which face, of how many.** A row of small dots sits in the gap at the bottom of the level
+curve, one per face, the one that is up lit. A tap on the dots at the right goes to the
+next face and at the left to the one before, so on a touch screen a face can be stepped
+back without going all the way round.
+
+**Bigger while the table is empty.** On a touch screen the blocks are 1.3 times the
+layout's size with six or fewer on the table and ease back to their own size at twelve
+(1.25 at seven, 1.15 at nine), over about a third of a second. A bigger block needs a
+bigger seat, so a block tapped from the tray that finds no seat where it works at that size
+looks again with everything a little smaller, and the table then stays at the size that
+seat was found at until that block is moved or taken away. Blocks the table itself has
+seated are never grown into each other. With a mouse, and on the real table, sizes do not
+change. The first table (the demo) stands at 1.2 times on a tablet, with room left for an
+eighth block.
+
+**A block is on the table while its body is inside the rim.** Let go with the body across
+the rim and it is put away. (The line used to be 8 px from the rim for the block's centre,
+and a block parked there had its ring and its name under the tray.)
 
 ## Turning, undoing, two fingers
 
 - **A ring stops at its ends.** Turn a filter past fully open and it stays open (it used to
   wrap round to shut). Rings that set something circular still go round: where a loop starts,
   a sequencer's shift, the key.
-- **A tap is the next face. A shift-tap, or a right-click, is the face before.**
+- **A tap is the next face. A shift-tap, or a right-click, is the face before**, and so is
+  a tap on the left end of the row of dots under the block.
 - **Undo takes back one gesture**: the last tap, turn, slide, pad or move, and nothing else.
   A block pulled off the circle is one step and comes back where it stood. A line cut or
   mended, a drawn wave, and a change of key, scale, sound, swing or tempo behind the door are
@@ -179,16 +240,17 @@ the real table, the numbers are always there.
   it can boss, one with no boss yet first, the last touched first. A yellow block takes a
   free seat: beside a green or purple block that is waiting for a sound if there is one,
   otherwise round an outer ring, each new block beside the last, then round an inner ring.
-  A seat is never under the tray or the header, label included. When no seat is left the
-  table is full: the tray button shakes, the rim pulses once and nothing is added. Dragging
+  A seat is never under the tray or the header, and a tidy seat keeps room for the label
+  underneath. When no seat is left, even with the blocks at their smallest, the table is full: the tray button shakes, the rim pulses once and nothing is added. Dragging
   a block out of the tray still puts it wherever you let go. A flick that leaves the tray
-  but carries the block nowhere it can stand (short of the disc, or onto its edge with its
-  words under the tray) is a tap all the same. A play block with pads, strings, rods or a
+  but carries the block nowhere it can stand (short of the disc, or onto its rim) is a tap
+  all the same. A play block with pads, strings, rods or a
   glow round it, tapped onto a table with no tidy seat left, takes the place where most of
   what a hand plays is its own.
 - **Reach has a floor in block sizes.** A green block links to a sound within 0.6 of the
   table's radius and a purple one within 0.52, but never less than the room two blocks need
-  to stand ring to ring. Blocks stop shrinking on a small screen while the table goes on
+  to stand touch zone to touch zone at their biggest size (so reach does not change as the
+  blocks grow and shrink). Blocks stop shrinking on a small screen while the table goes on
   shrinking, so without the floor nothing tapped in could land working on a phone held
   sideways. There a table too small for the seating rules still takes blocks, anywhere they
   are whole on the disc, until it really is full.
@@ -200,15 +262,18 @@ the real table, the numbers are always there.
   size, not to the newest one; where two rings overlap, each block keeps its own side. The
   block touched last is drawn on top.
 - **Nothing changes at finger-down.** The level, like the ring, moves with the finger from
-  where it was. A touch on the curve only shows where its handle is.
+  where it was. A touch on the curve only shows where its handle is; where a cut line passes
+  under the curve, a tap there mends the line.
 - **A tap may wobble 10 px**, on any screen, and still be a tap; within that a block does
   not move. In the tray, any release with the finger still inside the tray is a tap. On a
   sequencer's pads only a pull along the spoke changes the pitch; any other wobble toggles
   the pad.
+- **A line answers within a fingertip**: 22 px either side of it, whatever the size of the
+  picture, and its mend mark is drawn 28 px across or more.
 - **A poke on bare glass** is answered with a ring and a soft tick in the key, higher
   towards the rim. A cut or a mend makes a small snip. These go straight to the speakers:
   no recording hears them.
-- **Two fingers.** On a touch screen the ring and the arc are a millimetre or so wide. Hold
+- **Two fingers.** Hold
   the block with one finger, put a second beside it, and twist: it turns, as the real block
   does. Spread the fingers and its level rises; pinch them and it falls. The second finger
   has to land on empty glass (or on the same block), no further from the held block than
@@ -294,8 +359,18 @@ two blocks). See [hardware/README.md](../hardware/README.md).
 ### osc
 
 A tone in the current key. The ring sweeps four octaves upward from A1, quantised to the
-scale, so it cannot play a wrong note; the little keyboard above it plays chromatically when
-you want one.
+scale, so it cannot play a wrong note.
+
+**The little piano.** A small button with three keys on it stands on the block's outer side,
+the side away from the middle of the table. Tap it and the notes of the scale open as keys
+in a horseshoe round the block, from the home note up to the next one: six keys in a
+five-note scale, eight in a major one, no dead keys. Each is a finger wide (12 mm or more on
+a tablet for any scale of up to eight notes) and has its note's name on it. A finger on a
+key sounds it, for as long as it stays, and the block takes that note; slide along the keys
+and each one plays as the finger comes to it. The horseshoe opens towards the rim, where
+the button is, so every key lies on the table wherever the block stands; the low notes are
+at its left end, or at the bottom when its ends are one above the other. Tap the button
+again to put the keys away. (It was a strip of thirteen keys 2.6 mm wide.)
 
 Six waves, one per face:
 
@@ -329,7 +404,9 @@ synthesised at start-up, follow the tempo, and follow the tuning puck.
 **The ring is new**: it shifts where in the loop the bar begins, in sixteenths. Straight up is
 the downbeat. Turn it two clicks and the loop starts two sixteenths in, so a straight beat
 becomes a shuffle against everything else, and two loops of the same sample play against each
-other. The readout says *from step 5* when it is shifted.
+other. The readout says *from step 5* when it is shifted. The turn is heard as it is made:
+the loop jumps to its new starting step at once and in step (it used to wait for the next
+bar line).
 
 Imported audio appears as extra faces on screen (a loop of your own is fitted to the bar).
 
@@ -351,6 +428,12 @@ Live input. Nothing asks for the microphone until it is asked for: the block say
 let me listen* and waits, and the first tap on it is the asking (it does not flip the
 face). Once the answer has been yes, the next voice block listens as soon as it is put
 down. A printed mic block on the real table listens when it is put down.
+
+**The ring is the pitch of the voice**: an octave down to an octave up, a monster to a
+chipmunk, a semitone a step. Half way round, where the block starts, is the voice as it is,
+with no processing at all. (The ring used to do nothing on this block; the shifter is the
+one a **warp** block beside a mic already used, and the two add up.) A table kept before
+this opens with the ring half way round.
 
 - **LIVE** is your voice, unprocessed.
 - **TUNED** is new. The block listens to its own pitch, works out the nearest note of the
@@ -382,7 +465,11 @@ the table where a child can invent something that has no word for it yet.
 ### seq
 
 Sixteen pads around the ring. Tap a pad for a note, pull it outward for a higher one, tap
-again to clear it. With an **express** puck anywhere on the table the pads gain a third
+again to clear it. **A sequencer that is touched opens**: its pads reach out as far as the
+little piano's keys, so that a step is a finger wide; each is a spoke as long as its note
+is high, with a dot at its end, and a hand sweeps round with the tune. It closes three
+seconds after the last touch. (Not on the real table, where nothing on the glass is
+touched.) With an **express** puck anywhere on the table the pads gain a third
 state, so the cycle becomes off, on, accented, off, and the accents drive the velocity.
 
 **Six patterns now, one per face** (A to F, where there were four). E is a bass line and F is

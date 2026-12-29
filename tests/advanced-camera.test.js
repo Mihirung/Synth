@@ -45,7 +45,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     for(const o of [...objects]) destroyObject(o);
     const osc=spawn('osc', CX+0.3*TABLE_R, CY-0.2*TABLE_R); osc.piano=true; osc.arc=0.7;
     const xp=spawn('xpress', CX-0.4*TABLE_R, CY+0.4*TABLE_R); xp.option=0; computePatch();
-    const r=pianoRect(osc); const kx=r.x+r.w/26, ky=r.y+r.h/2;   // first key (C)
+    const k0=pianoKeyPos(osc, 0), kx=k0.x, ky=k0.y;   // the first key of the little piano (the home note)
     const ev=(type,pressure)=>canvas.dispatchEvent(new PointerEvent(type,{clientX:kx,clientY:ky,pointerId:77,pointerType:'pen',pressure,bubbles:true}));
     ev('pointerdown',0.9);
     await new Promise(r=>setTimeout(r,120));
