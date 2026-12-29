@@ -55,7 +55,7 @@ harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.
 
 | Instrument | By touch | By hands | Turn | Slide | Faces |
 |---|---|---|---|---|---|
-| **theremin** | drag a finger in its field: nearer the puck is higher | on the table, the puck is the antenna: a hand closer to it is higher, a second hand's height is the volume; at a webcam, pitch runs left to right | range, 1–4 octaves | level | FREE · IN KEY · GLIDE |
+| **theremin** | drag a finger in its field: nearer the block is higher | on the table, the block is the antenna: a hand closer to it is higher, a second hand's height is the volume; at a webcam, pitch runs left to right | range, 1–4 octaves | level | FREE · IN KEY · GLIDE |
 | **air drums** | tap the four pads around it; slide onto another pad for a roll | strike downward over a pad; the depth of the strike is the velocity | kit pitch | level | FREE · ON THE GRID · BIG KIT · TOMS · ELECTRO · WOOD |
 | **harp** | sweep across the strings that fan out from it, or tap one string to pluck it | sweep a fingertip across them in the air | root note (C3–C5) | level | HARP · NYLON · STEEL · BELL · GLASS · KOTO |
 | **marbles** | flick from the ring around it to launch a marble | pinch on the ring and flick | energy: speed and how many bounces | level | FLICK · ONE A BAR · TWO A BAR · EVERY BEAT |
@@ -63,7 +63,7 @@ harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.
 | **my voice** | hold its middle and make a sound (two seconds at most); let go and it is an instrument | — | its note, in the key, an octave either side of the one it was made on | level | ME · CHIPMUNK · MONSTER · BACKWARDS · ROBOT |
 | **conductor** | tap its ring in time | beat time in the air; strikes are beats | — | how quickly the tempo follows | TEMPO · TEMPO + DYNAMICS |
 | **air knob** | — | sits by any block; raise a hand to turn that block's ring | — | — | TURN · SLIDE · BOTH |
-| **waterphone** | hold a rod to bow it, tap one to strike it, move or turn the puck to slosh the water | a resting fingertip bows, a fast one strikes, a sweep over the bowl tilts it, a strike over the bowl is a mallet on the dome | how much water | level | WHALE · STORM · GONG · GHOST · RAIN · DEEP |
+| **waterphone** | hold a rod to bow it, tap one to strike it, move or turn the block to slosh the water | a resting fingertip bows, a fast one strikes, a sweep over the bowl tilts it, a strike over the bowl is a mallet on the dome | how much water | level | WHALE · STORM · GONG · GHOST · RAIN · DEEP |
 | **planets** | the disc becomes the solar system; touch a world, a moon, a ring or an asteroid to hear it | pinch works as a touch | how fast a year goes, 4 s to 2 min | level | ORRERY · GOD MODE |
 
 **Theremin.** Two sine partials with a slow hand-tremor vibrato, silent until played, so
@@ -71,7 +71,7 @@ it never drones. FREE is a true theremin (continuous pitch); IN KEY quantises to
 table's scale, which is what makes it playable by a child; GLIDE adds a long portamento.
 A first note also kicks any filter envelope, so it sits in a patch like any voice.
 
-**Air drums.** Four pads around the puck: kick and snare below, hat and clap above, drawn
+**Air drums.** Four pads around the block: kick and snare below, hat and clap above, drawn
 large enough to hit without looking. On a touch screen the pads go with the block: a finger
 and a half deep beyond its rings, bigger on an empty table and smaller as it fills (they were
 a fixed 36 % of the table, and on the first table of a tablet lay across the rim and a
@@ -86,7 +86,7 @@ rather than a kit: a woodblock, a bongo, a shaker and a cowbell, which is the se
 a loop that already has a backbeat.
 
 **Harp.** Between nine and fifteen strings (two octaves of the current scale plus the
-octave) fan out from the puck away from the centre, clipped at the rim. Each is a
+octave) fan out from the block away from the centre, clipped at the rim. Each is a
 Karplus–Strong string: a burst of noise circulating in a delay line the length of one
 period, averaged by a two-point filter, so high strings ring shorter than low ones as a
 real string does. Each pluck synthesises its own buffer once and caches it. The faces set
@@ -117,6 +117,11 @@ speakers are turned down, so the take is the child and not the table coming back
 microphone. Let go: the silence before and after is cut away, the sound is brought to one
 loudness (a whisper and a shout come out level), and it plays back at once. A finger that
 lifts just as the listening starts is still a tap, and a take with nothing in it is not kept.
+A finger that sets off across the glass while the block listens was dragging it: the take is
+dropped, the sound she had is kept, and the block goes with the finger. The filling ring is
+drawn round the outside of the block and *Listening…* stands large above it, clear of the
+hand. With two blocks listening at once the speakers stay down until the second has
+finished, and the first says its sound back then.
 
 From then on the block is played like a tone. The note the sound was made on is found (the
 same autocorrelation as hum, looked at a dozen times along the sound, the middle value
@@ -186,14 +191,14 @@ it. Put a **reverb** behind it; every recording of the real thing has one. The n
 bend under a slosh, that ten hard bows plus dome strikes stay bounded, the faces, and the
 cost (about two per cent of real time).
 
-**Planets: the music of the spheres.** Placing the planets puck turns the whole disc into
+**Planets: the music of the spheres.** Placing the planets block turns the whole disc into
 an orrery. The centre dot is the Sun; every planet sits on its own orbit and moves with
 its real period (Kepler's ratios are kept exactly: Mercury laps 685 times while Neptune
 goes round once), and each carries its real number of moons: Earth 1, Mars 2, Jupiter 95,
 Saturn 146 with rings, Uranus 28, Neptune 16, plus Ceres in the asteroid belt and Pluto
 with its 5. Sizes and distances are compressed to fit (orbits by a log law, radii by a
 square-root law), otherwise Jupiter would be a pixel and Neptune off the table. Turning
-the puck sets how long a year takes. While the planets are out every other block is
+the block sets how long a year takes. While the planets are out every other block is
 hidden and silent, and the planets play straight to the centre whatever stands beside
 their block. The sky says what to do ("Touch a world to hear it"), and a **Back to my
 blocks** pill at the bottom of the circle puts the planets away and brings the table back
@@ -237,10 +242,10 @@ table it can be put down from the tray with a pinch, but its recording gesture i
 finger on glass.
 
 **In the printed kit** the other nine sit on four bodies, grouped by what they are rather than
-by what they do: the **air** cube is the theremin's three faces and the air knob's three,
-both being a hand in the air; the **balls** cube is marbles and planets, both spheres moving
-on the disc; the **voice** cube is the mic and hum; and the conductor shares the **clock**
-cube with the tempo block, because both set the time. See
+by what they do: the **theremin and air knob** cube is the theremin's three faces and the air
+knob's three, both being a hand in the air; the **marbles and planets** cube is both spheres
+moving on the disc; the **mic and hum** cube is your voice; and the conductor shares the
+**tempo and conductor** cube with the tempo block, because both set the time. See
 [hardware/README.md](../hardware/README.md).
 
 ## How the hands are read

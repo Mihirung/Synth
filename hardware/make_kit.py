@@ -70,10 +70,12 @@ TYPES = tuio_types()
 
 
 def kit_table():
-    """the bodies kit, read from the instrument: [{body, shape, faces:[(type, face)...], theme, twice}]"""
+    """the bodies kit, read from the instrument: [{body, shape, faces:[(type, face)...], theme, twice, name}]. `body` is the file name;
+    `name` is what the body is called where a person reads it: its blocks' own names, as the instrument's bodyName() has them"""
     try:
         html = open(os.path.join(HERE, '..', 'prototype', 'index.html'), encoding='utf-8').read()
         block = re.search(r"const KIT = \[(.*?)\n\];", html, re.S).group(1)
+        names = dict(re.findall(r"(\w+):\{\s*simple:'[^']*',\s*synth:'([^']*)'\s*\}", re.search(r"const NAMES = \{(.*?)\n\};", html, re.S).group(1)))
     except Exception:
         return []
     out = []
@@ -85,7 +87,8 @@ def kit_table():
         faces = []
         for t, n in re.findall(r"\['(\w+)',(\d+)\]", runs):
             faces += [(t, v) for v in range(int(n))]
-        out.append(dict(body=body, shape=shape, faces=faces, theme=theme, twice='twice:true' in rest))
+        types = [t for t, _ in re.findall(r"\['(\w+)',(\d+)\]", runs)]
+        out.append(dict(body=body, shape=shape, faces=faces, theme=theme, twice='twice:true' in rest, name=' and '.join(names.get(t, t) for t in types)))
     return out
 
 

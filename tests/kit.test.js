@@ -92,7 +92,9 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   const gen = await page.evaluate(async()=>{
     for(const o of [...objects]) destroyObject(o);
     const s = spawn('sampler', CX-TABLE_R*0.4, CY); const loops = []; for(let k=0;k<6;k++){ setOption(s, k); loops.push(LOOPS[samplerLoop(s)]); }
-    s.angle = (4/16)*TAU + 0.01; applyParams(s); const shift = loopShift(s), ro = readout(s)[1];
+    /* the ring is the loop's pitch (it was where the bar starts; that is the steps block's now, standing beside the loop) */
+    setOption(s, 3); const note0 = valueOf(s, 'ring'), tune0 = loopTune(s); s.angle = TAU*0.75; applyParams(s); const tune = loopTune(s), note = valueOf(s, 'ring');
+    const sp = spawn('steps', s.x, s.y-CTL_LINK()*0.6); computePatch(); sp.angle = (3/15)*TAU; applyParams(sp); const shift = loopShift(s), ro = readout0(s)[1], bound = sp.hop===s.id; destroyObject(sp); computePatch(); const unshift = loopShift(s);
     const r = spawn('rec', CX+TABLE_R*0.4, CY); const bars = []; for(let k=0;k<5;k++){ setOption(r, k); bars.push(recBars(r)); }
     setOption(r, 1); cycleOption(r); await new Promise(x=>setTimeout(x, 450)); const flipped = r.option, notArmed = r.recState;   // one tap: the next face, after the double-tap window
     cycleOption(r); cycleOption(r); const armed = r.recState;                                                                       // two taps: armed
@@ -102,9 +104,9 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     let clicks = 0; const orig = clickTick; clickTick = (o,t,a)=>{ clicks++; orig(o,t,a); };
     await new Promise(x=>setTimeout(x, 1900)); clickTick = orig;
     document.getElementById('swingChip').click(); const swingOff = state.swingV;
-    return { loops, shift, ro, bars, flipped, notArmed, armed, bpm, swing, chip, clickHzV, clicks, swingOff };
+    return { loops, shift, ro, tune0, tune, note0, note, bound, unshift, bars, flipped, notArmed, armed, bpm, swing, chip, clickHzV, clicks, swingOff };
   });
-  check('LOOPS: six loops on six faces, the ring shifts the bar\'s start (step 5); RECORD: five lengths on five faces, one tap flips, a double tap arms', gen.loops.join()==='KICK,BEAT,HATS,BASS,CHORD,ARP' && gen.shift===4 && /from step 5/.test(gen.ro) && gen.bars.join()==='1,2,4,8,16' && gen.flipped===2 && gen.notArmed==='idle' && gen.armed==='armed', JSON.stringify({loops:gen.loops, shift:gen.shift, ro:gen.ro, bars:gen.bars, flipped:gen.flipped, notArmed:gen.notArmed, armed:gen.armed}));
+  check('LOOPS: six loops on six faces; the ring is the loop\'s pitch (half way round as written, three quarters round up the scale, and it names the note), and a steps block beside the loop shifts the bar\'s start (step 5); RECORD: five lengths on five faces, one tap flips, a double tap arms', gen.loops.join()==='KICK,BEAT,HATS,BASS,CHORD,ARP' && gen.tune0===0 && gen.tune>0 && gen.note!==gen.note0 && gen.bound && gen.shift===4 && /from step 5/.test(gen.ro) && gen.unshift===0 && gen.bars.join()==='1,2,4,8,16' && gen.flipped===2 && gen.notArmed==='idle' && gen.armed==='armed', JSON.stringify({loops:gen.loops, tune0:gen.tune0, tune:gen.tune, note0:gen.note0, note:gen.note, bound:gen.bound, shift:gen.shift, ro:gen.ro, unshift:gen.unshift, bars:gen.bars, flipped:gen.flipped, notArmed:gen.notArmed, armed:gen.armed}));
   // 5b. the click is heard but never recorded: a rec block capturing a bar of nothing but the click comes back silent
   const click = await page.evaluate(async()=>{
     for(const o of [...objects]) destroyObject(o);

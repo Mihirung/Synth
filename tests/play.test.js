@@ -170,10 +170,10 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     for(const o of [...objects]) destroyObject(o);
     const ok = loadSceneFrom(JSON.parse(json));
     const types = objects.map(o=>o.type).sort().join(',');
-    const sheet = markerSheetHTML(60).includes('AIR DRUMS') && markerSheetHTML(60).includes('BALLS'), cards = cardsHTML().includes('AIR DRUMS');
+    const sheet = markerSheetHTML(60).includes('AIR DRUMS') && markerSheetHTML(60).includes('MARBLES AND PLANETS') && !/>BALLS |>DIRT |>CLOCK |>WALK |>WATER </.test(markerSheetHTML(60)), cards = cardsHTML().includes('AIR DRUMS');
     return { ok, types, n: objects.length, sheet, cards, ids: TUIO_TYPES.length*4 };
   });
-  check('play objects persist, survive a sound-mode switch, and print on the sheets', misc.ok && misc.n===7 && misc.sheet && misc.cards && misc.ids<=256, JSON.stringify(misc));
+  check('play objects persist, survive a sound-mode switch, and print on the sheets, each body under its blocks\' own names (the marbles and planets body was headed BALLS)', misc.ok && misc.n===7 && misc.sheet && misc.cards && misc.ids<=256, JSON.stringify(misc));
 
   await page.evaluate(()=>{ for(const o of [...objects]) destroyObject(o); const P=(nx,ny)=>[CX+nx*TABLE_R, CY+ny*TABLE_R];
     const d=spawn('drums', ...P(-0.45,0.25)); d.padFlash[1]=audio.ctx.currentTime; spawn('harp', ...P(0.55,-0.1)); const t=spawn('theremin', ...P(-0.15,-0.45)); thereminTouch(t, t.x+0.2*TABLE_R, t.y+0.1*TABLE_R);

@@ -193,10 +193,13 @@ another label, the rim, the header, the tray, the dot in the middle, the song's 
 stands above the block, then at its right, then at its left: the first place that is free.
 It keeps that place while it is free and goes back under the block when the way has been
 clear for a moment. It also stands clear of what its own block draws: the drums' pads, a
-harp's strings, a waterphone's rods, the key block's twelve dots, an open piano. On a table
+harp's strings, a waterphone's rods, the key block's twelve dots, an open piano; and of
+what a neighbour's hand plays, so no name lies on the drum pads or the theremin's glow of
+the block next door. On a table
 so full that the only place left for a label is on a block or on another label, that label
 is not printed: it comes up while its block is touched and for two seconds after. What a
-block is asking for (*Put me next to a sound*) is the one label that is never hidden: it
+block is asking for (*Put me next to a sound*, or a my voice block's *Hold my middle and
+sing* while it has no sound) is the one label that is never hidden: it
 looks further out for a free place, and failing that is written on a dark plate of its own
 where it lies. Labels are
 written after every block has been drawn, with a dark edge behind the letters, on a sheet
@@ -253,7 +256,14 @@ was: nothing that is heard changes but the new block, and a block that had nothi
 still has nothing. They glide to their places as the new block flies in, and one Undo takes
 it away and puts them back. A block a hand has placed stays where the hand put it. (A phone
 used to refuse the seventh to ninth block with a third of its glass free; it takes eleven
-again.) The tray shakes its head only when even that finds no room. The first table (the demo) stands at 1.2 times
+again.) Where laying them out one by one has no answer, places are found by search: the
+blocks the table seated are moved as little as may be, from where they stand, until the new
+block works (or, if it is played round about like the drums, has its pads to itself) and
+everything heard is as it was. That is how a tune block tapped after drums, a tone and a
+filter comes to stand beside the tone, and how the drums land whole on a phone's first
+table. A tray tap never takes a purple block's attention from the block it is working on:
+the first table goes on singing its tune whatever is tapped onto it. The tray shakes its head
+only when even that finds no room. The first table (the demo) stands at 1.2 times
 on a tablet, with room left for an eighth block.
 
 **The first table.** Seven blocks, each one heard doing its job: a beat through an echo, a
@@ -296,7 +306,13 @@ lost.
 
 **A block is on the table while its body is inside the rim.** Let go with the body across
 the rim and it is put away. (The line used to be 8 px from the rim for the block's centre,
-and a block parked there had its ring and its name under the tray.)
+and a block parked there had its ring and its name under the tray.) **Let go at the edge of
+the glass, it slides in** until everything a finger does on it can be reached: its ring, its
+curve, the dots under it, a tune block's steps. On a phone the rim runs along the edge of
+the screen, and a tune block parked at the left had 34 px of its steps off the glass; on a
+tablet the tray stands over the left of the disc. Held, a block still follows the finger
+exactly, and past the rim it is still put away. The strip of the header between its buttons
+lets a touch through to the block under it.
 
 ## What moves, and what does not
 
@@ -441,7 +457,7 @@ open shelf breathes.
   semitone each way at 45 %) and an octave at the top.
 - **A sequencer pad's pitch** is dragged a note for every 9 px away from the block, from
   where it was (the first after 10 px), and each note sounds as you pass it.
-- **The table is a stereo field.** With no space puck, a block left of the centre sounds a
+- **The table is a stereo field.** With no space block, a block left of the centre sounds a
   little to the left.
 - **Full screen is Shift+F.** Plain F is the fourth note on the computer keyboard.
 
@@ -472,7 +488,7 @@ already had an equivalent we kept ours.
 - **Turn an oscillator to play it.** On the original, rotating an oscillator set its pitch
   *and* triggered its envelope, and the envelope could be flat, in which case nothing
   happened. Ours is the same idea with the envelope as a separate object: an oscillator on
-  its own drones, but put an **envelope** puck beside it and it becomes something you play.
+  its own drones, but put an **envelope** block beside it and it becomes something you play.
   It sounds once when the envelope arrives, and again on every new note you turn to; the
   envelope's sustain decides what happens in between, so PAD holds and PLUCK dies away and
   waits for you. Take the envelope away and it goes back to droning. Turning a cube is the
@@ -484,8 +500,8 @@ already had an equivalent we kept ours.
 | Block | Faces | Turn | Slide |
 |---|---|---|---|
 | **osc** (tone) | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE | pitch, in key (turning plays it, with an envelope beside it) | level |
-| **loops** | KICK · BEAT · HATS · BASS · CHORD · ARP | which sixteenth the bar starts on | level |
-| **rec** (record) | 1 · 2 · 4 · 8 · 16 bars | where the loop starts | level |
+| **loops** | KICK · BEAT · HATS · BASS · CHORD · ARP | pitch: up and down the scale (bass, chord, arp), or the drums' tuning (kick, beat, hats) | level |
+| **rec** (record) | 1 · 2 · 4 · 8 · 16 bars | the pitch of the take, an octave either way | level |
 | **mic** (voice) | LIVE · TUNED | — | level |
 | **seq** (tune) | patterns A · B · C · D · E · F | shift the pattern | gate length |
 | **filter** | LOW-PASS · HIGH-PASS · BAND-PASS · NOTCH · PEAK · VOWEL | cutoff, or the vowel | resonance |
@@ -500,13 +516,13 @@ already had an equivalent we kept ours.
 | **song** | POP SONG · LITTLE SONG · BLUES · AABA · BUILD · FREE | which part to loop | song level |
 | **my voice** (sample) | ME · CHIPMUNK · MONSTER · BACKWARDS · ROBOT | its note, in the key, an octave either side of the one it was made on | level |
 
-The advanced pucks are in [docs/07-advanced.md](07-advanced.md), the hand and voice
+The advanced blocks are in [docs/07-advanced.md](07-advanced.md), the hand and voice
 instruments in [docs/08-play.md](08-play.md), the song timeline in
 [docs/09-song.md](09-song.md). In the printed kit several of these share one body, because
-their faces are modes of one thing: rec and stems are the **record** cube, mic and hum the
-**voice** cube, drive and crush the **dirt** cube, mod and chorus the **mod** cube, tempo and
-the conductor the **clock** cube (the printed bodies keep their own names: one body carries
-two blocks). See [hardware/README.md](../hardware/README.md).
+their faces are modes of one thing: rec and stems share a cube, and so do mic and hum, drive
+and crush, mod and chorus, and tempo and the conductor. A printed body is called by the
+blocks it carries (the **drive and crush** cube, the **steps** cube), in the same words as
+the cards and the marker sheets. See [hardware/README.md](../hardware/README.md).
 
 ## The generators
 
@@ -559,7 +575,7 @@ leaves the drawn wave behind; draw again, or undo, to get it back.
 
 Push two oscillators together and the outer one modulates the inner one's frequency.
 
-**Turning it plays it.** With an **envelope** puck beside the oscillator, every new note you
+**Turning it plays it.** With an **envelope** block beside the oscillator, every new note you
 turn to re-articulates, and placing either of them sounds it once: the original triggered its
 built-in envelope on rotation, and this is that, with the envelope as an object you can take
 away. The envelope's sustain decides whether it holds between turns. Without one the
@@ -568,29 +584,42 @@ oscillator drones as it always did.
 ### loops
 
 Six bar-locked loops, one per face: KICK, BEAT, HATS, BASS, CHORD and ARP. They are
-synthesised at start-up, follow the tempo, and follow the tuning puck.
+synthesised at start-up, follow the tempo, and follow the tuning block.
 
-**BASS is two bars long**: its figure on the home note, then the same figure on the fifth
+**BEAT is two bars long**: the same bar twice, the second ending on a pick-up (the kick
+doubles and the snare runs two more strokes into the next bar), so a table with nothing but a beat and a one-bar tune on it (the first table
+on a phone) does not come round every two seconds. **BASS is two bars long** too: its figure on the home note, then the same figure on the fifth
 (the note of the scale nearest to one), so a table with a bass on it does not come round
 every two seconds. Each note is a square wave with a saw an octave above it, because the
 octave is what a small speaker gives back of a note at 65 Hz. **The kick** of KICK and BEAT
 starts at 220 Hz and falls to 55 with a tick on its front, so about half of it lies above
 120 Hz where a tablet's speakers are (four fifths of a BEAT used to lie below).
 
-**The ring is new**: it shifts where in the loop the bar begins, in sixteenths. Straight up is
-the downbeat. Turn it two clicks and the loop starts two sixteenths in, so a straight beat
-becomes a shuffle against everything else, and two loops of the same sample play against each
-other. The readout says *from step 5* when it is shifted. The turn is heard as it is made:
-the loop jumps to its new starting step at once and in step (it used to wait for the next
-bar line).
+**The ring is the loop's pitch**, as a tone's ring is its note. Half way round is the loop as
+it is written. BASS, CHORD and ARP go up and down the notes of the scale, an octave either
+way, written out again on the new notes so they stay in key (the label names the note the
+loop stands on: *C2*, *E2*). KICK, BEAT and HATS are tuned, seven semitones either way: every
+stroke higher and shorter or lower and longer, like a drum tightened or slackened, and still
+on its beat. A loop of your own is pitched an octave either way by grains, in time. The turn
+is heard as it is made: the loop goes on at once and in step at its new pitch. A table kept
+before this opens with every loop as written. (The ring used to set which sixteenth the bar
+starts on. One loop on its own then played the same thing, displaced, and a child who turned
+"the big control" on the first block she touched heard nothing change.)
+
+**Where the bar starts** is the **steps** block's now: put one beside a loop and its ring's
+sixteen places are the sixteen steps the bar can start on (fully round, the top of the bar,
+which is where it lands). Two clicks back and a straight beat becomes a shuffle against
+everything else; the labels say *from step 5*. A steps block tapped from the tray still goes
+to a tune block first, and to a loop only on a table with no tune block.
 
 Imported audio appears as extra faces on screen (a loop of your own is fitted to the bar).
 
 ### rec
 
 Records the whole table for a number of bars, then loops it. **The face is the length**: 1, 2,
-4, 8 or 16 bars, which is a whole verse at the top setting. The ring shifts where the loop
-starts, as it does for **loops**.
+4, 8 or 16 bars, which is a whole verse at the top setting. The ring is the pitch of the
+take, an octave down to an octave up, by grains and in time (half way round, as it was
+recorded); a steps block beside it sets where its bar starts, as for **loops**.
 
 The take is kept on the device with the table: it is still on the block after a reload, in
 a table kept under My tables, and after an Undo. (It used to be gone when the page closed.)
@@ -623,7 +652,7 @@ this opens with the ring half way round.
   gentle end of auto-tune, not the robot end: it corrects to the scale you are already in, so
   a wide scale leaves more of your own pitch alone than a chromatic one does.
 
-The advanced pucks work on the live voice too: **warp**, **envelope**, **express** and a
+The advanced blocks work on the live voice too: **warp**, **envelope**, **express** and a
 **seq** beside a mic all process the singing with nothing recorded first. See
 [docs/07-advanced.md](07-advanced.md).
 
@@ -650,18 +679,20 @@ again to clear it. **A sequencer that is touched opens**: its pads reach out as 
 little piano's keys, so that a step is a finger wide; each is a spoke as long as its note
 is high, with a dot at its end, and a hand sweeps round with the tune. It closes three
 seconds after the last touch. (Not on the real table, where nothing on the glass is
-touched.) With an **express** puck anywhere on the table the pads gain a third
+touched.) With an **express** block anywhere on the table the pads gain a third
 state, so the cycle becomes off, on, accented, off, and the accents drive the velocity.
 
 **Six patterns now, one per face** (A to F, where there were four). E is a bass line and F is
 a set of offbeat stabs, so the bank covers a fuller arrangement before you edit anything. The
-**chain** puck walks through them; the **steps**, **euclid** and **chance** pucks reshape
+**chain** block walks through them; the **steps**, **euclid** and **chance** blocks reshape
 whichever is playing.
 
 A sequencer beside an oscillator plays it, beside a loop slices it, beside a mic gates and
 retunes the voice. **With nothing to play it plays itself**: it plucks its pattern on a small
 string of its own, from the home note of the key, and sends it to the middle along a line
-that can be cut and mended like any other. Put it beside something it can play and that
+that can be cut and mended like any other (a tap anywhere on the cut line mends it, on the
+block's own steps and dots too: there the line is mended before anything of the tune is
+changed). Put it beside something it can play and that
 takes the tune over. (Alone it used to go round in silence.)
 
 ## The effects
@@ -682,7 +713,7 @@ Cutoff on the ring, 60 Hz to 12 kHz; resonance on the slider.
   saw oscillator and the table says vowels; put it after the drums for the classic funk
   filter.
 
-An **envelope** puck beside a filter opens the cutoff on every note the table plays.
+An **envelope** block beside a filter opens the cutoff on every note the table plays.
 
 ### delay
 
@@ -811,8 +842,8 @@ onto a face:
 
 | Was | Now |
 |---|---|
-| loop chosen by turning | loop on the face; the ring shifts the bar's start |
-| record length by turning | length on the face; the ring shifts the loop's start |
+| loop chosen by turning | loop on the face; the ring is the loop's pitch (it was the bar's start for a while: a steps block beside the loop sets that now) |
+| record length by turning | length on the face; the ring is the take's pitch |
 | delay time by turning | time on the face; the ring is feedback, the slider mix |
 | tuning system by turning | system on the face; the ring is the reference A, the slider blends from equal temperament |
 | key's scale on the slider | scale on the face; the slider is the octave |

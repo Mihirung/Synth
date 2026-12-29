@@ -1,4 +1,4 @@
-# 7. The advanced pucks
+# 7. The advanced blocks
 
 The main tray is a child's tray: fourteen blocks, one job each, nothing that can go
 wrong. Everything a serious player asked for lives one drawer down, behind the **more**
@@ -16,13 +16,13 @@ two-sided puck for two.
 
 ## The set
 
-| Puck | Sits by | Turn | Slide | Faces |
+| Block | Sits by | Turn | Slide | Faces |
 |---|---|---|---|---|
 | **key** | anywhere | key C…B | octave −1 … +2 | the scale: PENTA · MAJOR · MINOR · DORIAN · MIXO · HARMONIC · BLUES · CHROMATIC |
 | **tuning** | anywhere | reference A, 415–466 Hz | how far from equal temperament | 12-TET · JUST · PYTHAGOREAN · MEANTONE · WERCKMEISTER · 31-EDO · SLENDRO · PELOG (Kirnberger, 19-EDO, neutral thirds on screen) |
 | **envelope** | an oscillator, a filter, or a mic (live) | attack 1 ms – 2 s | release 20 ms – 4 s | PLUCK · KEYS · PAD · SWELL · PERC · GATE |
 | **express** | an oscillator, a filter, a mic (live), or anywhere | velocity depth | velocity curve soft–hard | where aftertouch goes: VIBRATO · BRIGHT · TREMOLO · BEND · PAN · GROWL |
-| **walk** (steps) | a sequencer | pattern length 1–16 | rate 1/32 · 1/16 · 1/8 · 1/4 | FORWARD · REVERSE · PING-PONG · RANDOM · DRUNK · SKIP |
+| **steps** | a sequencer, or a loop | pattern length 1–16 (beside a loop: the sixteenth its bar starts on) | rate 1/32 · 1/16 · 1/8 · 1/4 | FORWARD · REVERSE · PING-PONG · RANDOM · DRUNK · SKIP |
 | **euclid** | a sequencer | hits 1–16 | rotate the pattern | pitches: ROOT · ALTERNATE · RISING · RANDOM · FALLING · UP AND DOWN |
 | **chance** | a sequencer | probability 100 → 5 % | humanise | DICE · RATCHET · FILL · SKIP · GHOST · DROP |
 | **chain** | a sequencer | every 1 · 2 · 4 · 8 bars | how many patterns, 2–6 | LOOP · PING-PONG · RANDOM · SONG · ONCE · SHUFFLE |
@@ -47,13 +47,13 @@ MIRROR (left is right), SWEEP (everything swings, each sound at its own phase) a
 WARM (a soft saturation stage before the compressor) and LOUD (hard limiting with make-up
 gain).
 
-"Sits by" means the puck binds to the nearest suitable object within the control reach,
+"Sits by" means the block binds to the nearest suitable object within the control reach,
 exactly as the LFO and sequencer already do; a dashed purple line shows the binding.
-The "anywhere" pucks are global and need no line.
+The "anywhere" blocks are global and need no line.
 
 ### Tuning
 
-Every pitch the table plays passes through one function, so a tuning puck retunes the
+Every pitch the table plays passes through one function, so a tuning block retunes the
 whole instrument at once: oscillators, chords, the sequencer, MIDI and the computer
 keys. Eleven systems, each as cents above the key note for the twelve chromatic
 degrees: 12-TET, 5-limit just intonation, Pythagorean, quarter-comma meantone,
@@ -76,10 +76,10 @@ fall back, which is the sound of every classic mono synth and was missing here.
 
 ### Velocity and expression
 
-Velocity comes from four places, all scaled by the express puck (how much velocity
+Velocity comes from four places, all scaled by the express block (how much velocity
 matters, and a soft-to-hard curve):
 
-- **Sequencer accents.** With an express puck on the table, a pad has three states:
+- **Sequencer accents.** With an express block on the table, a pad has three states:
   off, on, accent (drawn brighter and thicker). Without one, pads are simply on or off,
   so the main tray stays simple.
 - **MIDI note velocity**, as you would expect.
@@ -87,7 +87,7 @@ matters, and a soft-to-hard curve):
   as long as your finger, and a pressure-capable pen or screen reads as aftertouch.
 - **Chance's humanise**, which also softens some hits.
 
-Aftertouch and pressure go where the express puck's face says: vibrato, brightness
+Aftertouch and pressure go where the express block's face says: vibrato, brightness
 (the bound or downstream filter opens), tremolo, or a pitch bend. Sources are MIDI
 channel and polyphonic aftertouch, the pitch wheel, pointer pressure while a piano key
 is held, how tightly you pinch under the camera, and, for physical cubes, **lift and
@@ -100,7 +100,7 @@ sixteen-step loops make polymetres), a rate (1/32 to 1/4) and a direction, inclu
 seeded random walk that repeats exactly every loop so it is a pattern, not noise.
 **Euclid** writes a Bjorklund rhythm into the sequencer it sits by, hits spread as evenly
 as possible, in canonical form (E(5,8) = x.xx.xx.), rotated by the slider; its faces
-choose the pitches. The sequencer's own pattern is restored when the puck leaves.
+choose the pitches. The sequencer's own pattern is restored when the block leaves.
 **Chance** makes each step a probability, and its faces change what an unlucky roll
 does: drop the step (DICE), ratchet it into two or three hits, add a note on an empty
 step (FILL, so the pattern grows), or jump ahead a few steps (SKIP). Humanise adds up
@@ -113,19 +113,19 @@ go into the current one and the bank persists with the scene.
 
 ### Scene
 
-Four snapshots of the whole table, one per face. Placing the puck stores what is
+Four snapshots of the whole table, one per face. Placing the block stores what is
 playing into the face that is up; the small dot above it (on screen) or lifting the
-puck and setting it straight back down (physical) stores again. Turning the puck
+block and setting it straight back down (physical) stores again. Turning the block
 **morphs** from what is live toward the snapshot: every object's turn and arc glide,
 discrete things (a loop choice, a waveform, a pattern) switch at the halfway point.
 Turn it back to zero and the table returns to where it was before the morph started.
-With the puck turned right up, flipping faces is a scene change, and the slider sets
+With the block turned right up, flipping faces is a scene change, and the slider sets
 how long the crossfade takes (instant to four bars). An object you are holding is left
 alone by the morph.
 
 ### Motion
 
-The table records how you move something and keeps doing it. Put the motion puck by a
+The table records how you move something and keeps doing it. Put the motion block by a
 filter, turn the filter for a bar, let go: the filter keeps turning, in time, forever.
 Its faces choose what to loop (the turn, the slider, the position on the table, or all
 three), its turn sets the loop length, and overdubbing is natural: any new movement
@@ -142,7 +142,7 @@ the pitch shift too.
 ### Send, space, master
 
 **Send** turns the effect it sits by into a return bus, and every generator on the
-table feeds it by how close it sits to the puck: a proximity send, a mix decision made
+table feeds it by how close it sits to the block: a proximity send, a mix decision made
 by moving things. POST taps after each object's level; PRE before it. **Space** makes
 the table the stereo field: left is left, or the sounds orbit, or width grows with
 distance from the centre. **Master** is the volume and glue compression the parity
@@ -150,12 +150,12 @@ ledger listed as missing.
 
 ### Stems
 
-While the stems puck records (its turn sets one to thirty-two bars; place it, tap it,
+While the stems block records (its turn sets one to thirty-two bars; place it, tap it,
 or lift and replace it to arm), every sounding object on the table is tapped
 separately and written, with the master, into **one multichannel WAV** (16-bit PCM, a
-channel per object, named in the puck's readout). Every DAW imports a multichannel WAV
+channel per object, named in the block's readout). Every DAW imports a multichannel WAV
 and splits it. The WAV saves in the hosted build; the claude.ai artifact allowlist has
-no `wav`, so there the puck says so.
+no `wav`, so there the block says so.
 
 Imported audio now persists too: each import lands in IndexedDB and comes back as a
 `MINE` loop after a reload, up to six of them, all warpable.
@@ -167,20 +167,20 @@ These are the ideas that only exist because a **camera**, a **screen** and a
 
 1. **The cube is the expression controller.** Lifting a cube toward the camera makes
    its marker larger; the instrument reads the growth as pressure and routes it where
-   the express puck says (vibrato, brightness, tremolo, bend). Tilting a cube squashes
+   the express block says (vibrato, brightness, tremolo, bend). Tilting a cube squashes
    its disc into an ellipse; the instrument reads that as a pitch bend. No sensor in the
    object, no battery, no pairing. Aftertouch on a wooden block.
 2. **Lift and replace.** Taking an object off the table and putting it straight back
-   is the "again" gesture: a recorder records again, the stems puck arms again, the
-   scene puck stores the current state. The screen remembers what the lifted object
+   is the "again" gesture: a recorder records again, the stems block arms again, the
+   scene block stores the current state. The screen remembers what the lifted object
    was doing for four seconds, so it comes back as it was.
-3. **A mix by geometry.** Sends scale with distance to the send puck; stereo position
+3. **A mix by geometry.** Sends scale with distance to the send block; stereo position
    is table position. The mixer is the floor plan.
-4. **Gesture loops.** The motion puck makes any movement of any object a loop on the
+4. **Gesture loops.** The motion block makes any movement of any object a loop on the
    grid, so one hand can hold four automations.
 5. **Morph by face.** Scene snapshots are faces of a cube; the morph amount is how far
    it is turned. A performance is a stack of cubes and a wrist.
-6. **Tuning as an object.** Slide a puck onto the table and the whole instrument is in
+6. **Tuning as an object.** Slide a block onto the table and the whole instrument is in
    just intonation; take it off and it is back in 12-TET. Comparing temperaments becomes
    a physical A/B.
 
@@ -219,11 +219,11 @@ back, on paper (`tests/faces.test.js`) and out of the printed meshes
 - **Stems in the artifact.** WAV is outside the artifact download allowlist; the hosted
   build (GitHub Pages) saves it.
 
-## The pucks on a microphone, live
+## The blocks on a microphone, live
 
-The pucks that sit beside a **mic** block work on the live voice. Nothing has to be
+The blocks that sit beside a **mic** block work on the live voice. Nothing has to be
 recorded first. One processor (`VoiceFx`, in the same worklet as the analogue engines)
-goes between the microphone and the block the moment a puck binds, and is unwired when
+goes between the microphone and the mic block the moment one of them binds, and is unwired when
 the last one leaves.
 
 - **warp**: a real-time granular pitch shifter. Two read heads sweep a delay line behind
@@ -239,8 +239,8 @@ the last one leaves.
   shift, from an octave down at the centre to the top of the scale two octaves up, so one
   sung note becomes a tune in the table's key. **steps**, **euclid**, **chance** and
   **chain** on the seq work as they always did.
-- **envelope**: a level follower finds each word, and the puck shapes it. **PLUCK** sounds
-  the onset and cuts it short, **KEYS** follows the word with the puck's attack and
+- **envelope**: a level follower finds each word, and the block shapes it. **PLUCK** sounds
+  the onset and cuts it short, **KEYS** follows the word with the block's attack and
   release, **PAD** does the same with slower minimums, **SWELL** fades each word in from
   silence over the attack time.
 - **express**: the voice's own loudness drives the effect. **VIBRATO** wobbles the pitch,

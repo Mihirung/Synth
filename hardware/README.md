@@ -165,10 +165,10 @@ Three shapes, chosen by how many modes the thing has: a **cube** for six, a **tr
 octahedron** (eight hexagonal faces, opposite faces parallel, the six squares free for the
 body's picture) for eight, a **two-sided puck** for two. Every code face carries **its own block's
 picture** in its corners, the one that block wears in the tray, on the glass and on a printed
-tile. So a cube that holds two blocks says which face is which: the balls cube has marbles on
-four faces and the ringed planet on two, the voice cube a microphone on two and a singer on
-four. A face without a code (the squares of a truncated octahedron, the two spare faces of
-the motion cube, the clock's one) carries the body's picture large, so the body reads from
+tile. So a cube that holds two blocks says which face is which: the marbles and planets cube
+has marbles on four faces and the ringed planet on two, the mic and hum cube a microphone on
+two and a singer on four. A face without a code (the squares of a truncated octahedron, the two spare faces of
+the motion cube, the one on the tempo and conductor cube) carries the body's picture large, so the body reads from
 any side without a word on it.
 
 **Where the pictures come from.** Nothing is drawn in this folder. `node export_glyphs.js`
@@ -193,22 +193,22 @@ page, then run `node export_glyphs.js`, `python3 make_kit.py --bodies` and
 | Body | Shape | Faces (modes) | Turn | Slider |
 |---|---|---|---|---|
 | **osc** ×2 | cube | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE | pitch | level |
-| **loops** | cube | KICK · BEAT · HATS · BASS · CHORD · ARP | which sixteenth the bar starts on | level |
-| **record** | cube | 1 · 2 · 4 · 8 · 16 bars · STEMS | the loop's start | level |
-| **voice** | cube | LIVE · TUNED · FOLLOW · NOTES · HARMONY · OCTAVES | octave (hum) | level |
-| **drums** | cube | FREE · ON THE GRID · BIG KIT · TOMS · ELECTRO · WOOD | kit pitch | level |
+| **loops** | cube | KICK · BEAT · HATS · BASS · CHORD · ARP | pitch: up and down the scale, or the drums' tuning | level |
+| **rec and stems** | cube | 1 · 2 · 4 · 8 · 16 bars · STEMS | the take's pitch | level |
+| **mic and hum** | cube | LIVE · TUNED · FOLLOW · NOTES · HARMONY · OCTAVES | octave (hum) | level |
+| **air drums** | cube | FREE · ON THE GRID · BIG KIT · TOMS · ELECTRO · WOOD | kit pitch | level |
 | **harp** | cube | HARP · NYLON · STEEL · BELL · GLASS · KOTO | root note | level |
-| **water** | cube | WHALE · STORM · GONG · GHOST · RAIN · DEEP | how much water | level |
-| **balls** | cube | marbles: FLICK · ONE A BAR · TWO A BAR · EVERY BEAT · planets: ORRERY · GOD MODE | energy / year length | level |
-| **air** | cube | theremin: FREE · IN KEY · GLIDE · air knob: TURN · SLIDE · BOTH | range | level |
+| **waterphone** | cube | WHALE · STORM · GONG · GHOST · RAIN · DEEP | how much water | level |
+| **marbles and planets** | cube | marbles: FLICK · ONE A BAR · TWO A BAR · EVERY BEAT · planets: ORRERY · GOD MODE | energy / year length | level |
+| **theremin and air knob** | cube | theremin: FREE · IN KEY · GLIDE · air knob: TURN · SLIDE · BOTH | range | level |
 | **filter** | cube | LOW · HIGH · BAND · NOTCH · PEAK · VOWEL | cutoff (a e i o u) | resonance |
 | **delay** | cube | 1/16 · 1/8 · 1/8· · 1/4 · 1/2 · 1 BAR | feedback | mix |
 | **reverb** | cube | ROOM · HALL · PLATE · SPRING · CATHEDRAL · GATED | size | mix |
-| **dirt** | cube | DRIVE · WARM · FUZZ · FOLD · CRUSH · LO-FI | drive / bits | mix |
-| **mod** | cube | RING · TREMOLO · CHORUS · FLANGER · PHASER · VIBRATO | frequency / rate | mix |
-| **lfo** | truncated octahedron | SINE · SAW · SQUARE · TRIANGLE, free and beat-locked | rate | depth |
+| **drive and crush** | cube | DRIVE · WARM · FUZZ · FOLD · CRUSH · LO-FI | drive / bits | mix |
+| **mod and chorus** | cube | RING · TREMOLO · CHORUS · FLANGER · PHASER · VIBRATO | frequency / rate | mix |
+| **LFO** | truncated octahedron | SINE · SAW · SQUARE · TRIANGLE, free and beat-locked | rate | depth |
 | **seq** ×2 | cube | patterns A · B · C · D · E · F | shift | gate |
-| **walk** | cube | FORWARD · REVERSE · PING-PONG · RANDOM · DRUNK · SKIP | length 1–16 | rate |
+| **steps** | cube | FORWARD · REVERSE · PING-PONG · RANDOM · DRUNK · SKIP | length 1–16 (beside a loop: where its bar starts) | rate |
 | **euclid** | cube | ROOT · ALTERNATE · RISING · RANDOM · FALLING · UP AND DOWN | hits | rotation |
 | **chance** | cube | DICE · RATCHET · FILL · SKIP · GHOST · DROP | probability | humanise |
 | **chain** | cube | LOOP · PING-PONG · RANDOM · SONG · ONCE · SHUFFLE | every 1 · 2 · 4 · 8 bars | 2–6 patterns |
@@ -222,7 +222,7 @@ page, then run `node export_glyphs.js`, `python3 make_kit.py --bodies` and
 | **send** | two-sided puck | POST · PRE | reach | level |
 | **space** | cube | POSITION · ORBIT · RADIAL · MIRROR · SWEEP · MONO | width | speed |
 | **master** | cube | CLEAN · GLUE · PUMP · LIMIT · WARM · LOUD | glue | volume |
-| **clock** | cube | TEMPO · SWING · CLICK · conductor: TEMPO · DYNAMICS (one face blank) | BPM / swing / click pitch | click level |
+| **tempo and conductor** | cube | TEMPO · SWING · CLICK · conductor: TEMPO · DYNAMICS (one face blank) | BPM / swing / click pitch | click level |
 | **song** | cube | POP SONG · LITTLE SONG · BLUES · AABA · BUILD · FREE | which part to loop | song level |
 
 Thirty-two bodies, thirty-four with the two duplicates: 28 cubes, three truncated octahedra
@@ -236,7 +236,7 @@ are new: PULSE and tuned NOISE waves; NOTCH, PEAK and a VOWEL filter (three form
 ring sings a-e-i-o-u); six delay times on faces with feedback on the ring; six reverbs (a
 room with early reflections, a hall, a plate, a spring, a cathedral, a gate); WARM, FUZZ
 and FOLD curves and a LO-FI crush; TREMOLO, FLANGER, PHASER and VIBRATO; a CLICK metronome
-and a continuous SWING on the clock; a TUNED voice (the mic pulls itself to the nearest
+and a continuous SWING on the tempo block; a TUNED voice (the mic pulls itself to the nearest
 note of the key); patterns E and F; DRUNK and SKIP walks; FALLING and UP-AND-DOWN Euclid
 pitches; GHOST notes and DROP bars; ONCE and SHUFFLE chains; PERC and GATE envelopes; PAN
 and GROWL expression; scenes E and F; STUTTER and FREEZE (on loops and on the live voice);
@@ -247,11 +247,15 @@ thirds on screen) and its slider became *how far from equal temperament*, which 
 temperament a fader. The key's scale moved from the slider to the faces and the octave
 took the slider.
 
-**Grouping decisions worth knowing.** *balls* (marbles and planets) are both spheres in
-motion on the disc; *air* (theremin and air knob) are both a hand in the air; *voice* (mic
-and hum) are both your voice; *clock* is everything that sets the time, the conductor
-included; *dirt* and *mod* are "six ways to break a sound" and "six ways to move one",
-which is why drive and crush share a cube while chorus and ring modulation share another.
+**Grouping decisions worth knowing.** A body is called by the blocks it carries, in the
+words the cards use: a body with one block has that block's name, a body with two has
+both. (The file names in `print/bodies/` are older and shorter: `cube-balls`, `cube-dirt`,
+`cube-clock`, `cube-walk`, `cube-water`, `cube-voice`, `cube-air`, `cube-record`. They are
+file names and nothing else.) *Marbles and planets* are both spheres in motion on the
+disc; the *theremin and air knob* are both a hand in the air; *mic and hum* are both your
+voice; *tempo and conductor* is everything that sets the time; *drive and crush* are "six
+ways to break a sound" and *mod and chorus* "six ways to move one", which is why each
+pair shares a cube.
 Everything else is one type with more faces. The stems recorder is the sixth face of the
 record cube: the same body records the table for so many bars, or records everything as
 stems.

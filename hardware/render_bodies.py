@@ -35,7 +35,9 @@ if __name__ == '__main__':
         scale = 1.55 if e['shape'] == 'to' else 1.9
         body.append(render(shells_of(m), cx, cy, scale, painted_for(m)))
         shape = {'cube': 'cube · 6 faces', 'to': 'truncated octahedron · 8 faces', 'puck': 'two-sided puck'}[e['shape']]
-        body.append('<text x="%d" y="%d" fill="#e6edf5" font-family="sans-serif" font-size="14" text-anchor="middle" letter-spacing="2">%s%s</text>' % (cx, cy + 96, e['body'].upper(), ' ×2' if e['twice'] else ''))
+        name = e.get('name', e['body']).upper() + (' ×2' if e['twice'] else '')   # the body is called by the blocks it carries, as on the marker sheets
+        long = len(name) > 16
+        body.append('<text x="%d" y="%d" fill="#e6edf5" font-family="sans-serif" font-size="%d" text-anchor="middle" letter-spacing="%s">%s</text>' % (cx, cy + 96, 12 if long else 14, '1' if long else '2', name))
         body.append('<text x="%d" y="%d" fill="#8a97a8" font-family="sans-serif" font-size="10" text-anchor="middle">%s · %s</text>' % (cx, cy + 112, shape, e['theme']))
     body.append('</svg>')
     open(args.out, 'w').write('\n'.join(body))

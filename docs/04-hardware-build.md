@@ -176,7 +176,7 @@ and the on-screen version mirrors each so the two behave identically:
 - **Position** — where a cube sits drives the patching (nearer the centre, or nearer another
   cube, connects it), exactly as on screen.
 - **Rotation** — turning a cube sets its one continuous parameter (an oscillator's pitch, a
-  filter's cutoff, a delay's feedback, the tempo, where in a loop the bar starts).
+  filter's cutoff, a delay's feedback, the tempo, a loop's pitch).
 - **Which face is up** — each face of a cube carries a different marker, so turning the cube
   over selects the mode (an oscillator's wave, a filter's shape, a sampler's loop, a
   recorder's length, a sequencer's pattern, a reverb's room). On screen the same thing is a
@@ -200,11 +200,11 @@ hands the object's state (a scene cube's snapshots, a sequencer's bank, a record
 from the face that was up to the face that is up, so turning a body over is turning *it*
 over, not swapping it for another.
 
-Two more gestures fall out of the camera for free, and the advanced pucks (docs/07) use them:
+Two more gestures fall out of the camera for free, and the advanced blocks (docs/07) use them:
 
 - **Lift and replace**: take an object off and put it straight back in the same place
   (within four seconds) and it comes back exactly as it was, and does its thing "again": a
-  Rec cube records again, the stems puck arms again, the scene puck stores the current state
+  Rec cube records again, the stems block arms again, the scene block stores the current state
   on its face. Put it down somewhere else and it has only been moved: it keeps its state and
   nothing fires.
 - **Turning is relative, and stops at the ends.** A block keeps its value however it is put
@@ -218,7 +218,7 @@ Two more gestures fall out of the camera for free, and the advanced pucks (docs/
 - **Bump two blocks together** for a hardlink. The distance is measured in the bodies' real
   widths, so two cubes pushed flush count as touching.
 - **Lift and tilt as expression** — a cube raised toward the camera grows in the image; the
-  instrument reads that as pressure and routes it where the express puck says (vibrato,
+  instrument reads that as pressure and routes it where the express block says (vibrato,
   brightness, tremolo, bend). A tilted cube's disc becomes an ellipse, read as a pitch bend.
   The cube needs no electronics; the camera is the sensor.
 

@@ -32,7 +32,7 @@ synthesiser.
 | [docs/04-hardware-build.md](docs/04-hardware-build.md) | Phase B: building the physical camera-tracked table |
 | [docs/05-feature-parity.md](docs/05-feature-parity.md) | Parity ledger against the original Reactable |
 | [docs/06-sound-engines.md](docs/06-sound-engines.md) | The analogue sound engines and the theory behind each |
-| [docs/07-advanced.md](docs/07-advanced.md) | The advanced pucks: tuning, envelopes, expression, chance, scenes, motion, warp, sends, stems, and the physical kit |
+| [docs/07-advanced.md](docs/07-advanced.md) | The advanced blocks: tuning, envelopes, expression, chance, scenes, motion, warp, sends, stems, and the physical kit |
 | [docs/08-play.md](docs/08-play.md) | The play shelf: drums, harp, marbles, planets, waterphone, theremin, hum, conductor and air knob, by touch, hands or voice |
 | [docs/09-song.md](docs/09-song.md) | The song block: a three-minute pop-song timeline around the rim, takes as draggable blobs, play/pause/stop at the centre, MP3/WAV export |
 | [docs/10-blocks.md](docs/10-blocks.md) | **The manual for the blocks**: the tray's three shelves, what each block is called, and every block face by face, with one table of every face on the table |
@@ -60,13 +60,13 @@ most of Phase 2 of the plan:
   random table that always works, and six places to keep tables of your own; and any
   patch can be shared as a **jam link** (the whole scene encoded in the URL — open it on
   any device and the patch loads).
-- **Swing** (off/lite/full behind the **More** door, or any amount from 0 to 35 % on the clock
+- **Swing** (off/lite/full behind the **More** door, or any amount from 0 to 35 % on the tempo
   block's swing face, baked into the generated loops and the sequencer), a
   dual-detuned oscillator voice for a warmer virtual-analog tone, and **audio import**:
   load any audio file as a bar-fitted loop on a sampler cube.
 - **Full original-Reactable object set and gestures**: distortion and reverb effects,
   oscillator-to-oscillator FM by proximity, a live-input mic object, a loop recorder that
-  captures the table's own output and loops it, a tangible tempo puck, a sequencer that
+  captures the table's own output and loops it, a tempo block, a sequencer that
   also slices samplers, tempo-synced LFOs, swipe-to-cut connections, and finger-drawn
   oscillator waveforms.
 - **Modern I/O**: **Record** the performance, play the take back on the table, keep the last ten on the
@@ -102,13 +102,13 @@ most of Phase 2 of the plan:
 - **The More shelf**: fifteen further blocks, in two rows (Sound and Pattern), so the first
   two shelves stay a child's. Tuning systems (just, Pythagorean, meantone, Werckmeister,
   Kirnberger, 19- and 31-EDO, neutral thirds, slendro, pelog, with a fader from equal
-  temperament to the system), a key puck (eight scales on its faces), envelopes in six
+  temperament to the system), a key block (eight scales on its faces), envelopes in six
   shapes, velocity and aftertouch (sequencer accents, MIDI, pen pressure, pinch pressure,
   and a lifted or tilted cube) routed to vibrato, brightness, tremolo, a bend, a pan wobble
   or a growl, six ways for a sequencer to walk, Euclidean rhythms, probability with
   ratchets, fills, ghosts and dropped bars, pattern chaining, six-slot scene snapshots with
   a morph, gesture loops, granular warp for loops and the live voice (pitch, half, double,
-  reverse, stutter, freeze), proximity sends, the table as a stereo field, a master puck,
+  reverse, stutter, freeze), proximity sends, the table as a stereo field, a master block,
   and a stems recorder that writes every object to one multichannel WAV. Imports persist.
   See [docs/07-advanced.md](docs/07-advanced.md).
 - **Gestures recovered from the original table**: the Reactable Live! manual was read back off
@@ -126,7 +126,7 @@ most of Phase 2 of the plan:
   waves, PULSE and tuned NOISE among them; the filter's low, high, band, notch, peak and a
   vowel; six delay times; six reverbs from a room to a cathedral and a gate; drive, warm,
   fuzz, fold, crush and lo-fi; ring, tremolo, chorus, flanger, phaser, vibrato; five record
-  lengths; a clock with tempo, a continuous swing and a click; a mic that tunes itself to
+  lengths; a tempo block with a continuous swing and a click; a mic that tunes itself to
   the key), the turn is the continuous control, and the on-screen slider is the level. A tap
   flips to the next face; the record bodies arm on a double tap.
 - **The play shelf**: ten instruments for hands and voice, the first thing the tray shows. A
@@ -136,7 +136,7 @@ most of Phase 2 of the plan:
   little piano play it, and it has five faces: me, chipmunk, monster, backwards, robot; it is
   kept on the device with its table), a conductor that takes the tempo from your beats, an
   air knob, a **waterphone**: a modal model of the bowl, the brass rods and the sloshing
-  water, bowed by holding a rod, struck by tapping one, bent by moving the puck or tilting
+  water, bowed by holding a rod, struck by tapping one, bent by moving the block or tilting
   the cube, and **planets**: the disc becomes an orrery with real periods and real moon
   counts, every world playable in the manner of Holst, with a God mode of real gravity,
   collisions that merge or shatter worlds, rockets, starships and visitors. All work by
