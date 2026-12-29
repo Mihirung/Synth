@@ -184,7 +184,9 @@ another label, the rim, the header, the tray, the dot in the middle, the song's 
 stands above the block, then at its right, then at its left: the first place that is free.
 It keeps that place while it is free and goes back under the block when the way has been
 clear for a moment. It also stands clear of what its own block draws: the drums' pads, a
-harp's strings, a waterphone's rods, the key block's twelve dots, an open piano. Labels are
+harp's strings, a waterphone's rods, the key block's twelve dots, an open piano. On a table
+so full that the only place left for a label is on a block or on another label, that label
+is not printed: it comes up while its block is touched and for two seconds after. Labels are
 written after every block has been drawn, with a dark edge behind the letters, on a sheet
 of their own over the picture: no block or line is painted over a word, and the words stay
 sharp when the picture drops its resolution to keep its frame rate. On the real table the
@@ -215,13 +217,26 @@ back without going all the way round.
 
 **Bigger while the table is empty.** On a touch screen the blocks are 1.3 times the
 layout's size with six or fewer on the table and ease back to their own size at twelve
-(1.25 at seven, 1.15 at nine), over about a third of a second. A bigger block needs a
-bigger seat, so a block tapped from the tray that finds no seat where it works at that size
-looks again with everything a little smaller, and the table then stays at the size that
-seat was found at until that block is moved or taken away. Blocks the table itself has
-seated are never grown into each other. With a mouse, and on the real table, sizes do not
-change. The first table (the demo) stands at 1.2 times on a tablet, with room left for an
-eighth block.
+(1.25 at seven, 1.15 at nine), over about a third of a second. The size follows the number
+of blocks. A block tapped from the tray takes a seat where it works at that size if there is
+one, tidy or not. Only when it could do nothing at that size, or would have to stand in
+another block's pads or strings, does it look again with everything a little smaller, and
+never more than two notches (a fifth) under what the number gives; the table then stays at
+that size while that block is on it. At 1.3 times a block at the rim has room for two
+neighbours within reach, so the fourth block of a cluster round one tone takes the table
+down a notch; on a phone five blocks at 1.3 times fill the disc, and a sixth may land with
+nothing to do (it says what it wants, and takes nobody's sound). Moving a block by hand
+never changes anybody's size: sizes are looked at again only when a block arrives or
+leaves. Blocks the table itself has seated are never grown into each other. With a mouse,
+and on the real table, sizes do not change. The first table (the demo) stands at 1.2 times
+on a tablet, with room left for an eighth block.
+
+**Where a tapped block lands.** A green block goes between its sound and the middle; one
+that carries a line on goes only a little nearer the middle than the last, to whichever side
+has room, so the line winds in and there is a place for the next. When the places a block
+ought to go are taken, every place on the disc is tried against the rules of the patch
+itself, and the block lands wherever it has something to do and nothing that was heard is
+lost.
 
 **A block is on the table while its body is inside the rim.** Let go with the body across
 the rim and it is put away. (The line used to be 8 px from the rim for the block's centre,
@@ -275,7 +290,29 @@ where a thing came from, what changed and where it went.
   was, and on a table that is making no sound it does not breathe at all.
 
 With **reduced motion** set on the device nothing flies, turns over or slides: things fade
-in where they stand, and the flashes and rings that acknowledge a touch stay.
+in where they stand, and the flashes and rings that acknowledge a touch stay. What only
+decorates goes: the cloud under the glass stands still, the glow that breathes with the
+beat is off, no motes run along the lines, and the dot in the middle keeps the beat by
+brightening instead of growing. Buttons still light under a finger and sheets still fade.
+The setting is heard when it changes, not only when the page loads.
+
+**The chrome moves too.** Every button gives under a finger (a touch smaller and brighter,
+down in 60 ms and back in 140). The help, the door's sheet and the cards open in a fifth of
+a second and shut a little faster; the help's pages and the tray's shelves cross-fade, and
+changing shelf moves nothing on the table. Switch on fades the first screen while the table
+wakes, its blocks popping in one after another.
+
+**The picture rests.** With no finger down, no sound and nothing moving, the table is drawn
+one frame in three and its grain is held still. The first touch, or the first note, has it
+back at full rate on the next frame. A hushed table rests.
+
+**The three tricks, shown on the table.** On the first block a child ever puts down, the
+ghost of a fingertip shows them on that block: it turns the ring, slides the curve, taps the
+middle, a loop of a couple of seconds each, with the words under the block. Each stops the
+moment she does it herself; what she has not tried comes round once more, and then the ghost
+goes. It changes nothing and plays nothing. **Help** shows them again (and **Show me** on
+its Three tricks card shuts the help first). Until that first block, the first button of the
+open shelf breathes.
 
 ## Turning, undoing, two fingers
 
@@ -428,6 +465,14 @@ the button is, so every key lies on the table wherever the block stands; the low
 at its left end, or at the bottom when its ends are one above the other. Tap the button
 again to put the keys away. (It was a strip of thirteen keys 2.6 mm wide.)
 
+Near the rim the button slides round the block to where there is glass, so it can always
+be reached. The chromatic scale stands in two rows, as on a piano: the eight notes of the
+major scale in front and the five between them behind, every key still 12 mm wide on a
+tablet. Where a neighbour stands inside the horseshoe, the neighbour keeps its own rings:
+the keys are not drawn over it and a touch there is the neighbour's. On a phone, a tone
+against the rim leaves the keys less room and they are as wide as the disc allows; pull the
+tone towards the middle for wider keys.
+
 Six waves, one per face:
 
 - **SINE, SAW, SQUARE, TRIANGLE** are the classic four. In the analogue engines they are
@@ -472,8 +517,10 @@ Records the whole table for a number of bars, then loops it. **The face is the l
 4, 8 or 16 bars, which is a whole verse at the top setting. The ring shifts where the loop
 starts, as it does for **loops**.
 
-A **double tap** arms it; it starts on the next bar. On the physical table, putting the block
-down arms it, and lifting it and putting it straight back records again.
+A **double tap** on its middle arms it; it starts on the next bar, and counts the bar in:
+its red ring is four pieces, and one goes out with each beat. (A tap on its dots only ever
+steps the face.) On the physical table, putting the block down arms it, and lifting it and
+putting it straight back records again.
 
 With a **song** block on the table, a finished take does not loop. It pops out as a blob for
 the song timeline instead. See [docs/09-song.md](09-song.md).
@@ -647,7 +694,9 @@ both on one body means one flip moves between them.
 It was TEMPO in the tray and CLOCK on the table; it is tempo in both now. Everything that
 sets the time, on one block.
 
-- **TEMPO**: the ring is the BPM, 60 to 180, for the whole table.
+- **TEMPO**: the ring is the BPM, 60 to 180, for the whole table. The block's pendulum keeps
+  the table's time: it is at one side on a beat and at the other on the next, and it does
+  not jump while the ring is turned.
 - **SWING** is new. The ring sets a continuous swing from 0 to 35 %, and because the loops are
   synthesised in the page, the feel is baked back into them rather than applied on top. The
   swing button behind the door (More, Music) shows the percentage and takes the swing back to

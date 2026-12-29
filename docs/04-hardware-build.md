@@ -147,7 +147,9 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    it at real size. Turn it and its value moves.
 7. **Pinch.** Hold a hand over the table; a ring follows it. Pinch over a block's arc and
    move to set its level. Pinch over a button beside the disc to press it: the phone is out
-   of reach up there. The column is tempo minus and plus, key, scale, record, undo, hush,
+   of reach up there. The button is squeezed and lit while the pinch holds it, and when the
+   pinch lets go it flashes and a soft tick is heard, so the hand in the air knows the press
+   was taken. The column is tempo minus and plus, key, scale, record, undo, hush,
    calibrate and more, then, a button's height lower, **clear** and **leave table**. (Off
    the table these live behind **More** and in the **Start again** card; they move into the
    column while the camera is on.) **More** opens what is left behind the door as a small

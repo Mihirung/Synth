@@ -34,7 +34,9 @@ it has been done once. Its name stands clear of what it draws round itself: outs
 drums' pads, on the side of a harp its strings do not fan to, beyond a waterphone's rods.
 On a touch screen the blocks are bigger while the table is empty (see `docs/10-blocks.md`),
 and an instrument tapped onto a crowded table makes the others a little smaller rather than
-landing with its pads under them.
+landing with its pads under them. The first time a block is ever put on the table, the
+ghost of a fingertip shows the three things every block does (turn the ring, slide the
+curve, tap the middle); **Help** shows them again.
 
 What a hand plays sits level with what plays itself. Each of harp, marbles, drums,
 theremin, waterphone and planets, alone at its default level, has its loudest 400 ms at
