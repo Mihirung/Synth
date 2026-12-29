@@ -107,7 +107,7 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    bookmark on the phone. The claude.ai artifact link also works for the instrument itself,
    but its sandbox does not pass the camera through, so use Pages (or any static host) for
    the table.
-2. **Print the markers.** Tap **More**, open **Real table** and tap **Markers**; print the sheet at 100 %, in
+2. **Print the markers.** Tap **More**, open **Real table** and tap **Get the sheet**, beside Markers; print it at 100 %, in
    colour, on matte card. Each face is a dark square tile 8 mm wider than its marker, with the
    white disc in the middle, the block's picture in the four corners and its name along the
    bottom edge, in the block's colour, so a paper block says what it is before it is put on
@@ -209,8 +209,9 @@ Two more gestures fall out of the camera for free, and the advanced blocks (docs
   nothing fires.
 - **Turning is relative, and stops at the ends.** A block keeps its value however it is put
   down; turning it moves the value from where it is. A ring stops at its ends (a filter
-  turned past fully open stays open) unless it sets something circular: where a loop starts,
-  a sequencer's shift, the key.
+  turned past fully open stays open) unless it sets something circular: a sequencer's
+  shift, the key. A block left standing between two places keeps the one it was on, however
+  its angle trembles from one camera picture to the next.
 - **How to hold a block.** By its sides, as a mug is held, or pushed round by a corner with
   one finger: the camera sees the top the whole time and the value moves as you turn. The
   natural jar-lid grip, hand over the top, hides the marker completely. Nothing breaks (the

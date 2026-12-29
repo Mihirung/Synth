@@ -19,14 +19,14 @@ excluded, with reason.
 | Delay | **done** | Six tempo-synced divisions on six faces (1/16 to a bar), feedback by rotation, mix by arc |
 | Modulator | **done** | Ring and tremolo, with chorus, flanger, phaser and vibrato on the companion block; plus oscillator-to-oscillator FM by proximity |
 | LFO | **done** | Eight faces: four shapes free-running (0.05-16 Hz) and the same four tempo-synced (4 bars to 1/16); modulates osc/filter/delay |
-| Distortion / waveshaper | **done** | "Dirt" object: drive, warm (asymmetric, even harmonics), fuzz (hard clip) and fold (a wavefolder) |
+| Distortion / waveshaper | **done** | The *drive* block (*growl* in simple words): drive, warm (asymmetric, even harmonics), fuzz (hard clip) and fold (a wavefolder) |
 | Reverb | **done** | Convolution, six generated rooms (room with early reflections, hall, plate, spring, cathedral, gated), size by rotation |
 | Chorus | **done** | LFO-modulated delay, with flanger (feedback), phaser (four swept all-passes) and vibrato (all wet) faces (a modern addition beyond the original set) |
-| Bitcrusher | **done** | "Crush" object, 2-12 bit, plus a lo-fi face that adds the 2.6 kHz roll-off of an early sampler (a modern addition) |
-| Input (live audio) | **done** | "Mic" object via getUserMedia, with a tuned face that pulls the voice to the nearest note of the key |
-| Loop recorder | **done** | Captures the table's own output for 1/2/4/8/16 bars (the face is the length), loops it; the ring shifts where the loop starts |
+| Bitcrusher | **done** | The *crush* block (*robot* in simple words), 2-12 bit, plus a lo-fi face that adds the 2.6 kHz roll-off of an early sampler (a modern addition) |
+| Input (live audio) | **done** | The *mic* block (*voice* in simple words) via getUserMedia, with a tuned face that pulls the voice to the nearest note of the key |
+| Loop recorder | **done** | Captures the table's own output for 1/2/4/8/16 bars (the face is the length), loops it; the ring is the pitch of the take, an octave down to an octave up, and a *steps* block beside it sets where its bar starts |
 | Tempo (global) | **done** | A tempo block: tempo by rotation, a continuous swing baked into the loops, and a metronome click; plus a header chip |
-| Tonalizer (scale) | **done** | Global key + scale chips, and a tangible *key* block (turn = key, faces = the eight scales, slide = octave); a *tuning* block adds eleven temperaments with a fader from equal temperament to the system |
+| Tonalizer (scale) | **done** | Global key + scale chips, and a tangible *key* block (turn = key, faces = the eight scales, slide = octave); a *tuning* block has eleven tuning systems (eight on its printed faces), with a fader from equal temperament to the system |
 | Volume / accents | **done** | Per-object arc as level, a *master* block (volume + glue), and sequencer accents (three-state pads with an *express* block) |
 | Containers / groups | **out of scope** | A power-user grouping feature; low value for the target audience |
 
@@ -36,7 +36,7 @@ excluded, with reason.
 |---|---|---|
 | Dynamic proximity patching | **done** | With hysteresis so links don't flicker |
 | Rotate for primary parameter | **done** | Every object |
-| Arc fader for secondary | **done** | Every object except the tempo block |
+| Arc fader for secondary | **done** | Every object that has a second thing to set: the tempo block has one on its click face, stems has none |
 | Live waveform on connections | **done** | Real per-connection AnalyserNode |
 | Cut a connection | **done** | Swipe across the line (robust crossing test) |
 | Finger-drawn waveform absorbed by oscillator | **done** | Draw a shape near an osc; becomes its tone |
@@ -51,7 +51,7 @@ excluded, with reason.
 | Locking a finger parameter | **out of scope** | The original locked the touch parameter because a hand sweeping a multi-touch table knocks the value it just set. We have a camera over a screen, not a surface hands rest on, so we do not have that problem, and a slider that silently ignores you is a hidden mode not worth its cost |
 | Hold a finger on a connection to mute it | **out of scope** | We already swipe to cut and tap to mend, which is visible, deliberate and reliable through hand tracking. A third gesture on the same target would add an accidental-mute failure mode to buy a momentary variant |
 | Object subtype menu (drag the icon left) | **out of scope** | Ours is a tap on the block, which flips to the next face; the same job with one fewer step |
-| Control panels (drag the icon right) | **out of scope** | The original opened 2D-control, envelope, browser and step-duration panels beside each object. We make those objects instead (*envelope*, *express*, *walk*), which keeps one interaction model instead of two |
+| Control panels (drag the icon right) | **out of scope** | The original opened 2D-control, envelope, browser and step-duration panels beside each object. We make those objects instead (*envelope*, *express*, *steps*), which keeps one interaction model instead of two |
 | Suboscillators panel | **out of scope** | Four extra detunable oscillators per object. Ours has a fixed pair plus proximity FM; a panel of sliders is the thing this instrument is trying not to be |
 | Per-step duration and per-step velocity | **partial** | The *steps* block sets one rate for the pattern and accents give two velocities; the original had a row per step for each |
 | Sequencer driving an effect's parameter | **not done** | On the original a sequencer wired to a wave shaper stepped its main parameter, not just its envelope. Ours plays generators only |
@@ -77,7 +77,7 @@ excluded, with reason.
 | Swing / groove | **done** | Off/lite/full, baked into loops and sequencer |
 | Analogue sound engines | **done** | Four selectable per-sample models (Moog ladder, ZDF ladder, SEM SVF, MS-20) with PolyBLEP drifting oscillators and a valve output stage; see docs/06 |
 | GPU-lit rendering | **done** | WebGL bloom, glass caustics, beat/touch ripples, aurora, vignette, grain; per-object audio-reactive light and signal motes; adaptive resolution; CPU glows gone from the hot path |
-| Microtonal tuning | **done** | *Tuning* block: just, Pythagorean, meantone, Werckmeister III, Kirnberger III, 19/31-EDO, neutral, slendro, pelog; reference A slider; loops retune on face 2 |
+| Microtonal tuning | **done** | *Tuning* block: 12-TET, just, Pythagorean, meantone, Werckmeister III, Kirnberger III, 19/31-EDO, neutral, slendro, pelog; the ring is the reference A, the slider how far from equal temperament; the loops with notes in them retune on every face |
 | Envelopes | **done** | *Envelope* block: ADSR per oscillator in both engines, or a velocity-driven filter envelope |
 | Velocity / pressure / aftertouch | **done** | *Express* block: accents, MIDI velocity and aftertouch, pitch wheel, pen pressure, pinch pressure, cube lift and tilt; destinations vibrato/bright/tremolo/bend |
 | Sequencer depth | **done** | *Steps* (length, rate, six directions including a drunken walk), *euclid* (Bjorklund, six pitch shapes), *chance* (probability, ratchets, fills, skips, ghosts, dropped bars, humanise), *chain* (six ways to arrange the patterns) |

@@ -6,7 +6,7 @@ child would lay out a story.
 
 ## The idea
 
-Place the **song** block (it sits in the main tray, between *mic* and *seq*). The rim of the
+Place the **song** block (it is on the Blocks shelf, between *tune* and *filter*). The rim of the
 disc becomes a timeline of a pop song, clockwise from the top:
 
 | part | bars | at 120 BPM |
@@ -55,7 +55,7 @@ behave in zero gravity. The number in the middle is how many bars it holds; its 
 - **Drag a blob right off the disc** to throw it away. The finger label says so before you
   let go.
 
-A rec block can now take **1, 2, 4, 8 or 16 bars** (turn its ring): a whole verse in one go.
+A rec block can now take **1, 2, 4, 8 or 16 bars** (tap its middle: the face is the length): a whole verse in one go.
 
 ## Play, pause, stop, save
 

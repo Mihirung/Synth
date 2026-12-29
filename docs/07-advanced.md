@@ -1,10 +1,11 @@
 # 7. The advanced blocks
 
-The main tray is a child's tray: fourteen blocks, one job each, nothing that can go
-wrong. Everything a serious player asked for lives one drawer down, behind the **more**
-button, as fifteen further objects. They are hexagonal on screen and hexagonal in the
+The first two shelves are a child's: ten blocks to play by hand and twelve that make, change
+and boss a sound, one job each, nothing that can go wrong. Everything a serious player asked
+for is on the third shelf, **More**: eighteen further blocks, and the button that imports a
+sound. Fifteen of them are described here. They are hexagonal on screen and hexagonal in the
 printed kit, so they read as a different family at a glance, and the eight-year-old
-never has to open the drawer at all.
+never has to open that shelf at all.
 
 They follow the table's one rule: an object does what it does by **being there**
 (presence), by **where it sits** (position, and so proximity), by **turning** (its
@@ -56,14 +57,14 @@ The "anywhere" blocks are global and need no line.
 Every pitch the table plays passes through one function, so a tuning block retunes the
 whole instrument at once: oscillators, chords, the sequencer, MIDI and the computer
 keys. Eleven systems, each as cents above the key note for the twelve chromatic
-degrees: 12-TET, 5-limit just intonation, Pythagorean, quarter-comma meantone,
-Werckmeister III, Kirnberger III, 19-EDO and 31-EDO (each 12-tone degree mapped to its
-nearest step), a 24-EDO *neutral* mapping (neutral thirds, sixths and sevenths, the
-Rast flavour), and slendro and pelog approximations (each degree snapped to the nearest
-gamelan pitch). The slider moves the reference A a semitone either way, so baroque
-pitch (A = 415) is a slide. The second face retunes the generated loops as well
-(they are re-synthesised in the background a quarter of a second after you stop
-turning).
+degrees (the first eight on the printed faces, the last three on screen): 12-TET, 5-limit just intonation, Pythagorean, quarter-comma meantone,
+Werckmeister III, 31-EDO (each 12-tone degree mapped to its nearest step), slendro and
+pelog approximations (each degree snapped to the nearest gamelan pitch), Kirnberger III,
+19-EDO, and a 24-EDO *neutral* mapping (neutral thirds, sixths and sevenths, the Rast
+flavour). The ring moves the reference A a semitone either way, so baroque
+pitch (A = 415) is a turn, and the slider sets how far from equal temperament to go. Every
+face retunes the generated loops that have notes in them as well (they are re-synthesised in
+the background a quarter of a second after you stop turning).
 
 ### Envelope
 
@@ -105,15 +106,15 @@ choose the pitches. The sequencer's own pattern is restored when the block leave
 does: drop the step (DICE), ratchet it into two or three hits, add a note on an empty
 step (FILL, so the pattern grows), or jump ahead a few steps (SKIP). Humanise adds up
 to ±15 ms of timing and a little level variation. **Chain** walks a sequencer through
-its four patterns every N bars, as a loop, a ping-pong, at random, or in a fixed song
-order, which gives the table an arrangement without a timeline.
+two to six of its six patterns every N bars, as a loop, a ping-pong, at random, in a fixed
+song order, once through or shuffled, which gives the table an arrangement without a timeline.
 
-Every sequencer now carries a bank of four patterns (A–D) selected by its face; edits
+Every sequencer now carries a bank of six patterns (A–F) selected by its face; edits
 go into the current one and the bank persists with the scene.
 
 ### Scene
 
-Four snapshots of the whole table, one per face. Placing the block stores what is
+Six snapshots of the whole table, one per face. Placing the block stores what is
 playing into the face that is up; the small dot above it (on screen) or lifting the
 block and setting it straight back down (physical) stores again. Turning the block
 **morphs** from what is live toward the snapshot: every object's turn and arc glide,
@@ -150,7 +151,7 @@ ledger listed as missing.
 
 ### Stems
 
-While the stems block records (its turn sets one to thirty-two bars; place it, tap it,
+While the stems block records (its turn sets one to thirty-two bars; place it, double-tap it,
 or lift and replace it to arm), every sounding object on the table is tapped
 separately and written, with the master, into **one multichannel WAV** (16-bit PCM, a
 channel per object, named in the block's readout). Every DAW imports a multichannel WAV

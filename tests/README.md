@@ -4,7 +4,7 @@ Headless end-to-end checks of the instrument, run in Chromium through Playwright
 repo served from disk (no server needed).
 
 ```
-node tests/advanced.test.js          # the advanced pucks: bindings, tuning, steps, euclid, scenes, motion, stems WAV, persistence, 8-bit markers
+node tests/advanced.test.js          # the advanced blocks: bindings, tuning, steps, euclid, scenes, motion, stems WAV, persistence, 8-bit markers
 node tests/advanced-camera.test.js   # analogue engine with envelopes, pen pressure on the piano, synthetic camera frames (spawn, lift, lift-and-replace), mode switching
 node tests/play.test.js              # the play tray: drums, harp, theremin, marbles, hum, and synthetic hand landmarks
 node tests/waterphone-dsp.test.js    # the waterphone model, numerically: strike, bow, water bending, stress, faces, speed (no browser)
@@ -18,8 +18,8 @@ node tests/help.test.js              # the ? panel's tabs, desktop and phone
 node tests/lines.test.js             # cutting and mending lines by touch, purple reach
 node tests/spheres.test.js           # the orrery: moon counts, Kepler ratios, Holst touches, God-mode physics and collisions, ships
 node tests/song.test.js              # the song: a real take becomes a blob, blobs onto the rim by mouse, play/pause/stop, bus isolation, render and save, reload
-node tests/micwarp-dsp.test.js       # the live voice processor (pucks on a mic), numerically: the shifter, the seq's gates, envelope words, express vibrato/bright/tremolo (no browser)
-node tests/micwarp.test.js           # pucks beside a mic block: a fake microphone's 220 Hz comes out at 440 under warp, a seq gates it, envelope and express bind, unbinding and rebuilds
+node tests/micwarp-dsp.test.js       # the live voice processor (blocks beside a mic block), numerically: the shifter, the seq's gates, envelope words, express vibrato/bright/tremolo (no browser)
+node tests/micwarp.test.js           # blocks beside a mic block: a fake microphone's 220 Hz comes out at 440 under warp, a seq gates it, envelope and express bind, unbinding and rebuilds
 node tests/phone.test.js             # iPhone emulation: the tray along the bottom with its three shelves in one place, tap-to-place; on a desktop the tray stands at the side
 node tests/kit.test.js               # the bodies kit: 32 bodies and 191 ids, every type through every face, the new faces (waves, filters, delays, rooms, dirt, mod, the clock and its unrecordable click, key and tuning dice, walks, Euclid, chance, chains, scenes, warp's stutter and freeze, send, space, master, song shapes, kits, strings, the tuned voice), a body flipped on the table keeps its state, old scenes migrate, the sheets by body; then the resin kit's pictures: hardware/glyphs.json is the page's pictogram table as it stands, every picture can be cut at 1 mm in 9 mm, the exporter flattens curves as the browser draws them, every face of every printed STL reads through the page's own detector, and every corner picture laid over the page's matches it and is not its mirror image (about a minute and a half)
 node tests/kit-dsp.test.js           # the voice processor's new faces, numerically: TUNED, FREEZE, STUTTER, GROWL, PERC (no browser)

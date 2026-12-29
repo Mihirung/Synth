@@ -523,6 +523,8 @@
         <span class="ctl"><button class="chip" id="camChip" title="track printed markers with this device's camera"><svg class="holdRing" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle class="fill" cx="10" cy="10" r="7.5"/></svg><span id="camLbl">camera</span> <b id="camv">off</b></button><button class="chip" id="calChip" hidden>calibrate</button></span></div>
       <div class="row"><span class="lab">Markers</span><small>The sheet to print, cut out and stick on the blocks.</small>
         <span class="ctl"><button class="chip" id="markChip">Get the sheet</button></span></div>
+      <div class="row"><span class="lab">Cards</span><small>To print: what turning, sliding and flipping each block does.</small>
+        <span class="ctl"><button class="chip" id="cardChip">Get the cards</button></span></div>
       <div class="row"><span class="lab">Sync</span><small>Lines up picture and sound over Bluetooth or a cast.</small>
         <span class="ctl"><button class="chip" id="syncChip"><span class="k">sync </span><b id="syncv">0 ms</b></button></span></div>
       <div class="row" id="midiRow" hidden><span class="lab">MIDI</span><small>Clock and notes out to other gear.</small>
@@ -660,12 +662,12 @@
     <h3>The tray's three shelves</h3>
     <p>A switch of three stays at the tray and chooses the shelf: <b>Play</b>, <b>Blocks</b> or <b>More</b>. The tray opens on Play the first time and on the shelf you left it on after that. Changing shelf never moves the table. A tap puts a block on the table; so does carrying it out. A row too long for a phone slides sideways.</p>
     <p><b>Play</b> is the instruments. <b>Blocks</b> is the twelve that make sound, change it and boss it. <b>More</b> has two rows. Sound: shimmer, robot, ring, key, tuning, envelope, express, warp, send, space, master. Pattern: steps, euclid, chance, chain, scene, motion, stems, and <b>import</b>, which brings in a sound file of your own as a loop.</p>
-    <p>The purple hexagons under More change how the block beside them behaves: <b>envelope</b>, <b>express</b>, <b>steps</b>, <b>euclid</b>, <b>chance</b>, <b>chain</b>, <b>motion</b>, <b>warp</b>, <b>send</b>, <b>air knob</b>. A <b>steps</b> block beside a loop sets which sixteenth the loop's bar starts on (the loop's own ring is its pitch).</p>
+    <p>The purple hexagons under More change how the block beside them behaves: <b>envelope</b>, <b>express</b>, <b>steps</b>, <b>euclid</b>, <b>chance</b>, <b>chain</b>, <b>motion</b>, <b>warp</b>, <b>send</b>. (So does the <b>air knob</b>, which is on the Play shelf while hands are on.) A <b>steps</b> block beside a loop sets which sixteenth the loop's bar starts on (the loop's own ring is its pitch); its faces and its slider are for a tune.</p>
     <p>Beside <span data-art="mic">a</span> <b data-n="mic">voice</b> block, <b>warp</b>, <b>envelope</b>, <b>express</b> and <span data-art="seq">a</span> <b data-n="seq">tune</b> block work on the live voice: pitch, the shape of each word, vibrato and tremolo, and a rhythm that gates and retunes the singing, with <b>steps</b>, <b>euclid</b> and <b>chance</b> on it as usual. The green blocks always did.</p>
     <p>Some work anywhere on the disc: <b>key</b>, <b>tuning</b>, <b>scene</b>, <b>space</b>, <b>master</b>, <b>stems</b>.</p>
-    <p>Each block's card (from <b>Markers</b>, under More at the top and then Real table) says what turning, sliding and flipping does.</p>
+    <p>Each block has a card to print (<b>Get the cards</b>, below Markers: under More at the top, then Real table). It says what turning, sliding and flipping does.</p>
     <h3>One name for each block</h3>
-    <p>A block is called the same thing in the tray, under itself on the table and here. <b>Words</b> (under More at the top) chooses the set. Simple, then Synth: tone is osc, voice is mic, record is rec, tune is seq, echo is delay, room is reverb, growl is drive, shimmer is chorus, robot is crush, ring is mod, wobble is LFO, speed is tempo, drums is air drums. The rest are the same in both.</p>
+    <p>A block is called the same thing in the tray, under itself on the table and here. <b>Words</b> (under More at the top) chooses the set. Simple, then Synth: tone is osc, voice is mic, my voice is sample, record is rec, tune is seq, echo is delay, room is reverb, growl is drive, shimmer is chorus, robot is crush, ring is mod, wobble is LFO, speed is tempo, drums is air drums. The rest are the same in both.</p>
     <p>In simple words a block shows its name and its face. Its numbers show under it while you touch it and for two seconds after. In Synth words the numbers stay. On a phone a block shows its name only; the value under your finger is written large beside the block instead.</p>
     <p>A label stands <b>under its block</b>. If something is in the way there (another block, another label, the rim, the header or the tray) it stands above, then to the right, then to the left, and it goes back when the way is clear. The names are 13 to 16 px and never smaller.</p>
     <p>On a touch screen the blocks are <b>1.3 times bigger with six or fewer</b> on the table and ease back to their own size at twelve. A block tapped from the tray that finds no room at that size makes everything a little smaller sooner. With a mouse, and on the real table, sizes do not change.</p>
@@ -692,7 +694,7 @@
     <p>The rings follow a sliding block smoothly between the camera's pictures, and open out from a block that has just been put down. Each <b>label faces the nearest edge</b> of the table, so everyone standing round it can read the blocks in front of them.</p>
     <p><b>Pinch</b> over a button beside the disc to press it: a ring shows where the pinch will land and closes as your fingers do. The column is tempo, key, scale, record, undo, hush, calibrate and more, then <b>clear</b> and <b>leave table</b>, which want the pinch held for a second and a half while their ring fills. <b>More</b> opens what is left behind the door beside the column: sound, bounce, volume, sync, markers. Keep a light on: the markers are lit by the room, and the column says <b>more light</b> when it is too dark.</p>
     <h3>The header</h3>
-    <p><b>Help</b>, <b>Undo</b>, <b>Start again</b>, <b>Hush</b> and <b>Record</b> stay at the top of every screen. <b>More</b> is the door to everything else, in three groups. A phone held sideways stands the tray down its left side and these buttons down its right, so the table takes the whole height.</p>
+    <p><b>Help</b>, <b>Undo</b>, <b>Start again</b>, <b>Hush</b> and <b>Record</b> are on every screen: along the top, or down the right side in a wide window and on a phone held sideways, where the tray stands down the left and the table takes the whole height. <b>More</b> is the door to everything else, in three groups.</p>
     <p><b>Music.</b> Speed (the tempo), home note (the key) and notes (the scale) keep everything in tune and in time. Bounce is swing. <b>Sound</b> changes the engine: Clean is the original, and Warm, Fat, Wild and Grit are four analogue models (a Moog ladder, a zero-delay ladder, an Oberheim SEM, a Korg MS-20). Volume is for the speakers only. <b>Words</b> chooses simple names or a synthesiser's.</p>
     <p><b>Keep.</b> The recordings you kept (the last ten stay on this device) and a link that holds the whole table. What a record block or a my voice block has recorded is kept on this device with its table, through a reload, an Undo and My tables; it does not travel in the link. <b>Real table</b> opens when you tap its heading: camera, markers, sync, MIDI.</p>
     <p><b>Undo</b> is also <span class="kbd">Ctrl</span> <span class="kbd">Z</span>, and <span class="kbd">Esc</span> closes whatever is open. Start again, the demo, a surprise and a table opened from My tables are all undo steps. The sound stops while the page is hidden and comes back with it.</p>
@@ -1285,6 +1287,9 @@ function atScale(k, fn){ const s = S; if(!(TABLE.on && TABLE.unit)) S = S_LAY*k;
    `forced`, and the block that takes it holds the table at that size (its `pin`) for as long as it stays there. (A tidy seat at any smaller size used to be taken
    before a seat that worked at the full one: three blocks on an empty tablet stood at 1.1 times, and a phone was back at its old size by the fifth tap.) */
 function seatAt(type, gone){
+  /* gone: the planets, which go back in the tray as the new block lands. The seat is looked for on the table as it will be without them. (While they were out the
+     others could not be asked to make room, and a tune block was refused on a table that took it the moment they were gone.) */
+  if(gone){ const at = objects.indexOf(gone), on = spheres.on; objects.splice(at, 1); spheres.on = false; try{ return seatAt(type, null); } finally{ objects.splice(at, 0, gone); spheres.on = on; } }
   GROW.stale = true;   // the count is about to change: what the blocks already seated allow is looked at afresh
   const n = objects.length+(gone ? 0 : 1), k0 = growFor(n), floor = Math.max(1, growCount(n)-2*GROW.NOTCH);
   const at = k => { const seat = atScale(k, ()=>landSeat(type, gone)); if(seat){ seat.k = k; seat.forced = k < k0-0.001; seat.q = seat.idle ? 2 : seat.loose ? 1 : 0; } return seat; };
@@ -1350,6 +1355,7 @@ function roomSeat(type, gone, k){
     const elig = B.map((a,i)=>B.map((c,j)=>j).filter(j=>j!==i && can(a, B[j]))), reach = B.map(a=>a.fam==='ctl' ? LC : LK);
     const plan0 = patchPlan(here), D0 = B.map(b=>{ const h = b.o ? plan0.get(b.id) : undefined; return h===undefined ? undefined : h==='C' ? -1 : ix.get(h); });
     const hard = B.map(b=>!!(b.o && b.o.hard && here.some(q=>q.id===b.o.hard)));
+    const stick = B.map(b=>!!b.o && b.fam==='gen' && b.o.hop!=='C');   // a yellow block holds on to the green one it has, a little beyond its reach and unless another is clearly nearer (see patchPlan). A place found here may lean on that: what is held on to is kept with the table (hp in sceneJSON)
     /* the line the new block is to have, and whose line is to change for it: a green block goes on the end of the line of the yellow block touched last, a purple
        one bosses a block with no boss yet (as the seat finders have it); a yellow one is free to stand anywhere that changes nothing */
     const cands = [];
@@ -1368,20 +1374,21 @@ function roomSeat(type, gone, k){
     const keep = b => { const d = dC(b), hi = Math.max(b.lo, b.hi-0.05), lo = Math.min(hi, b.lo+0.05); if(d > hi){ b.x = CX+(b.x-CX)*hi/d; b.y = CY+(b.y-CY)*hi/d; } else if(d < lo){ const a = d > 0.01 ? Math.atan2(b.y-CY, b.x-CX) : rand()*TAU; b.x = CX+Math.cos(a)*lo; b.y = CY+Math.sin(a)*lo; } };
     /* what is wrong with the table standing so, in px: 20 for each px a rule is broken by (a block on another or under the header, a line that would go somewhere
        else), 2 for each px of pads or strings lost, 1 for each px of one touch zone inside another, and a little for every px a block has been moved */
-    const cost = D => { let c = 0;
-      for(let i=0;i<N;i++){ const a = B[i], da = dC(a);
-        if(a.mov){ c += 20*edge(a); if(a.o) c += 0.2*Math.hypot(a.x-a.x0, a.y-a.y0); }
-        if(a.Z) c += 2*Math.max(0, da+a.Z-(TABLE_R-4)) + Math.max(0, a.Z+cR-da);
-        for(let j=i+1;j<N;j++){ const b = B[j]; if(!a.mov && !b.mov) continue; const d = dd(a, b);
-          c += 20*Math.max(0, a.R+b.R+gap-d) + Math.max(0, a.H+b.H-d); if(a.Z) c += 2*Math.max(0, a.Z+b.H-d); if(b.Z) c += 2*Math.max(0, b.Z+a.H-d); }
-        const t = D[i]; if(t===undefined || hard[i] || !elig[i].length) continue;
-        const fx = a.fam==='fx', lim = da-inward;
-        if(t >= 0){ const b = B[t], dab = dd(a, b), stick = a.fam==='gen' && a.o && a.o.hop===b.id;   // (a yellow block holds on to the green one it has unless another is clearly nearer)
-          c += 20*Math.max(0, dab-((stick ? LK*1.12 : reach[i])-M)); if(fx) c += 20*Math.max(0, dC(b)-(lim-M));
-          for(const j of elig[i]) if(j!==t){ const q = B[j]; let v = Math.max(0, (stick ? dab*0.85 : dab)+M-dd(a, q)); if(v && fx) v = Math.min(v, Math.max(0, lim+M-dC(q))); c += 20*v; } }
-        else for(const j of elig[i]){ const q = B[j]; let v = Math.max(0, reach[i]+M-dd(a, q)); if(v && fx) v = Math.min(v, Math.max(0, lim+M-dC(q))); c += 20*v; }
-      }
+    const alone = i => { const a = B[i]; let c = 0; if(a.mov){ c += 20*edge(a); if(a.o) c += 0.2*Math.hypot(a.x-a.x0, a.y-a.y0); }
+      if(a.Z){ const da = dC(a); c += 2*Math.max(0, da+a.Z-(TABLE_R-4)) + Math.max(0, a.Z+cR-da); } return c; };
+    const pair = (i, j) => { const a = B[i], b = B[j]; if(!a.mov && !b.mov) return 0; const d = dd(a, b);
+      let c = 20*Math.max(0, a.R+b.R+gap-d) + Math.max(0, a.H+b.H-d); if(a.Z) c += 2*Math.max(0, a.Z+b.H-d); if(b.Z) c += 2*Math.max(0, b.Z+a.H-d); return c; };
+    const free = (D, i) => D[i]===undefined || hard[i] || !elig[i].length;
+    const other = (D, i, j) => { const t = D[i], a = B[i], q = B[j], fx = a.fam==='fx', dq = dd(a, q);   // another block it could join, nearer than the one it is joined to (or in reach at all, if it is to be joined to none)
+      let v = t >= 0 ? Math.max(0, (stick[i] && t===D0[i] ? dd(a, B[t])*0.85 : dd(a, B[t]))+M-dq) : Math.max(0, reach[i]+M-dq); if(v && fx) v = Math.min(v, Math.max(0, dC(a)-inward+M-dC(q))); return 20*v; };
+    const line = (D, i) => { if(free(D, i)) return 0; const t = D[i], a = B[i]; let c = 0;
+      if(t >= 0){ c += 20*Math.max(0, dd(a, B[t])-((stick[i] && t===D0[i] ? LK*1.12 : reach[i])-M)); if(a.fam==='fx') c += 20*Math.max(0, dC(B[t])-(dC(a)-inward-M)); }
+      for(const j of elig[i]) if(j!==t) c += other(D, i, j);
       return c; };
+    const cost = D => { let c = 0; for(let i=0;i<N;i++){ c += alone(i)+line(D, i); for(let j=i+1;j<N;j++) c += pair(i, j); } return c; };
+    const near = B.map((b,m)=>B.map((a,i)=>i).filter(i=>i!==m && elig[i].includes(m)));
+    const part = (D, m) => { let c = alone(m)+line(D, m); for(let j=0;j<N;j++) if(j!==m) c += pair(m, j);   // what of it hangs on where one block stands: all that a move of that block can change
+      for(const i of near[m]) if(!free(D, i)) c += D[i]===m ? line(D, i) : other(D, i, m); return c; };
     const solve = (cand, salt) => {
       seed = 7919*(salt+1)+here.length*131+type.length*17; for(const b of B){ b.x = b.x0; b.y = b.y0; }
       const D = D0.slice(); D[N-1] = cand.to; if(cand.from >= 0) D[cand.from] = N-1;
@@ -1394,9 +1401,9 @@ function roomSeat(type, gone, k){
       keep(me);
       let c = cost(D), low = c, lowP = B.map(b=>[b.x, b.y]); const IT = Math.min(5200, 1500+450*movers.length);   // (a tray tap waits for this: a crowded table is not searched longer than a tap can wait)
       for(let it=0; it<IT; it++){ const f = it/IT, T = 30*Math.pow(0.003, f), sg = Math.max(1.5, TABLE_R*0.2*Math.pow(0.02, f));
-        const b = B[rand() < 0.34 ? N-1 : movers[Math.floor(rand()*movers.length)]], ox = b.x, oy = b.y;
+        const m = rand() < 0.34 ? N-1 : movers[Math.floor(rand()*movers.length)], b = B[m], ox = b.x, oy = b.y, had = part(D, m);
         b.x += (rand()+rand()+rand()-1.5)*sg*1.4; b.y += (rand()+rand()+rand()-1.5)*sg*1.4; keep(b);
-        const c2 = cost(D); if(c2 <= c || rand() < Math.exp((c-c2)/T)){ c = c2; if(c < low){ low = c; lowP = B.map(q=>[q.x, q.y]); } } else { b.x = ox; b.y = oy; } }
+        const c2 = c-had+part(D, m); if(c2 <= c || rand() < Math.exp((c-c2)/T)){ c = c2; if(c < low){ low = c; lowP = B.map(q=>[q.x, q.y]); } } else { b.x = ox; b.y = oy; } }
       B.forEach((b,i)=>{ b.x = lowP[i][0]; b.y = lowP[i][1]; }); c = low;
       /* nobody moves who does not need to, nor further than it needs: each is tried back where it stood, then half way back, then a quarter of the way */
       for(let round=0; round<3; round++) for(const b of B) if(b.o && b.mov){ const px = b.x, py = b.y; if(Math.hypot(px-b.x0, py-b.y0) < 0.01) continue;
@@ -1408,7 +1415,7 @@ function roomSeat(type, gone, k){
         objects.push(ghost);
         for(const b of B) if(b.mov && (!b.o || Math.hypot(b.x-b.x0, b.y-b.y0) > 0.01) && !seatTest(b.t, b.o || ghost).ok(b.x, b.y, false)) return null;
         const now = objects.filter(o=>!o.away && !o.fly && o!==gone), plan = patchPlan(now);
-        for(let i=0;i<N;i++){ const t = D[i]; if(t!==undefined && plan.has(B[i].id) && plan.get(B[i].id)!==(t < 0 ? 'C' : B[t].id)) return null; }
+        for(let i=0;i<N;i++){ const t = D[i], to = t < 0 ? 'C' : t===undefined ? null : B[t].id; if(to!==null && plan.has(B[i].id) && plan.get(B[i].id)!==to) return null; }
         for(const [id, hop] of plan){ const o = now.find(q=>q.id===id); if(o) o.hop = hop; }
         if(wants(ghost)) return null;
         let pads = 0; for(const o of now) if(zoneR(o.type)) pads = Math.max(pads, seatTest(o.type, o).taken(o.x, o.y));
@@ -1812,7 +1819,11 @@ function samplerLoop(o){ return o.option % LOOPS.length; }                      
 const LOOP_DRUMS = ['KICK','BEAT','HATS'], LOOP_TONAL = ['BASS','CHORD','ARP'];
 function loopKind(o){ if(o.type==='rec') return 'own'; const n = LOOPS[samplerLoop(o)]; return LOOP_TONAL.includes(n) ? 'tonal' : LOOP_DRUMS.includes(n) ? 'drums' : 'own'; }
 function loopSpan(o){ const k = loopKind(o); return k==='tonal' ? scaleSteps().length : k==='drums' ? 7 : 12; }   // how far the ring goes each way
-function loopTune(o){ const n = loopSpan(o); return Math.max(-n, Math.min(n, Math.round((o.angle/TAU)*2*n - n))); }   // notes of the scale for a tonal loop, semitones for the others; 0 half way round
+/* The place a ring stands at, of the few it has (p: where it is between them; n: how many there are). It keeps the one it is on until the ring is well past
+   half way to the next: a printed block's angle trembles a little from one camera frame to the next, and one resting between two places changed its loop's note
+   thirty times in five seconds, starting the loop again each time. */
+function ringHeld(o, p, n){ let v = Math.round(p); if(o.heldN===n && v!==o.heldV && Math.abs(p-o.heldV) < 0.65) v = o.heldV; o.heldN = n; o.heldV = v; return v; }
+function loopTune(o){ const n = loopSpan(o); return Math.max(-n, Math.min(n, ringHeld(o, (o.angle/TAU)*2*n - n, 2*n))); }   // notes of the scale for a tonal loop, semitones for the others; 0 half way round
 const LOOP_BASE = { BASS:36, CHORD:60, ARP:72 };
 function loopRoot(o){ return noteName((LOOP_BASE[LOOPS[samplerLoop(o)]]||60)+state.key+degSemis(loopTune(o))); }   // the note a tonal loop stands on: "C2", and an octave up the scale "C3"
 function loopSaid(o){ const t = loopTune(o); return loopKind(o)==='tonal' ? loopRoot(o) : (t>0 ? '+' : '')+t; }
@@ -1834,7 +1845,7 @@ function envFor(o){   // the envelope puck bound to this oscillator, or the tabl
   const sh = ENV_SHAPES[e.option%ENV_SHAPES.length];
   return { a:envAttack(e), d:sh.dec, s:sh.sus, r:envRelease(e), puck:e };
 }
-function stepsLen(o){ return 1 + Math.round((o.angle/TAU)*15); }
+function stepsLen(o){ return 1 + ringHeld(o, (o.angle/TAU)*15, 15); }
 function stepsLoop(o){ const t = o.hop!=='C' && o.hop!==undefined ? objects.find(q=>q.id===o.hop) : null; return t && (t.type==='sampler' || t.type==='rec') ? t : null; }   // the loop a steps block is standing beside, if it is beside one: there its ring is where the loop's bar starts
 function stepsRate(o){ return STEP_RATES[Math.min(3, Math.floor(o.arc*3.99))]; }
 function euclidHits(o){ return 1 + Math.round((o.angle/TAU)*15); }
@@ -1899,7 +1910,7 @@ const FILTER_WORDS = ['LOW','HIGH','BAND','NOTCH','PEAK','VOWEL'];
 function newsOf(o){   // a second line that is not numbers but news: it is recording, it is waiting for the microphone, the bowl is filling
   return (o.type==='rec' && o.recState!=='idle' && o.recState!=='play') || (o.type==='stems' && o.stemState && o.stemState!=='idle')
       || (o.type==='mic' && o.micState!=='live') || (o.type==='hum' && o.humState!=='live') || (o.type==='water' && !o.ana)
-      || (o.type==='vox' && (o.voxState==='wait' || o.voxState==='rec' || o.voxState==='denied' || (!!o.voxMsg && performance.now()-(o.voxMsgAt||0) < 2800)));
+      || (o.type==='vox' && (o.voxState==='wait' || o.voxState==='rec' || o.voxState==='keep' || o.voxState==='denied' || (!!o.voxMsg && performance.now()-(o.voxMsgAt||0) < 2800)));
 }
 function numsShown(o){
   if(WORDS==='synth' || TABLE.on || newsOf(o)) return true;
@@ -1967,7 +1978,7 @@ function readout0(o){
     case 'tune': return [titleOf(o, tuneSys(o).n), 'A = '+tuneRef(o).toFixed(1)+' Hz · '+Math.round(tuneAmt(o)*100)+'% of the way'];
     case 'env': return [titleOf(o, ENV_SHAPES[o.option%ENV_SHAPES.length].n), 'in '+fmtMs(envAttack(o))+' · out '+fmtMs(envRelease(o))+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
     case 'xpress': return [titleOf(o, fn), 'velocity '+Math.round(xpressDepth(o)*100)+'% · '+(o.arc<0.4?'soft':o.arc>0.6?'hard':'linear')+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
-    case 'steps': return [titleOf(o, fn), stepsLoop(o) ? (stepsLen(o)%16 ? 'from step '+(stepsLen(o)%16+1) : 'from the top of the bar') : stepsLen(o)+' steps · '+stepsRate(o).n];
+    case 'steps': return [titleOf(o, stepsLoop(o) ? null : fn), stepsLoop(o) ? (stepsLen(o)%16 ? 'from step '+(stepsLen(o)%16+1) : 'from the top of the bar') : stepsLen(o)+' steps · '+stepsRate(o).n];
     case 'euclid': return [titleOf(o, fn), euclidHits(o)+' hits · rot '+euclidRot(o)];
     case 'chance': return [titleOf(o, fn), Math.round(chanceProb(o)*100)+'% · human '+Math.round(o.arc*100)+'%'];
     case 'chain': return [titleOf(o, fn), 'every '+chainEvery(o)+' bar'+(chainEvery(o)>1?'s':'')+' · '+chainCount(o)+' patterns'];
@@ -1982,7 +1993,7 @@ function readout0(o){
     case 'master': return [titleOf(o, fn), 'volume '+Math.round(masterVol(o)*100)+'% · glue '+Math.round(masterGlue(o)*100)+'%'];
     case 'theremin': case 'drums': case 'harp': case 'marbles': case 'hum': case 'conduct': case 'air': case 'water': case 'spheres': case 'song': return playReadout(o);
     case 'vox': return [titleOf(o, o.option%VOX_FACES ? fn : ''),   // "My voice" is the first face: it is not said twice
-                        o.voxState==='rec' ? 'Listening…' : o.voxState==='wait' ? 'Allow the microphone…' : o.voxState==='denied' ? 'The microphone is blocked'
+                        o.voxState==='rec' || o.voxState==='keep' ? 'Listening…' : o.voxState==='wait' ? 'Allow the microphone…' : o.voxState==='denied' ? 'The microphone is blocked'
                       : o.voxMsg && performance.now()-(o.voxMsgAt||0) < 2800 ? o.voxMsg : o.vox ? noteName(voxMidi(o))+' · '+Math.round(o.arc*100)+'%' : 'no sound yet'];
     case 'stems': return [titleOf(o, stemBars(o)+' BAR'+(stemBars(o)>1?'S':'')),
                           o.stemState==='idle' ? stemBars(o)+' bar'+(stemBars(o)>1?'s':'')+' of every block' : o.stemState==='armed' ? 'starts next bar…'
@@ -2015,7 +2026,7 @@ function valueOf(o, which){
       case 'key': return 'octave '+(keyOct()>0?'+':'')+(keyOct()/12);
       case 'env': return fmtMs(envRelease(o));
       case 'xpress': return o.arc<0.4?'soft':o.arc>0.6?'hard':'linear';
-      case 'steps': return stepsRate(o).n;
+      case 'steps': return stepsLoop(o) ? '' : stepsRate(o).n;   // beside a loop it sets where the bar starts, with its ring, and nothing else: its curve and its faces are for a tune
       case 'euclid': return 'turn '+euclidRot(o);
       case 'chain': return chainCount(o)+' patterns';
       case 'scene': return sceneCross(o)<0.05 ? 'at once' : sceneCross(o).toFixed(1)+' bars';
@@ -2626,7 +2637,7 @@ function startAudio(){
   };
   audio.masterTap = pcmTap(comp, feed);
   if(ctx.audioWorklet){   // the exact tap, as soon as its few lines have loaded
-    const code = "class LTap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.f=0;}process(i){const x=i[0]&&i[0][0],m=x?x.length:128;if(!this.n)this.f=currentFrame;if(x)this.b.set(x,this.n);else this.b.fill(0,this.n,this.n+m);this.n+=m;if(this.n+m>2048){this.port.postMessage({f:this.f,d:this.b.slice(0,this.n)});this.n=0;}return true;}}registerProcessor('ltap',LTap);";
+    const code = "class LTap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.f=0;this.u=0;this.port.onmessage=e=>{this.u=e.data;};}process(i){const x=i[0]&&i[0][0],m=x?x.length:128;if(!this.n)this.f=currentFrame;if(x)this.b.set(x,this.n);else this.b.fill(0,this.n,this.n+m);this.n+=m;if(this.n+m>2048||(this.u&&currentFrame+m>=this.u)){this.u=0;this.port.postMessage({f:this.f,d:this.b.slice(0,this.n)});this.n=0;}return true;}}registerProcessor('ltap',LTap);";
     ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'}))).then(()=>{ audio.tapReady=true; audio.masterTap.stop(); audio.masterTap=pcmTap(comp, feed); }).catch(()=>{});
   }
   ctx.resume();
@@ -2958,7 +2969,7 @@ function voxShut(){   // a few seconds after the last take, unless another has b
     if(voxIn.stream){ try{ voxIn.stream.getTracks().forEach(t=>t.stop()); }catch(e){} } if(voxIn.src){ try{ voxIn.src.disconnect(); }catch(e){} }
     voxIn.stream = voxIn.src = null; }, 8000);
 }
-function voxDuck(on){ if(audio) audio.vol.gain.setTargetAtTime(VOL*VOL*(on ? 0.08 : 1), audio.ctx.currentTime, 0.04); }
+function voxDuck(on, at){ if(audio) audio.vol.gain.setTargetAtTime(VOL*VOL*(on ? 0.08 : 1), at||audio.ctx.currentTime, 0.04); }
 function voxHold(o, dr){   // the middle has been held still: it listens. The very first time the browser asks first, and the finger has usually gone by the time it has been answered: the block is then ready, and the next hold is the take
   if(!audio || o.voxRec || o.away || !objects.includes(o)) return;
   dr.rec = true; o.voxMsg = ''; if(!voxIn.src) o.voxState = 'wait'; stir(1500);
@@ -2970,25 +2981,43 @@ function voxHold(o, dr){   // the middle has been held still: it listens. The ve
   }).catch(()=>{ if(objects.includes(o)){ o.voxState = 'denied'; stir(); } });
 }
 function voxBegin(o, inp){
-  const rec = o.voxRec = { blocks:[], n:0, t0:performance.now(), lv:0 };
-  rec.tap = pcmTap(inp.src, (t0, d)=>{ if(o.voxRec!==rec) return; rec.blocks.push(d); rec.n += d.length; let p = 0; for(let i=0;i<d.length;i+=4){ const a = Math.abs(d[i]); if(a > p) p = a; } rec.lv = p; });
+  const rec = o.voxRec = { blocks:[], t0:performance.now(), from:audio.ctx.currentTime, end:0, lv:0 };
+  rec.tap = pcmTap(inp.src, (t0, d)=>{ if(o.voxRec!==rec) return; rec.blocks.push({ t0, data:d }); rec.at = performance.now(); let p = 0; for(let i=0;i<d.length;i+=4){ const a = Math.abs(d[i]); if(a > p) p = a; } rec.lv = p;
+    if(rec.end && t0 + (d.length+1)/audio.ctx.sampleRate >= rec.end) voxKeep(o); });
   rec.timer = setTimeout(()=>voxEnd(o), VOX_MAX*1000);   // two seconds: it stops by itself, and plays, while the finger is still down
   o.voxState = 'rec'; if(o.voxOn) for(const v of [...o.voxOn]) v.release(0, 0.01); voxDuck(true); stir(VOX_MAX*1000+500);
 }
-function voxEnd(o, drop){   // the finger has lifted, or its two seconds are up. drop: nothing is kept (it was only a tap, or the block has gone)
-  const rec = o.voxRec; if(!rec) return; o.voxRec = null; clearTimeout(rec.timer); rec.tap.stop(); voxShut();
+const voxHears = q => !!q.voxRec && !q.voxRec.end;   // a block that is listening now (not one that has stopped and is waiting for the last of what it heard)
+/* The finger has lifted, or its two seconds are up. drop: nothing is kept (it was only a tap, or the block has gone). What she sang last has been heard but has not
+   reached the page yet: it comes in blocks, and on a slow or busy tablet they can queue for a second behind the drawing. So the moment is noted and the block goes
+   on taking them in until that moment has arrived. (It used to stop there and then: a fifth of a second of every take was thrown away, and on a busy tablet the
+   whole of it, with "I heard nothing" said to a child who had just sung.) */
+function voxEnd(o, drop){
+  const rec = o.voxRec; if(!rec || (rec.end && !drop)) return; clearTimeout(rec.timer);
+  const heard = !rec.end;
+  if(heard) rec.end = Math.min(audio ? audio.ctx.currentTime+0.04 : 0, rec.from+VOX_MAX) || 1e-6;   // (a little over: what is sung reaches the page through the device's own buffers)
+  if(drop){ o.voxRec = null; rec.tap.stop(); o.voxState = o.vox ? 'have' : 'ready'; }
+  voxShut();
   /* the speakers come back up when the last block has stopped listening, not the first: with two fingers on two blocks, the one that let go first turned the
      table up, and said its own sound back, into the other one's take */
-  const still = objects.some(q=>q.voxRec);
-  if(!still){ voxDuck(false); if(audio) for(const q of objects) if(q.voxSay && q!==o && q.vox && q.amp){ q.voxSay = false; voxMono(q, voxMidi(q), audio.ctx.currentTime+0.05, 0.85); } }
+  if(heard && !objects.some(voxHears)){ voxDuck(false, rec.end); if(audio) for(const q of objects) if(q.voxSay && q!==o && q.vox && q.amp){ q.voxSay = false; voxMono(q, voxMidi(q), audio.ctx.currentTime+0.05, 0.85); } }
+  stir();
+  if(drop) return;
+  rec.t1 = performance.now(); rec.at = rec.t1; o.voxState = 'keep'; rec.tap.upTo(rec.end); stir(1500);
+  const wait = ()=>{ if(o.voxRec!==rec) return; if(performance.now()-rec.at < 1500) rec.timer = setTimeout(wait, 200); else voxKeep(o); };   // nothing more has come for a second and a half (the microphone was taken away): what there is, is the take
+  rec.timer = setTimeout(wait, 1500);
+}
+function voxKeep(o){   // all of it is here
+  const rec = o.voxRec; if(!rec) return; o.voxRec = null; clearTimeout(rec.timer); rec.tap.stop();
   o.voxState = o.vox ? 'have' : 'ready'; stir();
-  if(drop || !audio) return;
-  const sr = audio.ctx.sampleRate, n = Math.min(rec.n, Math.round(VOX_MAX*sr)), x = new Float32Array(n); let k = 0;
-  for(const b of rec.blocks){ if(k >= n) break; x.set(b.subarray(0, Math.min(b.length, n-k)), k); k += b.length; }
-  const V = voxMake(x, sr);
+  if(!audio) return;
+  const sr = audio.ctx.sampleRate, V = voxMake(blocksToArray(rec.blocks, rec.from, Math.max(0, Math.round((rec.end-rec.from)*sr)), sr), sr), still = objects.some(voxHears);
   if(!V){ o.voxMsg = 'I heard nothing. Hold me and sing'; o.voxMsgAt = performance.now(); stir(3000); return; }
   VOX_BANK.set(V.id, V); idbPut({ id:V.id, kind:'vox', sr:V.sr, data:V.pcm, root:V.root, tuned:V.tuned, at:Date.now() }, 'sounds').catch(()=>{});
+  /* the new sound is one step for Undo. It is taken here and not when the finger lifted: the sound was not there yet. (If the finger is still down, its two seconds up, the lift takes the step as it does for every gesture) */
+  const snap = [...drags].some(([id, d])=>d.obj===o && undoPending.has(id)) ? null : JSON.stringify(sceneJSON());
   voxGive(o, V); o.angle = TAU/2; o.ringAng = o.angle; o.ringNote = voxMidi(o);   // back to the middle of its ring: her sound as she made it
+  if(snap) undoKeep(snap);
   if(still) o.voxSay = true; else voxMono(o, voxMidi(o), audio.ctx.currentTime+0.03, 0.85);   // and it says it back at once (or as soon as the other block has finished listening)
   o.pulseAt = performance.now(); addRipple(o.x, o.y, 0.6); saveSoon();
   firstBlock(o);   // a voice block with no sound is not shown the three tricks (none of them would make a sound): it is shown them now
@@ -3329,7 +3358,8 @@ function nextOption(o){
 }
 /* a tap on the screen: the next face. The record bodies arm on a double tap (a placed physical block arms itself) */
 function prevOption(o){ const n = o.type==='osc' ? OSC_WAVES.length : nOptions(o.type); return o.option>=n ? n-1 : (o.option-1+n)%n; }
-function stepFace(o, dir){ const was = o.option; setOption(o, dir<0 ? prevOption(o) : nextOption(o)); flipShow(o, was); }   // the face before or after, and nothing else
+function stepFace(o, dir){ if(stepsLoop(o) && o.type==='steps'){ o.pulseAt = performance.now(); return; }   // (a steps block beside a loop has no faces to turn: they are the ways it walks a tune's pattern)
+  const was = o.option; setOption(o, dir<0 ? prevOption(o) : nextOption(o)); flipShow(o, was); }   // the face before or after, and nothing else
 function cycleOption(o, dir){
   const turn = ()=>stepFace(o, dir);
   if(o.type==='rec' || o.type==='stems'){
@@ -3610,9 +3640,12 @@ function loopGen(name, tu){
       d[at+i] += Math.sin(ph)*Math.exp(-t*11)*0.9 + noise()*Math.exp(-t*220)*0.12; } };
   const snare = (d,at,sr,amp)=>{ const a = amp==null ? 1 : amp; for(let i=0;i<sr*0.2/f && at+i<d.length;i++){ const t=i/sr*f;
       d[at+i] += (noise()*0.55 + Math.sin(TAU*190*t)*0.3)*Math.exp(-t*18)*a; } };
-  const hat = (d,at,sr,amp)=>{ let p=0; for(let i=0;i<sr*0.06/f && at+i<d.length;i++){ const t=i/sr*f;
-      const n=noise(), h=n-p; p=n;
-      d[at+i] += h*Math.exp(-t*60)*amp; } };
+  /* a hat is hiss with its low part taken away (each value less the one before). Tuned up there is nothing above it to move to, so the same is done to it again,
+     more the higher it goes: what is left lies higher, and is brought back to the level it had, a shorter stroke a little louder */
+  const up = Math.min(1, Math.max(0, f-1)*2.2), upK = Math.sqrt(2*Math.max(1, f)/((1+up)*(1+up)+(1+2*up)*(1+2*up)+up*up));
+  const hat = (d,at,sr,amp)=>{ let p=0, q=0; for(let i=0;i<sr*0.06/f && at+i<d.length;i++){ const t=i/sr*f;
+      const n=noise(), h=n-p, y = up ? (h+up*(h-q))*upK : h; p=n; q=h;
+      d[at+i] += y*Math.exp(-t*60)*amp; } };
   const sw = swingAmt()*beatN/4;   // swing shift for odd 16ths, in samples
   if(name==='KICK') return { beats:4, buffer: mk((d,sr)=>{ for(let b=0;b<4;b++) kick(d, Math.floor(b*beatN), sr); }) };
   /* BEAT is two bars long: the same bar twice, and the second ends on a pick-up, two more kicks and two more strokes of the snare in its second half. A table with nothing on it but a
@@ -4004,20 +4037,76 @@ function currentStep(){
   return Math.floor((audio.ctx.currentTime - transport.anchor)/stepDur());
 }
 function entryFor(o){
-  if(o.type==='rec') return o.ownLoop;
+  if(o.type==='rec') return loopPitched(o.ownLoop, loopTune(o));
   const name = LOOPS[samplerLoop(o)], tu = loopTune(o);
-  if(!tu || loopKind(o)==='own') return audio.buffers[name];
+  if(loopKind(o)==='own') return loopPitched(audio.buffers[name], tu);
+  if(!tu) return audio.buffers[name];
   /* one of the six turned off the middle of its ring: written out afresh on those notes, or at that tuning, the first time it is asked for, and kept while the
      tempo, the key and the scale stay as they are (a handful of them: a ring swept from end to end does not fill the memory) */
   const T = audio.tuned || (audio.tuned = new Map()), key = name+'|'+tu; let e = T.get(key);
   if(!e){ e = loopGen(name, tu); T.set(key, e); if(T.size > 16) T.delete(T.keys().next().value); }
   return e;
 }
-/* a take, or a loop of her own, has no notes to write out again: its ring pitches it by grains, as a warp block does, and with a warp block beside it the two add */
-function loopWarp(o){
-  const wp = warpFor(o); if(loopKind(o)!=='own' || !loopTune(o)) return wp;
-  if(!wp) return { type:'warp', option:0, angle:o.angle, arc:0.45, own:true };
-  return wp.option%6 < 4 ? { type:'warp', option:wp.option, angle:Math.max(0, Math.min(TURN_MAX, wp.angle+o.angle-TAU/2)), arc:wp.arc } : wp;
+/* A take, or a loop of her own, has no notes to write out again: it is made anew from its own sound, tu semitones up or down and exactly as long as it was, and
+   from then on is played like any other loop. The sound is cut at its strokes. Each stroke is read from its own moment at the new speed, so it is heard on its
+   beat and whole; between strokes the reading is taken up again every few hundredths of a second near where the loop has got to, at the place where the two
+   waves fit best, and never past the next stroke, which would then be heard twice. (It used to be a cloud of grains cued live: an attack came out up to 73 ms
+   early or late, the first of every bar was lost in the fade of the first grain, and each notch of the ring left a hole while the cloud was cued again.) */
+function loopPitched(entry, tu){
+  if(!entry || !tu) return entry;
+  const T = entry.tuned || (entry.tuned = new Map()); let e = T.get(tu); if(e) return e;
+  const B = entry.buffer, n = B.length, sr = B.sampleRate, out = audio.ctx.createBuffer(B.numberOfChannels, n, sr);
+  const cuts = grainCuts(B, Math.pow(2, tu/12));
+  for(let c=0;c<B.numberOfChannels;c++) grainRead(B.getChannelData(c), out.getChannelData(c), cuts);
+  e = { beats:entry.beats, buffer:out, ph:entry.ph }; T.set(tu, e); if(T.size > 4) T.delete(T.keys().next().value);
+  return e;
+}
+function loopStrokes(x, sr){   // the samples at which something is struck: where the loudness, slopes counted more than swells, leaps over what went before
+  const F = Math.max(16, Math.round(sr*0.003)), m = Math.floor(x.length/F), en = new Float32Array(m), out = []; let top = 0;
+  for(let i=0;i<m;i++){ let s = 0; for(let j=i*F+1;j<(i+1)*F;j++){ const d = x[j]-x[j-1]; s += d*d*6 + x[j]*x[j]*0.15; } en[i] = Math.sqrt(s/F); if(en[i] > top) top = en[i]; }
+  if(top < 1e-4) return out;
+  for(let i=0;i<m;i++){ let was = 0; for(let k=1;k<=9;k++) was = Math.max(was, en[(i-k+m)%m]);
+    const now = Math.max(en[i], en[(i+1)%m]); if(now < top*0.12 || en[i] < was*1.3 || now < was*2) continue;
+    let pk = 0; const a = i*F, b = Math.min(x.length, a+2*F); for(let j=a;j<b;j++) pk = Math.max(pk, Math.abs(x[j]));
+    let at = a; while(at < b && Math.abs(x[at]) < pk*0.12) at++;
+    if(!out.length || at-out[out.length-1] > sr*0.045) out.push(at); }
+  if(out.length > 1 && out[0]+x.length-out[out.length-1] < sr*0.045) out.pop();
+  return out;
+}
+/* what is read from where: a list of [first sample out, first sample in, length out, fade in, fade out], all at the one rate r */
+function grainCuts(B, r){
+  const n = B.length, sr = B.sampleRate, x = new Float32Array(n), C = B.numberOfChannels, list = [];
+  for(let c=0;c<C;c++){ const d = B.getChannelData(c); for(let i=0;i<n;i++) x[i] += d[i]/C; }
+  const at = i => x[((i%n)+n)%n], ms = v => Math.round(sr*v/1000), hop = ms(42), fade = ms(12), sharp = ms(1.5), look = ms(13), win = ms(12), skip = 6;
+  const on = loopStrokes(x, sr), seams = on.length ? on : [0], hard = on.length > 0;
+  for(let s=0;s<seams.length;s++){
+    const a = seams[s], b = s+1 < seams.length ? seams[s+1] : seams[0]+n, f0 = hard ? sharp : fade; let p = a, from = a, first = true;
+    while(p < b){
+      const left = b-p, last = left < hop*1.6, len = last ? left : hop, tail = last ? f0 : fade;
+      if(!first){   // where to take it up again: near p, where the wave goes on as it was going
+        const goes = from + (p-prevP)*r, hi = b - Math.ceil((len+tail)*r), lo = a + (hard ? ms(8) : -look); let best = Math.max(lo, Math.min(p, hi)), top = -1e9;
+        const c0 = best, i0 = Math.max(c0-look, Math.min(lo, c0)), i1 = Math.min(c0+look, Math.max(hi, c0));
+        const score = c => { let s = 0, e = 1e-6; for(let j=0;j<win;j+=skip){ const u = at(Math.round(goes+j)), v = at(c+j); s += u*v; e += v*v; } return s/Math.sqrt(e); };
+        for(let c=i0;c<=i1;c+=4){ const q = score(c); if(q > top){ top = q; best = c; } }
+        const mid = best; for(let c=mid-3;c<=mid+3;c++){ const q = score(c); if(q > top){ top = q; best = c; } }
+        from = best;
+      }
+      list.push([p, from, len, first ? f0 : fade, tail, r, hard ? b : Infinity]);
+      var prevP = p; p += len; first = false;
+    }
+  }
+  return list;
+}
+function grainRead(x, y, list){
+  const n = x.length;
+  for(const [p, from, len, fi, fo, r, stop] of list) for(let i=-fi;i<len;i++){   // it comes in over the last of the one before, and goes out as the next comes in
+    const pos = from+i*r, k = Math.floor(pos), u = pos-k; let q = ((k%n)+n)%n;
+    const x1 = x[q], x0 = x[q ? q-1 : n-1], x2 = x[q+1 < n ? q+1 : q+1-n], x3 = x[q+2 < n ? q+2 : q+2-n];
+    let v = x1 + 0.5*u*(x2-x0 + u*(2*x0-5*x1+4*x2-x3 + u*(3*(x1-x2)+x3-x0)));
+    if(i < 0) v *= (i+fi)/fi; if(i >= len-fo) v *= (len-i)/fo;
+    if(pos > stop) v = 0;
+    let w = p+i; w = ((w%n)+n)%n; y[w] += v;
+  }
 }
 function scheduleStep(stepAbs, t){
   const s16 = stepAbs % 16;
@@ -4245,81 +4334,92 @@ function onBind(o, prev, next){
    waiting up to a bar for the next bar line. */
 function loopNow(o){
   if(!audio || !o.amp || o.gated || !(o.type==='sampler' || o.type==='rec')) return;
-  const entry = entryFor(o), wp = loopWarp(o); if(!entry || (wp && !wp.own)) return;
-  const sd = stepDur(), t = audio.ctx.currentTime + 0.03, x = (t - transport.anchor)/sd; if(!(x>=0)) return;
-  const bars = Math.max(1, Math.ceil(entry.beats/4)), barAbs = Math.floor(x/16), cyc = ((barAbs % bars) + (x/16 - barAbs))/bars;   // how far through the loop the table is
-  if(wp){   // a take, or a loop of her own, pitched by its own ring: the grains from here to the end of the loop are cued again at the new pitch (or the next round of them, if that has been cued already)
-    const b0 = barAbs - barAbs%bars, t0 = transport.anchor + b0*16*sd, ahead = o.playAt > t;
-    if(ahead) scheduleWarpBar(o, wp, entry, o.playAt, b0+bars); else scheduleWarpBar(o, wp, entry, t0, b0, t-t0);
-    o.ringSh = loopShift(o); o.ringTu = loopTune(o); return; }
-  const dur = entry.buffer.duration, src = audio.ctx.createBufferSource(), g = audio.ctx.createGain();
-  src.buffer = entry.buffer; src.loop = true; src.playbackRate.value = dur/(entry.beats*60/state.bpm); audio.wowG.connect(src.playbackRate);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t+0.012); src.connect(g); g.connect(o.amp);
+  if(warpFor(o)) return;   // (its grains are cued a round at a time: it comes in on the next one)
+  const entry = entryFor(o); if(!entry) return;
+  const src = audio.ctx.createBufferSource(), g = audio.ctx.createGain(), out = loopOut(o, src, g); src.buffer = entry.buffer; src.loop = true; src.connect(g);   // everything that takes time first, and then the moment it is to begin: the two halves of the change-over must both still be to come when they are asked for
+  const sd = stepDur(), t = audio.ctx.currentTime + 0.035, x = (t - transport.anchor)/sd; if(!(x>=0)){ out.disconnect(); return; }
+  const bars = Math.max(1, Math.ceil(entry.beats/4)), barAbs = Math.floor(x/16), into = barInto(entry, barAbs, bars), cyc = (into + (x/16 - barAbs))/bars;   // how far through the loop the table is
+  const dur = entry.buffer.duration, line = barAbs-into+bars;
+  src.playbackRate.value = dur/(entry.beats*60/state.bpm); audio.wowG.connect(src.playbackRate);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t+LOOP_FADE);
   src.start(t, ((loopShift(o)/(entry.beats*4) + cyc) % 1)*dur); o.ringSh = loopShift(o); o.ringTu = loopTune(o);
-  let end = transport.anchor + (barAbs - barAbs%bars + bars)*16*sd;
-  if(o.playing){ const ahead = o.playAt > t; try{ o.playing.stop(ahead ? 0 : t+0.012); }catch(e){} if(ahead) end += bars*16*sd; }   // the next bar was already cued with the old material: this one plays through it
-  if(o.playingOld){ try{ o.playingOld.stop(t+0.012); }catch(e){} }
-  src.stop(end + 0.03); src.onended = ()=>{ if(o.playing===src) o.playing=null; };
+  if(o.playing){ if(o.playAt > t){ try{ o.playing.stop(0); }catch(e){} } else loopFade(o.playing, t); }
+  if(o.playingOld) loopFade(o.playingOld, t);
+  src.stop(transport.anchor + (transport.step > line*16 ? line+bars : line)*16*sd + 0.03);   // the next round has been cued already, with the old material: this one plays through it
+  src.onended = ()=>{ if(o.playing===src) o.playing=null; try{ out.disconnect(); }catch(e){} };
   o.playing = src; o.playAt = t; o.playingOld = null; o.flashAt = t;
 }
+/* Every round of a loop goes out through a gain of its own, and one that gives way to another in the middle of a note is faded out under it, over the same moment
+   in which the other comes in. (It used to play on at full and then stop dead: a click at every notch of the ring on a held chord.) */
+const LOOP_FADE = 0.014;
+function loopOut(o, h, from){ const g = h.fadeG = audio.ctx.createGain(); if(from) from.connect(g); g.connect(o.amp); return g; }
+function loopFade(h, t){
+  if(h.fadeG && !h.fading){ h.fading = true; h.fadeG.gain.setValueAtTime(1, t); h.fadeG.gain.linearRampToValueAtTime(0, t+LOOP_FADE); }
+  try{ h.stop(t+LOOP_FADE); }catch(e){}
+}
+/* How many bars of its round have gone by when bar barAbs begins. A loop of two bars or more begins its round on every second bar (or fourth, or eighth) of the
+   table; a take begins on whichever of them it was recorded from (ph), so that it comes round in step with the loops it was played over. (A take begun on an odd
+   bar used to come back with its bars the wrong way round.) */
+const barInto = (entry, barAbs, bars) => (((barAbs-(entry.ph||0)) % bars)+bars) % bars;
 function scheduleBar(o, t, barAbs){
   if(audio.loopBpm!==state.bpm) loopsSoon();
+  const wp = warpFor(o);
+  if(!o.amp || (o.type==='rec' ? !o.ownLoop : !audio.buffers[LOOPS[samplerLoop(o)]])) return;
   const entry = entryFor(o);
-  if(!entry || !o.amp) return;
-  const wp = loopWarp(o);
   if(wp){ scheduleWarpBar(o, wp, entry, t, barAbs); o.ringSh = loopShift(o); o.ringTu = loopTune(o); return; }
   const bars = Math.max(1, Math.ceil(entry.beats/4));
-  if(barAbs % bars !== 0) return;
-  const src = audio.ctx.createBufferSource();
+  if(barInto(entry, barAbs, bars)) return;
+  const src = audio.ctx.createBufferSource(), dur = entry.buffer.duration, late = Math.max(0, audio.ctx.currentTime+0.004-t);   // late: the page was busy when the line went by. It comes in where the loop should be by now, not at its beginning
   src.buffer = entry.buffer; src.loop = true;                                        // looped, so a shifted start wraps round
-  src.playbackRate.value = entry.buffer.duration / (entry.beats * 60/state.bpm);
+  src.playbackRate.value = dur / (entry.beats * 60/state.bpm);
   audio.wowG.connect(src.playbackRate);
-  src.connect(o.amp);
-  src.start(t, (loopShift(o)/(entry.beats*4))*entry.buffer.duration % entry.buffer.duration);   // the ring: which sixteenth the bar starts on
+  loopOut(o, src, src);
+  src.start(t+late, ((loopShift(o)/(entry.beats*4))*dur + late*src.playbackRate.value) % dur);   // the steps block beside it: which sixteenth the bar starts on
   o.ringSh = loopShift(o); o.ringTu = loopTune(o);
   src.stop(t + bars*16*stepDur() + 0.03);
-  if(o.playing){ try{ o.playing.stop(t); }catch(e){} }
-  src.onended = ()=>{ if(o.playing===src) o.playing=null; };
+  if(o.playing){ try{ o.playing.stop(t+late); }catch(e){} }
+  src.onended = ()=>{ if(o.playing===src) o.playing=null; try{ src.fadeG.disconnect(); }catch(e){} };
   o.playingOld = o.playing; o.playing = src; o.playAt = t;
   o.flashAt = t;
 }
-/* the warp puck: a loop is re-read as a cloud of Hann-windowed grains, so it can
-   be pitched without changing tempo, slowed to half, doubled, or read backwards */
+/* the warp puck: a loop is re-read as a cloud of Hann-windowed grains, so it can be pitched without changing tempo, slowed to half, doubled, or read backwards.
+   Each grain is centred on its moment: it is loudest there, and what it reads there is what the loop has there, whatever its pitch. The first is centred on the
+   bar line, so the downbeat is heard whole. (They used to begin on their moments: the first came up from nothing over the downbeat, and a pitched stroke was
+   heard up to 73 ms early or late.) */
 let hannCurve = null;
-function scheduleWarpBar(o, wp, entry, t, barAbs, from){   // from: seconds into this round of the loop to begin at (it is being cued again part of the way through: see loopNow)
+function scheduleWarpBar(o, wp, entry, t, barAbs){
   const face = wp.option%6, speed = face===1 ? 0.5 : face===2 ? 2 : 1, rev = face===3, still = face>=4, slice = warpSlice(wp), n16 = entry.beats*4;
   const loopBars = Math.max(1, Math.ceil(entry.beats/4)) / speed;
   const period = Math.max(1, Math.round(loopBars));
-  if(barAbs % period !== 0) return;
+  if(barInto(entry, barAbs, period)) return;
   const ctx = audio.ctx, bufDur = entry.buffer.duration;
   const playDur = period*16*stepDur();
-  const gs = warpGrain(wp), hop = gs/2, count = Math.ceil(playDur/hop);
+  const count = Math.max(2, Math.round(playDur/(warpGrain(wp)/2))), hop = playDur/count, gs = 2*hop;   // a whole number of them to the round, each half over the next: together they are always at full level, over the bar line too
   const rate = bufDur/(entry.beats*60/state.bpm) * (still ? 1 : Math.pow(2, warpSemis(wp)/12));
-  if(!hannCurve){ hannCurve = new Float32Array(64); for(let i=0;i<64;i++) hannCurve[i] = 0.5-0.5*Math.cos(TAU*i/63); }
-  const srcs = [], sh = still ? 0 : loopShift(o)/n16;   // (the steps block beside it: where the bar starts)
+  if(!hannCurve){ hannCurve = new Float32Array(65); for(let i=0;i<65;i++) hannCurve[i] = 0.5-0.5*Math.cos(TAU*i/64); }
+  const srcs = [], all = {}, sh = still ? 0 : loopShift(o)/n16, now = ctx.currentTime+0.004, cloud = loopOut(o, all, null);   // (sh: the steps block beside it, where the bar starts)
   for(let k=0;k<count;k++){
-    const tt = t + k*hop; if(from && k*hop < from) continue;
-    let frac = ((k*hop/playDur)*loopBars/period + sh) % 1;
+    const at = t + (k-1)*hop, cut = Math.max(0, now-at); if(cut > gs-0.004) continue;   // cut: how much of a grain has gone by before it can begin (the first of a round begins before the bar line)
+    let frac = ((k*hop/playDur)*period/loopBars + sh) % 1;
     if(face===4){ const sd = stepDur(); frac = (Math.floor(slice*n16)/n16 + (((k*hop) % sd)/sd)/n16) % 1; }   // STUTTER: one sixteenth of the loop, again on every step
     else if(face===5) frac = slice;                                                                            // FREEZE: one point in the loop, for ever
-    let off = (rev ? 1-frac : frac) * bufDur;
-    off = Math.max(0, Math.min(bufDur-0.001, off - (rev ? gs*rate : 0)));
-    const src = ctx.createBufferSource(); src.buffer = entry.buffer; src.playbackRate.value = rate;
-    const g = ctx.createGain(); g.gain.setValueCurveAtTime(hannCurve, tt, gs);
-    src.connect(g); g.connect(o.amp);
-    try{ src.start(tt, off, gs*rate + 0.005); }catch(e){}
+    const off = ((rev ? 1-frac : frac)*bufDur - hop*rate + 2*bufDur) % bufDur;
+    const src = ctx.createBufferSource(); src.buffer = entry.buffer; src.playbackRate.value = rate; src.loop = true;   // (looped: what is before the beginning is the end)
+    const g = ctx.createGain(), i0 = Math.min(62, Math.round(cut/gs*64)); g.gain.setValueCurveAtTime(i0 ? hannCurve.slice(i0) : hannCurve, at+cut, gs-cut);
+    src.connect(g); g.connect(cloud);
+    try{ src.start(at+cut, (off+cut*rate) % bufDur, (gs-cut)*rate + 0.005); }catch(e){}
     srcs.push(src);
   }
-  if(o.playing){ try{ o.playing.stop(t+(from||0)); }catch(e){} }
-  o.playing = { stop(at){ for(const s of srcs){ try{ s.stop(at); }catch(e){} } } };
-  o.playAt = t; if(!from) o.flashAt = t;
+  if(o.playing){ try{ o.playing.stop(t); }catch(e){} }
+  all.stop = at=>{ for(const s of srcs){ try{ s.stop(at); }catch(e){} } };
+  o.playing = all; o.playAt = t; o.flashAt = t;
 }
 /* sequencer bound to a sampler/recorder: steps trigger slices of its loop,
    the pad's pitch position picking the slice point (a playable chopper) */
 function sliceOn(s, deg, t, len, vel){
   const entry = entryFor(s);
   if(!entry || !s.amp) return;
-  const wp = loopWarp(s);
+  const wp = warpFor(s);
   const rate = entry.buffer.duration / (entry.beats * 60/state.bpm) * (wp && wp.option%6<4 ? Math.pow(2, warpSemis(wp)/12) : 1);
   const maxDeg = scaleSteps().length*2 - 1;
   const offset = (deg/maxDeg) * Math.max(0, entry.buffer.duration - len*rate);
@@ -4347,17 +4447,18 @@ function pcmTap(node, onBlock){
     const w = new AudioWorkletNode(ctx, 'ltap', { numberOfInputs:1, numberOfOutputs:0, channelCount:1, channelCountMode:'explicit' });
     w.port.onmessage = m => onBlock(m.data.f/ctx.sampleRate, m.data.d);
     node.connect(w);
-    return { stop(){ try{ node.disconnect(w); }catch(e){} w.port.onmessage = null; } };
+    return { upTo(t){ w.port.postMessage(Math.max(1, Math.ceil(t*ctx.sampleRate))); },   // hand over what you have at t, without waiting for the block to fill
+             stop(){ try{ node.disconnect(w); }catch(e){} w.port.onmessage = null; } };
   }
   const sp = ctx.createScriptProcessor(4096,1,1), sink = ctx.createGain(); sink.gain.value = 0;
   sp.onaudioprocess = e => onBlock((e.playbackTime !== undefined ? e.playbackTime : ctx.currentTime) - 2*4096/ctx.sampleRate, new Float32Array(e.inputBuffer.getChannelData(0)));
   node.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
-  return { stop(){ try{ node.disconnect(sp); sp.disconnect(); sink.disconnect(); }catch(e){} sp.onaudioprocess = null; } };
+  return { upTo(){}, stop(){ try{ node.disconnect(sp); sp.disconnect(); sink.disconnect(); }catch(e){} sp.onaudioprocess = null; } };
 }
 function armRec(o){
   if(!audio || o.recState==='armed' || o.recState==='recording') return;
   const from = nextBarTime();
-  const cap = { obj:o, from, until: from + recBars(o)*16*stepDur(), blocks:[] };
+  const cap = { obj:o, from, until: from + recBars(o)*16*stepDur(), blocks:[], bar:Math.round((from-transport.anchor)/(16*stepDur())) };
   audio.captures.add(cap);
   o.recState = 'armed'; o.recFrom = from; o.recUntil = cap.until;
   if(o.playing){ try{ o.playing.stop(from); }catch(e){} }
@@ -4443,10 +4544,10 @@ function finishCapture(c){
   const lift = peak > 0.001 ? Math.min(1/Math.max(0.3, audio.master.gain.value), 0.98/peak) : 1;
   if(lift !== 1) for(let i=0;i<total;i++) out[i] *= lift;
   buf.getChannelData(0).set(out);
-  o.ownLoop = { beats: Math.max(4, bars*4), buffer: buf };
+  o.ownLoop = { beats: Math.max(4, bars*4), buffer: buf, ph: (c.bar||0) % Math.max(1, bars) };   // ph: which bar of the round it began on (see barInto)
   o.recState = peak > 0.001 ? 'play' : 'idle';
-  if(peak > 0.001){ const L = { id:soundId('r'), sr, pcm:out, beats:o.ownLoop.beats }; LOOP_BANK.set(L.id, L); o.loopId = L.id;   // the take is kept with the table
-    idbPut({ id:L.id, kind:'rec', sr, data:out, beats:L.beats, at:Date.now() }, 'sounds').catch(()=>{}); }
+  if(peak > 0.001){ const L = { id:soundId('r'), sr, pcm:out, beats:o.ownLoop.beats, ph:o.ownLoop.ph }; LOOP_BANK.set(L.id, L); o.loopId = L.id;   // the take is kept with the table
+    idbPut({ id:L.id, kind:'rec', sr, data:out, beats:L.beats, ph:L.ph, at:Date.now() }, 'sounds').catch(()=>{}); }
   else o.loopId = null;
   saveSoon();
 }
@@ -4456,11 +4557,11 @@ const soundId = p => p+Date.now().toString(36)+Math.floor(Math.random()*46656).t
 function recGive(o, L){
   o.loopWait = L; if(!audio) return;   // (before Switch on there is nothing to play it with: buildNodes comes back here)
   const b = audio.ctx.createBuffer(1, L.pcm.length, L.sr); b.getChannelData(0).set(L.pcm);
-  o.ownLoop = { beats:L.beats, buffer:b }; o.loopWait = null; if(o.recState!=='armed' && o.recState!=='recording') o.recState = 'play'; stir();
+  o.ownLoop = { beats:L.beats, buffer:b, ph:L.ph||0 }; o.loopWait = null; if(o.recState!=='armed' && o.recState!=='recording') o.recState = 'play'; stir();
 }
 function recAttach(o, id){
   o.loopId = id; const L = LOOP_BANK.get(id); if(L){ recGive(o, L); return; }
-  idbGet(id, 'sounds').then(r=>{ if(!r || !r.data || !r.data.length) return; const L = { id, sr:r.sr, pcm:r.data, beats:r.beats||8 }; LOOP_BANK.set(id, L);
+  idbGet(id, 'sounds').then(r=>{ if(!r || !r.data || !r.data.length) return; const L = { id, sr:r.sr, pcm:r.data, beats:r.beats||8, ph:r.ph||0 }; LOOP_BANK.set(id, L);
     for(const q of objects) if(q.type==='rec' && q.loopId===id && !q.ownLoop) recGive(q, L); }).catch(()=>{});
 }
 let midi = null;
@@ -4585,6 +4686,8 @@ const isHard = o => o.hard && o.hard===o.hop;
    out; the seat finder asks what the table would do with one more block on it (planSeat). A green block plays into the nearest green block that is nearer the
    middle than it is, else into the middle; a yellow block into the nearest green one, holding on to the one it has unless another is clearly nearer; a purple
    block bosses the nearest block it can. A line secured by a bump holds whoever stands nearer. The answer is in the order the lines are made in. */
+/* the same, for these blocks where they stand and with no memory of what each was joined to before: the table as it would be laid out afresh */
+const planAfresh = here => patchPlan(here.map(o=>({ id:o.id, type:o.type, x:o.x, y:o.y, hard:o.hard, option:o.option, hop:'C' })));
 function patchPlan(here){
   const plan = new Map(), L = LINK(), LC = CTL_LINK(), inward = 8*PATCH_S();
   const held = o => { const t = o.hard && here.find(x=>x.id===o.hard); if(t) plan.set(o.id, t.id); return !!t; };
@@ -4594,7 +4697,7 @@ function patchPlan(here){
   for(const o of here) if(FAMILY[o.type]==='gen'){
     if(o.type==='spheres'){ plan.set(o.id, 'C'); continue; }   // while the planets are out every other block is silent, an effect standing next to them included: through one, they would be too
     if(held(o)) continue;
-    const cur = o.hop!=='C' && here.find(x=>x.id===o.hop); let best = nearest(o, fx, L);
+    const cur = o.hopWas!=null ? here.find(x=>x.id===o.hopWas) : o.hop!=='C' && here.find(x=>x.id===o.hop); let best = nearest(o, fx, L);
     if(cur && FAMILY[cur.type]==='fx' && dist(o,cur) < L*1.12 && !(best!=='C' && best!==cur.id && dist(o, here.find(x=>x.id===best)) < dist(o,cur)*0.85)) best = cur.id;
     plan.set(o.id, best);
   }
@@ -4603,12 +4706,18 @@ function patchPlan(here){
   for(const a of here) if(BIND[a.type] && !held(a)) plan.set(a.id, nearest(a, here.filter(t=>bossable(a.type, t)), LC));   // the advanced blocks bind to the nearest thing they know how to change
   return plan;
 }
+let roomFor = null;
 function computePatch(){
   stir(); checkBumps();
   const here = objects.filter(o=>!o.away);   // the blocks on the table: one on its way from the tray, or held past the rim, feeds nothing and is fed by nothing
   for(const o of objects) if(o.away && o.hop!=='C') setHop(o, 'C');
   for(const o of here) if(o.hard && (o.type==='spheres' || !objects.some(x=>x.id===o.hard))) o.hard = null;   // a secured line lasts only while both ends are on the table; the planets play straight to the middle, always
-  for(const [id, hop] of patchPlan(here)) setHop(here.find(o=>o.id===id), hop);
+  /* The blocks have moved to make room for one that is still in the air (see trayTap): they were given their places for the table as it will be when it has landed,
+     and until then everybody stays joined to what they were. (Looked at too soon, a yellow block that had moved over was joined to whichever other green block it
+     was now in reach of, and kept to it: the new one landed with nothing to do.) A block in a hand is not held. */
+  const wait = roomFor && (roomFor===true || (roomFor.away && objects.includes(roomFor))), inHand = wait ? new Set([...drags.values()].map(d=>d.obj)) : null; if(roomFor && !wait) roomFor = null;
+  for(const [id, hop] of patchPlan(here)){ const o = here.find(q=>q.id===id); if(wait && !inHand.has(o) && (o.hop==='C' || here.some(q=>q.id===o.hop))) continue; setHop(o, hop); }
+  for(const o of here) if(o.hopWas!=null) delete o.hopWas;
   updateSends(); updateSpace();
   // proximity FM between oscillators: the outer one silently modulates the inner
   const oscs = here.filter(o=>o.type==='osc');
@@ -4649,6 +4758,7 @@ function computePatch(){
       }
     }
   }
+  for(const o of objects) if((o.type==='sampler' || o.type==='rec') && o.playing && o.ringSh!==undefined && o.ringSh!==loopShift(o)) loopNow(o);   // a steps block has come to stand beside it, or has gone: its bar starts where it now should at once, not at the end of its round
 }
 function setHop(o, hop){
   if(o.hop===hop) return;
@@ -5289,7 +5399,7 @@ canvas.addEventListener('pointerdown', e=>{
          handle is. (It used to jump to the finger: a near miss of the body was a sudden jump in loudness, or a block gone quiet.) */
       /* the gap at the bottom of the curve holds the dots that say which face is up. A tap there steps the face: left of the middle for the one before, right for
          the next (on glass a tap on the middle only ever went forward: seven taps to go back one on a block with eight faces). A slide there is still the level. */
-      const la = pAngle(o,x,y), pips = !TABLE.on && nOptions(o.type) > 1 && Math.abs(Math.atan2(Math.sin(la-Math.PI/2), Math.cos(la-Math.PI/2))) < Math.PI/4-0.06;
+      const la = pAngle(o,x,y), pips = !TABLE.on && nOptions(o.type) > 1 && !(o.type==='steps' && stepsLoop(o)) && Math.abs(Math.atan2(Math.sin(la-Math.PI/2), Math.cos(la-Math.PI/2))) < Math.PI/4-0.06;
       drags.set(e.pointerId, { mode:'arc', obj:o, la, sx:x, sy:y, far:0, pips });
       if(!pips) o.arcTap = performance.now();
     }
@@ -5408,7 +5518,7 @@ canvas.addEventListener('pointermove', e=>{
          sound she had made, while the block stayed where it was. Once the finger has gone further than a wobble the take is dropped, the sound she had is kept,
          and the block goes with the finger from where it stands. */
       if(Math.hypot(x-dr.sx, y-dr.sy) <= Math.max(2*TAP_PX, R_BODY())) return;   // (as far as the block's own body reaches: 20 px on a phone, 38 on a tablet)
-      dr.rec = false; if(obj.voxRec) voxEnd(obj, true); else if(obj.voxState==='wait') obj.voxState = obj.vox ? 'have' : 'ready';
+      dr.rec = false; if(voxHears(obj)) voxEnd(obj, true); else if(obj.voxState==='wait') obj.voxState = obj.vox ? 'have' : 'ready';
       dr.moved = true; dr.dx = obj.x-x; dr.dy = obj.y-y; carried.add(obj); obj.seated = false; obj.pin = 0;
     }
     if(!dr.moved){   // still a tap: the block stays where it is (a 7 px wobble used to slide it 7 px and throw the tap away)
@@ -5524,10 +5634,17 @@ function touchRects(){
 }
 function parkSpot(o, rects){   // where it comes to rest; null: where it is
   if(TABLE.on || o.body || o.away || o.fly || spheres.on) return null;
-  const r = atScale(SBIG()/S_LAY, ()=>hitOf(o.type)), d = distC(o); rects = rects || touchRects();
-  const ok = (x, y) => x >= r && x <= W-r && y >= r && y <= H-r && !rects.some(rc=>Math.hypot(x-Math.max(rc.left, Math.min(rc.right, x)), y-Math.max(rc.top, Math.min(rc.bottom, y))) < r);
-  if(d < 1 || ok(o.x, o.y)) return null;
-  for(let t=1; t<d; t++){ const x = o.x+(CX-o.x)/d*t, y = o.y+(CY-o.y)/d*t; if(ok(x, y)) return { x, y }; }   // straight towards the middle: the nearest way to clear glass from any edge
+  const at = SBIG()/S_LAY, shut = atScale(at, ()=>hitOf(o.type)), wide = o.type==='seq' ? atScale(at, ()=>seqOpenR({ type:'seq', openK:1 })+4) : shut, d = distC(o); rects = rects || touchRects();   // a tune block's steps open out when it is touched: it keeps room for them
+  const glass = (x, y, r) => x >= r && x <= W-r && y >= r && y <= H-r && !rects.some(rc=>Math.hypot(x-Math.max(rc.left, Math.min(rc.right, x)), y-Math.max(rc.top, Math.min(rc.bottom, y))) < r);
+  if(d < 1 || glass(o.x, o.y, wide)) return null;
+  /* the nearest place with all of it on clear glass and its rings on nobody else's; failing that, its body on nobody's body. It never comes to rest on another
+     block: rather than that it stays where the hand left it. (It used to go straight for the middle whatever stood in the way.) */
+  const others = objects.filter(q=>q!==o && !q.away).map(q=>({ q, ring:outerR(q.type)+outerR(o.type), body:2*R_BODY()+6*S })), rim = TABLE_R-rimIn()-2, a0 = Math.atan2(CY-o.y, CX-o.x);
+  const go = (r, own) => { const clear = (x, y) => glass(x, y, r) && Math.hypot(x-CX, y-CY) <= rim && others.every(e=>Math.hypot(x-e.q.x, y-e.q.y) >= e[own]);
+    for(let t=1; t<TABLE_R; t+=t<40 ? 1 : 3) for(let k=0;k<36;k++){ const a = a0+(k%2 ? -1 : 1)*Math.ceil(k/2)*TAU/36, x = o.x+Math.cos(a)*t, y = o.y+Math.sin(a)*t; if(clear(x, y)) return { x, y, t }; } return null; };
+  /* the open steps ask for a longer slide than the shut block does; a longer one still, to be clear of a neighbour's rings, is not worth it */
+  for(const r of wide > shut ? [wide, shut] : [shut]){ if(r===shut && glass(o.x, o.y, shut)) return null;
+    const ring = go(r, 'ring'), body = go(r, 'body'); if(ring && ring.t <= body.t+TABLE_R*0.15) return ring; if(body) return body; }
   return null;
 }
 function parkIn(o, still){
@@ -5562,7 +5679,7 @@ function endDrag0(e){
   if(dr.mode==='move'){
     clearTimeout(dr.holdT); dr.done = true;
     /* a hold on her voice block: what it heard is its sound now, and nothing flips. Let go at once (a slow tap, no more), it was a tap after all */
-    const blip = dr.rec && (!dr.obj.voxRec || performance.now()-dr.obj.voxRec.t0 < 220) && performance.now()-(dr.t0||0) <= MOTION.hold && e.type!=='pointercancel';
+    const blip = dr.rec && (!dr.obj.voxRec || (voxHears(dr.obj) && performance.now()-dr.obj.voxRec.t0 < 220)) && performance.now()-(dr.t0||0) <= MOTION.hold && e.type!=='pointercancel';
     if(dr.rec && dr.obj.voxRec) voxEnd(dr.obj, blip);
     if(dr.rec && !blip){ /* a take, or a wait for the microphone: not a tap */ }
     else if(offTable(dr.obj)) binOut(dr.obj);   // one undo step: the picture taken when the finger went down (undoSettle keeps it)
@@ -5670,10 +5787,12 @@ function trayTap(btn, snap){
   const gone = spheres.on && !spheres.puck.body ? spheres.puck : null, seat = seatAt(type, gone);
   if(!seat){ trayRefuse(btn); if(snap) undoKeep(snap); return null; }
   snap = snap || JSON.stringify(sceneJSON());
+  if(seat.moves) roomFor = true;
   seatMoves(seat);   // the others make room first, if they have to: one Undo takes the new block away and puts them back
   const flies = motionOn && !REDUCED && !document.hidden;   // it flies from its button to its seat; where nothing moves (reduced motion), it fades in where it stands
   const o = traySpawn(type, seat.x, seat.y, flies); trayDress(o); o.seated = true; if(seat.forced){ o.pin = seat.k; GROW.cap = Math.min(GROW.cap, seat.k); }
   o.touchT = performance.now(); undoPush(snap); saveSoon();
+  if(roomFor){ roomFor = flies ? o : null; if(!flies) computePatch(); }
   if(flies) flyStart(o, btn); else { o.bornAt = performance.now(); arrive(o, true); }
   return o;
 }
@@ -5803,7 +5922,13 @@ function seatTest(type, ignore, idle){   // the rules of a seat for this kind of
   const rmin = R + 22*S, rmax = TABLE_R - 6*S - R, Z = zoneR(type);
   /* lax is for a table too small for the rules (a phone on its side: the blocks stop shrinking, the disc does not). 1: the block may stand on the middle.
      2: its label may run under a tray as well. The block itself is always whole on the disc, on the glass and on no other block. */
+  const near = others.map(q=>outerR(q.type)+R+4*S);
+  const whole = (x,y,lax)=>{   // whole on the disc and on no other block: the rule most places fall by on a crowded table, and the cheapest to ask, so it is asked first
+    const dx = x-CX, dy = y-CY, d2 = dx*dx+dy*dy, hi = lax ? Math.max(rmax, 0)+0.01 : rmax; if(d2 > hi*hi || (!lax && (rmax < 0 || d2 < rmin*rmin))) return false;
+    for(let i=0;i<near.length;i++){ const q = others[i], ax = q.x-x, ay = q.y-y; if(ax*ax+ay*ay < near[i]*near[i]) return false; }
+    return true; };
   const ok = (x,y,strict,lax)=>{
+    if(!whole(x,y,lax)) return false;
     const d = Math.hypot(x-CX,y-CY); if(lax ? d > Math.max(rmax, 0)+0.01 : (d > rmax || d < rmin)) return false;
     /* a label that has no room under its block stands above or beside it (see labelsPass): only a tidy seat insists on room for it, and that may be under the block or over it */
     const L = label(x,y,R), U = up ? null : { left:L.left, right:L.right, top:y-R-4*S-lh, bottom:y-R-4*S };
@@ -5827,7 +5952,7 @@ function seatTest(type, ignore, idle){   // the rules of a seat for this kind of
   /* the tries a seat is given, in order: tidy, then with labels touching, then (only on a table too small for the rules) on the middle, then with its label under a tray */
   const small = !TABLE.on && TABLE_R < (4*58 + 28)*S_LAY;   // by the layout's scale: the blocks are back at it by the time a table is crowded
   const tiers = small ? [[true,0],[false,0],[false,1],[false,2]] : [[true,0],[false,0]];
-  return { ok, R, rmin, rmax, Z, others, taken, small, tiers };
+  return { ok, whole, R, rmin, rmax, Z, others, taken, small, tiers };
 }
 function freeSeat(type, ignore){
   const { ok, R, rmin, rmax, Z, taken, small } = seatTest(type, ignore, true);
@@ -5893,7 +6018,7 @@ function landSeat(type, ignore, spare){   // spare: only a seat where it changes
 function ringSeat(T, c, lo, hi, want, turn, good, strict, lax, more){   // more(x, y): anything else that counts against a place
   if(lo > hi) return null;
   const cand = [], rings = [want]; for(let k=0;k<=14;k++) rings.push(lo+(hi-lo)*k/14);
-  for(const d of rings) for(let j=0;j<72;j++){ const a = j/72*TAU-Math.PI; cand.push({ d, a, w:turn(a) + (d<want ? (want-d)*6 : (d-want)*1.5)/hi + (more ? more(c.x+Math.cos(a)*d, c.y+Math.sin(a)*d) : 0) }); }
+  for(const d of rings) for(let j=0;j<72;j++){ const a = j/72*TAU-Math.PI; if(!T.whole(c.x+Math.cos(a)*d, c.y+Math.sin(a)*d, lax)) continue; cand.push({ d, a, w:turn(a) + (d<want ? (want-d)*6 : (d-want)*1.5)/hi + (more ? more(c.x+Math.cos(a)*d, c.y+Math.sin(a)*d) : 0) }); }
   cand.sort((p,q)=>p.w-q.w);
   for(const p of cand){ const x = c.x+Math.cos(p.a)*p.d, y = c.y+Math.sin(p.a)*p.d; if(T.ok(x,y,strict,lax) && good(x,y,strict)) return { x, y, loose:!strict }; }   // loose: a seat with the rules bent (a label touching, a block in another's pads)
   return null;
@@ -6836,7 +6961,7 @@ function markerSVG(id, mm){
 const PRINT_COL = { gen:'#ffb84d', fx:'#5fd4c8', ctl:'#b48cff' }, TILE_PAD = 4;
 function markerTile(type, variant, mm, n){   // n: which face of its body this is, counted from 0
   const id = markerId(type, variant), D = mm, T = D+2*TILE_PAD, col = PRINT_COL[FAMILY[type]], lg = legendOf(type) || { faces:[] };
-  const gsz = 7.5, k = gsz/24, off = T/2-1.7-gsz/2, face = lg.faces[variant] ? ' · '+String(lg.faces[variant]).toLowerCase() : '';
+  const gsz = 7.5, k = gsz/24, off = T/2-1.7-gsz/2, f = String(lg.faces[variant]||''), face = !f || titleOf({ type }, f)===capital(nameOf(type)) ? '' : ' · '+f.toLowerCase();   // (a face that would only say the name again is left out, as it is under a block on the table)
   let corners = ''; for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]) corners += `<g transform="translate(${(T/2+sx*off-gsz/2).toFixed(2)} ${(T/2+sy*off-gsz/2).toFixed(2)}) scale(${k.toFixed(4)})">${pictoSVG(type, col)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${T}mm" height="${T}mm" viewBox="0 0 ${T} ${T}"><rect width="${T}" height="${T}" rx="2.6" fill="#0d1117"/>`
     + `<path d="${[[1,1],[-1,1],[-1,-1],[1,-1]].map(([sx,sy])=>{ const x = sx>0 ? 0.6 : T-0.6, y = sy>0 ? 0.6 : T-0.6; return `M${x} ${y+sy*10.5}V${y+sy*2.2}Q${x} ${y} ${x+sx*2.2} ${y}H${x+sx*10.5}`; }).join('')}" fill="none" stroke="${col}" stroke-width="0.8" stroke-linecap="round"/>${corners}`
@@ -6944,12 +7069,12 @@ const CARD_TEXT = {
   song:'The rim becomes a song: a pop song, a little song, a twelve-bar blues, an AABA standard, a dance-floor build, or free bars (the faces). A rec block\'s takes become blobs; drag them onto the rim, before, after or on top of each other. Play, pause and stop at the centre; the arrow saves the song as an MP3. Turn to loop one part.',
   spheres:'The disc becomes the solar system: the Sun in the middle, every planet on its real orbit, with its real number of moons. Touch a planet or a moon to hear it, in the manner of Holst. Turn to speed the years up. Flip to God mode: flick worlds, block their orbits with a finger, and watch them merge or shatter.',
 };
-async function markerSheet(){
-  const html=markerSheetHTML(), filename='lumatable-markers.html';
+async function markerSheet(cards){   // the sheet of markers, or the cards that go with the blocks
+  const html=cards ? cardsHTML() : markerSheetHTML(), filename=cards ? 'lumatable-cards.html' : 'lumatable-markers.html', chip=$(cards ? 'cardChip' : 'markChip'), says=cards ? 'Get the cards' : 'Get the sheet';
   let done=false;
   try{ const dl=window.claude ? await window.claude.use('downloads') : null; if(dl){ await dl.save({filename, data:html}); done=true; } }catch(e){ done=e&&e.code==='declined'; }
   if(!done){ try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html'})); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); }catch(e){} }
-  if(!done && window.claude){ $('markChip').textContent='saves in the hosted build'; setTimeout(()=>{ $('markChip').textContent='Get the sheet'; }, 2500); }
+  if(!done && window.claude){ chip.textContent='saves in the hosted build'; setTimeout(()=>{ chip.textContent=says; }, 2500); }
 }
 
 
@@ -7049,6 +7174,7 @@ async function measureSync(){
 /* ================= persistence ================= */
 let saveTimer = null;
 function sceneJSON(){
+  const here = objects.filter(o=>!o.away), fresh = here.some(o=>FAMILY[o.type]==='gen' && o.hop!=='C') ? planAfresh(here) : null;
   return {
     v:6, bpm:state.bpm, key:state.key, scaleIdx:state.scaleIdx, swingIdx:state.swingIdx, swingV:state.swingV, soundMode:state.soundMode,
     objects: objects.map(o=>({
@@ -7062,9 +7188,11 @@ function sceneJSON(){
       hard: o.hard!=null ? (objects.findIndex(x=>x.id===o.hard) >= 0 ? objects.findIndex(x=>x.id===o.hard) : undefined) : undefined,
       sk: o.seated ? (o.pin || 9) : undefined,   // the table seated it, and no hand has moved it since; under 9, the size it holds the table at (see growFor)
       vp: o.type==='mic' ? 1 : undefined,   // its ring is the voice's pitch (a table kept before that has its ring anywhere: see loadSceneFrom)
+      rh: o.heldN && o.heldV!==Math.round(o.type==='steps' ? (o.angle/TAU)*15 : (o.angle/TAU-0.5)*o.heldN) ? [o.heldN, o.heldV] : undefined,   // its ring is between two places and it is keeping to the one further off (see ringHeld)
       lp: o.type==='sampler' || o.type==='rec' ? 1 : undefined,   // its ring is the loop's pitch (a table kept before that had it where the bar starts)
       vs: o.type==='vox' && o.voxId ? o.voxId : undefined,   // which of the sounds kept on this device is its own (see the sounds store)
       rl: o.type==='rec' && o.loopId ? o.loopId : undefined,   // and which take a record block is playing
+      hp: fresh && !o.away && FAMILY[o.type]==='gen' && o.hop!=='C' && fresh.get(o.id)!==o.hop ? objects.findIndex(x=>x.id===o.hop) : undefined,   // the green block it is holding on to, where its place alone would not say so (see patchPlan): without this an Undo or a reload could take a sound off its effect
       body: o.body ? true : undefined,   // a printed block the camera is following: undo may change what it is set to, never whether it is there
     })),
   };
@@ -7112,6 +7240,7 @@ function loadSceneFrom(sc, bodies){
     o.seated = !!so.sk; o.pin = so.sk > 0 && so.sk < 9 ? +so.sk : 0;
     if(o.type==='mic' && !so.vp) o.angle = TAU/2;   // kept before the ring was the voice's pitch: her own voice, not whatever the ring happened to point at
     if((o.type==='sampler' || o.type==='rec') && !so.lp) o.angle = TAU/2;   // kept before the ring was the loop's pitch: the loop as it is written, from the top of the bar
+    if(Array.isArray(so.rh)){ o.heldN = +so.rh[0]; o.heldV = +so.rh[1]; }
     if(o.type==='vox' && so.vs) voxAttach(o, String(so.vs));
     if(o.type==='rec' && so.rl) recAttach(o, String(so.rl));
     if(o.bank){
@@ -7125,14 +7254,18 @@ function loadSceneFrom(sc, bodies){
     if(Array.isArray(so.wave) && so.wave.length===64) o.customWave = so.wave.map(Number);
     if(Array.isArray(so.notes) && so.notes.length===12) o.notes = so.notes.map(Boolean);
     if(so.hard!=null) o._hardRaw = so.hard;
+    if(so.hp!=null) o._hopRaw = so.hp;
   }
+  for(const o of made) if(o && FAMILY[o.type]==='gen'){ const t = o._hopRaw!=null && made[o._hopRaw]; o.hopWas = t ? t.id : 'none'; delete o._hopRaw; }   // what it was holding on to, if anything: the first look at the patch starts from there (and not from what it was joined to while the table was laid out a block at a time)
   for(const o of objects) if(o._hardRaw!=null){               // hardlinks, once every object exists again
     const t = made[o._hardRaw];
     if(t) o.hard = t.id;
     delete o._hardRaw;
   }
   for(const o of objects) if(o._slotsRaw){
-    o.slots = o._slotsRaw.map(s=>s && Object.fromEntries(Object.entries(s).map(([i,v])=>[made[+i] ? made[+i].id : -1, v]).filter(([id])=>id>=0)));
+    /* what a scene block keeps is brought up to date as the table is: a loop, a take or a voice in a picture taken before its ring was its pitch goes back to the middle too (turned to such a picture, the scene block sent every loop to whatever note its old ring happened to point at) */
+    const old = i => { const q = sc.objects[i]; return (q.type==='sampler' || q.type==='rec') && !q.lp || q.type==='mic' && !q.vp; };
+    o.slots = o._slotsRaw.map(s=>s && Object.fromEntries(Object.entries(s).map(([i,v])=>[made[+i] ? made[+i].id : -1, v && old(+i) ? { ...v, angle:TAU/2 } : v]).filter(([id])=>id>=0)));
     while(o.slots.length<SCENE_SLOTS) o.slots.push(null);
     delete o._slotsRaw;
   }
@@ -7206,7 +7339,7 @@ function loadHashScene(){
    that could be heard); the filter stands at about 1 kHz with an edge to it, and the wobble opens and shuts it once a bar, in time. The levels put the tune in
    front: measured at the speakers the table has at most 45 % of its energy under 120 Hz and at least 8 % above 1 kHz (it was 77 % and under 3 %), and
    tests/ux.test.js holds it there. */
-const DEMO = { beat:0.75, bass:0.55, lead:0.9, gate:0.75, cut:0.62, q:0.33, wob:0.6, echo:0.36 };
+const DEMO = { beat:0.75, bass:0.55, lead:0.9, gate:0.75, cut:0.68, q:0.33, wob:0.6, echo:0.36 };
 function demoScene(){
   for(const o of [...objects]) destroyObject(o);
   const P = (nx,ny)=>[CX+nx*TABLE_R, CY+ny*TABLE_R];
@@ -7316,7 +7449,8 @@ $('syncMeasure').addEventListener('click', ()=>{ if(!audio){ $('syncInfo').textC
 { let t0=0;
   $('calChip').addEventListener('pointerdown', ()=>{ t0=performance.now(); });
   $('calChip').addEventListener('click', ()=>{ if(!cam.on) return; if(cam.H && performance.now()-t0<600) camRefine(); else camCalibrate(); }); }
-$('markChip').addEventListener('click', markerSheet);
+$('markChip').addEventListener('click', ()=>markerSheet());
+$('cardChip').addEventListener('click', ()=>markerSheet(true));
 $('camWrap').addEventListener('click', ()=>{ cam.preview=false; $('camWrap').hidden=true; });
 addEventListener('keydown', e=>{ if(e.key==='F' && e.shiftKey && !e.ctrlKey && !e.metaKey){   // Shift+F: plain F is the fourth note of the scale on the keyboard row
   try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(err){} } });
@@ -8986,7 +9120,8 @@ function labelLines(o){
   const ts = !asks && !set && !newsOf(o) && ![...drags.values()].some(d=>d.obj===o) ? teachSay(o) : '', hint = !asks && !ts && !!hintOf(o);
   if((asks || hint) && !(set && !earWaits(o))){   // a sentence, on two lines where it is wider than the block
     g.font = labFont(600, labPx2()); let lines = [l2];
-    if(g.measureText(l2).width > Math.max(150, 3.2*R_ARC1())){ const w = l2.split(' '); let k = 1, best = 1e9; for(let i=1;i<w.length;i++){ const d = Math.abs(w.slice(0,i).join(' ').length - l2.length/2); if(d<best){ best=d; k=i; } } lines = [w.slice(0,k).join(' '), w.slice(k).join(' ')]; }
+    if(g.measureText(l2).width > (SMALLTABLE() ? 110 : Math.max(150, 3.2*R_ARC1()))){   // (on a phone two short lines find a place between the blocks where one long one does not)
+       const w = l2.split(' '); let k = 1, best = 1e9; for(let i=1;i<w.length;i++){ const d = Math.abs(w.slice(0,i).join(' ').length - l2.length/2); if(d<best){ best=d; k=i; } } lines = [w.slice(0,k).join(' '), w.slice(k).join(' ')]; }
     return { l1, l2:lines, say:true };
   }
   if(ts) return { l1, l2:[ts], say:true };
@@ -9035,7 +9170,7 @@ function labelsPass(nowMs, dt){
     const bad = (J, B, labels)=>{ const l = B.x-pad, r = B.x+J.bw+pad, t = B.y-pad, b = B.y+J.bh+pad; let n = 0; why = '';
       if(l<2 || r>W-2 || t<2 || b>H-2){ n += 8; why += 'g'; }
       for(const rc of labRects) if(l<rc.right && rc.left<r && t<rc.bottom && rc.top<b){ n += 8; why += 'g'; }
-      for(const q of rings) if(q.o!==J.o){ const nx = Math.max(l,Math.min(r,q.x)), ny = Math.max(t,Math.min(b,q.y)); if(Math.hypot(q.x-nx,q.y-ny) < q.r-0.5){ n += 4; why += 'b'; } }
+      for(const q of rings) if(q.o!==J.o){ const nx = Math.max(l,Math.min(r,q.x)), ny = Math.max(t,Math.min(b,q.y)); if(Math.hypot(q.x-nx,q.y-ny) < q.r-0.5){ n += J.asks ? 9 : 4; why += 'b'; } }   // (a sentence that asks for something is always printed, whatever it lies on: it goes across the rim, or a step further off, before it goes over a neighbour, which would seem to be the one asking)
       if(zones.length){ const tx = B.al==='left' ? B.x : B.al==='right' ? B.x+J.bw-J.w : B.x+(J.bw-J.w)/2, ty = B.v===1 ? B.y : B.v===-1 ? B.y+J.bh-J.h : B.y+(J.bh-J.h)/2;   // where the words stand in their room
         for(const z of zones) if(z.o!==J.o && onZone(z, tx, tx+J.w, ty, ty+J.h)){ n += 2; why += 'b'; } }
       for(const p of labels) if(l<p.r && p.l<r && t<p.b && p.t<b){ n += 2; why += 'l'; }
@@ -9081,7 +9216,7 @@ function labelsPass(nowMs, dt){
         if(c[0].w > 0) c = c.concat([45,135,315,225,67.5,112.5,22.5,157.5,292.5,247.5,337.5,202.5].map((a,i)=>({ sd:'@'+a, w:bad(J, boxAt(J, '@'+a), placed), r:1e6, i:4+i }))).sort((p,q)=>(p.w-q.w) || (p.i-q.i));   // nothing free on the four sides: the places between them, the corners first, before settling for the least bad
         /* A block that is asking for something ("Put me next to a sound") is the one label that may not go unread: with no free place beside its block it looks
            further out, a line's height at a time, before it settles for the least bad. */
-        if(c[0].w > 0 && J.asks){ const far = []; for(const ex of [J.bh+8, 2*(J.bh+8), 3*(J.bh+8)]) for(const a of [90,270,0,180,45,135,315,225,67.5,112.5,22.5,157.5,292.5,247.5,337.5,202.5]){ const sd = '@'+a+'+'+Math.round(ex); far.push({ sd, w:bad(J, boxAt(J, sd), placed), r:1e6, i:16+far.length }); }
+        if(c[0].w > 0 && J.asks){ const far = []; for(const ex of [0, 10, 20, J.bh+8, 2*(J.bh+8), 3*(J.bh+8)]) for(const a of [90,270,0,180,45,135,315,225,67.5,112.5,22.5,157.5,292.5,247.5,337.5,202.5,75,105,285,255,300,240,60,120]){ const sd = '@'+a+'+'+Math.round(ex); far.push({ sd, w:bad(J, boxAt(J, sd), placed), r:1e6, i:16+far.length }); }
           c = c.concat(far).sort((p,q)=>(p.w-q.w) || (p.i-q.i)); }
         const best = c[0], cur = side ? (c.find(e=>e.sd===side) || { sd:side, w:bad(J, boxAt(J, side), placed) }) : null;
         if(!cur || cur.w > best.w + (cur.w ? 0 : 1e9)){ side = best.sd; lab.want = null; }                              // no place yet, or the one it has is no longer free: the first that is
@@ -9353,7 +9488,7 @@ function drawObject0(o){
     g.beginPath(); g.arc(hx, hy, Math.max(3, (arcHot ? 4.4 : 3.3+1.2*tapF)*S), 0, TAU); g.fill();
   }
   /* which face is up, of how many: a row of dots in the gap at the bottom of the curve, the one that is up lit. (A block gave no sign of how many faces it had.) */
-  { const n = nOptions(o.type);
+  { const n = o.type==='steps' && stepsLoop(o) ? 1 : nOptions(o.type);
     if(n>1){ const cur = o.type==='osc' && o.option===OSC_DRAWN ? -1 : faceOf(o), rp = (R_ARC0()+R_ARC1())/2, da = Math.min(0.2, 1.1/(n-1));
       /* a face just turned: the lit dot goes along the row to its new place while the picture turns over (round the end of the row it jumps: last to first is not a slide back across them all) */
       const fk = o.flip && !REDUCED && cur>=0 ? clamp01((nowMs-o.flip.at)/MOTION.flip) : 1, slide = fk<1 && Math.abs(cur-o.flip.pip)===1, at = slide ? o.flip.pip+(cur-o.flip.pip)*easeOut3(fk) : cur;
@@ -9366,7 +9501,7 @@ function drawObject0(o){
        all of it under the fingertip that was holding the block, with the word "Listening" under the hand.) See also the plate in labelsPass. */
     const red = '#ff5d5d', rr = R_ARC1()+2.5*S; g.save(); g.lineCap = 'round'; g.strokeStyle = red; g.lineWidth = Math.max(3, 3*S);
     g.globalAlpha = A*0.3; g.beginPath(); g.arc(o.x, o.y, rr, 0, TAU); g.stroke();
-    if(o.voxRec){ const f = clamp01((nowMs-o.voxRec.t0)/(VOX_MAX*1000)); g.globalAlpha = A; glow(red, 8); g.beginPath(); g.arc(o.x, o.y, rr, -Math.PI/2, -Math.PI/2+TAU*f); g.stroke(); noGlow(); }
+    if(o.voxRec){ const f = clamp01(((o.voxRec.t1||nowMs)-o.voxRec.t0)/(VOX_MAX*1000)); g.globalAlpha = A; glow(red, 8); g.beginPath(); g.arc(o.x, o.y, rr, -Math.PI/2, -Math.PI/2+TAU*f); g.stroke(); noGlow(); }
     g.restore(); }
   if(o.tapAt && (o.type==='rec' || o.type==='stems')){   // tapped once, and waiting a third of a second to see whether a second tap makes it a double: a ring runs round while it waits
     const f = clamp01((nowMs-o.tapAt)/350); g.save(); g.strokeStyle = col; g.globalAlpha = A*0.9; g.lineWidth = 2.2; g.lineCap = 'round';
@@ -9834,6 +9969,7 @@ function restful(nowMs){
   if(G){ const tn = (nowMs-G.t0)/1000; for(const r of ripples) if(tn-r.t0 < 2.6) return false; }
   for(const o of objects){
     for(const [k, ms] of REST_STAMPS){ const t = o[k]; if(t && nowMs-t < ms && t-nowMs < 5000) return false; }   // (a moment still to come counts: a block waiting its turn to pop in. One that sleeps until Switch on does not)
+    if(o.pops && nowMs > (o.bornAt||0)+MOTION.pop) o.pops = false;   // it has popped in, whether or not that was drawn (under reduced motion it is not, and the table then never rested)
     if((o.pops && o.bornAt < nowMs+5000) || o.glide || o.fly || (o.flip && nowMs-o.flip.at < 400) || o.recState==='armed' || o.recState==='recording' || o.stemState==='armed' || o.stemState==='recording' || o.voxRec || o.voxState==='wait') return false;
     if((o.pressK||0) > 0.001 || ((o.dimK||0) > 0.001 && o.dimK < 0.999) || ((o.openK||0) > 0.001 && o.openK < 0.999)) return false;   // (a block lit by a note nobody can hear, on a hushed table, is not a reason to wake: it is drawn in its turn)
     if(o.type==='water' && Math.abs(o.wsV||0) > 0.002) return false;

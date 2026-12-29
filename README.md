@@ -99,7 +99,7 @@ most of Phase 2 of the plan:
   inside its family's shape (rounded square, circle, hexagon). Every block has one name from the tray to the
   table, in simple words (tone, tune, echo, wobble) or a synthesiser's (osc, seq, delay,
   lfo): *Words* behind the door chooses. See [docs/10-blocks.md](docs/10-blocks.md).
-- **The More shelf**: fifteen further blocks, in two rows (Sound and Pattern), so the first
+- **The More shelf**: eighteen further blocks, in two rows (Sound and Pattern), so the first
   two shelves stay a child's. Tuning systems (just, Pythagorean, meantone, Werckmeister,
   Kirnberger, 19- and 31-EDO, neutral thirds, slendro, pelog, with a fader from equal
   temperament to the system), a key block (eight scales on its faces), envelopes in six

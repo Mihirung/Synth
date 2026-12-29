@@ -2,7 +2,7 @@
 
 Everything in this folder is generated: run `python3 make_parts.py` to rebuild the
 meshes (and `render_preview.py` for the picture), and the two marker sheets and the cards come straight out of the instrument
-(**More**, **Real table**, **Markers**, or the `markerSheetHTML()` / `cardsHTML()` functions in
+(**More**, **Real table**, then **Get the sheet** beside Markers and **Get the cards** beside Cards, or the `markerSheetHTML()` / `cardsHTML()` functions in
 `prototype/index.html`).
 
 **The marker sheets.** Each face is printed as a dark square tile 8 mm wider than its marker
@@ -31,17 +31,17 @@ Cura, PrusaSlicer or Bambu Studio.
 **Which shape for which object.** The table does not care: the marker disc decides
 what an object is. The shapes are for hands and eyes:
 
-- **Cubes** for anything with faces worth flipping: oscillators (four waveforms),
-  sequencers (patterns A–D), filters, loops, and the scene puck (snapshots A–D). Stick
-  four faces of one object on four sides and leave two blank (a blank face up means
-  "off the table").
+- **Cubes** for anything with faces worth flipping: oscillators (six waveforms),
+  sequencers (patterns A–F), filters, loops, and the scene block (snapshots A–F). Stick the
+  six faces of one object on its six sides; with fewer faces than sides, leave the rest
+  blank (a blank face up means "off the table").
 - **Round pucks** for the things you only turn: tempo, key, tuning, space, master,
   stems, rec, mic, the effects.
 - **Hex pucks** for the advanced modifiers, so they read as a different family on the
   table, matching their hexagonal outline on screen: envelope, express, steps, euclid,
   chance, chain, motion, warp, send.
-- **The play tray** (theremin, air drums, harp, marbles, hum, conductor, air knob) has its
-  own section on the marker sheets. Cubes suit the ones with four faces (drums, harp,
+- **The play tray** (theremin, air drums, harp, marbles, hum, conductor, air knob) is laid
+  out on the marker sheets as everything else is, a body at a time. Cubes suit the ones with four to six faces (drums, harp,
   marbles, hum); round pucks suit the theremin and the conductor. Their pads, strings and
   fields are drawn on the screen around the object, so leave space around them.
 
@@ -75,9 +75,9 @@ flat top for the marker, a flat bottom with a 60 mm felt pocket, and sculpted si
 
 | family (on screen) | plan | bodies |
 |---|---|---|
-| yellow, makes sound | rounded square | **osc** a wave runs round it · **sampler** a coil · **rec** a spool · **mic** a barrel with a grille of dimples · **hum** ripples spreading from one point · **theremin** two antennae and a loop · **harp** a triangle strung with ribs · **drums** a drum with its rim and rods · **marbles** a sphere with sockets · **water** a bowl with ten rods · **spheres** Saturn · **song** a thin record with a milled edge |
+| yellow, makes sound | rounded square | **osc** a wave runs round it · **sampler** a coil · **rec** a spool · **mic** a barrel with a grille of dimples · **hum** ripples spreading from one point · **theremin** two antennae and a loop · **harp** a triangle strung with ribs · **drums** a drum with its rim and rods · **marbles** a sphere with sockets · **water** a bowl with ten rods · **spheres** Saturn |
 | green, changes sound | round | **filter** a funnel · **delay** three steps · **dist** a jagged star · **reverb** a bell · **chorus** a twisted twin · **crush** blocks · **mod** a ring |
-| purple, bosses | hexagon | **seq** a crown of sixteen studs · **lfo** one slow wave · **tempo** a tapered metronome with its pendulum · **conduct** a baton · **air** a knurled knob |
+| purple, bosses | hexagon | **seq** a crown of sixteen studs · **lfo** one slow wave · **tempo** a tapered metronome with its pendulum · **conduct** a baton · **air** a knurled knob · **song** a thin record with a milled edge (round, the one that is not a hexagon) |
 
 So the three colours of the screen become three plan shapes under the hand, and each
 object has its own silhouette on top of that. The advanced set stays hexagonal and plain

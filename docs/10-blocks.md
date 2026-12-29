@@ -150,6 +150,7 @@ table, in what a waiting block says and in the help. There are two sets of words
 |---|---|
 | tone | osc |
 | voice | mic |
+| my voice | sample |
 | record | rec |
 | tune | seq |
 | echo | delay |
@@ -255,8 +256,8 @@ if every one of them finds a seat and who feeds whom, and who bosses whom, comes
 was: nothing that is heard changes but the new block, and a block that had nothing to work on
 still has nothing. They glide to their places as the new block flies in, and one Undo takes
 it away and puts them back. A block a hand has placed stays where the hand put it. (A phone
-used to refuse the seventh to ninth block with a third of its glass free; it takes eleven
-again.) Where laying them out one by one has no answer, places are found by search: the
+used to refuse the seventh to ninth block with a third of its glass free; it now takes
+about fifteen, or sixteen loops.) Where laying them out one by one has no answer, places are found by search: the
 blocks the table seated are moved as little as may be, from where they stand, until the new
 block works (or, if it is played round about like the drums, has its pads to itself) and
 everything heard is as it was. That is how a tune block tapped after drums, a tone and a
@@ -297,7 +298,7 @@ level, so six taps build a chord. Blocks laid by a kept table or the demo are wh
 that carries a line on goes only a little nearer the middle than the last, to whichever side
 has room, so the line winds in and there is a place for the next. A line is laid out for
 three green blocks; when a fourth comes the table is laid out again with the line planned for
-four (not on a phone, where a fourth has no room): filter, echo, room and growl are a row in
+four (not on a phone, where the search described above finds the fourth its place): filter, echo, room and growl are a row in
 the tray, and tapped left to right after a tone they make one line, every one of them
 working. When the places a block
 ought to go are taken, every place on the disc is tried against the rules of the patch
@@ -393,8 +394,8 @@ open shelf breathes.
 ## Turning, undoing, two fingers
 
 - **A ring stops at its ends.** Turn a filter past fully open and it stays open (it used to
-  wrap round to shut). Rings that set something circular still go round: where a loop starts,
-  a sequencer's shift, the key.
+  wrap round to shut). Rings that set something circular still go round: a sequencer's
+  shift, the key.
 - **A tap is the next face. A shift-tap, or a right-click, is the face before**, and so is
   a tap on the left end of the row of dots under the block.
 - **Undo takes back one gesture**: the last tap, turn, slide, pad or move, and nothing else.
@@ -600,8 +601,10 @@ it is written. BASS, CHORD and ARP go up and down the notes of the scale, an oct
 way, written out again on the new notes so they stay in key (the label names the note the
 loop stands on: *C2*, *E2*). KICK, BEAT and HATS are tuned, seven semitones either way: every
 stroke higher and shorter or lower and longer, like a drum tightened or slackened, and still
-on its beat. A loop of your own is pitched an octave either way by grains, in time. The turn
-is heard as it is made: the loop goes on at once and in step at its new pitch. A table kept
+on its beat. A loop of your own is pitched an octave either way and stays in time: it is cut
+at its strokes, each stroke is read at the new speed from its own moment, and between strokes
+the reading is taken up again where the waves fit. The turn is heard as it is made: the loop
+goes on at once and in step at its new pitch, the old one fading out under it. A table kept
 before this opens with every loop as written. (The ring used to set which sixteenth the bar
 starts on. One loop on its own then played the same thing, displaced, and a child who turned
 "the big control" on the first block she touched heard nothing change.)
@@ -610,7 +613,9 @@ starts on. One loop on its own then played the same thing, displaced, and a chil
 sixteen places are the sixteen steps the bar can start on (fully round, the top of the bar,
 which is where it lands). Two clicks back and a straight beat becomes a shuffle against
 everything else; the labels say *from step 5*. A steps block tapped from the tray still goes
-to a tune block first, and to a loop only on a table with no tune block.
+to a tune block first, and to a loop only on a table with no tune block. Beside a loop its
+faces and its slider have nothing to do, and it shows neither. Taken away, the bar goes back
+to the top at once.
 
 Imported audio appears as extra faces on screen (a loop of your own is fitted to the bar).
 
@@ -618,8 +623,9 @@ Imported audio appears as extra faces on screen (a loop of your own is fitted to
 
 Records the whole table for a number of bars, then loops it. **The face is the length**: 1, 2,
 4, 8 or 16 bars, which is a whole verse at the top setting. The ring is the pitch of the
-take, an octave down to an octave up, by grains and in time (half way round, as it was
-recorded); a steps block beside it sets where its bar starts, as for **loops**.
+take, an octave down to an octave up, and in time (half way round, as it was recorded); a
+steps block beside it sets where its bar starts, as for **loops**. A take of two bars or more
+comes round in step with the loops it was recorded over, whichever bar it was begun on.
 
 The take is kept on the device with the table: it is still on the block after a reload, in
 a table kept under My tables, and after an Undo. (It used to be gone when the page closed.)
