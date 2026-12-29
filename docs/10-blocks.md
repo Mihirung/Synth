@@ -83,7 +83,9 @@ opens on the shelf it was left on.
   stems, and import, which brings in a sound file of your own as a loop.
 
 Every button is at least 64 px wide, with a 44 px picture and its name under it in 11 px
-type at full brightness. The tray lies along the bottom of an upright screen (a phone, a
+type at full brightness. A row that cannot give each of its buttons that much slides
+sideways instead of squeezing them, with part of a button showing at its end to say so: on
+a phone 360 px wide the twelve blocks are two rows of five and a half. The tray lies along the bottom of an upright screen (a phone, a
 tablet held upright), the switch under the shelf. On a screen that is wider than it is tall
 the tray stands down the left side, the switch on top, because that leaves the table bigger:
 on a tablet on its side the disc is 362 px in radius where a tray along the bottom left it
@@ -186,8 +188,11 @@ harp's strings, a waterphone's rods, the key block's twelve dots, an open piano.
 written after every block has been drawn, with a dark edge behind the letters, on a sheet
 of their own over the picture: no block or line is painted over a word, and the words stay
 sharp when the picture drops its resolution to keep its frame rate. On the real table the
-labels are where and as big as they were, under the block and sized with the printed
-markers.
+labels are as big as they were, sized with the printed markers, and each is turned to be
+read from the nearest edge of the table and stands on that side of its block (on the inner
+side where that would run it off the disc), so the people standing round the table can each
+read the blocks in front of them. A block in the middle, or on a diagonal between two
+edges, keeps the way it faced.
 
 ## Rings, faces and sizes
 
@@ -221,6 +226,56 @@ eighth block.
 **A block is on the table while its body is inside the rim.** Let go with the body across
 the rim and it is put away. (The line used to be 8 px from the rim for the block's centre,
 and a block parked there had its ring and its name under the tray.)
+
+## What moves, and what does not
+
+Moving a block, turning its ring and sliding its level follow the finger exactly: nothing
+there is eased. Everything else that changes is shown changing, so that a child can see
+where a thing came from, what changed and where it went.
+
+- **A block tapped in the tray flies in.** Its tray picture leaves the button, hops to its
+  seat on a spring in about a third of a second and grows to the size of the block. Then the
+  block takes over: its level sweeps up from nothing, its line grows to where it goes and its
+  name fades in. Until it lands it is not on the table: it is in nobody's patch and makes no
+  sound (it used to be wired and sounding from the frame after the tap). A second tap before
+  the first block has landed lands the first at once. A block carried out of the tray by a
+  finger is the same tray picture for as long as it is off the disc, and a block from the
+  moment it is over it.
+- **Putting a block away has a body.** Held past the rim, a block is already off the table:
+  out of the patch, silent, dim and a little smaller, and the stretch of rim nearest it glows
+  amber. Bring it back and it is in the music again. Let go there and its picture shrinks
+  toward the rim with a soft falling sound, and for four seconds a button stands on the table
+  where it went: **Put it back**. That button is the Undo of that one step, and it goes as
+  soon as anything else is done.
+- **A face turns over.** The block goes down under the finger while it is pressed; on a tap
+  its picture turns over in about a sixth of a second, a ring runs out from the block, the
+  lit dot moves along the row, and the new face's name is written large beside the block for
+  most of a second. A recorder, which waits a third of a second to see whether a second tap
+  is coming, shows a ring running round while it waits. A press held still for longer than
+  about two thirds of a second is a hold, not a tap, and flips nothing.
+- **Lines.** A line that changes draws back into its block and grows out to where it now
+  goes, and the block it reaches answers with a pulse. A line that is cut springs apart and
+  settles into dashes; mended, it draws in from both ends.
+- **A bump** is a flash where the two blocks meet, two quick ticks, and a red clasp across
+  the place they touch for as long as they stand body to body; pulled apart, the red line.
+- **Undo, and a table changed whole.** After an Undo the block that changed flashes and
+  sends out a ring; one that had been moved goes back to its place. What an Undo takes away
+  is seen leaving, and what it brings back pops in. An emptied table's blocks leave outward
+  one after another, and the demo, a surprise or one of her kept tables arrives a few blocks
+  at a time while what was there leaves.
+- **A ring at its end** gives a tick and a small give of its handle, once.
+- **The picture on a line stands still** for a steady note: it is drawn from where the wave
+  comes up through nought into its biggest swell, as an oscilloscope draws it, so a sine is
+  seen to be round and a saw a ramp. A drum loop still shimmers, as it should.
+- **Pictures that move with their notes.** The drums' sticks come down on the skin, left or
+  right with the pad, and a light steps along the echo's bars at the echo's own pace while a
+  sound is going through it.
+- **A touch outshines the beat.** The ring a finger sends across the glass is brighter and
+  narrower than it was, the glow that breathes with the beat in the middle is half what it
+  was, and on a table that is making no sound it does not breathe at all.
+
+With **reduced motion** set on the device nothing flies, turns over or slides: things fade
+in where they stand, and the flashes and rings that acknowledge a touch stay.
 
 ## Turning, undoing, two fingers
 
@@ -312,7 +367,8 @@ already had an equivalent we kept ours.
 - **Bump two blocks together to secure their connection.** Patching by proximity has an
   obvious flaw: a patch you built by placing things falls apart when you move them. The
   original's answer is the **hardlink**. Push a sequencer into an oscillator until they
-  touch and the link between them turns **red** and stops caring about distance. Carry the
+  touch: there is a flash where they meet and two quick ticks, and the link between them
+  turns **red** and stops caring about distance. Carry the
   sequencer to the far side of the table, put something closer in its way: it still plays
   that oscillator. Bump the two together a second time to let go. A hardlink lasts as long
   as both blocks are on the table.

@@ -31,10 +31,11 @@ const SETUP = ()=>{
   // 2. the table learns its own scale from the markers, draws the controls outside the bodies, and corrects for their height
   const sc = await page.evaluate(()=>{ RIG(55,[1920,1080]); const B=[MK('cube','osc',R.Rmm*0.86,0,0.3), MK('cube','filter',-R.Rmm*0.5,R.Rmm*0.6,1.2), MK('oct','key',0,-R.Rmm*0.78,2), MK('puck','send',-R.Rmm*0.8,-R.Rmm*0.3,4), MK('cube','seq',0,0,5)];
     const n=[]; for(let i=0;i<8;i++){ FEED(B); n.push(objects.length); }
-    const out={ disc:Math.round(2*R.Rmm), unitMm:TABLE.unit*R.scr.k, spawn:n, objs:{} };
+    const out={ disc:Math.round(2*R.Rmm), unitMm:TABLE.unit*R.scr.k, spawn:n, objs:{}, born:objects.length>0 && objects.every(o=>o.pops!==undefined && o.bornAt!=null && CLK-o.bornAt>=0 && CLK-o.bornAt<400) };
     for(const b of B){ const o=OF(b.type); if(!o){ out.objs[b.type]=null; continue; } const m=MM(o), k=OFF; OFF=offOf(o);
       out.objs[b.type]={ err:+Math.hypot(m[0]-(b.pos[0]-R.c[0]), m[1]-(b.pos[1]-R.c[1])).toFixed(1), ring0:+(R_RING0()*R.scr.k).toFixed(0), arc1:+(R_ARC1()*R.scr.k).toFixed(0) }; OFF=k; } return out; });
   check('a new marker joins the table on its third frame, not its first', sc.spawn[0]===0 && sc.spawn[1]===0 && sc.spawn[2]>=4, sc.spawn.join(','));
+  check('a block put down is marked as just arrived, so its rings open out from it and its name fades in (they used to be there, whole, between two frames)', sc.born);
   check('the table measures one marker radius from the markers themselves (26 mm on the kit)', Math.abs(sc.unitMm-26)<1.2, sc.unitMm.toFixed(1)+' mm on a '+sc.disc+' mm disc');
   const all=Object.values(sc.objs);
   check('every body is found: cube, truncated octahedron, puck', all.every(Boolean), Object.keys(sc.objs).filter(k=>!sc.objs[k]).join(',')||'5 of 5');
@@ -93,11 +94,21 @@ const SETUP = ()=>{
   for(let i=0;i<26 && held;i++){ await page.waitForTimeout(40); await shot(); const st = await page.evaluate(()=>{ FEED([Q,FAR,...HAND(Q,'over')],250); const e=[...cam.markers.values()].find(e=>e.obj===O); return { alive:objects.includes(O), probe:!!(e&&e.probe), seen:!!(e&&e.last===CLK) }; }); held=st.alive; probeDrawn=probeDrawn||st.probe; }
   const kept = await page.evaluate(()=>objects.includes(O) && JSON.stringify(Object.assign(objectState(O),{ angle:0 }))===BEFORE);
   check('a block under a hand for 6.5 s stays on the table with its pattern and level (it used to leave after 1.5 s and forget after 5.5)', held && kept && probeDrawn, held ? (kept?'kept':'state changed') : 'removed');
-  let goneAt=null; for(let i=0;i<30 && goneAt==null;i++){ await page.waitForTimeout(40); await shot(); const alive = await page.evaluate(()=>{ FEED([FAR],50); return objects.includes(O); }); if(!alive) goneAt=(i+1)*50; }
+  /* what the table shows while it asks: the green disc under the block that has gone unseen. Its blinks are counted from the lift, as the screen showed them */
+  let goneAt=null, blinks=0, wasGreen=false, ghosts=0; await page.evaluate(()=>{ leavers.length=0; });
+  for(let i=0;i<30 && goneAt==null;i++){ await page.waitForTimeout(40); await shot(); const st = await page.evaluate(()=>{ const e=[...cam.markers.values()].find(e=>e.obj===O), green=!!(e && e.probe && !(e.probe.rest>CLK) && Math.floor((CLK-e.probe.t0)/e.probe.phase)%2===0);
+      FEED([FAR],50); return { alive:objects.includes(O), green, ghosts:leavers.length }; }); if(st.green && !wasGreen) blinks++; wasGreen=st.green; if(!st.alive){ goneAt=(i+1)*50; ghosts=st.ghosts; } }
   const lostKept = await page.evaluate(()=>cam.lost.size===1 && objects.length===1);
   check('the same block lifted away is gone within a second, and remembered for when it comes back', goneAt!=null && goneAt<=1000 && lostKept, goneAt==null?'still there':goneAt+' ms');
   const back = await page.evaluate(()=>{ Q.pos[0]+=140; for(let i=0;i<5;i++) FEED([Q,FAR]); const o=OF('seq'); return !!o && JSON.stringify(Object.assign(objectState(o),{ angle:0 }))===BEFORE; });
   check('put down somewhere else within four seconds, it comes back with its pattern', back);
+  check('the green disc blinks three times at the most before a lifted block goes, and the block\'s rings are then shown fading and closing (they used to blink out)', goneAt!=null && blinks>=1 && blinks<=3 && ghosts===1, `${blinks} blink${blinks===1?'':'s'}, ${ghosts} picture going`);
+
+  // 8b. the picture arriving unevenly (a frame every 0.4 s): the camera sees the disc go green three times and cannot time it, so it cannot be sure. The disc rests; it does not strobe
+  await page.evaluate(()=>{ window.O2=OF('seq'); cam.fps=30; });
+  const un=[]; for(let i=0;i<9;i++){ await page.waitForTimeout(40); await shot(); un.push(await page.evaluate(()=>{ FEED([FAR],400); const e=[...cam.markers.values()].find(e=>e.obj===O2), p=e && e.probe; return { alive:objects.includes(O2), seen:p ? p.seen : -1, rest:!!(p && p.rest>CLK) }; })); }
+  let gone2=null; for(let i=0;i<60 && gone2==null;i++){ await page.waitForTimeout(40); await shot(); const alive = await page.evaluate(()=>{ FEED([FAR],50); return objects.includes(O2); }); if(!alive) gone2=(i+1)*50; }
+  check('with the picture arriving unevenly the green disc is seen three times with no answer: the block stays and the disc rests dark instead of going on blinking; with a steady picture again the block goes within two and a half seconds', un.every(u=>u.alive) && un.some(u=>u.rest) && Math.max(...un.map(u=>u.seen))<=3 && gone2!=null && gone2<=2500, `seen ${un.map(u=>u.seen).join(',')} · resting ${un.map(u=>u.rest?1:0).join('')} · gone after ${gone2} ms`);
 
   // 9. calibration with three blocks left on the table, on a screen that shows each dot a fifth of a second late
   for(const lagFrames of [0,6]){ await page.evaluate(()=>{ RIG(43,[1280,720]); window.TRUTH=cam.H; cam.H=null; window.BL=[MK('cube','osc',R.Rmm*0.3,R.Rmm*0.4,0), MK('cube','filter',-R.Rmm*0.5,-R.Rmm*0.2,1), MK('cube','seq',R.Rmm*0.1,-R.Rmm*0.6,2)]; camCalibrate(); });

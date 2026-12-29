@@ -66,6 +66,17 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
   as you like and it keeps playing, with its pattern and level intact. If the camera sees
   that spot blink in time, nothing is standing on it, and the object leaves: about two thirds
   of a second after you lift the block. (A green sleeve does not blink, so it is not fooled.)
+  The green is for the camera, not for the players, so it is kept short: the answer comes
+  within two blinks, and if three have been seen with no answer (a picture arriving
+  unevenly) the disc rests dark for a moment before it asks again. When the block goes its
+  rings fade and close; they do not blink out. This has been run against the 3D model of
+  the table only: it wants trying under a real camera.
+- **Rings that follow, labels that face you.** The camera says where a block is about thirty
+  times a second and the TV draws sixty: the drawn rings are eased toward the camera's word
+  between its pictures (the block itself is never anywhere but where the camera said), and
+  they open out from a block that has just been put down. Each label is turned to be read
+  from the nearest edge of the table and stands on that side of its block, so everyone
+  standing round the table can read the blocks in front of them.
 - **A block's place is corrected for its height.** A marker rides on top of its body, nearer
   the lens than the screen is, so through the calibration it would read 20 mm too far out for
   a cube at the rim and 29 mm for a truncated octahedron. The table works out where the lens
@@ -108,7 +119,7 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
    the table draws the picture again as a badge beside the block's name. The purple blocks
    are printed in violet now (it stays apart from the green for red-green colour-blind eyes);
    a sheet printed before still reads, since the camera reads the dots and not the colour.
-   On the real table sizes, labels and touch bands are what they were: the blocks there are
+   On the real table sizes and touch bands are what they were: the blocks there are
    real, and nothing grows or shrinks with their number. The sheet is
    printed one body at a time, in face order: a cube takes six discs, a truncated octahedron
    eight, a two-sided puck two. The faces of one body are the modes of one thing, so a cube

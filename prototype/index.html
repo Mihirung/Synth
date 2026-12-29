@@ -194,6 +194,8 @@
   #toast{position:fixed;left:var(--cx,50%);top:var(--toastY,70%);transform:translate(-50%,-50%);z-index:7;display:flex;align-items:center;gap:10px;padding:5px 5px 5px 18px;border-radius:999px;
     font-size:14px;font-weight:600;color:var(--text);background:rgba(9,15,26,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
   #toast[hidden]{display:none}
+  #toast.pill{padding:5px;gap:0}
+  #toast.pill #toastMsg{display:none}
   #toast button{min-height:44px;padding:6px 18px;border-radius:999px;border:0;background:var(--line);color:var(--ground);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer}
   #toast button[hidden]{display:none}
   /* ---- the tray: three shelves (play, blocks, more) and the switch that chooses between them. The switch never moves, and the tray keeps the room of its
@@ -297,6 +299,10 @@
   .chipico .f{fill:currentColor;stroke:none}
   .chipico .fr{fill:currentColor;fill-opacity:.09}
   .chipico .in{stroke-width:1;opacity:.45}
+  /* a block on its way from the tray to the table: its tray picture, over everything, flown by flyPose() */
+  .flyer{position:fixed;left:0;top:0;width:44px;height:44px;z-index:6;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 7px currentColor)}
+  .flyer .fr{fill:#0f1a2c;fill-opacity:.96}
+  .flyer svg *{vector-effect:non-scaling-stroke}
   .gi{display:inline-block;width:.82em;height:.82em;vertical-align:-.06em;fill:currentColor;stroke:none}   /* play and stop in a sentence, drawn: the characters for them arrive as colour emoji on some devices */
   .recDot{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:currentColor;margin-right:.55em;vertical-align:-.02em}
   .recDot.sq{border-radius:1px}
@@ -535,13 +541,14 @@
     <h3>More about blocks</h3>
     <p><b>Every block has its own picture.</b> It is the same picture in the tray and on the block, so you can find it again. A square block makes sound, a round one changes it, and a six-sided one bosses.</p>
     <p>Some pictures show what the block is doing. Turn a <span class="cf" data-n="filter">filter</span> and the bend in its line slides along. Turn <span data-art="delay">an</span> <span class="cf" data-n="delay">echo</span> and its echoes go on for longer. The light on a <span class="cg" data-n="sampler">loops</span> block goes round once for every bar.</p>
-    <p><b>Tap the middle.</b> It flips to a new face: a new sound, a new pattern. The <b>row of dots</b> under a block shows how many faces it has, and the bright dot is the one that is up. Tap the dots on the right for the next face, on the left to go back one.</p>
+    <p><b>Tap the middle.</b> It flips to a new face: a new sound, a new pattern. The picture turns over and the new face says its name. The <b>row of dots</b> under a block shows how many faces it has, and the bright dot is the one that is up. Tap the dots on the right for the next face, on the left to go back one.</p>
     <p><b>Turn the inside ring.</b> It is the ring with the round handle. While you turn it, or slide the curve, a <b>big number</b> beside the block shows where you are.</p>
     <p>Blocks are <b>big when the table is empty</b>, so they are easy to grab. They get a little smaller as the table fills up.</p>
     <p><b>Slide the outside curve.</b> That is the small control, like how loud. Nothing jumps when you touch it: it moves with your finger from where it is.</p>
     <p><b>Two fingers work too.</b> Hold a block with one finger, put another beside it, and <b>twist</b>: it turns, like a real block. <b>Spread</b> your fingers and it gets louder.</p>
     <p>Tap a green or purple block and it hops in <b>next to a block it can help</b>. If there is nothing for it to do, it tells you what it wants. Drag it and a dotted circle shows how far it can reach.</p>
-    <p><b>Push two blocks together</b> until they bump. Now they are <b>joined with a red line</b> and they stay joined, even if you drag them far apart. Bump them again to let go.</p>
+    <p><b>Push two blocks together</b> until they bump. There is a flash and a click. Now they are <b>joined with a red line</b> and they stay joined, even if you drag them far apart. Bump them again to let go.</p>
+    <p><b>Putting a block away.</b> Pull it over the edge and the edge glows orange where it will go. The block goes quiet at once. Let go and it shrinks away, and for a moment a button says <b>Put it back</b>.</p>
     <h3>Little tricks</h3>
     <p>Poke the empty glass. It answers with a ring and a little tick.</p>
     <p>Tap the pads around <span data-art="seq">a</span> <span class="cc" data-n="seq">tune</span> block to make a tune. Pull a pad out for a higher note: you hear each note as you pull. Touch the block and its pads <b>open wide</b>: a long pad is a high note, and a light goes round with the tune.</p>
@@ -606,12 +613,14 @@
     <h3>Rings, faces, undo</h3>
     <p>A touch goes to the block whose <b>centre is nearest</b> (for its size), and the block you touch comes to the front. A tap may wobble up to 10 px, on any screen, and still be a tap; a tray tap is a tap as long as the finger lifts inside the tray. The level, like the ring, moves from where it was: touching the curve only shows its handle, and a tap on the ring only rocks its handle. Ring and curve share the space between them with no gap, and on a touch screen the curve answers 12 px beyond its line.</p>
     <p>A block tapped from the tray <b>lands where it works</b>. A green one goes between the yellow block you touched last and the centre, after any green ones that block already plays through. A purple one goes beside a block it can boss, one with no boss yet first. A yellow one takes a free seat, beside a green or purple block that is waiting for a sound if there is one.</p>
-    <p>A ring <b>stops at its ends</b>: a filter turned past fully open stays open. Rings that set something circular (where a loop starts, a sequencer's shift, the key) go round. <b>Shift-tap</b> or right-click the middle for the face before. <b>Undo</b> takes back one gesture at a time, a change of key, scale, sound, swing or tempo included. Full screen is <span class="kbd">Shift</span>+<span class="kbd">F</span>.</p>
+    <p>A ring <b>stops at its ends</b>: a filter turned past fully open stays open, and the ring says so with a tick and a small give of its handle. Rings that set something circular (where a loop starts, a sequencer's shift, the key) go round. <b>Shift-tap</b> or right-click the middle for the face before. A press held still for longer than about two thirds of a second is a hold, not a tap, and flips nothing. <b>Undo</b> takes back one gesture at a time, a change of key, scale, sound, swing or tempo included. Full screen is <span class="kbd">Shift</span>+<span class="kbd">F</span>.</p>
+    <p><b>What moves, and what does not.</b> Moving, turning and sliding follow the finger exactly. Everything else is shown happening: a tapped block flies from its tray button and is wired and heard when it lands; a line grows to where it goes and draws back from where it was; a block held past the rim is already out of the patch and silent; after an Undo the block that changed flashes, and a table that is changed whole (the demo, a surprise, an empty table) goes and comes a few blocks at a time. The picture on a line stands still for a steady note, so a sine looks round and a saw looks like a ramp. With <b>reduced motion</b> set on the device, things fade in place instead of moving, and the flashes stay.</p>
     <h3>The real table</h3>
     <p>Turn the <b>camera</b> on (it is under <b>More</b>, then <b>Real table</b>) and the page becomes the table: the trays go, the disc fills the picture, and the buttons stand in a column beside it. A phone's picture is wider than a TV's, so everything keeps to the middle: set the TV's picture size to <b>zoom</b> until the disc fills the screen. The camera first finds the screen with four dots. If it cannot, touch the screen (or wait ten seconds) for <b>back to playing</b>.</p>
     <p>The table measures the printed markers and draws each block's ring and curve <b>outside the block</b>, at real size, where the block stands. The block hides its own picture, so the picture is drawn again beside its name.</p>
     <p><b>Turning is relative.</b> A block keeps its value however you put it down, and turning it moves the value from there. Hold it <b>by its sides</b> and you see the value move as you turn. With a hand over the top the camera cannot see it turn: the value lands when you let go.</p>
-    <p>A block under a hand, an arm or a leaning head <b>stays in the music</b>. When a block goes unseen the table blinks a green disc underneath it: a block still standing there hides it, and if the camera sees the green, the block has gone. So a block you <b>lift away</b> leaves within a second.</p>
+    <p>A block under a hand, an arm or a leaning head <b>stays in the music</b>. When a block goes unseen the table blinks a green disc underneath it: a block still standing there hides it, and if the camera sees the green, the block has gone. So a block you <b>lift away</b> leaves within a second: two blinks, three at the most before the disc rests, and then its rings fade and close.</p>
+    <p>The rings follow a sliding block smoothly between the camera's pictures, and open out from a block that has just been put down. Each <b>label faces the nearest edge</b> of the table, so everyone standing round it can read the blocks in front of them.</p>
     <p><b>Pinch</b> over a button beside the disc to press it: a ring shows where the pinch will land and closes as your fingers do. The column is tempo, key, scale, record, undo, hush, calibrate and more, then <b>clear</b> and <b>leave table</b>, which want the pinch held for a second and a half while their ring fills. <b>More</b> opens what is left behind the door beside the column: sound, bounce, volume, sync, markers. Keep a light on: the markers are lit by the room, and the column says <b>more light</b> when it is too dark.</p>
     <h3>The header</h3>
     <p><b>Help</b>, <b>Undo</b>, <b>Start again</b>, <b>Hush</b> and <b>Record</b> stay at the top of every screen. <b>More</b> is the door to everything else, in three groups. A phone held sideways stands the tray down its left side and these buttons down its right, so the table takes the whole height.</p>
@@ -997,7 +1006,7 @@ void main(){
    vec4 r=rip[i]; if(r.w<=0.) continue;
    vec2 d=(v-r.xy)*vec2(asp,1.);
    float dist=length(d); float age=time-r.z;
-   float band=exp(-pow((dist-age*.55)*22.,2.))*exp(-age*2.2)*r.w;
+   float band=exp(-pow((dist-age*.55)*34.,2.))*exp(-age*2.2)*r.w;
    disp+=normalize(d+1e-5)*band*.0035*rw[i]; rl+=band;
  }
  vec3 c=texture2D(scene,v+disp*vec2(1./asp,1.)).rgb;
@@ -1007,13 +1016,13 @@ void main(){
  vec3 tint=vec3(.45,.78,.92);
  c+=tint*caust;
  float bp=pow(1.-beat,3.);
- c+=tint*bp*(.08+level*.07)*(1.-smoothstep(0.,.6,dc))*inD;
+ c+=tint*bp*(.04+level*.07)*smoothstep(.004,.02,level)*(1.-smoothstep(0.,.6,dc))*inD;
  vec2 ca=(v-.5)*.0025;
  vec3 bl=vec3(texture2D(b1,v+ca).r,texture2D(b1,v).g,texture2D(b1,v-ca).b);
  vec3 bl2=texture2D(b2,v).rgb;
  vec3 bloom=bl*.85+bl2*1.15;
  c=1.-(1.-c)*(1.-bloom*amt);
- c+=tint*rl*.10*(1.-.6*smoothstep(1.,1.08,dc));
+ c+=tint*rl*.22*(1.-.6*smoothstep(1.,1.08,dc));
  float outD=smoothstep(.98,1.08,dc);
  float an=noise(q*1.6+vec2(time*.02,time*.015));
  float an2=noise(q*3.1-vec2(time*.01,time*.025));
@@ -1078,6 +1087,9 @@ function glPass(pr, srcTex, dst, setU){
   if(setU) setU();
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
+/* A touch has to be answered more strongly than the beat that idles under it, and it was the other way round: the glow that breathes in the middle of an empty,
+   silent table lifted the picture more than the ring that answers a finger. So the ring a touch sends out is a ring (a narrower band, and more than twice the
+   light), the beat's glow is halved, and on a table that is making no sound it is not there at all. */
 const ripples = [];
 function addRipple(x,y,s,w){
   if(!G || REDUCED) return;
@@ -1199,7 +1211,8 @@ let OFF = 0, OFF_BASE = 0;
 /* How the tray is laid out. Along the bottom its rows are cut to the width: a row that fits is one line, the play and blocks shelves may take two, and a row
    too long even for that slides sideways with half a button showing at its end to say so. Down the side it is three columns (four on a short screen). The side
    is taken whenever it leaves the table bigger, and that is decided from the size of the window alone, never from which shelf is open or whether hands are on:
-   the table must not move when a shelf changes. Buttons are 64 px wide or more; a phone a little too narrow for six of them gets six a little narrower. */
+   the table must not move when a shelf changes. Buttons are 64 px wide or more, always: a row that cannot give each of its buttons that much slides instead (a
+   phone 360 px wide used to squeeze the twelve blocks to 59 px each). */
 const TRAY = { side:false, cell:64 };
 function trayFit(){
   const tray = document.getElementById('tray'), head = document.querySelector('header'); if(!tray || !head) return;
@@ -1213,7 +1226,7 @@ function trayFit(){
       if(side){ r.classList.remove('scrolls','end'); r.style.setProperty('--cols', cols); r.style.removeProperty('--cw'); continue; }
       const kids = [...r.children].filter(c=>c.tagName==='BUTTON'), n = kids.filter(c=>!c.hidden).length, avail = r.clientWidth;
       const fit = Math.max(1, Math.floor(avail/cell)), lines = kids.length <= fit ? 1 : (+r.dataset.wrap || 1), per = Math.ceil(n/lines);
-      let cw = Math.min(96, Math.floor(avail/per)); const scrolls = cw < cell*0.88;
+      let cw = Math.min(96, Math.floor(avail/per)); const scrolls = cw < cell;
       if(scrolls) cw = Math.floor(avail/(Math.max(1, Math.floor(avail/cell-0.5))+0.5)*10)/10;
       r.classList.toggle('scrolls', scrolls); if(!scrolls) r.classList.remove('end');
       r.style.setProperty('--cols', per); r.style.setProperty('--cw', cw+'px');
@@ -1228,7 +1241,7 @@ function trayFit(){
   const rSide = sideBtn ? Math.min((w-left-right)/2 - 6, h/2 - 14) : Math.min((w-left-right)/2, (h-top-10)/2 - 6);
   if(sideBtn || (w > h && rSide > rBottom + 2)) lay(true);
   document.documentElement.style.setProperty('--trayClear', (TRAY.side ? 14 : Math.round(bottomH)+8)+'px');   // the camera's small picture and the sync panel stand clear of a tray along the bottom
-  trayScrollLook();
+  trayScrollLook(); handsFit();
 }
 function trayScrollLook(top){   // down the side, a shelf taller than the screen slides up and down, and a block is carried out of it sideways. top: a shelf newly shown starts at its top
   const tray = document.getElementById('tray'), sh = document.getElementById('shelves'); if(!tray || !sh) return;
@@ -1339,9 +1352,9 @@ function defaults(type){
            space:{arc:0.3}, master:{arc:0.4}, stems:{arc:0.5},
            theremin:{arc:0.6}, drums:{arc:0.8}, harp:{arc:0.7}, marbles:{arc:0.6}, hum:{arc:0.7}, conduct:{arc:0.5}, air:{arc:0.5}, water:{arc:0.75}, spheres:{arc:0.8}, song:{arc:0.9} }[type];
 }
-function spawn(type, x, y){
+function spawn(type, x, y, away){
   const o = { id:nextId++, type, x, y, angle:0, arc:defaults(type).arc,
-              option:0, muted:false, hop:'C', gated:false, flashAt:-9, z:++zTop };
+              option:0, muted:false, hop:'C', gated:false, flashAt:-9, z:++zTop, away:!!away };
   if(type==='osc') o.angle = (26/48)*TAU;
   if(type==='filter') o.angle = TAU*0.62;
   if(type==='delay'){ o.option = 1; o.angle = 0.4*TAU; }   // an eighth, feedback 34 %
@@ -1381,8 +1394,8 @@ function spawn(type, x, y){
   if(type==='spheres') o.angle = 0.4*TAU;          // a year in about 16 seconds
   if(type==='song'){ o.angle = 0; song.puck = o; song.lastRange = ''; }   // the ring straight up: the whole song
   objects.push(o);
-  for(const q of objects) if(q!==o && dist(q,o) <= bumpR(q,o)) bumps.add(pairKey(q,o));   // placed touching is not a bump: that is the baseline
-  if(type==='spheres') spheresEnter(o);
+  if(!o.away){ for(const q of objects) if(q!==o && !q.away && dist(q,o) <= bumpR(q,o)) bumps.add(pairKey(q,o));   // placed touching is not a bump: that is the baseline
+    if(type==='spheres') spheresEnter(o); }
   if(audio){
     buildNodes(o);
     computePatch();
@@ -1420,7 +1433,22 @@ function teardownNodes(o){
     if(o.playing){ try{ o.playing.stop(); }catch(e){} o.playing = null; }
   }
 }
+/* A block is `away` while it is not on the table: on its way from the tray, or held past the rim on its way out. An away block is in nobody's patch, feeds nothing
+   and makes no sound: the table is what is on the disc. (A block carried out of the tray was wired and sounding from the moment it left its button, with a line to
+   the middle of the table from wherever the finger was; one dragged off to be put away played on until the finger let go.) */
+function setAway(o, on){
+  on = !!on; if(!!o.away===on) return;
+  o.away = on;
+  if(!on){
+    for(const q of objects) if(q!==o && !q.away && dist(q,o) <= bumpR(q,o)) bumps.add(pairKey(q,o));   // arriving beside another block is not a bump
+    if(o.type==='spheres' && !spheres.on) spheresEnter(o);
+    o.linkAt = performance.now(); o.linkWas = null;   // its line grows from it as it arrives
+  }
+  updateOutGain(o); computePatch();
+  if(audio && !on){ if(FAMILY[o.type]!=='ctl') rewireAudio(o); if(o.type==='lfo') rewireCtl(o); }
+}
 function destroyObject(o){
+  if(o.fly) flyEnd(o);
   teardownNodes(o);
   if(spheres.puck===o) spheresExit();
   if(song.puck===o){ song.puck = objects.find(q=>q!==o && q.type==='song') || null; if(!song.puck) songStop(); }
@@ -1592,7 +1620,7 @@ function hintOf(o){
 }
 function fxFed(o, n){ return objects.some(q=>q.hop===o.id && (FAMILY[q.type]==='gen' || q.type==='send' || (FAMILY[q.type]==='fx' && (n||0)<8 && fxFed(q, (n||0)+1)))); }
 function wants(o){
-  const fam = FAMILY[o.type];
+  const fam = FAMILY[o.type]; if(o.away) return '';   // not on the table (on its way from the tray, or held past the rim on its way out): it asks for nothing
   if(fam==='fx') return fxFed(o) ? '' : 'Put me next to a sound';
   if(fam!=='ctl' || o.hop!=='C' || !(CTL_ON[o.type] || BIND[o.type])) return '';
   if(o.type==='send') return 'Put me next to a green block';
@@ -2363,8 +2391,8 @@ function makeCrushCurve(bits){
 }
 function buildNodes(o){
   const { ctx } = audio;
-  o.out = ctx.createGain(); o.out.gain.value = o.muted?0:1;
-  o.an = ctx.createAnalyser(); o.an.fftSize=512;
+  o.out = ctx.createGain(); o.out.gain.value = (o.muted || o.away) ? 0 : 1;
+  o.an = ctx.createAnalyser(); o.an.fftSize=2048;   // 46 ms: room to find where a note as low as 43 Hz comes round (scopeOf)
   o.wave = new Float32Array(o.an.fftSize);
   o.out.connect(o.an);
   if(FAMILY[o.type]==='gen' && ctx.createStereoPanner){   // the space puck steers this
@@ -2807,14 +2835,23 @@ function nextOption(o){
 /* a tap on the screen: the next face. The record bodies arm on a double tap (a placed physical block arms itself) */
 function prevOption(o){ const n = o.type==='osc' ? OSC_WAVES.length : nOptions(o.type); return o.option>=n ? n-1 : (o.option-1+n)%n; }
 function cycleOption(o, dir){
+  const turn = ()=>{ const was = o.option; setOption(o, dir<0 ? prevOption(o) : nextOption(o)); flipShow(o, was); };
   if(o.type==='rec' || o.type==='stems'){
     const now = performance.now();
-    if(o.tapAt && now-o.tapAt < 350){ clearTimeout(o.tapTimer); o.tapAt = 0; if(o.type==='rec') armRec(o); else armStems(o); return; }
-    o.tapAt = now; clearTimeout(o.tapTimer);
-    o.tapTimer = setTimeout(()=>{ o.tapAt = 0; if(objects.includes(o)) setOption(o, dir<0 ? prevOption(o) : nextOption(o)); }, 350);
+    if(o.tapAt && now-o.tapAt < 350){ clearTimeout(o.tapTimer); o.tapAt = 0; o.pulseAt = now; if(o.type==='rec') armRec(o); else armStems(o); return; }
+    o.tapAt = now; clearTimeout(o.tapTimer);   // while it waits to see whether a second tap is coming, a ring runs round it (drawObject0): the wait used to show nothing
+    o.tapTimer = setTimeout(()=>{ o.tapAt = 0; if(objects.includes(o)) turn(); }, 350);
     return;
   }
-  setOption(o, dir<0 ? prevOption(o) : nextOption(o));
+  turn();
+}
+/* A face turned by a tap is seen to turn: the picture turns over in about a sixth of a second (drawObject0), a ring runs out from the block so that it shows round
+   the fingertip that is covering it, the lit dot moves along the row, and the new face's name is written large beside the block for a moment (labelsPass). (The
+   picture and the label used to swap in one frame, under the finger.) */
+function flipShow(o, was){
+  const now = performance.now(); o.pulseAt = now;
+  if(nOptions(o.type) < 2 || was===o.option) return;
+  o.flip = { at:now, from:was, pip:o.type==='osc' && was===OSC_DRAWN ? 0 : was % nOptions(o.type) }; o.faceAt = now;
 }
 /* a face: the physical body turned over, or a tap on the screen */
 function setOption(o, i){
@@ -2884,7 +2921,7 @@ function setMuted(o,m){
 }
 function updateOutGain(o){
   if(audio && o.out)
-    o.out.gain.setTargetAtTime((o.muted || o.fmTo || (spheres.on && o!==spheres.puck)) ? 0 : 1, audio.ctx.currentTime, 0.015);
+    o.out.gain.setTargetAtTime((o.muted || o.away || o.fmTo || (spheres.on && o!==spheres.puck)) ? 0 : 1, audio.ctx.currentTime, 0.015);
 }
 /* a finger-drawn waveform becomes the oscillator's tone (64 samples -> harmonics) */
 function applyDrawnWave(o){
@@ -3972,7 +4009,7 @@ function checkBumps(){   // one bump, one toggle: a pair must part before it can
   const seen = new Set();
   for(let i=0;i<objects.length;i++) for(let j=i+1;j<objects.length;j++){
     const a=objects[i], b=objects[j];
-    if(dist(a,b) > bumpR(a,b)) continue;
+    if(a.away || b.away || dist(a,b) > bumpR(a,b)) continue;
     const k = pairKey(a,b); seen.add(k);
     if(bumps.has(k)) continue;
     bumps.add(k);
@@ -3981,6 +4018,11 @@ function checkBumps(){   // one bump, one toggle: a pair must part before it can
     const dst = src===a ? b : a;
     src.hard = src.hard===dst.id ? null : dst.id;
     src.flashAt = visNow(); addRipple((a.x+b.x)/2, (a.y+b.y)/2, 0.5); saveSoon();
+    /* the click of it: a flash where the two meet, both blocks answer, and two quick ticks (rising: joined for good; falling: let go). It was one block's outline
+       going 1.5 px thicker under two overlapping blocks, and the red line showed only once they had been pulled apart. */
+    if(motionOn){ dst.flashAt = src.flashAt; src.hardAt = performance.now();
+      sparks.push({ x:(a.x+b.x)/2, y:(a.y+b.y)/2, t:performance.now(), on:!!src.hard }); if(sparks.length>6) sparks.shift();
+      uiTick(src.hard ? 1100 : 1650, 0.075); uiTick(src.hard ? 1650 : 1100, 0.075, 0.06); }
   }
   for(const k of bumps) if(!seen.has(k)) bumps.delete(k);
 }
@@ -3988,12 +4030,15 @@ function hardHop(o){   // a hardlinked object ignores proximity and holds the li
   if(!o.hard) return false;
   const t = objects.find(x=>x.id===o.hard);
   if(!t){ o.hard = null; return false; }
+  if(t.away) return false;   // held past the rim: the link waits for it to come back, or to go
   setHop(o, t.id); return true;
 }
 const isHard = o => o.hard && o.hard===o.hop;
 function computePatch(){
   checkBumps();
-  const fx = objects.filter(o=>FAMILY[o.type]==='fx').sort((a,b)=>distC(a)-distC(b));
+  const here = objects.filter(o=>!o.away);   // the blocks on the table: one on its way from the tray, or held past the rim, feeds nothing and is fed by nothing
+  for(const o of objects) if(o.away && o.hop!=='C') setHop(o, 'C');
+  const fx = here.filter(o=>FAMILY[o.type]==='fx').sort((a,b)=>distC(a)-distC(b));
   for(const e of fx){
     if(hardHop(e)) continue;
     let best=null, bd=LINK();
@@ -4004,7 +4049,7 @@ function computePatch(){
     }
     setHop(e, best?best.id:'C');
   }
-  for(const o of objects) if(FAMILY[o.type]==='gen'){
+  for(const o of here) if(FAMILY[o.type]==='gen'){
     if(o.type==='spheres'){ o.hard = null; setHop(o, 'C'); continue; }   // while the planets are out every other block is silent, an effect standing next to them included: through one, they would be too
     if(hardHop(o)) continue;
     const cur = o.hop!=='C' && objects.find(x=>x.id===o.hop);
@@ -4013,36 +4058,36 @@ function computePatch(){
       const d = dist(o,f);
       if(d<bd){ bd=d; best=f; }
     }
-    if(cur && FAMILY[cur.type]==='fx' && dist(o,cur) < LINK()*1.12){
+    if(cur && FAMILY[cur.type]==='fx' && !cur.away && dist(o,cur) < LINK()*1.12){
       if(!(best && best!==cur && dist(o,best) < dist(o,cur)*0.85)) best = cur;
     }
     setHop(o, best?best.id:'C');
   }
-  for(const l of objects) if(l.type==='lfo'){
+  for(const l of here) if(l.type==='lfo'){
     if(hardHop(l)) continue;
     let best=null, bd=CTL_LINK();
-    for(const t of objects){
+    for(const t of here){
       if(t===l || !CTL_ON.lfo.includes(t.type)) continue;
       const d = dist(l,t);
       if(d<bd){ bd=d; best=t; }
     }
     setHop(l, best?best.id:'C');
   }
-  for(const q of objects) if(q.type==='seq'){
+  for(const q of here) if(q.type==='seq'){
     if(hardHop(q)) continue;
     let best=null, bd=CTL_LINK();
-    for(const t of objects) if(CTL_ON.seq.includes(t.type)){
+    for(const t of here) if(CTL_ON.seq.includes(t.type)){
       const d = dist(q,t);
       if(d<bd){ bd=d; best=t; }
     }
     setHop(q, best?best.id:'C');
   }
   // the advanced pucks bind to the nearest thing they know how to change
-  for(const a of objects) if(BIND[a.type]){
+  for(const a of here) if(BIND[a.type]){
     if(hardHop(a)) continue;
     const allow = BIND[a.type];
     let best=null, bd=CTL_LINK();
-    for(const t of objects){
+    for(const t of here){
       if(t===a) continue;
       if(allow==='any' ? (ADV.has(t.type) || PLAY.has(t.type)) : !allow.includes(t.type)) continue;
       const d = dist(a,t);
@@ -4052,7 +4097,8 @@ function computePatch(){
   }
   updateSends(); updateSpace();
   // proximity FM between oscillators: the outer one silently modulates the inner
-  const oscs = objects.filter(o=>o.type==='osc');
+  const oscs = here.filter(o=>o.type==='osc');
+  for(const o of objects) if(o.away && o.type==='osc' && o.fmTo){ o.fmTo = null; o.fmDepth = 0; applyFm(o); }
   const FMR = TABLE_R*0.23;
   const modders = new Set();
   for(const o of [...oscs].sort((a,b)=>distC(b)-distC(a))){
@@ -4093,6 +4139,8 @@ function setHop(o, hop){
   if(o.hop===hop) return;
   const prev = o.hop;
   o.hop = hop;
+  if(motionOn){ o.linkWas = prev; o.linkAt = performance.now();   // the old line is drawn back in, the new one out, and the block it reaches answers with a pulse (see drawConnection)
+    const t = hop!=='C' && !o.away && objects.find(x=>x.id===hop); if(t) t.pulseAt = o.linkAt; }
   if(o.type==='lfo') rewireCtl(o);
   else if(BIND[o.type]) onBind(o, prev, hop);
   else if(o.type==='seq'){ for(const id of [prev,hop]){ const q = id!=='C' && objects.find(x=>x.id===id); if(q && q.type==='mic') micFxSync(q); } }
@@ -4185,6 +4233,144 @@ function motionTick(o){
   if(changed) applyParams(q);
 }
 
+/* ================= motion: the table says what just happened =================
+   Moving, turning and sliding follow the finger one to one, with no easing. Everything else that changes is seen to change: a block flies in from its tray button,
+   its level sweeps up, its line grows to where it goes, its name fades in; a face turns over; a line draws out and back; a block put away shrinks toward the rim;
+   a table that is changed wholesale goes and comes a few blocks at a time. (All of these used to happen between one frame and the next.) Under reduced motion the
+   movement goes and the acknowledgements stay: things fade in place, and flash. */
+const MOTION = { fly:320, arc:220, line:160, back:100, label:150, flip:160, die:180, pop:200, glide:220, hold:700 };
+let motionOn = false;   // from the first frame on: a table laid out before anything has been drawn has nothing to show changing
+const clamp01 = v => v<0 ? 0 : v>1 ? 1 : v, easeOut3 = v => 1-Math.pow(1-clamp01(v), 3), easeIn2 = v => clamp01(v)*clamp01(v);
+/* a spring with a little overshoot (about 5 %), over at 1: where a flying block is along its way, and how big */
+const springTo = p => { if(p>=1) return 1; if(p<=0) return 0; const z = 0.68, w = 21.4, wd = w*Math.sqrt(1-z*z), t = p*0.32; return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t)); };
+/* The flight. The block is on the table's books from the tap (it has its seat, the others make room, Undo knows it), but it is `away` until it lands: not drawn on
+   the disc, in nobody's patch, silent. What flies is its tray picture, in the page and over the tray, from its button to its seat in about a third of a second, with
+   a small hop on the way; it grows to the size the block will be, lands, and the block takes over: see arrive(). */
+const flights = new Set(), sparks = [], leavers = [];   // blocks in the air; the flashes where two blocks have just been pushed together; what has just left the table, still being shown going
+function flyStart(o, btn){
+  const ic = (btn.querySelector('.chipico') || btn).getBoundingClientRect(), el = document.createElement('div');
+  el.className = 'flyer chipico '+FAMILY[o.type]; el.innerHTML = blockIcon(o.type); document.body.appendChild(el);
+  const late = ()=>{ if(!o.fly || !objects.includes(o)) return; if(performance.now()-o.fly.t0 >= MOTION.fly) flyLand(o); else o.fly.timer = setTimeout(late, 120); };
+  o.fly = { el, t0:performance.now(), x0:ic.left+ic.width/2, y0:ic.top+ic.height/2, timer:setTimeout(late, MOTION.fly+260) };   // the timer: a page that is not drawing (another tab) still gets its block
+  flights.add(o); flyPose(o, o.fly.t0);
+}
+function flyCarry(o){   // carried out of the tray by a finger: the same picture, wherever the block is, until it is over the disc
+  if(o.fly) return; const el = document.createElement('div');
+  el.className = 'flyer chipico '+FAMILY[o.type]; el.innerHTML = blockIcon(o.type); document.body.appendChild(el);
+  o.fly = { el, t0:null }; flights.add(o); flyPose(o, performance.now());
+}
+function flyPose(o, nowMs){
+  const f = o.fly; if(!f) return; const k0 = OFF; OFF = 0; const full = 2.02*R_BODY(); OFF = k0;
+  let x = o.x, y = o.y, d = full;
+  if(f.t0!=null){ const p = clamp01((nowMs-f.t0)/MOTION.fly), s = springTo(p), far = Math.hypot(o.x-f.x0, o.y-f.y0);
+    x = f.x0+(o.x-f.x0)*s; y = f.y0+(o.y-f.y0)*s - Math.sin(Math.PI*p)*Math.min(44, far*0.1); d = 44+(full-44)*s; }
+  f.el.style.width = f.el.style.height = d.toFixed(1)+'px'; f.el.style.transform = `translate(${(x-d/2).toFixed(1)}px,${(y-d/2).toFixed(1)}px)`;
+}
+function flyEnd(o){ const f = o.fly; if(!f) return; clearTimeout(f.timer); f.el.remove(); o.fly = null; flights.delete(o); }
+function flyLand(o){ if(!o.fly) return; flyEnd(o); setAway(o, false); o.bornAt = performance.now(); arrive(o); }
+function flightsTick(nowMs){
+  for(const o of [...flights]){
+    if(!objects.includes(o)){ flyEnd(o); continue; }
+    if(o.fly.t0!=null && nowMs-o.fly.t0 >= MOTION.fly) flyLand(o); else flyPose(o, nowMs);
+  }
+}
+/* a block has come onto the table: the glass answers under it, it flashes, and what a fresh placement means begins (an oscillator sounds its note, a recorder arms) */
+function arrive(o){ addRipple(o.x, o.y, 0.75); o.flashAt = visNow(); onPlace(o); }
+/* a block a finger is carrying out of the tray: a tray picture while it is off the disc, a block (wired, heard) from the moment it is over it */
+function carryLook(o){
+  const out = offTable(o);
+  if(out){ if(!o.away) setAway(o, true); if(!o.fly) flyCarry(o); }
+  else if(o.away){ flyEnd(o); setAway(o, false); o.bornAt = performance.now(); o.pops = true; }
+  if(o.fly) flyPose(o, performance.now());
+}
+
+/* What leaves the table is seen leaving. The block is drawn once more, whole, onto a small picture of its own, and that picture shrinks and fades over a fifth of
+   a second (toward the rim, when it was dragged off there). how: { at: ms from now, ms, to:[x,y], k0, a0 } */
+function leaveShow(o, how){
+  how = how || {}; if(!motionOn || document.hidden) return;
+  try{
+    const k0 = OFF; OFF = offOf(o); const r = Math.ceil(ringsR(o)+10); OFF = k0;
+    const k = Math.max(0.5, DPR), cv = document.createElement('canvas'), c = cv.getContext('2d'), g0 = g; cv.width = cv.height = Math.ceil(2*r*k);
+    g = c; showWhole = true; c.setTransform(k, 0, 0, k, (r-o.x)*k, (r-o.y)*k);
+    try{ drawObject(o); } finally{ g = g0; showWhole = false; OFF = k0; }
+    leavers.push({ cv, x:o.x, y:o.y, r, t:performance.now()+(how.at||0), ms:how.ms||MOTION.die, to:how.to||null, k0:how.k0||1, a0:how.a0||1 });
+    if(leavers.length > 48) leavers.shift();
+  }catch(e){}
+}
+function leaversDraw(nowMs){
+  for(let i=leavers.length-1;i>=0;i--){ const L = leavers[i], f = (nowMs-L.t)/L.ms; if(f >= 1){ leavers.splice(i, 1); continue; }
+    const e = f<=0 || REDUCED ? 0 : easeIn2(f), k = L.k0*(1-0.78*e), x = L.x+(L.to ? (L.to[0]-L.x)*e : 0), y = L.y+(L.to ? (L.to[1]-L.y)*e : 0);
+    g.save(); g.globalAlpha = L.a0*(1-Math.max(0, f)); g.drawImage(L.cv, x-L.r*k, y-L.r*k, 2*L.r*k, 2*L.r*k); g.restore(); }
+}
+/* two blocks pushed together and joined for good have no line between them to wear the red while they stand body to body: a red clasp where they meet, over both
+   of them, says so at once (the red used to show only once they had been pulled apart) */
+function claspsDraw(){
+  for(const o of objects){ if(!isHard(o) || o.away || o.fly) continue; const t = objects.find(z=>z.id===o.hop); if(!t) continue;
+    const k = OFF; OFF = offOf(o); const rb = R_BODY(); OFF = k;
+    const d = dist(o, t); if(d > 2*rb+1 || d < 1) continue;
+    const ux = (t.x-o.x)/d, uy = (t.y-o.y)/d, mx = (o.x+t.x)/2, my = (o.y+t.y)/2, h = 12*S;
+    g.save(); g.strokeStyle = '#ff5d5d'; g.lineCap = 'round'; g.lineWidth = 4.5*S; glow('#ff5d5d', 9);
+    g.beginPath(); g.moveTo(mx-uy*h, my+ux*h); g.lineTo(mx+uy*h, my-ux*h); g.stroke(); g.restore(); noGlow(); }
+}
+function sparksDraw(nowMs){   // two blocks pushed together: a flash where they meet, red when the push has joined them for good
+  for(let i=sparks.length-1;i>=0;i--){ const s = sparks[i], f = (nowMs-s.t)/340; if(f >= 1){ sparks.splice(i, 1); continue; }
+    const e = easeOut3(f); g.save(); g.lineCap = 'round';
+    g.fillStyle = '#ffffff'; g.globalAlpha = (1-f)*(1-f); g.beginPath(); g.arc(s.x, s.y, (9+13*e)*S, 0, TAU); g.fill();
+    g.strokeStyle = s.on ? '#ff5d5d' : COL.line; g.globalAlpha = 0.95*(1-f); g.lineWidth = 2.5*S; g.beginPath(); g.arc(s.x, s.y, (14+26*e)*S, 0, TAU); g.stroke();
+    if(!REDUCED) for(let k=0;k<8;k++){ const a = k/8*TAU+0.4, r0 = (16+22*e)*S, r1 = r0+9*(1-f)*S; g.beginPath(); g.moveTo(s.x+Math.cos(a)*r0, s.y+Math.sin(a)*r0); g.lineTo(s.x+Math.cos(a)*r1, s.y+Math.sin(a)*r1); g.stroke(); }
+    g.restore(); }
+}
+/* Once a frame, how each block is shown: how dim (held past the rim, or a printed block lost from sight), how far pressed under a finger, and, for a printed
+   block, where its rings are drawn. The camera says where a printed block is 30 times a second and the screen draws 60: the drawn rings follow the camera's
+   word smoothly between its frames (they used to step with it). The model is never eased: only where it is drawn. */
+function showTick(dt, nowMs){
+  for(const o of objects){
+    const dim = ((offTable(o) && !o.fly) || o.ghost) ? 1 : 0;
+    o.dimK = REDUCED || o.dimK==null ? dim : o.dimK+(dim-o.dimK)*(1-Math.exp(-dt/0.04)); if(Math.abs(dim-o.dimK) < 0.01) o.dimK = dim;
+    let pr = 0; for(const dr of drags.values()) if(dr.obj===o && dr.mode==='move' && !dr.moved && nowMs-(dr.t0||0) <= MOTION.hold) pr = 1;
+    o.pressK = (o.pressK||0)+(pr-(o.pressK||0))*(1-Math.exp(-dt/(pr ? 0.02 : 0.05))); if(Math.abs(pr-o.pressK) < 0.01) o.pressK = pr;
+    if(o.body && TABLE.on && TABLE.unit){
+      const k = REDUCED ? 1 : 1-Math.exp(-dt/0.04), far = o.sx==null ? 1e9 : Math.hypot(o.x-o.sx, o.y-o.sy);
+      if(far > 4*TABLE.unit || far < 0.25){ o.sx = o.x; o.sy = o.y; } else { o.sx += (o.x-o.sx)*k; o.sy += (o.y-o.sy)*k; }
+      o.sa = o.sa==null ? o.angle : TURN_ROUND[o.type] ? lerpAngle(o.sa, o.angle, k) : o.sa+(o.angle-o.sa)*k;
+    } else { o.sx = null; o.sa = null; }
+  }
+}
+/* for the length of the drawing, a block stands where it is shown: a printed block at its eased place, a block an Undo has moved on its way back there */
+function showAt(nowMs){
+  const moved = [];
+  for(const o of objects){ let x = o.x, y = o.y;
+    if(o.sx!=null){ x = o.sx; y = o.sy; }
+    if(o.glide){ const f = (nowMs-o.glide.t)/MOTION.glide; if(f >= 1 || REDUCED) o.glide = null; else { const e = f<0.5 ? 2*f*f : 1-2*(1-f)*(1-f); x = o.glide.x+(o.x-o.glide.x)*e; y = o.glide.y+(o.y-o.glide.y)*e; } }
+    if(x!==o.x || y!==o.y){ moved.push([o, o.x, o.y]); o.x = x; o.y = y; } }
+  return moved;
+}
+/* A table changed wholesale (an Undo, the demo, a deal, an empty table, one of her kept tables) is not swapped between one frame and the next. What leaves
+   shrinks and fades; what arrives pops in, a few at a time; what was there and is there still does not stir, except that after an Undo the block that changed
+   flashes, and one that had been moved goes back to its place. (Undo of a small turn of a ring used to change nothing anybody could see.) */
+const showSig = o => JSON.stringify([Math.round(o.angle*1e4), Math.round(o.arc*1e4), o.option, !!o.muted, o.steps ? o.steps.map(s=>(s.on ? 1 : 0)+(s.acc ? 2 : 0)+s.deg*4) : 0, o.customWave ? o.customWave.join() : 0, o.notes ? o.notes.map(b=>b ? 1 : 0).join('') : 0]);
+const linkKey = o => { if(o.away) return ''; if(o.hop==='C') return 'C'; const t = objects.find(z=>z.id===o.hop); return t ? t.type+'@'+Math.round(t.x)+','+Math.round(t.y) : ''; };
+function turnShow(fn, how){
+  if(!motionOn || document.hidden) return fn();
+  const old = objects.filter(o=>!o.body && !o.fly && !(spheres.on && o!==spheres.puck)).map(o=>({ o, type:o.type, x:o.x, y:o.y, sig:showSig(o), link:linkKey(o) }));
+  const out = fn(), now = performance.now(), left = old.slice(), pairs = [];
+  const take = test=>{ const i = left.findIndex(test); return i<0 ? null : left.splice(i, 1)[0]; };
+  for(const o of objects) if(!o.body) pairs.push({ o, sig:showSig(o), e:take(e=>e.type===o.type && Math.hypot(e.x-o.x, e.y-o.y) < 1.5) });
+  if(how==='undo') for(const p of pairs) if(!p.e){ p.e = take(e=>e.type===p.o.type && e.sig===p.sig); p.moved = !!p.e; }   // the same block, somewhere else: the Undo has moved it back
+  let n = 0;
+  for(const { o, sig, e, moved } of pairs){
+    o.pulseAt = 0;
+    if(!e){ o.bornAt = now+(n++)*45; o.pops = true; o.linkAt = o.bornAt; o.linkWas = null; continue; }           // it arrives: a few at a time
+    for(const k of ['lab','used','openT','openK','touchT','bornAt','dimK']) if(e.o[k]!==undefined) o[k] = e.o[k];  // it was here and is here: it carries on as it was
+    if(linkKey(o)===e.link){ o.linkAt = -1e9; o.linkWas = null; }
+    if(moved) o.glide = { x:e.x, y:e.y, t:now };
+    if(how==='undo' && (moved || e.sig!==sig)){ o.flashAt = visNow(); o.pulseAt = now; }                           // the block the Undo changed
+  }
+  left.forEach((e, i)=>{ const a = Math.atan2(e.y-CY, e.x-CX);
+    leaveShow(Object.assign(e.o, { x:e.x, y:e.y }), how==='clear' ? { at:i*15, ms:250, to:[e.x+Math.cos(a)*30*S, e.y+Math.sin(a)*30*S] } : { at:i*15 }); });
+  return out;
+}
+
 /* ================= surface input: pointers ================= */
 const drags = new Map();
 const carried = new Set();   // blocks being moved by a finger, on the table or out of the tray: one with nothing to work on shows its reach meanwhile
@@ -4221,6 +4407,7 @@ function objectAt(x,y){
   let best = null, bk = 2;
   for(let i=objects.length-1;i>=0;i--){
     const o = objects[i], d = Math.hypot(x-o.x, y-o.y), k = d/hitR(o);
+    if(o.away) continue;   // on its way from the tray, or already held past the rim by another finger
     if(k <= 1 && k < bk){ bk = k; best = { o, d }; }
   }
   return best;
@@ -4228,7 +4415,7 @@ function objectAt(x,y){
 function connAt(x,y){   // the nearest audio line within a finger's width of the touch
   let best=null, bd=Math.max(22, 22*S);   // 44 px across at least: on a phone it was 27
   for(const o of objects){
-    if(FAMILY[o.type]==='ctl' || o.hop===undefined || o.fmTo) continue;
+    if(FAMILY[o.type]==='ctl' || o.hop===undefined || o.fmTo || o.away) continue;
     const seg = connEnds(o); if(!seg) continue;
     const dx=seg.x2-seg.x1, dy=seg.y2-seg.y1, L2=dx*dx+dy*dy||1;
     const f=Math.max(0.08, Math.min(0.92, ((x-seg.x1)*dx+(y-seg.y1)*dy)/L2));   // not the ends, which belong to the blocks
@@ -4315,7 +4502,7 @@ function twistMove(dr){
   for(const [pid, d] of drags) if(d===main) p1=touchAt.get(pid);
   if(!p1 || !p2) return;
   const a=Math.atan2(p2.y-p1.y, p2.x-p1.x); let da=a-main.tw.la; if(da>Math.PI) da-=TAU; if(da<-Math.PI) da+=TAU; main.tw.la=a;
-  if(da) turnBy(o, da);
+  if(da) ringEnd(o, main, da, turnBy(o, da));
   o.arc = Math.max(0, Math.min(1, main.tw.arc0 + (Math.hypot(p2.x-p1.x, p2.y-p1.y)-main.tw.d0)/180));
   applyParams(o); if(o.type==='osc' && da) oscTurnTrigger(o);
 }
@@ -4345,7 +4532,7 @@ canvas.addEventListener('pointerdown', e=>{
     const k=OFF; OFF=offOf(o); const b=sceneBtn(o), on=onBtn(b,x,y,o); OFF=k;
     if(on){ sceneCapture(o); sceneMorph(o); addRipple(o.x,o.y,0.4); return; }
   }
-  for(const o of objects) if(!sky && o.type==='osc'){   // the little-piano toggle: a key button above the osc
+  for(const o of objects) if(!sky && o.type==='osc' && !o.away){   // the little-piano toggle: a key button above the osc
     const k=OFF; OFF=offOf(o); const b=pianoBtn(o), on=onBtn(b,x,y,o); OFF=k;
     if(on){ o.piano=!o.piano; o.pbase=null; touched(o); addRipple(b.x,b.y,0.3); saveSoon(); return; }
   }
@@ -4387,7 +4574,7 @@ canvas.addEventListener('pointerdown', e=>{
       conductBeat(o, performance.now()); addRipple(o.x,o.y,0.3); return;
     }
     if(d <= R_BODY()){
-      drags.set(e.pointerId, { mode:'move', obj:o, dx:o.x-x, dy:o.y-y, sx:x, sy:y, moved:false });
+      drags.set(e.pointerId, { mode:'move', obj:o, dx:o.x-x, dy:o.y-y, sx:x, sy:y, moved:false, t0:performance.now() });
       addRipple(o.x,o.y,0.5);
     } else if(d <= R_SPLIT()){
       drags.set(e.pointerId, { mode:'rotate', obj:o, off:pAngle(o,x,y)-o.angle, sx:x, sy:y, far:0 });
@@ -4430,6 +4617,7 @@ canvas.addEventListener('pointerdown', e=>{
 function zoneAt(x,y){
   for(let i=objects.length-1;i>=0;i--){
     const o=objects[i], d=Math.hypot(x-o.x,y-o.y);
+    if(o.away) continue;
     if(o.type==='drums'){ const pad=drumPadAt(o,x,y); if(pad>=0) return { o, kind:'pad', pad }; }
     else if(o.type==='harp'){
       if(d > R_ARC1()+4 && d <= R_ARC1()+12*S+TABLE_R*0.34){
@@ -4514,11 +4702,13 @@ canvas.addEventListener('pointermove', e=>{
     const ox=obj.x, oy=obj.y;
     obj.x = x+dr.dx; obj.y = y+dr.dy;
     if(obj.type==='water') waterSlosh(obj, (obj.x-ox)/TABLE_R*10 + (obj.y-oy)/TABLE_R*6);
+    if(!obj.body){ const out = offTable(obj); if(out!==!!obj.away) setAway(obj, out); }   // held past the rim it is already off the table: out of the patch and silent, and back in both the moment it comes back
     computePatch(); saveSoon();
   } else if(dr.mode==='rotate'){
     dr.far = Math.max(dr.far||0, Math.hypot(x-dr.sx, y-dr.sy));
     const oa = obj.angle; let want=(pAngle(obj,x,y)-dr.off-oa)%TAU; if(want>Math.PI) want-=TAU; if(want<-Math.PI) want+=TAU;
     const got=turnBy(obj, want); if(Math.abs(got-want)>1e-6 && !TURN_ROUND[obj.type]) dr.off=pAngle(obj,x,y)-obj.angle;   // pinned at an end: it comes back the moment the hand does
+    ringEnd(obj, dr, want, got);
     if(obj.type==='water'){ let da=obj.angle-oa; if(da>Math.PI) da-=TAU; if(da<-Math.PI) da+=TAU; waterSlosh(obj, da*4); }
     applyParams(obj);
     if(obj.type==='osc') oscTurnTrigger(obj);
@@ -4569,7 +4759,7 @@ canvas.addEventListener('pointermove', e=>{
     for(const o of objects) if(o.type==='harp' && harpSweep(o, prev, {x,y}, 0.85)) dr.plucked = true;
     if(dr.harp) return;
     for(const o of objects){
-      if(FAMILY[o.type]==='ctl' || o.fmTo || dr.cuts.has(o.id)) continue;
+      if(FAMILY[o.type]==='ctl' || o.fmTo || o.away || dr.cuts.has(o.id)) continue;
       const seg = connEnds(o);
       if(seg && segIntersect(prev, {x,y}, {x:seg.x1,y:seg.y1}, {x:seg.x2,y:seg.y2})){
         setMuted(o, !o.muted); snip(o);
@@ -4578,7 +4768,43 @@ canvas.addEventListener('pointermove', e=>{
     }
   }
 });
-function endDrag(e){ try{ endDrag0(e); } finally{ undoSettle(e.pointerId); } }
+/* A ring turned against its end: a small tick, and its handle gives a little and comes back (drawn in drawObject0). A ring at its end used to do nothing at
+   all, and a child kept turning with no reason why the sound had stopped changing. */
+function ringEnd(o, dr, want, got){
+  const pinned = Math.abs(got-want) > 1e-6 && !TURN_ROUND[o.type], now = performance.now();
+  if(pinned && !dr.pinned && Math.abs(want) > 0.004 && now-(o.endAt||-1e9) > 260){ o.endAt = now; o.endDir = Math.sign(want); uiTick(o.endDir>0 ? 1850 : 1250, 0.06); }
+  dr.pinned = pinned;
+}
+/* A block put away has a body. Held past the rim it is already off the table (see setAway) and the nearest stretch of rim is lit amber; let go there, it shrinks
+   and fades toward the rim with a soft falling sound, and for four seconds a button stands where it went: "Put it back". (It used to vanish between two frames,
+   lines and all, and nothing pointed at Undo.) */
+let binSpot = null;
+function uiFall(){
+  if(!audio) return;
+  const t = audio.ctx.currentTime, os = audio.ctx.createOscillator(), gn = audio.ctx.createGain();
+  os.type = 'sine'; os.frequency.setValueAtTime(640, t); os.frequency.exponentialRampToValueAtTime(185, t+0.22);
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(0.075, t+0.012); gn.gain.setTargetAtTime(0.0001, t+0.05, 0.06);
+  os.connect(gn); gn.connect(audio.uiBus); os.start(t); os.stop(t+0.42);
+}
+function binOut(o){
+  const a = Math.atan2(o.y-CY, o.x-CX);
+  if(!o.body){ leaveShow(o, { ms:MOTION.die, to:[o.x+Math.cos(a)*18*S, o.y+Math.sin(a)*18*S], k0:0.85, a0:0.7 }); uiFall(); binSpot = { a }; }
+  destroyObject(o);
+}
+function putBack(at){
+  if(TABLE.on || !undoStack.length) return;
+  /* the button stands just inside the rim where the block went: on the table, never under the header or the tray */
+  const rects = chromeRects(), hw = 72, hh = 30; let x = CX, y = CY;
+  for(let k=0, r=TABLE_R-36; k<16; k++, r-=14){
+    x = Math.max(hw+6, Math.min(W-hw-6, CX+Math.cos(at.a)*r)); y = Math.max(hh+6, Math.min(H-hh-6, CY+Math.sin(at.a)*r));
+    if(!rects.some(rc=>x-hw < rc.right && rc.left < x+hw && y-hh < rc.bottom && rc.top < y+hh)) break; }
+  toast('', 'Put it back', doUndo, true, { x, y });
+}
+function endDrag(e){
+  binSpot = null;
+  try{ endDrag0(e); } finally{ undoSettle(e.pointerId); }
+  if(binSpot){ const at = binSpot, seq = undoSeq; binSpot = null; setTimeout(()=>{ if(undoSeq===seq) putBack(at); }, MOTION.die+40); }   // once the block has gone, and only while its going is still the last step: the button is that step's Undo
+}
 function endDrag0(e){
   const dr = drags.get(e.pointerId);
   drags.delete(e.pointerId); touchAt.delete(e.pointerId);
@@ -4590,9 +4816,13 @@ function endDrag0(e){
   if(dr.mode==='blob'){ songDragEnd(dr.blob, dr.moved); return; }
   if(dr.mode==='stretch'){ songStretchEnd(dr.blob); return; }
   if(dr.mode==='move'){
-    if(offTable(dr.obj)) destroyObject(dr.obj);   // one undo step: the picture taken when the finger went down (undoSettle keeps it)
-    else if(!dr.moved){ if(earWaits(dr.obj)) micListen(dr.obj);                       // "Tap to let me listen": the first tap on a voice block is the asking
-      else cycleOption(dr.obj, (e.shiftKey || e.button===2) ? -1 : 1); }              // single tap = flip the cube to its next face (shift or the right button: the face before)
+    if(offTable(dr.obj)) binOut(dr.obj);   // one undo step: the picture taken when the finger went down (undoSettle keeps it)
+    else { if(dr.obj.away) setAway(dr.obj, false);
+      if(!dr.moved){ if(earWaits(dr.obj)) micListen(dr.obj);                       // "Tap to let me listen": the first tap on a voice block is the asking
+        /* single tap = flip the cube to its next face (shift or the right button: the face before). A press held still for longer than a tap is a hold, not a tap:
+           the block lets go of its pressed look and nothing flips. (A child who held a block with one finger, as the help says, and never brought the second,
+           used to get a face she had not asked for.) */
+        else if(performance.now()-(dr.t0||0) <= MOTION.hold) cycleOption(dr.obj, (e.shiftKey || e.button===2) ? -1 : 1); } }
   }
   if(dr.mode==='key'){
     if(dr.voice) dr.voice.release(Math.max(audio.ctx.currentTime, dr.t0+0.12));
@@ -4661,18 +4891,27 @@ function trayRefuse(btn){   // no seat: the button shakes its head and the rim p
   btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
   rimPulseAt = performance.now();
 }
-function traySpawn(type, x, y){   // a block put down while the planets are out would be neither seen nor heard: the planets go back in the tray first
+function traySpawn(type, x, y, away){   // a block put down while the planets are out would be neither seen nor heard: the planets go back in the tray first
   if(spheres.on && spheres.puck && !spheres.puck.body) destroyObject(spheres.puck);
-  return spawn(type, x, y);
+  return spawn(type, x, y, away);
+}
+/* the table as it would stand without one block: the step before a block that has just been carried onto it */
+function sceneWithout(o){
+  const i = objects.indexOf(o); if(i<0) return JSON.stringify(sceneJSON());
+  objects.splice(i, 1); try{ return JSON.stringify(sceneJSON()); } finally{ objects.splice(i, 0, o); }
 }
 function trayTap(btn, snap){
   const type = btn.dataset.type;
   if(type==='spheres' && spheres.on){ spheres.puck.flashAt = visNow(); addRipple(spheres.puck.x, spheres.puck.y, 0.6); return null; }   // already out
+  if(type==='spheres' && objects.some(o=>o.type==='spheres' && o.fly)) return null;   // or on its way
+  for(const q of [...flights]) if(q.fly && q.fly.t0!=null) flyLand(q);   // a second tap before the first block has landed: the first lands now, so that the second is given its seat on the table as it will be (in the air a block is in nobody's patch, and a green block seated then would not know what the one before it had joined)
   const gone = spheres.on && !spheres.puck.body ? spheres.puck : null, seat = seatAt(type, gone);
   if(!seat){ trayRefuse(btn); if(snap) undoKeep(snap); return null; }
   snap = snap || JSON.stringify(sceneJSON());
-  const o = traySpawn(type, seat.x, seat.y); o.seated = true; if(seat.forced) o.pin = seat.k;
-  o.touchT = performance.now(); undoPush(snap); saveSoon(); addRipple(o.x, o.y, 0.75); onPlace(o);
+  const flies = motionOn && !REDUCED && !document.hidden;   // it flies from its button to its seat; where nothing moves (reduced motion), it fades in where it stands
+  const o = traySpawn(type, seat.x, seat.y, flies); o.seated = true; if(seat.forced) o.pin = seat.k;
+  o.touchT = performance.now(); undoPush(snap); saveSoon();
+  if(flies) flyStart(o, btn); else { o.bornAt = performance.now(); arrive(o); }
   return o;
 }
 for(const btn of document.querySelectorAll('.spawn[data-type]')){
@@ -4681,15 +4920,18 @@ for(const btn of document.querySelectorAll('.spawn[data-type]')){
   btn.addEventListener('pointerdown', e=>{
     e.preventDefault();
     try{ btn.setPointerCapture(e.pointerId); }catch(err){}
-    const sx=e.clientX, sy=e.clientY, snap=JSON.stringify(sceneJSON());
+    /* The picture for Undo is taken when the finger goes down, and is good for as long as nothing else has been recorded since. With two fingers at the tray
+       at once it is not: both pictures showed the table before either block, so one Undo took both blocks back and the next did nothing. A picture gone stale
+       is taken again at the moment the block is added. */
+    const sx=e.clientX, sy=e.clientY, snap0=JSON.stringify(sceneJSON()), seq0=undoSeq, fresh=()=>undoSeq===seq0 ? snap0 : null;
     let o = null, far = 0;
     /* a row that slides sideways gives up a block only to a finger going up or down, and a shelf that slides up and down only to one going sideways: along the
        way it slides, the movement is the browser's and it will take the touch away (pointercancel) */
     const row = btn.closest('.srow'), slides = row && row.classList.contains('scrolls') ? 'x' : $('tray').classList.contains('vscroll') ? 'y' : '';
     const move = ev=>{
       const dx = Math.abs(ev.clientX-sx), dy = Math.abs(ev.clientY-sy); far = Math.max(far, Math.hypot(dx, dy));
-      if(!o){ if(far <= TAP_PX || (slides==='x' && dx > dy) || (slides==='y' && dy > dx)) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70); carried.add(o); }
-      o.x=ev.clientX; o.y=ev.clientY-70; computePatch();
+      if(!o){ if(far <= TAP_PX || (slides==='x' && dx > dy) || (slides==='y' && dy > dx)) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70, true); carried.add(o); }
+      o.x=ev.clientX; o.y=ev.clientY-70; carryLook(o); computePatch();
     };
     const up = ev=>{
       btn.removeEventListener('pointermove', move);
@@ -4703,9 +4945,10 @@ for(const btn of document.querySelectorAll('.spawn[data-type]')){
          (short of the disc, or on its edge with its words under the tray): still a tap, which is how a child often taps. It used to leave the block on the
          bottom rim, or nothing at all. A real carry ends where the finger lets go: on the disc it stays there, beyond it the block is put away. */
       const off = o && distC(o) > TABLE_R-8, hidden = o && !off && (offTable(o) || seatHidden(o)), flick = far < TRAY_FLICK;   // let go with its body across the rim: not put on the table, and not thrown away either
-      if(o && (inTray || cancel || off || hidden)){ destroyObject(o); o = null; if(cancel || (!inTray && !hidden && !flick)){ undoKeep(snap); return; } }
-      if(!o){ if(!cancel) trayTap(btn, snap); return; }
-      o.touchT = performance.now(); undoPush(snap); saveSoon(); addRipple(o.x,o.y,0.75); onPlace(o);
+      if(o && (inTray || cancel || off || hidden)){ destroyObject(o); o = null; if(cancel || (!inTray && !hidden && !flick)){ if(fresh()) undoKeep(snap0); return; } }
+      if(!o){ if(!cancel) trayTap(btn, fresh()); return; }
+      if(o.away){ flyEnd(o); setAway(o, false); }
+      o.touchT = performance.now(); undoPush(fresh() || sceneWithout(o)); saveSoon(); arrive(o);
     };
     btn.addEventListener('pointermove', move);
     btn.addEventListener('pointerup', up);
@@ -5441,7 +5684,7 @@ function camFrame(meta){
       c.x=s.x; c.y=s.y; c.t=tnow; if(++c.n<3) continue;
       cam.cand.splice(cam.cand.indexOf(c),1);
       const {type,variant}=s.mt, lost=cam.lost.get(m.id), back = !!lost && tnow-lost.t<4000, kin = back ? null : camKin(m.id, tnow, s);   // the same body, turned to another face: it keeps its state
-      const o=spawn(type,s.x,s.y); o.body=true; if(audio && earWaits(o)) micListen(o);   // a printed voice block: putting it down is the asking
+      const o=spawn(type,s.x,s.y); o.body=true; o.bornAt=tnow; o.pops=true; if(audio && earWaits(o)) micListen(o);   // its rings open out from it over a quarter of a second (they used to be there, whole, between two frames)   // a printed voice block: putting it down is the asking
       if(back){ restoreObjectState(o, lost.state); cam.lost.delete(m.id); }
       else if(kin){ restoreObjectState(o, kin); setOption(o, variant % nOptions(type)); }
       else setOption(o, variant % nOptions(type));
@@ -5480,10 +5723,17 @@ function camFrame(meta){
     if(b){ const p=camGround(applyH(cam.H,b.x,b.y), 0, bodyDim(o.type)); o.x=o.x*0.4+p.x*0.6; o.y=o.y*0.4+p.y*0.6; e.cx=b.x; e.cy=b.y; e.last=tnow; e.probe=null; o.camMoving=tnow; o.ghost=false; continue; }
     const gone=tnow-e.last; o.ghost = gone>150;
     if(gone<=150) continue;
-    const pr = e.probe || (e.probe={ t0:tnow, phase:Math.max(130, Math.min(260, 2200/Math.max(1,cam.fps||30))), last:null, tLast:tnow, flips:0 });   // each blink phase lasts at least two camera frames
+    const pr = e.probe || (e.probe={ t0:tnow, phase:Math.max(130, Math.min(260, 2200/Math.max(1,cam.fps||30))), last:null, tLast:tnow, flips:0, seen:0, rest:0 });   // each blink phase lasts at least two camera frames
+    /* The green disc is the one colour on the table that is not the table's, and it is meant for the camera, not for the players. Where the camera can see it
+       (the block has been lifted) the answer comes within two blinks. If three have been seen and there is still no answer (a picture arriving unevenly), the
+       disc rests dark for a moment before it asks again: never a strobe. Under a block or a hand nobody sees it, and it keeps asking. */
+    if(pr.rest){ if(tnow < pr.rest) continue; pr.rest = 0; pr.t0 = tnow; pr.last = null; pr.tLast = tnow; pr.flips = 0; pr.seen = 0; }
     const v = Hi ? camProbe(data, Hi, o, e) : null;
-    if(v!==null){ if(pr.last!==null && v!==pr.last){ const gap=tnow-pr.tLast; pr.flips = (!pr.flips || (gap>pr.phase*0.45 && gap<pr.phase*2.6)) ? pr.flips+1 : 1; pr.tLast=tnow; } pr.last=v; }
-    if(pr.flips>=3 || (v===null && gone>1500)){ /* seen to change three times in step with the blinking: nothing stands there */ cam.markers.delete(key); cam.lost.set(e.id,{ t:tnow, state:objectState(o), x:o.x, y:o.y }); destroyObject(o); }
+    if(v!==null){ if(v===1 && pr.last!==1) pr.seen++;
+      if(pr.last!==null && v!==pr.last){ const gap=tnow-pr.tLast; pr.flips = (!pr.flips || (gap>pr.phase*0.45 && gap<pr.phase*2.6)) ? pr.flips+1 : 1; pr.tLast=tnow; } pr.last=v; }
+    if(pr.flips>=3 || (v===null && gone>1500)){ /* seen to change three times in step with the blinking: nothing stands there */ cam.markers.delete(key); cam.lost.set(e.id,{ t:tnow, state:objectState(o), x:o.x, y:o.y });
+      leaveShow(o, { ms:200, a0:0.5 }); destroyObject(o); }   // and its rings fade and close, they do not blink out
+    else if(pr.seen>=3 && pr.last===0) pr.rest = tnow+1200;
   }
   for(const [id,l] of [...cam.lost]) if(tnow-l.t>4000) cam.lost.delete(id);
   if(found.length) computePatch();
@@ -5520,12 +5770,20 @@ function handsSync(){
 function handsLook(){
   const b = $('handsBtn'), on = hands.want && hands.mode!=='off';
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  $('handsLbl').textContent = hands.failed ? capital(hands.failed) : on ? 'Hands are on' : hands.want ? 'Starting' : 'Hands in the air';
+  hands.word = hands.failed ? capital(hands.failed) : on ? 'Hands are on' : hands.want ? 'Starting' : 'Hands in the air';
   /* the two blocks that are for hands in the air stand after the switch while it is on. (Where the camera could not be had they stay out too: the conductor
      still follows a tapped beat, and nothing on the table should be out of reach for want of a camera.) */
   const show = !!(hands.want || hands.noCam); let changed = false;
   for(const t of ['conduct','air']){ const el = document.querySelector('.spawn[data-type="'+t+'"]'); if(el && el.hidden===show){ el.hidden = !show; changed = true; } }
-  if(changed) trayFit();
+  if(changed) trayFit(); else handsFit();
+}
+/* Along the bottom the switch's words keep to one line (a second line would make the shelf taller and move the table), and a line wider than its button used to
+   run into the next button's name: on a phone, with the two hands blocks out, it read "Hands in the aiConductor". Where the sentence does not fit, the switch
+   wears the one word that does, like the blocks beside it. */
+function handsFit(){
+  const l = $('handsLbl'); if(!l) return; const full = hands.word || 'Hands in the air';
+  l.textContent = full; $('handsBtn').setAttribute('aria-label', full);
+  if(!TRAY.side && l.scrollWidth > l.clientWidth + 0.5 && full==='Hands in the air') l.textContent = 'Hands';
 }
 async function handsSwitch(){   // the switch: off at once; on only after the sentence, unless the browser has already been told yes
   if(!audio) return;
@@ -5894,7 +6152,7 @@ function applySync(){
 }
 function histPush(o){
   if(VIS_DELAY<=0){ o.hist=null; return; }
-  (o.hist = o.hist || []).push({ w:o.wave.slice(0), lv:o.lv });
+  (o.hist = o.hist || []).push({ w:scopeOf(o).slice(0), lv:o.lv });
   if(o.hist.length>45) o.hist.shift();
 }
 function histGet(o){
@@ -6103,7 +6361,7 @@ function doUndo(){
   if(!undoStack.length) return;
   undoSeq++; undoRun.tag = ''; if(toastUndo) toastHide();
   let sc = null; try{ sc = JSON.parse(undoStack.pop()); }catch(e){}
-  sceneSwap(sc); undoLook();
+  turnShow(()=>sceneSwap(sc), 'undo'); undoLook();
 }
 function loadHashScene(){
   try{
@@ -6185,7 +6443,7 @@ function holdButton(el, when, fn){
 }
 function clearTable(){
   const snap = JSON.stringify(sceneJSON());
-  for(const o of [...objects]) destroyObject(o);
+  turnShow(()=>{ for(const o of [...objects]) destroyObject(o); }, 'clear');
   if(cam.markers.size){ cam.markers.clear(); cam.cand = []; cam.lost.clear(); }   // printed blocks still standing there join again, as new, on the camera's next frames
   undoKeep(snap);   // an empty table emptied again is not a step: Undo used to stay lit and take nothing back
 }
@@ -6297,10 +6555,11 @@ function chipsHome(){
 }
 /* a few words on the table after something big has gone, with the one button that brings it back. It leaves after four seconds, or as soon as its offer is stale */
 let toastT = 0, toastUndo = false;
-function toast(msg, act, fn, undo){
-  $('toastMsg').textContent = msg; const b = $('toastBtn'); b.hidden = !act; b.textContent = act || ''; b.onclick = ()=>{ toastHide(); if(fn) fn(); };
+function toast(msg, act, fn, undo, at){   // at: a place of its own on the table (a button with no words beside it: "Put it back", where the block went)
+  $('toastMsg').textContent = msg; const b = $('toastBtn'), el = $('toast'); b.hidden = !act; b.textContent = act || ''; b.onclick = ()=>{ toastHide(); if(fn) fn(); };
   document.documentElement.style.setProperty('--toastY', Math.round(CY + TABLE_R*0.56)+'px');
-  $('toast').hidden = false; toastUndo = !!undo; clearTimeout(toastT); toastT = setTimeout(toastHide, 4000);
+  el.classList.toggle('pill', !msg); el.style.left = at ? Math.round(at.x)+'px' : ''; el.style.top = at ? Math.round(at.y)+'px' : '';
+  el.hidden = false; toastUndo = !!undo; clearTimeout(toastT); toastT = setTimeout(toastHide, 4000);
 }
 function toastHide(){ clearTimeout(toastT); toastUndo = false; $('toast').hidden = true; }
 
@@ -6362,8 +6621,8 @@ function setWords(w, keep){
 $('wordsSeg').addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) setWords(b.dataset.words); });
 
 /* ---- Start again: an empty table, the demo, a surprise, or one of the six tables she has kept ---- */
-$('demoChip').addEventListener('click', ()=>{ const snap = JSON.stringify(sceneJSON()); demoScene(); undoKeep(snap); popClose(); });
-$('luckyChip').addEventListener('click', ()=>{ const snap = JSON.stringify(sceneJSON()); surprise(); undoKeep(snap); popClose(); });
+$('demoChip').addEventListener('click', ()=>{ const snap = JSON.stringify(sceneJSON()); turnShow(demoScene, 'swap'); undoKeep(snap); popClose(); });
+$('luckyChip').addEventListener('click', ()=>{ const snap = JSON.stringify(sceneJSON()); turnShow(()=>surprise(), 'swap'); undoKeep(snap); popClose(); });
 holdButton($('clearChip'), ()=>TABLE.on, ()=>{ const had = objects.length; clearTable(); popClose();
   if(had && !TABLE.on) toast('The table is empty.', 'Undo', doUndo, true); });
 $('undoChip').addEventListener('click', doUndo);
@@ -6478,7 +6737,7 @@ $('slotBack').addEventListener('click', ()=>{ if(!slotOld) return; const { i, sc
   tables[i] = sc; slotsStore(); slotsDraw(); $('slotNote').textContent = 'The old one is back.'; });
 function slotOpen(i){
   if(!tables[i]){ slotKeep(i); return; }
-  const snap = JSON.stringify(sceneJSON()); sceneSwap(JSON.parse(JSON.stringify(tables[i]))); undoKeep(snap); popClose();
+  const snap = JSON.stringify(sceneJSON()); turnShow(()=>sceneSwap(JSON.parse(JSON.stringify(tables[i]))), 'swap'); undoKeep(snap); popClose();
 }
 /* Tap or hold is read from the clock of the two events, finger down and finger up, and the table is kept when the finger lifts. (A timer used to do the keeping
    after 0.7 s: on a page drawing slowly it could run before a lift that had already happened, and a tap became a save over her table.) The bar and the glow only show
@@ -7831,6 +8090,8 @@ function reachOf(o, side){
   return base;
 }
 /* the lines of a label. say: line two is a sentence in the block's own colour (it is asking, or hinting), not numbers */
+const FACE_ROT = { S:0, N:Math.PI, E:-Math.PI/2, W:Math.PI/2 }, FACE_SIDE = { S:'below', N:'above', E:'right', W:'left' };   // the real table: which edge a label is read from
+function faceSay(o){ const t = readout0(o)[0], i = t.indexOf(' · '); return capital(i<0 ? t : t.slice(i+3)); }   // the face's own name: "Saw", "Echo"
 function labelLines(o){
   const [l1, l2] = readout(o), asks = earWaits(o) || !!wants(o), hint = !asks && !!hintOf(o);
   let set = false; for(const dr of drags.values()) if(dr.obj===o && (dr.mode==='rotate' || dr.mode==='arc' || dr.mode==='twist' || dr.mode==='twist2')) set = true;
@@ -7847,7 +8108,7 @@ function labelsPass(nowMs, dt){
   const g0 = g; g = wg;   // the drawing helpers write on the sheet of words while this runs
   try{
     if(!labRects || nowMs-labRectsAt > 400){ labRects = chromeRects(); labRectsAt = nowMs; }
-    const list = objects.filter(o=>!spheres.on || o===spheres.puck).sort((a,b)=>a.id-b.id), placed = [];
+    const list = objects.filter(o=>(!spheres.on || o===spheres.puck) && !o.fly && !(o.bornAt && nowMs < o.bornAt)).sort((a,b)=>a.id-b.id), placed = [];   // a block in the air, or still waiting its turn to pop in, has no name on the table yet
     const rings = list.map(o=>{ OFF = offOf(o); return { o, x:o.x, y:o.y, r:ringsR(o) }; });
     /* the middle of the table is spoken for: the dot, and with a song block down its three buttons and its clock */
     let mid = null;
@@ -7886,7 +8147,32 @@ function labelsPass(nowMs, dt){
       const { o, L, w, h, bw, bh } = J, col = FCOLOR[FAMILY[o.type]];
       const lab = o.lab || (o.lab = { side:null, dx:0, dy:0, want:null, wantT:0, fresh:true });
       let side = lab.side, B;
-      if(fixed) side = 'below';
+      if(fixed){
+        /* People stand all round the real table, and a label that is upright for one side of it is upside down for the other. So each label is turned to be
+           read from the nearest edge, and stands on that side of its block, towards the reader (on the inner side instead where that would run it off the screen
+           or under the column of buttons: beside the disc the TV is still screen, above and below it there is none). A block in the middle, or on a diagonal
+           between two edges, keeps the way it faced: a label does not flap as its block is slid about. */
+        const ddx = o.x-CX, ddy = o.y-CY, ax = Math.abs(ddx), ay = Math.abs(ddy), dC = Math.hypot(ddx, ddy), cur = lab.face;
+        let face = ay >= ax ? (ddy >= 0 ? 'S' : 'N') : (ddx >= 0 ? 'E' : 'W');
+        if(dC < TABLE_R*0.12 || (cur && face!==cur && Math.abs(ax-ay) < TABLE_R*0.07)) face = cur || 'S';
+        lab.face = face; lab.side = 'below'; lab.fresh = false;
+        const rot = FACE_ROT[face], cs = Math.cos(rot), sn = Math.sin(rot), r = reachOf(o, FACE_SIDE[face])+gap;
+        const Bd = o.body ? 1.2*TABLE.unit : 0;   // a printed block's badge stands at the label's left end, and is part of what has to fit
+        const at = (u,v)=>[o.x+u*cs-v*sn, o.y+u*sn+v*cs], box = (v0, all)=>{ const u0 = all ? -w/2-Bd*1.22 : -w/2, v1 = all ? Math.max(v0+h, v0+Bd*1.04) : v0+h, cn = [at(u0, v0), at(w/2, v0), at(u0, v1), at(w/2, v1)], xs = cn.map(c=>c[0]), ys = cn.map(c=>c[1]); return { l:Math.min(...xs), r:Math.max(...xs), t:Math.min(...ys), b:Math.max(...ys) }; };
+        const rimB = box(r, true), off = rimB.l < 2 || rimB.r > W-2 || rimB.t < 2 || rimB.b > H-2 || labRects.some(rc=>rimB.l < rc.right && rc.left < rimB.r && rimB.t < rc.bottom && rc.top < rimB.b);
+        const y0 = off ? -(r+h) : r;                                                      // the label's near edge, from the block's middle towards the reader
+        const A = (1-0.65*(o.dimK!=null ? o.dimK : (offTable(o) || o.ghost) ? 1 : 0))*clamp01((nowMs-(o.bornAt||-1e9))/MOTION.label);
+        g.save(); g.translate(o.x, o.y); g.rotate(rot); g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,10,18,0.86)'; g.lineWidth = 4;
+        g.font = labFont(600, px1); g.globalAlpha = A; g.strokeText(L.l1, 0, y0); g.fillStyle = col; g.fillText(L.l1, 0, y0);
+        g.font = labFont(L.say ? 600 : 500, px2);
+        L.l2.forEach((t,i)=>{ const y = y0+px1+lead+i*(px2+lead); g.globalAlpha = A; g.strokeText(t, 0, y); g.fillStyle = L.say ? col : COL.text; g.globalAlpha = A*(L.say ? 1 : 0.82); g.fillText(t, 0, y); });
+        g.restore();
+        if(o.body){ OFF = offOf(o); const p = at(-w/2-Bd*0.62, y0+Bd*0.44); g.save(); g.globalAlpha = A; drawBadge(o.type, p[0], p[1], Bd, col, rot); g.restore(); }   // a printed block stands on its own picture and hides it: the picture is drawn again beside its name, clear of the body, so the table names the block in pictures too
+        const bb = box(y0); lab.x = bb.l; lab.y = bb.t; lab.w = bb.r-bb.l; lab.h = bb.b-bb.t; lab.rot = rot; lab.off = y0;
+        lab.l1 = L.l1; lab.l2 = L.l2; lab.say = L.say; lab.bad = 0; lab.why = '';
+        placed.push({ l:lab.x-pad, r:lab.x+lab.w+pad, t:lab.y-pad, b:lab.y+lab.h+pad });
+        continue;
+      }
       else {
         let c = LAB_SIDES.map((sd,i)=>({ sd, w:bad(J, boxAt(J, sd), placed), r:reachOf(o, sd), i })).sort((p,q)=>(p.w-q.w) || (p.r-q.r) || (p.i-q.i));
         if(c[0].w > 0) c = c.concat([45,135,315,225,67.5,112.5,22.5,157.5,292.5,247.5,337.5,202.5].map((a,i)=>({ sd:'@'+a, w:bad(J, boxAt(J, '@'+a), placed), r:1e6, i:4+i }))).sort((p,q)=>(p.w-q.w) || (p.i-q.i));   // nothing free on the four sides: the places between them, the corners first, before settling for the least bad
@@ -7900,24 +8186,21 @@ function labelsPass(nowMs, dt){
       if(lab.fresh || lab.side==null){ lab.dx = B.x-o.x; lab.dy = B.y-o.y; lab.fresh = false; } else { lab.dx += (B.x-o.x-lab.dx)*ease; lab.dy += (B.y-o.y-lab.dy)*ease; }
       lab.side = side;
       const bx = o.x+lab.dx, by = o.y+lab.dy, X = B.al==='center' ? bx+(bw-w)/2 : B.al==='left' ? bx : bx+bw-w, Y = (side==='below' || B.v===1) ? by : (side==='above' || B.v===-1) ? by+bh-h : by+(bh-h)/2;   // the words inside that room: against the block
-      const tx = B.al==='center' ? X+w/2 : B.al==='left' ? X : X+w, A = (offTable(o) || o.ghost) ? 0.35 : 1;
+      const tx = B.al==='center' ? X+w/2 : B.al==='left' ? X : X+w, A = (1-0.65*(o.dimK!=null ? o.dimK : (offTable(o) || o.ghost) ? 1 : 0))*clamp01((nowMs-(o.bornAt||-1e9))/MOTION.label);   // dim with its block; fading in as its block arrives
       g.save(); g.textAlign = B.al; g.textBaseline = 'top'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,10,18,0.86)'; g.lineWidth = 4;
       g.font = labFont(600, px1); g.globalAlpha = A; g.strokeText(L.l1, tx, Y); g.fillStyle = col; g.fillText(L.l1, tx, Y);
       g.font = labFont(L.say ? 600 : 500, px2);
       L.l2.forEach((t,i)=>{ const y = Y+px1+lead+i*(px2+lead); g.globalAlpha = A; g.strokeText(t, tx, y); g.fillStyle = L.say ? col : COL.text; g.globalAlpha = A*(L.say ? 1 : 0.82); g.fillText(t, tx, y); });
       g.restore();
-      if(o.body && fixed){ OFF = offOf(o); const Bd = 1.2*TABLE.unit; drawBadge(o.type, X-Bd*0.62, Y+Bd*0.44, Bd, col); }   // a printed block stands on its own picture and hides it: the picture is drawn again beside its name, clear of the body, so the table names the block in pictures too
       lab.x = X; lab.y = Y; lab.w = w; lab.h = h; lab.l1 = L.l1; lab.l2 = L.l2; lab.say = L.say; lab.bad = bad(J, { x:bx, y:by }, placed); lab.why = why;   // what the label is and where it is: the checks read this
       placed.push({ l:bx-pad, r:bx+bw+pad, t:by-pad, b:by+bh+pad });
     }
     /* what a ring or a level is being set to, large, beside the block and clear of the hand: above the block if there is room (a hand comes from below), else at
        the side away from the finger */
-    for(const [pid, dr] of drags){ const o = dr.obj; if(!o || !o.type || !objects.includes(o)) continue;
-      const which = dr.mode==='rotate' ? 'ring' : dr.mode==='arc' ? 'arc' : dr.mode==='twist' ? 'both' : dr.mode==='pad' && dr.moved ? 'pad' : ''; if(!which) continue;
-      if((which==='ring' || which==='arc') && (dr.far||0) <= 2 && !(nowMs-(o.touchT||0) > 350)) continue;   // a tap is not a setting: nothing is written until the finger has moved, or has stayed a moment
+    const said = new Set();
+    const plate = (o, txt, p, alpha)=>{
       OFF = offOf(o);
-      const txt = which==='pad' ? (o.steps[dr.idx] ? NOTE_NAMES[((state.key+degSemis(o.steps[dr.idx].deg))%12+12)%12] : '') : which==='both' ? [valueOf(o,'ring'), valueOf(o,'arc')].filter(Boolean).join(' · ') : valueOf(o, which); if(!txt) continue;
-      const px = SMALLTABLE() ? 20 : 22, p = touchAt.get(pid) || { x:o.x, y:o.y+1 }; g.save(); g.font = labFont(600, px); const w = g.measureText(txt).width, h = px;
+      const px = SMALLTABLE() ? 20 : 22; g.save(); g.font = labFont(600, px); const w = g.measureText(txt).width, h = px;
       const away = p.x >= o.x ? 'left' : 'right', spots = ['above', away, away==='left' ? 'right' : 'left', 'below'].map(sd=>{ const r = reachOf(o, sd)+12;
         return sd==='below' ? { x:o.x, y:o.y+r+h/2 } : sd==='above' ? { x:o.x, y:o.y-r-h/2 } : sd==='right' ? { x:o.x+r+w/2, y:o.y } : { x:o.x-r-w/2, y:o.y }; });
       const clash = c=>{ const l = c.x-w/2-4, r = c.x+w/2+4, t = c.y-h/2-4, b = c.y+h/2+4; if(l<2 || r>W-2 || t<2 || b>H-2) return 2;
@@ -7926,10 +8209,18 @@ function labelsPass(nowMs, dt){
         for(const q of rings) if(q.o!==o){ const nx = Math.max(l,Math.min(r,q.x)), ny = Math.max(t,Math.min(b,q.y)); if(Math.hypot(q.x-nx,q.y-ny) < q.r) return 1; }
         return 0; };
       const c = spots.find(c=>!clash(c)) || spots.find(c=>clash(c)<2) || spots[0];
-      g.fillStyle = 'rgba(6,10,18,0.88)'; g.beginPath(); g.roundRect(c.x-w/2-9, c.y-h/2-5, w+18, h+10, 10); g.fill();   // on a dark plate of its own: whatever is under it (a label, a line) is covered cleanly
+      g.globalAlpha = alpha; g.fillStyle = 'rgba(6,10,18,0.88)'; g.beginPath(); g.roundRect(c.x-w/2-9, c.y-h/2-5, w+18, h+10, 10); g.fill();   // on a dark plate of its own: whatever is under it (a label, a line) is covered cleanly
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.fillText(txt, c.x, c.y+1); g.restore();
-      o.bub = { txt, x:c.x, y:c.y, w, at:nowMs };
+      return { txt, x:c.x, y:c.y, w, at:nowMs }; };
+    for(const [pid, dr] of drags){ const o = dr.obj; if(!o || !o.type || !objects.includes(o)) continue;
+      const which = dr.mode==='rotate' ? 'ring' : dr.mode==='arc' ? 'arc' : dr.mode==='twist' ? 'both' : dr.mode==='pad' && dr.moved ? 'pad' : ''; if(!which) continue;
+      if((which==='ring' || which==='arc') && (dr.far||0) <= 2 && !(nowMs-(o.touchT||0) > 350)) continue;   // a tap is not a setting: nothing is written until the finger has moved, or has stayed a moment
+      const txt = which==='pad' ? (o.steps[dr.idx] ? NOTE_NAMES[((state.key+degSemis(o.steps[dr.idx].deg))%12+12)%12] : '') : which==='both' ? [valueOf(o,'ring'), valueOf(o,'arc')].filter(Boolean).join(' · ') : valueOf(o, which); if(!txt) continue;
+      o.bub = plate(o, txt, touchAt.get(pid) || { x:o.x, y:o.y+1 }, 1); said.add(o);
     }
+    /* a face just turned by a tap: its name, large, beside the block for most of a second, where the fingertip that turned it is not covering it */
+    for(const o of list){ const age = nowMs-(o.faceAt||-1e9); if(age < 0 || age > 900 || said.has(o) || fixed) continue;
+      o.said = plate(o, faceSay(o), { x:o.x, y:o.y+1 }, age > 650 ? 1-(age-650)/250 : Math.min(1, age/60)); }
   } finally { g = g0; OFF = OFF_BASE; }
 }
 
@@ -7961,23 +8252,54 @@ function drawWaveGlyph(cx,cy,w,kind,color,tall){
   }
   g.stroke();
 }
+/* Where the picture of a sound starts on its line. The analyser hands over its last 46 ms from wherever they happen to begin; drawn from there, a steady note
+   was a different shape in every frame, and a sine, a saw and a drum loop all read as the same jagged spark. So the picture is taken as an oscilloscope takes
+   it: from the last place where the sound comes up through nought into its biggest swell (what swells biggest comes round once a wave, so a held note stands
+   still: a sine is seen to be round, a saw a ramp, and a filter is seen to smooth it). A sound with no pitch has no such place twice running and still shimmers,
+   as drums should. Nothing found (silence): the newest stretch. The result is the 512 samples from there, 11.6 ms, as before. */
+const SCOPE_N = 512;
+function scopeOf(o){
+  const w = o.wave, n = w.length; if(n <= SCOPE_N) return w;
+  if(o.scopeAt===frameN && o.scopeW) return o.scopeW;
+  const end = n-SCOPE_N; let best = -1, bestA = 0, i = 1;
+  while(i < end){
+    if(w[i-1] < 0 && w[i] >= 0){ let a = 0, j = i; while(j < n && w[j] >= 0 && j-i < 1200){ a += w[j]; j++; }
+      if(a >= bestA*0.86 && a > 1e-4){ if(a > bestA) bestA = a; best = i; } i = Math.max(j, i+1); }
+    else i++;
+  }
+  o.scopeAt = frameN; o.scopeW = w.subarray(best < 0 ? end : best, (best < 0 ? end : best)+SCOPE_N);
+  return o.scopeW;
+}
 function drawConnection(o){
+  const nowMs = performance.now();
+  if(o.fly || (o.bornAt && nowMs < o.bornAt)) return;   // not on the table yet
+  const isCtl = FAMILY[o.type]==='ctl';
+  /* the line it has just let go of is drawn back into the block, over a tenth of a second; the new one grows out to where it goes (below) */
+  if(o.linkWas!=null){ const f = (nowMs-(o.linkAt||0))/MOTION.back, w = o.linkWas==='C' ? (isCtl ? null : { x:CX, y:CY }) : objects.find(z=>z.id===o.linkWas);
+    if(f >= 1 || REDUCED) o.linkWas = null;
+    else if(w && !o.fmTo){ const ddx = w.x-o.x, ddy = w.y-o.y, ll = Math.hypot(ddx,ddy)||1, Lw = (ll-R_BODY()-(o.linkWas==='C' ? 14*S : R_BODY()))*(1-easeIn2(f));
+      if(Lw > 1){ g.save(); g.strokeStyle = isCtl ? COL.ctl : COL.line; g.globalAlpha = 0.75*(1-f); g.lineWidth = 2; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(o.x+ddx/ll*R_BODY(), o.y+ddy/ll*R_BODY()); g.lineTo(o.x+ddx/ll*(R_BODY()+Lw), o.y+ddy/ll*(R_BODY()+Lw)); g.stroke(); g.restore(); } } }
+  if(o.away) return;   // held past the rim: it has let go of everything
   const t = o.hop==='C' ? {x:CX,y:CY} : objects.find(z=>z.id===o.hop);
   if(!t) return;
-  const isCtl = FAMILY[o.type]==='ctl';
   if(isCtl && o.hop==='C') return;
   const dx=t.x-o.x, dy=t.y-o.y;
   const len=Math.hypot(dx,dy)||1;
   const ux=dx/len, uy=dy/len, px=-uy, py=ux;
   const x0=o.x+ux*R_BODY(), y0=o.y+uy*R_BODY();
-  const L=len-R_BODY()-(o.hop==='C'?14*S:R_BODY());
-  if(L<=0) return;
+  const Lfull=len-R_BODY()-(o.hop==='C'?14*S:R_BODY());
+  if(Lfull<=0) return;   // standing on each other: no line to draw (two joined for good wear a red clasp instead: see claspsDraw)
+  if(t.bornAt && nowMs < t.bornAt) return;   // where it goes has not arrived yet
+  const L=Lfull*(REDUCED ? 1 : easeOut3((nowMs-Math.max(o.linkAt||-1e9, t.bornAt||-1e9))/MOTION.line));   // a new line grows from its block to where it goes
+  if(L<1) return;
   if(isHard(o)){   // a secured connection: a red sheath, wide enough to show round the waveform drawn over it
+    const clampK = REDUCED ? 0 : 1-easeOut3((nowMs-(o.hardAt||-1e9))/160);   // just joined: the collars start wide and clamp on
     g.save(); g.strokeStyle='#ff5d5d'; g.globalAlpha=0.4; g.lineWidth=13*S; g.lineCap='round'; glow('#ff5d5d', 9);
     g.beginPath(); g.moveTo(x0,y0); g.lineTo(x0+ux*L,y0+uy*L); g.stroke();
-    g.globalAlpha=0.9; g.lineWidth=2.4*S;                                  // and a collar at each end, where the eye looks
-    for(const f of [0.06, 0.94]){ const mx=x0+ux*L*f, my=y0+uy*L*f;
-      g.beginPath(); g.moveTo(mx-py*7*S, my+px*7*S); g.lineTo(mx+py*7*S, my-px*7*S); g.stroke(); }
+    g.globalAlpha=0.9; g.lineWidth=2.4*S*(1+clampK);                       // and a collar at each end, where the eye looks
+    for(const f of [0.06, 0.94]){ const mx=x0+ux*L*f, my=y0+uy*L*f, cw=7*S*(1+0.9*clampK);
+      g.beginPath(); g.moveTo(mx-py*cw, my+px*cw); g.lineTo(mx+py*cw, my-px*cw); g.stroke(); }
     g.restore(); noGlow();
   }
   const hk = hush.k;   // hushed: the lines go dim and lie flat
@@ -7994,8 +8316,12 @@ function drawConnection(o){
   }
   if(o.fmTo) return;   // a modulating oscillator is silent: no audio line
   g.save();
+  const snipK = REDUCED ? 1 : clamp01((nowMs-(o.cutAt||-1e9))/140);   // just cut or mended: 0 at the snip, 1 once it has settled
   if(o.muted){   // a cut line, with a ring at its middle that says "tap me to mend"
-    g.strokeStyle=COL.dim; g.globalAlpha=0.6; g.lineWidth=1.6; g.setLineDash([4,7]);
+    if(snipK < 1){   // the two halves spring back from the cut and settle into dashes
+      const gap = 9*S*easeOut3(snipK); g.strokeStyle=COL.line; g.globalAlpha=0.9*(1-snipK); g.lineWidth=2; g.lineCap='round';
+      g.beginPath(); g.moveTo(x0,y0); g.lineTo(x0+ux*Math.max(0,L/2-gap),y0+uy*Math.max(0,L/2-gap)); g.moveTo(x0+ux*Math.min(L,L/2+gap),y0+uy*Math.min(L,L/2+gap)); g.lineTo(x0+ux*L,y0+uy*L); g.stroke(); g.lineCap='butt'; }
+    g.strokeStyle=COL.dim; g.globalAlpha=0.6*snipK; g.lineWidth=1.6; g.setLineDash([4,7]);
     g.beginPath(); g.moveTo(x0,y0); g.lineTo(x0+ux*L,y0+uy*L); g.stroke();
     g.setLineDash([]);
     const mx=x0+ux*L/2, my=y0+uy*L/2, pulse=0.6+0.4*Math.sin(performance.now()/400);
@@ -8009,13 +8335,13 @@ function drawConnection(o){
   g.beginPath();
   if(audio && o.an){
     o.an.getFloatTimeDomainData(o.wave);
-    let wv=o.wave; if(VIS_DELAY>0){ const hh=histGet(o); if(hh) wv=hh.w; }
-    const N=96, amp=15*S*(1-hk);
+    let wv=scopeOf(o); if(VIS_DELAY>0){ const hh=histGet(o); if(hh) wv=hh.w; }
+    const N=96, amp=15*S*(1-hk), hole=0.5*(1-snipK); let pen=false;   // just mended: the line draws in from both ends and meets in the middle
     for(let i=0;i<=N;i++){
-      const f=i/N;
+      const f=i/N; if(hole>0 && Math.abs(f-0.5) < hole){ pen=false; continue; }
       const s=wv[Math.floor(f*(wv.length-1))]||0;
       const fall=Math.sin(f*Math.PI);
-      g[i?'lineTo':'moveTo'](x0+ux*(f*L)+px*s*amp*fall, y0+uy*(f*L)+py*s*amp*fall);
+      g[pen?'lineTo':'moveTo'](x0+ux*(f*L)+px*s*amp*fall, y0+uy*(f*L)+py*s*amp*fall); pen=true;
     }
   } else { g.moveTo(x0,y0); g.lineTo(x0+ux*L,y0+uy*L); }
   if(GLOW){ g.strokeStyle=COL.line; g.lineWidth=1.8; g.globalAlpha=1-0.7*hk; glow(COL.line, 9*(1-hk)); g.stroke(); }
@@ -8025,21 +8351,35 @@ function drawConnection(o){
   }
   g.restore();
 }
-function drawObject(o){ const k=OFF; OFF=offOf(o); try{ drawObject0(o); } finally{ OFF=k; } }
+let showWhole = false;   // a block being drawn for its own keepsake (see leaveShow): at full strength, whatever it is doing
+function drawObject(o){
+  const nowMs = performance.now();
+  if(o.fly || (o.bornAt && nowMs < o.bornAt)) return;   // in the air (its tray picture is flying: see flyPose), or one of several arriving that has not had its turn yet
+  const k=OFF; OFF=offOf(o); let sc = 1;
+  if(!REDUCED && !showWhole){
+    if(o.pops && o.bornAt){ const f = (nowMs-o.bornAt)/MOTION.pop; if(f < 1) sc *= o.body ? 0.82+0.18*easeOut3(f) : 0.55+0.45*springTo(f); else o.pops = false; }   // it pops in (a printed block's rings open out from it)
+    if(!o.body && (o.dimK||0) > 0.001) sc *= 1-0.15*o.dimK;   // held past the rim: smaller as well as dim, on its way out
+  }
+  try{ if(sc!==1){ g.save(); g.translate(o.x,o.y); g.scale(sc,sc); g.translate(-o.x,-o.y); } drawObject0(o); } finally{ if(sc!==1) g.restore(); OFF=k; }
+}
 function drawObject0(o){
   const col = FCOLOR[FAMILY[o.type]];
-  const rb = R_BODY();
-  const outside = offTable(o) || !!o.ghost;
+  const rb = R_BODY(), nowMs = performance.now();
+  /* how dim: a block held past the rim, or a printed one the camera has lost sight of, is at 35 %, and gets there (and back) in a tenth of a second, not a frame */
+  const dim = showWhole ? 0 : o.dimK!=null ? o.dimK : ((offTable(o) || o.ghost) ? 1 : 0), outside = dim > 0.5;
+  const born = showWhole || !o.bornAt ? 1e9 : nowMs-o.bornAt;   // ms since it came onto the table: its rings fade in and its level sweeps up from nothing
+  const A = (1-0.65*dim)*(REDUCED ? clamp01(born/150) : 1), Ar = A*clamp01(born/(o.body ? 240 : MOTION.label)), arcV = o.arc*(REDUCED ? 1 : easeOut3(born/MOTION.arc));
   const now = visNow();
   const flash = Math.max(0, 1-(now-o.flashAt)*4);
+  const flashK = now-o.flashAt >= 0 && now-o.flashAt < 0.6 ? Math.exp(-(now-o.flashAt)/0.09) : 0, pressK = showWhole ? 0 : (o.pressK||0);   // a flash is a tint and a swell that die away fast; a press is the body going down under the finger
   if(audio && o.an && FAMILY[o.type]!=='ctl'){
-    o.an.getFloatTimeDomainData(o.wave);
-    let sum=0; for(let i=0;i<o.wave.length;i+=4) sum+=o.wave[i]*o.wave[i];
-    o.lv = (o.lv||0)*0.7 + Math.min(1, Math.sqrt(sum/(o.wave.length/4))*2.6)*0.3;
+    o.an.getFloatTimeDomainData(o.wave); o.scopeAt = -1;
+    let sum=0; const i0=Math.max(0, o.wave.length-SCOPE_N); for(let i=i0;i<o.wave.length;i+=4) sum+=o.wave[i]*o.wave[i];   // the level: from the newest 11.6 ms, as it always was
+    o.lv = (o.lv||0)*0.7 + Math.min(1, Math.sqrt(sum/((o.wave.length-i0)/4))*2.6)*0.3;
     histPush(o); const hh=histGet(o); if(hh) o.lvDraw=hh.lv; else o.lvDraw=o.lv;
   } else { o.lv = 0; o.lvDraw = 0; }
   g.save();
-  g.globalAlpha = outside?0.35:1;
+  g.globalAlpha = A;
   if(!outside && !GLOW){   // contact shadow: the block rests on the glass
     g.save(); g.globalAlpha=0.42; g.fillStyle='#02050a';
     g.beginPath(); g.ellipse(o.x+3*S,o.y+6*S,rb*1.06,rb*0.96,0,0,TAU); g.fill(); g.restore();
@@ -8049,27 +8389,29 @@ function drawObject0(o){
      is the second control: thinner, with a smaller handle. (It was the other way about: the ring a 2 px line in the rim's grey, 1.4:1 against the table, with a
      3 px tick for a handle, and the curve a glowing stroke with a white knob.) Whichever one a finger is on is thicker and brighter while it is held. */
   let hold = ''; for(const dr of drags.values()) if(dr.obj===o) hold = dr.mode==='rotate' ? 'ring' : dr.mode==='arc' ? ((dr.pips && (dr.far||0) <= TAP_PX) ? hold : 'arc') : (dr.mode==='twist' || dr.mode==='twist2') ? 'both' : hold;
-  const A = outside ? 0.35 : 1, rr = (R_RING0()+R_RING1())/2, ringHot = hold==='ring' || hold==='both', arcHot = hold==='arc' || hold==='both';
+  const rr = (R_RING0()+R_RING1())/2, ringHot = hold==='ring' || hold==='both', arcHot = hold==='arc' || hold==='both';
   g.strokeStyle = col; g.lineCap = 'round';
-  g.globalAlpha = A*(ringHot ? 0.62 : 0.35); g.lineWidth = ringHot ? 4.5 : 3;
+  g.globalAlpha = Ar*(ringHot ? 0.62 : 0.35); g.lineWidth = ringHot ? 4.5 : 3;
   g.beginPath(); g.arc(o.x,o.y,rr,0,TAU); g.stroke();
   { const tk = ringTicks(o);   // where the notes are, on a block whose ring is a pitch
-    if(tk){ g.lineWidth = 1.5; for(const [f, strong] of tk){ const a = f*TAU, r0 = rr+3.4*S, r1 = rr+(strong ? 7.2 : 5.6)*S; g.globalAlpha = A*(strong ? 0.8 : 0.45);
+    if(tk){ g.lineWidth = 1.5; for(const [f, strong] of tk){ const a = f*TAU, r0 = rr+3.4*S, r1 = rr+(strong ? 7.2 : 5.6)*S; g.globalAlpha = Ar*(strong ? 0.8 : 0.45);
       g.beginPath(); g.moveTo(o.x+Math.cos(a)*r0, o.y+Math.sin(a)*r0); g.lineTo(o.x+Math.cos(a)*r1, o.y+Math.sin(a)*r1); g.stroke(); } } }
-  { const rk = (performance.now()-(o.rockAt||-1e9))/380, rock = rk<1 && !REDUCED ? Math.sin(rk*TAU*1.5)*0.1*(1-rk) : 0;   // tapped: it rocks once, to say that it turns
-    const ha = o.angle+rock, hx = o.x+Math.cos(ha)*rr, hy = o.y+Math.sin(ha)*rr, hr = Math.max(4.5, 5.2*S)*(ringHot ? 1.25 : 1)*(rk<1 ? 1.12 : 1);
-    g.globalAlpha = A; g.fillStyle = col; glow(col, ringHot ? 12 : 6); g.beginPath(); g.arc(hx,hy,hr,0,TAU); g.fill(); noGlow();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(hx,hy,hr*0.42,0,TAU); g.fill(); }
+  { const rk = (nowMs-(o.rockAt||-1e9))/380, rock = rk<1 && !REDUCED ? Math.sin(rk*TAU*1.5)*0.1*(1-rk) : 0;   // tapped: it rocks once, to say that it turns
+    /* turned against its end: the handle gives about six degrees past the stop and comes back, and flashes white, with the tick (see ringEnd) */
+    const ek = (nowMs-(o.endAt||-1e9))/220, give = ek<1 && !REDUCED ? (o.endDir||1)*0.11*Math.sin(Math.PI*Math.min(1, ek*1.7))*(1-ek) : 0, endF = ek<1 ? 1-ek : 0;
+    const ha = ((o.body && o.sa!=null) ? o.sa : o.angle)+rock+give, hx = o.x+Math.cos(ha)*rr, hy = o.y+Math.sin(ha)*rr, hr = Math.max(4.5, 5.2*S)*(ringHot ? 1.25 : 1)*(rk<1 ? 1.12 : 1)*(1+0.3*endF);
+    g.globalAlpha = Ar; g.fillStyle = col; glow(col, ringHot ? 12 : 6); g.beginPath(); g.arc(hx,hy,hr,0,TAU); g.fill(); noGlow();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(hx,hy,hr*(0.42+0.5*endF),0,TAU); g.fill(); }
 
   // arc fader (the tempo puck has no secondary parameter)
   if(o.type!=='tempo' || o.option%3===2){   // the clock shows its arc only on CLICK, where it is the level
     const am=(R_ARC0()+R_ARC1())/2;
-    g.globalAlpha=A; g.lineWidth=arcHot ? 3.5 : 2.5; g.strokeStyle=COL.rim;
+    g.globalAlpha=Ar; g.lineWidth=arcHot ? 3.5 : 2.5; g.strokeStyle=COL.rim;
     g.beginPath(); g.arc(o.x,o.y,am,ARC_START,ARC_START+ARC_SPAN); g.stroke();
-    g.strokeStyle=col; g.globalAlpha=A*(arcHot ? 1 : 0.85);
-    g.beginPath(); g.arc(o.x,o.y,am,ARC_START,ARC_START+ARC_SPAN*o.arc); g.stroke();
-    g.globalAlpha=A;
-    const ha=ARC_START+ARC_SPAN*o.arc, hx=o.x+Math.cos(ha)*am, hy=o.y+Math.sin(ha)*am;
+    g.strokeStyle=col; g.globalAlpha=Ar*(arcHot ? 1 : 0.85);
+    g.beginPath(); g.arc(o.x,o.y,am,ARC_START,ARC_START+ARC_SPAN*arcV); g.stroke();
+    g.globalAlpha=Ar;
+    const ha=ARC_START+ARC_SPAN*arcV, hx=o.x+Math.cos(ha)*am, hy=o.y+Math.sin(ha)*am;
     const tapF=Math.max(0, 1-(performance.now()-(o.arcTap||-1e9))/450);
     if(tapF>0){ g.save(); g.strokeStyle=col; g.globalAlpha*=tapF; g.lineWidth=2; g.beginPath(); g.arc(hx,hy,(5+9*(1-tapF))*S,0,TAU); g.stroke(); g.restore(); }   // a touch on the curve changes nothing: it shows where the handle is
     g.fillStyle=arcHot ? '#ffffff' : COL.text;
@@ -8078,9 +8420,15 @@ function drawObject0(o){
   /* which face is up, of how many: a row of dots in the gap at the bottom of the curve, the one that is up lit. (A block gave no sign of how many faces it had.) */
   { const n = nOptions(o.type);
     if(n>1){ const cur = o.type==='osc' && o.option===OSC_DRAWN ? -1 : faceOf(o), rp = (R_ARC0()+R_ARC1())/2, da = Math.min(0.2, 1.1/(n-1));
-      for(let i=0;i<n;i++){ const a = Math.PI/2 - (i-(n-1)/2)*da, lit = i===cur; g.globalAlpha = A*(lit ? 1 : 0.42); g.fillStyle = lit ? '#ffffff' : col;
-        if(lit) glow(col, 6); g.beginPath(); g.arc(o.x+Math.cos(a)*rp, o.y+Math.sin(a)*rp, Math.max(lit ? 2.3 : 1.5, (lit ? 2.7 : 1.8)*S), 0, TAU); g.fill(); noGlow(); } }
+      /* a face just turned: the lit dot goes along the row to its new place while the picture turns over (round the end of the row it jumps: last to first is not a slide back across them all) */
+      const fk = o.flip && !REDUCED && cur>=0 ? clamp01((nowMs-o.flip.at)/MOTION.flip) : 1, slide = fk<1 && Math.abs(cur-o.flip.pip)===1, at = slide ? o.flip.pip+(cur-o.flip.pip)*easeOut3(fk) : cur;
+      for(let i=0;i<n;i++){ const a = Math.PI/2 - (i-(n-1)/2)*da, lit = !slide && i===cur; g.globalAlpha = Ar*(lit ? 1 : 0.42); g.fillStyle = lit ? '#ffffff' : col;
+        if(lit) glow(col, 6); g.beginPath(); g.arc(o.x+Math.cos(a)*rp, o.y+Math.sin(a)*rp, Math.max(lit ? 2.3 : 1.5, (lit ? 2.7 : 1.8)*S)*(lit && fk<1 ? 1+0.7*(1-fk) : 1), 0, TAU); g.fill(); noGlow(); }
+      if(slide){ const a = Math.PI/2 - (at-(n-1)/2)*da; g.globalAlpha = Ar; g.fillStyle = '#ffffff'; glow(col, 6); g.beginPath(); g.arc(o.x+Math.cos(a)*rp, o.y+Math.sin(a)*rp, Math.max(2.3, 2.7*S)*1.25, 0, TAU); g.fill(); noGlow(); } }
     g.globalAlpha = A; }
+  if(o.tapAt && (o.type==='rec' || o.type==='stems')){   // tapped once, and waiting a third of a second to see whether a second tap makes it a double: a ring runs round while it waits
+    const f = clamp01((nowMs-o.tapAt)/350); g.save(); g.strokeStyle = col; g.globalAlpha = A*0.9; g.lineWidth = 2.2; g.lineCap = 'round';
+    g.beginPath(); g.arc(o.x, o.y, rb+3.5*S, -Math.PI/2, -Math.PI/2+TAU*f); g.stroke(); g.restore(); }
   // loop-recorder state ring
   if(o.type==='rec' && audio){
     if(o.recState==='armed' && now>=o.recFrom) o.recState='recording';
@@ -8090,7 +8438,7 @@ function drawObject0(o){
       g.strokeStyle='#ff5d5d'; g.lineWidth=3; glow('#ff5d5d', 8);
       g.beginPath(); g.arc(o.x,o.y,R_RING1()+3*S,-Math.PI/2,-Math.PI/2+TAU*(o.recState==='armed'?1:f));
       if(o.recState==='armed') g.globalAlpha=0.4+0.4*Math.sin(performance.now()/150);
-      g.stroke(); g.globalAlpha=outside?0.35:1; noGlow();
+      g.stroke(); g.globalAlpha=A; noGlow();
     }
   }
 
@@ -8126,19 +8474,19 @@ function drawObject0(o){
     for(let i=0;i<4;i++){
       const a0=[Math.PI/2, 0, Math.PI, 3*Math.PI/2][i], fl=Math.max(0, 1-(now-o.padFlash[i])*5);   // kick SW, snare SE, hat NW, clap NE
       g.beginPath(); g.arc(o.x,o.y,r1,a0+0.04,a0+Math.PI/2-0.04); g.arc(o.x,o.y,r0,a0+Math.PI/2-0.04,a0+0.04,true); g.closePath();
-      g.fillStyle=col; g.globalAlpha=(outside?0.35:1)*(0.07+fl*0.45); g.fill();
-      g.strokeStyle=col; g.lineWidth=1.2+fl*2; g.globalAlpha=(outside?0.35:1)*(0.35+fl*0.6); g.stroke();
+      g.fillStyle=col; g.globalAlpha=A*(0.07+fl*0.45); g.fill();
+      g.strokeStyle=col; g.lineWidth=1.2+fl*2; g.globalAlpha=A*(0.35+fl*0.6); g.stroke();
       const am=a0+Math.PI/4, rm=(r0+r1)/2;
-      g.globalAlpha=(outside?0.35:1)*(0.55+fl*0.45); g.fillStyle=COL.text; g.font=`600 ${Math.max(10.5, 8.5*S)}px "Chakra Petch", sans-serif`; g.textAlign='center'; g.textBaseline='middle';
+      g.globalAlpha=A*(0.55+fl*0.45); g.fillStyle=COL.text; g.font=`600 ${Math.max(10.5, 8.5*S)}px "Chakra Petch", sans-serif`; g.textAlign='center'; g.textBaseline='middle';
       g.fillText(drumSample(o,i).replace(/^B/,'').replace(/^O/,''), o.x+Math.cos(am)*rm, o.y+Math.sin(am)*rm);
     }
-    g.globalAlpha=outside?0.35:1;
+    g.globalAlpha=A;
   }
   if(o.type==='harp'){
     g.lineCap='round';
     for(const s of harpStrings(o)){
       const fl=Math.max(0, 1-(now-(o.strFlash[s.k]||-9))*1.8);
-      g.strokeStyle=fl>0?'#fff3d6':col; g.lineWidth=1+fl*1.2; g.globalAlpha=(outside?0.35:1)*(0.45+fl*0.55);
+      g.strokeStyle=fl>0?'#fff3d6':col; g.lineWidth=1+fl*1.2; g.globalAlpha=A*(0.45+fl*0.55);
       if(fl>0) glow(col, 8*fl);
       g.beginPath();
       if(fl>0){ const n=14, dx=s.x2-s.x1, dy=s.y2-s.y1, len=Math.hypot(dx,dy)||1, px=-dy/len, py=dx/len, amp=4*S*fl*Math.sin(performance.now()/18);
@@ -8146,23 +8494,23 @@ function drawObject0(o){
       else { g.moveTo(s.x1,s.y1); g.lineTo(s.x2,s.y2); }
       g.stroke(); noGlow();
     }
-    g.globalAlpha=outside?0.35:1;
+    g.globalAlpha=A;
   }
   if(o.type==='theremin'){
     const fr=thereminField(), act=o.thActive?1:0;
     const grd=g.createRadialGradient(o.x,o.y,R_ARC1(),o.x,o.y,fr);
     grd.addColorStop(0,'rgba(255,184,77,'+(0.12+0.18*act)+')'); grd.addColorStop(1,'rgba(255,184,77,0)');
     g.fillStyle=grd; g.beginPath(); g.arc(o.x,o.y,fr,0,TAU); g.fill();
-    g.strokeStyle=col; g.globalAlpha=(outside?0.35:1)*(0.18+0.3*act); g.setLineDash([2,8]); g.lineWidth=1; g.beginPath(); g.arc(o.x,o.y,fr,0,TAU); g.stroke(); g.setLineDash([]);
-    if(o.thActive && o.thAt){ g.globalAlpha=outside?0.35:1; g.fillStyle='#fff3d6'; glow(col, 14); g.beginPath(); g.arc(o.thAt.x,o.thAt.y,5*S,0,TAU); g.fill(); noGlow();
+    g.strokeStyle=col; g.globalAlpha=A*(0.18+0.3*act); g.setLineDash([2,8]); g.lineWidth=1; g.beginPath(); g.arc(o.x,o.y,fr,0,TAU); g.stroke(); g.setLineDash([]);
+    if(o.thActive && o.thAt){ g.globalAlpha=A; g.fillStyle='#fff3d6'; glow(col, 14); g.beginPath(); g.arc(o.thAt.x,o.thAt.y,5*S,0,TAU); g.fill(); noGlow();
       g.strokeStyle=col; g.globalAlpha=0.5; g.beginPath(); g.moveTo(o.x,o.y); g.lineTo(o.thAt.x,o.thAt.y); g.stroke(); }
-    g.globalAlpha=outside?0.35:1;
+    g.globalAlpha=A;
   }
   if(o.type==='water'){   // the rods around the bowl, and the water inside it
     for(const r of waterRods(o)){
       const fl = Math.max(0, 1-(now-(o.rodFlash[r.k]||-9))*2.2), bowed = o.rodBow[r.k]!=null;
       g.strokeStyle = bowed ? '#fff3d6' : fl>0 ? '#ffe2a8' : '#e0b86a'; g.lineWidth = (2.2 + fl*1.2)*S; g.lineCap='round';
-      g.globalAlpha = (outside?0.35:1)*(0.55 + fl*0.45 + (bowed?0.45:0));
+      g.globalAlpha = A*(0.55 + fl*0.45 + (bowed?0.45:0));
       if(bowed || fl>0) glow('#ffb84d', 10*(fl+(bowed?0.8:0)));
       g.beginPath();
       if(fl>0 || bowed){ const n=10, dx=r.x2-r.x1, dy=r.y2-r.y1, len=Math.hypot(dx,dy)||1, px=-dy/len, py=dx/len, amp=(bowed?1.2:3*fl)*S*Math.sin(performance.now()/(bowed?60:14));
@@ -8171,13 +8519,13 @@ function drawObject0(o){
       g.stroke(); noGlow();
       g.fillStyle = bowed ? '#fff3d6' : '#e0b86a'; g.beginPath(); g.arc(r.x2,r.y2,2.6*S,0,TAU); g.fill();
     }
-    g.globalAlpha=outside?0.35:1;
+    g.globalAlpha=A;
   }
   if(o.type==='marbles' || o.type==='conduct'){   // the ring you flick or tap
     const fl = o.type==='conduct' ? Math.max(0, 1-(performance.now()-(o.beatAt||-9e9))/250) : 0;
-    g.strokeStyle=col; g.globalAlpha=(outside?0.35:1)*(0.22+fl*0.6); g.lineWidth=1.5+fl*2; g.setLineDash([3,6]);
+    g.strokeStyle=col; g.globalAlpha=A*(0.22+fl*0.6); g.lineWidth=1.5+fl*2; g.setLineDash([3,6]);
     g.beginPath(); g.arc(o.x,o.y,(R_PAD0()+R_PAD1())/2,0,TAU); g.stroke(); g.setLineDash([]);
-    g.globalAlpha=outside?0.35:1;
+    g.globalAlpha=A;
   }
   // stems recorder: a red progress ring like the loop recorder's
   if(o.type==='stems' && audio){
@@ -8187,7 +8535,7 @@ function drawObject0(o){
       g.strokeStyle='#ff5d5d'; g.lineWidth=3; glow('#ff5d5d', 8);
       g.beginPath(); g.arc(o.x,o.y,R_RING1()+3*S,-Math.PI/2,-Math.PI/2+TAU*(o.stemState==='armed'?1:f));
       if(o.stemState==='armed') g.globalAlpha=0.4+0.4*Math.sin(performance.now()/150);
-      g.stroke(); g.globalAlpha=outside?0.35:1; noGlow();
+      g.stroke(); g.globalAlpha=A; noGlow();
     }
   }
   // motion puck: a red ring while it is listening to your hand
@@ -8200,25 +8548,30 @@ function drawObject0(o){
     const notes = o.notes || stepsToNotes(SCALES[o.option % SCALES.length].steps), r = (R_PAD0()+R_PAD1())/2;
     for(let i=0;i<12;i++){
       const a = -Math.PI/2 + i/12*TAU, px = o.x+Math.cos(a)*r, py = o.y+Math.sin(a)*r;
-      g.globalAlpha = (outside?0.35:1)*(notes[i] ? 1 : 0.32);
+      g.globalAlpha = A*(notes[i] ? 1 : 0.32);
       g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 1.3;
       g.beginPath(); g.arc(px, py, (notes[i]?3.6:2.2)*S, 0, TAU);
       if(notes[i]) g.fill(); else g.stroke();
-      if(i===0){ g.globalAlpha = outside?0.35:1; g.beginPath(); g.arc(px, py, 6.4*S, 0, TAU); g.stroke(); }
+      if(i===0){ g.globalAlpha = A; g.beginPath(); g.arc(px, py, 6.4*S, 0, TAU); g.stroke(); }
     }
-    g.globalAlpha = outside?0.35:1;
+    g.globalAlpha = A;
   }
   // scene body: six small slot marks around the ring, the current face brightest
   if(o.type==='scene'){
     for(let i=0;i<SCENE_SLOTS;i++){
       const a=-Math.PI/2 + i/SCENE_SLOTS*TAU, r=R_RING1()+6*S;
       g.fillStyle = o.slots[i] ? col : 'transparent'; g.strokeStyle = col; g.lineWidth = 1.4;
-      g.globalAlpha = (outside?0.35:1)*(i===o.option%SCENE_SLOTS ? 1 : 0.4);
+      g.globalAlpha = A*(i===o.option%SCENE_SLOTS ? 1 : 0.4);
       g.beginPath(); g.arc(o.x+Math.cos(a)*r, o.y+Math.sin(a)*r, 3.2*S, 0, TAU); if(o.slots[i]) g.fill(); g.stroke();
     }
-    g.globalAlpha = outside?0.35:1;
+    g.globalAlpha = A;
   }
 
+  /* A touch is answered more strongly than the beat that idles under it. Pressed, the body goes down under the finger (to 94 %) and lights a little; a flash
+     (a note played through it, a bump, an arrival, the block an Undo changed) tints the body a third of the way to its colour and swells it 5 %, dying away in
+     about a tenth of a second. (A flash was 1.5 px more outline for a quarter of a second, and its glow did nothing at all on a screen with a graphics chip.) */
+  const bodyK = (1-0.06*pressK)*(1+0.05*flashK);
+  g.save(); if(bodyK!==1 && !REDUCED){ g.translate(o.x,o.y); g.scale(bodyK,bodyK); g.translate(-o.x,-o.y); }
   // body: its family's shape
   glow(col, 16+flash*14);
   const bodyGrad = g.createRadialGradient(o.x-rb*0.35, o.y-rb*0.45, rb*0.05, o.x, o.y, rb*1.15);
@@ -8227,37 +8580,47 @@ function drawObject0(o){
   bodyPath(o, 1);
   g.fill(); g.stroke();
   noGlow();
+  { const tint = Math.max(0.35*flashK, 0.2*pressK); if(tint > 0.01){ g.save(); g.globalAlpha = A*tint; g.fillStyle = col; bodyPath(o, 1); g.fill(); g.restore(); } }
   if(ADV.has(o.type)){   // a second, inner hex line: the mark of the advanced set
-    g.save(); g.globalAlpha=(outside?0.35:1)*0.35; g.strokeStyle=col; g.lineWidth=1;
+    g.save(); g.globalAlpha=A*0.35; g.strokeStyle=col; g.lineWidth=1;
     bodyPath(o, 0.8/0.98); g.stroke(); g.restore();
   }
   // glass specular: a faint highlight along the lit edge
-  g.save(); g.globalAlpha=(outside?0.35:1)*0.35; g.strokeStyle='#dff6ff'; g.lineWidth=1.2;
+  g.save(); g.globalAlpha=A*0.35; g.strokeStyle='#dff6ff'; g.lineWidth=1.2;
   g.beginPath(); g.arc(o.x,o.y,rb*0.78,Math.PI*1.1,Math.PI*1.55); g.stroke(); g.restore();
   if((o.lvDraw||0)>0.02){   // the block is lit by its own signal: its own outline, brighter and a little larger
-    g.save(); g.globalAlpha=(outside?0.35:1)*Math.min(0.95,o.lvDraw*1.5);
+    g.save(); g.globalAlpha=A*Math.min(0.95,o.lvDraw*1.5);
     g.strokeStyle=col; g.lineWidth=2.5+o.lvDraw*3.5; g.lineJoin='round';
     bodyPath(o, 1.05); g.stroke(); g.restore();
   }
 
   if(earWaits(o)){   // a voice block that has not been asked to listen yet: a slow ring that says "tap me"
     const pu = REDUCED ? 0.6 : 0.5+0.5*Math.sin(performance.now()/380);
-    g.save(); g.strokeStyle=col; g.globalAlpha=(outside?0.35:1)*(0.25+0.55*pu); g.lineWidth=2;
+    g.save(); g.strokeStyle=col; g.globalAlpha=A*(0.25+0.55*pu); g.lineWidth=2;
     bodyPath(o, 1.12+0.1*pu); g.stroke(); g.restore();
   }
-  // its picture
-  g.save(); drawGlyph(o, col, rb, outside ? 0.35 : 1); g.restore();
+  // its picture. A face just turned by a tap: the picture turns over, the old one closing to a line and the new one opening from it
+  { const fl = o.flip, f = fl && !showWhole ? (nowMs-fl.at)/MOTION.flip : 1;
+    if(fl && f >= 1) o.flip = null;
+    if(f < 1 && !REDUCED){ const first = f < 0.5, kx = Math.max(0.03, first ? 1-easeIn2(f*2) : easeOut3((f-0.5)*2)), real = o.option;
+      g.save(); g.translate(o.x,o.y); g.scale(kx,1); g.translate(-o.x,-o.y);
+      if(first) o.option = fl.from; try{ drawGlyph(o, col, rb, A); } finally{ o.option = real; } g.restore(); }
+    else { g.save(); drawGlyph(o, col, rb, A); g.restore(); } }
+  g.restore();   // the body's press and swell end here
+  { const pk = (nowMs-(o.pulseAt||-1e9))/340;   // a ring running out from the body to the level curve: a face has turned, a line has arrived, an Undo has changed this block
+    if(pk >= 0 && pk < 1 && !showWhole){ g.save(); g.strokeStyle = col; g.globalAlpha = A*0.85*(1-pk); g.lineWidth = 2.5;
+      g.beginPath(); g.arc(o.x, o.y, REDUCED ? R_ARC1()+3*S : rb+(R_ARC1()+5*S-rb)*easeOut3(pk), 0, TAU); g.stroke(); g.restore(); } }
   g.textAlign='center'; g.textBaseline='middle';
 
   const asks = !!wants(o);   // its name and its numbers are written after every block has been drawn, on the sheet of words: see labelsPass
   if(asks && carried.has(o) && !earWaits(o)){   // how near is near enough: its reach, while it is carried about looking for something to work on
-    g.save(); g.strokeStyle=col; g.globalAlpha=(outside?0.35:1)*0.5; g.lineWidth=1.5; g.setLineDash([5*S,7*S]);
+    g.save(); g.strokeStyle=col; g.globalAlpha=A*0.5; g.lineWidth=1.5; g.setLineDash([5*S,7*S]);
     g.beginPath(); g.arc(o.x,o.y,FAMILY[o.type]==='fx' ? LINK() : CTL_LINK(),0,TAU); g.stroke(); g.restore();
   }
 
   // the scene puck's save dot (a small disc glyph above it)
   if(o.type==='scene'){
-    const b=sceneBtn(o); g.save(); g.globalAlpha=(outside?0.35:1);
+    const b=sceneBtn(o); g.save(); g.globalAlpha=A;
     const hot = now-o.flashAt < 0.5;
     g.strokeStyle=hot?COL.line:col; g.lineWidth=1.6; glow(hot?COL.line:col, hot?8:0);
     g.beginPath(); g.arc(b.x,b.y,b.r,0,TAU); g.stroke(); noGlow();
@@ -8267,7 +8630,7 @@ function drawObject0(o){
   }
   // the little piano's button (three keys in a circle), on the block's outer side
   if(o.type==='osc'){
-    const b=pianoBtn(o); g.save(); g.globalAlpha=(outside?0.35:1);
+    const b=pianoBtn(o); g.save(); g.globalAlpha=Ar;
     g.strokeStyle=o.piano?COL.line:col; g.lineWidth=1.6; glow(o.piano?COL.line:col, o.piano?8:0);
     g.fillStyle='rgba(8,13,22,0.86)'; g.beginPath(); g.arc(b.x,b.y,b.r,0,TAU); g.fill(); g.stroke(); noGlow();
     g.strokeStyle=o.piano?COL.line:col; g.lineWidth=Math.max(1, 1.2*S);
@@ -8300,9 +8663,10 @@ function bodyPath(o, k){
   else { const r = rb*0.98; for(let i=0;i<6;i++){ const a = i*TAU/6 - Math.PI/2; g[i ? 'lineTo' : 'moveTo'](o.x+Math.cos(a)*r, o.y+Math.sin(a)*r); } g.closePath(); }
 }
 /* a block's picture as the tray shows it, on the canvas: its family's shape with its pictogram inside, `size` across */
-function drawBadge(type, x, y, size, col){
+function drawBadge(type, x, y, size, col, rot){   // rot: turned about its own middle, with the label it stands beside (the real table)
   const fam = FAMILY[type], r = size/2;
-  g.save(); g.lineJoin = 'round'; g.lineWidth = Math.max(1.5, size/22); g.strokeStyle = col; g.fillStyle = 'rgba(8,13,22,0.92)';
+  g.save(); if(rot){ g.translate(x, y); g.rotate(rot); g.translate(-x, -y); }
+  g.lineJoin = 'round'; g.lineWidth = Math.max(1.5, size/22); g.strokeStyle = col; g.fillStyle = 'rgba(8,13,22,0.92)';
   g.beginPath();
   if(fam==='gen') g.roundRect(x-r*0.91, y-r*0.91, r*1.82, r*1.82, r*0.45);
   else if(fam==='fx') g.arc(x, y, r*0.91, 0, TAU);
@@ -8375,9 +8739,11 @@ function drawGlyph(o, col, rb, alpha){
       break; }
     case 'delay': {   // echo, echo, echo: as far apart as the time, each as much smaller as the feedback says
       const fb = delayFb(o)/0.85, sp = gs*[0.15,0.21,0.27,0.34,0.5,0.72][o.option%6], h = gs*0.64, keep = 0.3+0.62*fb;
-      for(let k=0, px=x-gs*0.42; px<=x+gs*0.47 && k<7; k++, px+=sp){ const a = Math.pow(keep, k), hh = Math.max(lw*0.6, h*a);
-        g.globalAlpha = alpha*Math.max(0.3, a); g.beginPath(); g.moveTo(px, y-hh/2); g.lineTo(px, y+hh/2); g.stroke(); }
-      break; }
+      /* and while a sound is going through it a light steps along them, from each echo to the next in the time the echo takes */
+      const nb = Math.min(7, Math.floor(gs*0.89/sp)+1), T = Math.max(0.03, delayTime(o)), live = audio && !REDUCED && !hush.on ? Math.min(1, (o.lvDraw||0)*5) : 0, at = live > 0.05 ? ((visNow()/T) % nb + nb) % nb : -9;
+      for(let k=0, px=x-gs*0.42; px<=x+gs*0.47 && k<7; k++, px+=sp){ const a = Math.pow(keep, k), lit = live*Math.max(0, 1-Math.min(Math.abs(at-k), nb-Math.abs(at-k))*1.6), hh = Math.max(lw*0.6, h*a)*(1+0.22*lit);
+        g.strokeStyle = lit > 0.45 ? hot : col; g.globalAlpha = alpha*Math.max(0.3, a, lit); g.beginPath(); g.moveTo(px, y-hh/2); g.lineTo(px, y+hh/2); g.stroke(); }
+      g.strokeStyle = col; break; }
     case 'dist': {   // a wave, squared off (or folded over) as the drive rises
       const d = o.angle/TAU, face = o.option%4, w = gs, h = gs*0.27, n = 36; g.beginPath();
       for(let i=0;i<=n;i++){ const u = i/n, sn = Math.sin(u*TAU);
@@ -8422,9 +8788,11 @@ function drawGlyph(o, col, rb, alpha){
       g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke();   // the bowl's rim
       if(df>0){ g.save(); g.strokeStyle=hot; g.globalAlpha=alpha*df*0.9; g.lineWidth=2.5; glow('#ffb84d',12*df); g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke(); g.restore(); noGlow(); }
       break; }
-    case 'drums': {   // the drum jumps when a pad is hit
-      const now = visNow(); let fl = 0; for(let i=0;i<4;i++) fl = Math.max(fl, 1-(now-o.padFlash[i])*6);
-      drawPicto(t, x, y+gs*0.03*Math.max(0,fl), gs*(1+0.1*Math.max(0,fl)), fl>0.5 ? hot : col); break; }
+    case 'drums': {   // a stick comes down on the skin when a pad is hit, the left one for the pads on the left (kick, hat), the right one for those on the right; the skin lights as it is struck. (The whole picture used to jump.)
+      const now = visNow(), k = gs/24, hit = [0, 0]; for(let i=0;i<4;i++) hit[i%2] = Math.max(hit[i%2], 1-(now-o.padFlash[i])*6);
+      drawPicto(t, x, y, gs, col, 0); drawPicto(t, x, y, gs, Math.max(hit[0], hit[1]) > 0.5 ? hot : col, 1);
+      for(const sd of [0, 1]){ const f = REDUCED ? 0 : Math.max(0, hit[sd]); g.save(); g.translate(0, 2.3*k*f); drawPicto(t, x, y, gs, hit[sd] > 0.5 ? hot : col, 2+sd); g.restore(); }
+      break; }
     case 'conduct': {   // the baton flicks on the beat it is given
       const fl = Math.max(0, 1-(nowMs-(o.beatAt||-9e9))/250), k = gs/24;
       g.save(); g.translate(x-7.3*k, y+7.4*k); g.rotate(-0.4*fl); g.translate(-(x-7.3*k), -(y+7.4*k)); drawPicto(t, x, y, gs, col); g.restore(); break; }
@@ -8472,7 +8840,7 @@ function drawMotes(dt){
   if(REDUCED) return;
   for(let i=motes.length-1;i>=0;i--){
     const m=motes[i]; const o=objects.find(z=>z.id===m.id);
-    const seg = (o && !o.muted && !o.fmTo && FAMILY[o.type]!=='ctl') ? connEnds(o) : null;
+    const seg = (o && !o.muted && !o.fmTo && !o.away && FAMILY[o.type]!=='ctl') ? connEnds(o) : null;   // (a block held past the rim has let go of its line: nothing flows along it)
     if(!seg){ motes.splice(i,1); continue; }
     m.f += m.spd*dt*(state.bpm/112);
     if(m.f>=1){ motes.splice(i,1); continue; }
@@ -8504,7 +8872,7 @@ function frame(){
   }
   requestAnimationFrame(frame);
 }
-function frameBody(){ OFF = OFF_BASE; growTick(performance.now());
+function frameBody(){ OFF = OFF_BASE; growTick(performance.now()); motionOn = true; flightsTick(performance.now());
   wg.setTransform(WDPR,0,0,WDPR,0,0); wg.clearRect(0,0,W,H);
   if(!!(cam.calib || cam.refine) !== !!cam.calibUI){ cam.calibUI = !!(cam.calib || cam.refine); document.body.classList.toggle('calib', cam.calibUI); }   // overlays step aside for the dots
   if(!cam.calib && !$('calOut').hidden) $('calOut').hidden = true;
@@ -8548,13 +8916,30 @@ function frameBody(){ OFF = OFF_BASE; growTick(performance.now());
   if(stepNow>=0 && stepNow!==lastStep16){
     lastStep16=stepNow;
     if(!REDUCED && motes.length<240 && hush.k<0.5) for(const o of objects){
-      if(FAMILY[o.type]==='ctl' || o.muted || o.fmTo || o.hop===undefined) continue;
+      if(FAMILY[o.type]==='ctl' || o.muted || o.fmTo || o.away || o.hop===undefined) continue;
       const lv=o.lv||0; if(lv>0.04 && Math.random()<0.25+lv)
         motes.push({ id:o.id, f:0, spd:0.35+Math.random()*0.3, sz:(1.1+Math.random()*1.3)*S });
     }
     const b=Math.floor(stepNow/4);
-    if(b!==lastBeat){ lastBeat=b; addRipple(CX,CY,0.3,0.35); }   // beat: a whisper of warp
+    if(b!==lastBeat) lastBeat=b;   // (a ripple used to go out from the middle on every beat: 0.3 px of warp nobody could see, taking one of the six ripples a touch can have)
   }
+  showTick(dt, nowMs);
+  const shown = showAt(nowMs); let lit;
+  try{ lit = frameDraw(nowMs, dt); } finally{ for(const m of shown){ m[0].x = m[1]; m[0].y = m[2]; } }   // drawn where they are shown; the model is as it was
+  const ph = lit.ph, level = lit.level;
+  if(hands.mode!=='off') for(const hd of hands.list){   // the palm, faintly: its ring grows as the hand rises (a theremin's loudness, the air knob). Where a pinch will land is the ring in the page: see handCursors
+    g.save(); g.strokeStyle='#fff3d6'; g.globalAlpha=0.28; g.lineWidth=1.5;
+    g.beginPath(); g.arc(hd.x,hd.y,(12+hd.h*16)*S,0,TAU); g.stroke(); g.restore(); }
+  if(cam.refine && performance.now()>cam.refine.until+1500) cam.refine=null;   // never leave the dots up if the camera loop stalls
+  if(cam.refine){ g.save(); g.fillStyle='#fff'; for(const t of refineTargets()){ g.beginPath(); g.arc(t.x,t.y,16*S,0,TAU); g.fill(); } g.restore(); }
+  if(cam.markers.size){ g.save(); g.fillStyle='#00ff3c'; for(const e of cam.markers.values()) if(e.probe && !(e.probe.rest > performance.now()) && Math.floor((performance.now()-e.probe.t0)/e.probe.phase)%2===0){ g.beginPath(); g.arc(e.obj.x,e.obj.y,(cam.unit||26*S)*0.62,0,TAU); g.fill(); } g.restore(); }   // "is the body still there?": see camProbe
+  if(cam.on && cam.H && hands.mode==='off') for(const h of cam.cursors){ const p=applyH(cam.H,h.cx,h.cy);
+    g.save(); g.strokeStyle=h.pinch?COL.gen:COL.ctl; g.lineWidth=2; g.globalAlpha=0.9;
+    g.beginPath(); g.arc(p.x,p.y,(h.pinch?10:16)*S,0,TAU); g.stroke(); g.restore(); }
+  if(gl) glPost(ph, level);
+}
+/* the picture itself: the table, the lines, the blocks, the words. Returns what the glow pass wants to know: where in the beat we are, and how loud it is */
+function frameDraw(nowMs, dt){
   g.setTransform(DPR,0,0,DPR,0,0);
   g.fillStyle=COL.ground; g.fillRect(0,0,W,H);
 
@@ -8574,6 +8959,9 @@ function frameBody(){ OFF = OFF_BASE; growTick(performance.now());
   g.beginPath(); g.arc(CX,CY,TABLE_R,0,TAU); g.stroke();
   { const rp = 1-(nowMs-rimPulseAt)/600;   // "the table is full": the rim answers once
     if(rp>0){ g.save(); g.strokeStyle='#ffd27a'; g.globalAlpha=0.9*rp; g.lineWidth=2+7*rp; glow('#ffb84d', 16*rp); g.beginPath(); g.arc(CX,CY,TABLE_R-1,0,TAU); g.stroke(); g.restore(); noGlow(); } }
+  for(const o of carried) if(o.away && !o.fly && !o.body && (o.dimK||0) > 0.02){   // a block held past the rim: the stretch of rim nearest it lights amber. Let go here and it is put away
+    const a = Math.atan2(o.y-CY, o.x-CX), k = o.dimK; g.save(); g.strokeStyle='#ffb84d'; g.lineCap='round'; g.globalAlpha=0.95*k; g.lineWidth=3+4*k; glow('#ffb84d', 14*k);
+    g.beginPath(); g.arc(CX,CY,TABLE_R-1,a-0.3,a+0.3); g.stroke(); g.restore(); noGlow(); }
   // glass edge: a faint inner highlight, brighter where the light falls (top-left)
   g.save(); g.lineWidth=2; g.strokeStyle='#a9dcea';
   g.globalAlpha=0.10; g.beginPath(); g.arc(CX,CY,TABLE_R-2.5,0,TAU); g.stroke();
@@ -8661,20 +9049,11 @@ function frameBody(){ OFF = OFF_BASE; growTick(performance.now());
   g.restore();
 
   for(const o of objects.slice().sort((a,b)=>(a.z||0)-(b.z||0))) if(!spheres.on || o===spheres.puck) drawObject(o);   // in the order they were last touched: the one under the finger is on top
-  if(!spheres.on) drawBalls();
+  if(!spheres.on){ claspsDraw(); leaversDraw(nowMs); sparksDraw(nowMs); drawBalls(); }
   if(song.puck && !spheres.on) songDrawTop();
   centreSigns(nowMs);
   labelsPass(nowMs, dt);
-  if(hands.mode!=='off') for(const hd of hands.list){   // the palm, faintly: its ring grows as the hand rises (a theremin's loudness, the air knob). Where a pinch will land is the ring in the page: see handCursors
-    g.save(); g.strokeStyle='#fff3d6'; g.globalAlpha=0.28; g.lineWidth=1.5;
-    g.beginPath(); g.arc(hd.x,hd.y,(12+hd.h*16)*S,0,TAU); g.stroke(); g.restore(); }
-  if(cam.refine && performance.now()>cam.refine.until+1500) cam.refine=null;   // never leave the dots up if the camera loop stalls
-  if(cam.refine){ g.save(); g.fillStyle='#fff'; for(const t of refineTargets()){ g.beginPath(); g.arc(t.x,t.y,16*S,0,TAU); g.fill(); } g.restore(); }
-  if(cam.markers.size){ g.save(); g.fillStyle='#00ff3c'; for(const e of cam.markers.values()) if(e.probe && Math.floor((performance.now()-e.probe.t0)/e.probe.phase)%2===0){ g.beginPath(); g.arc(e.obj.x,e.obj.y,(cam.unit||26*S)*0.62,0,TAU); g.fill(); } g.restore(); }   // "is the body still there?": see camProbe
-  if(cam.on && cam.H && hands.mode==='off') for(const h of cam.cursors){ const p=applyH(cam.H,h.cx,h.cy);
-    g.save(); g.strokeStyle=h.pinch?COL.gen:COL.ctl; g.lineWidth=2; g.globalAlpha=0.9;
-    g.beginPath(); g.arc(p.x,p.y,(h.pinch?10:16)*S,0,TAU); g.stroke(); g.restore(); }
-  if(gl) glPost(ph, level);
+  return { ph, level };
 }
 
 /* ================= boot ================= */

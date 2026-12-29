@@ -19,7 +19,9 @@ turns on the device's own camera, mirrors the picture onto the disc, and tracks 
 MediaPipe on the device. Tap it again and the camera goes off. With the overhead table
 camera on, hands are tracked in that view instead, through the same calibration the cubes
 use, and a hand's apparent size is its height above the table. Either way the picture
-never leaves the device. The **hum** block waits the same way for the microphone: it says
+never leaves the device. (On a phone, where five buttons share a row once the two hands
+blocks are out, the switch wears the one word **Hands**: its words stay inside its own
+button.) The **hum** block waits the same way for the microphone: it says
 *Tap to let me listen*, and the first tap is the asking.
 
 **Hush** in the header (or a tap on the dot in the middle of the table) makes every one of
