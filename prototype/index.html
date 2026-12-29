@@ -595,6 +595,7 @@
   <section class="page" data-page="tricks" hidden>
     <h3>The buttons at the top</h3>
     <p><b>Hush</b> makes everything go quiet, and the lines go dim. Tap it again and the music comes back on the next bar. The white dot in the middle of the circle does the same.</p>
+    <p><b>Press and hold the dot</b> and the whole table dives under water. Let go and it pops back up.</p>
     <p>If the table says <b>the volume is turned down</b>, tap the dot, or Hush, and it comes back up.</p>
     <p><b>Start again</b> gives you an empty table, the demo, or a surprise: a new table dealt just for you. <b>My tables</b> has six places to keep a table. Tap one to open it. Press and hold one, then let go, to keep this table there. If that was a mistake, <b>Put the old one back</b> is there for a moment.</p>
     <p><b>Record</b> listens to everything you play. Press it again to stop, and a card shows your jam: play it, keep it or share it. The ones you keep are under <b>More</b>.</p>
@@ -608,6 +609,8 @@
     <p>Forgotten how a block works? On the Start page, <b>Show me</b> sends a ghost finger to show you the three tricks on one of your blocks. It only shows you. It does not change anything.</p>
     <p><b>Slide the outside curve.</b> That is the small control, like how loud. Nothing jumps when you touch it: it moves with your finger from where it is.</p>
     <p><b>Two fingers work too.</b> Hold a block with one finger, put another beside it, and <b>twist</b>: it turns, like a real block. <b>Spread</b> your fingers and it gets louder.</p>
+    <p><b>Every block says hello when it lands.</b> A harp strums, drums play a little roll, a marble sets off. A green block with no sound to change plays one note through itself, so you hear what it does. A <span class="cc" data-n="seq">tune</span> block with nothing to play plucks its own tune until you put it next to something.</p>
+    <p><b>Tap the same block again</b> and you get something new. The next <span class="cg" data-n="sampler">loops</span> block is a different loop. The next <span class="cg" data-n="osc">tone</span> comes in a little higher, so your tones make a chord.</p>
     <p>Tap a green or purple block and it hops in <b>next to a block it can help</b>. If there is nothing for it to do, it tells you what it wants. Drag it and a dotted circle shows how far it can reach.</p>
     <p><b>Push two blocks together</b> until they bump. There is a flash and a click. Now they are <b>joined with a red line</b> and they stay joined, even if you drag them far apart. Bump them again to let go.</p>
     <p><b>Putting a block away.</b> Pull it over the edge and the edge glows orange where it will go. The block goes quiet at once. Let go and it shrinks away, and for a moment a button says <b>Put it back</b>.</p>
@@ -2367,7 +2370,10 @@ function startAudio(){
   const outBus = ctx.createGain(), lim = ctx.createDynamicsCompressor(), limTrim = ctx.createGain(), ceil = ctx.createWaveShaper();
   lim.threshold.value=-2; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.002; lim.release.value=0.08; limTrim.gain.value=0.88;   // the trim takes back the node's built-in make-up gain
   { const n=2049, c=new Float32Array(n); for(let i=0;i<n;i++){ const x=(i/(n-1))*2-1, a=Math.abs(x); c[i]=Math.sign(x)*(a<=0.85 ? a : 0.85+0.15*Math.tanh((a-0.85)/0.15)); } ceil.curve=c; }
-  comp.connect(outBus); outBus.connect(lim); lim.connect(limTrim); limTrim.connect(ceil);
+  /* the dive's filter, on everything that is heard. At rest it stands at the top of what there is (half the sample rate), where a low-pass passes its input
+     through untouched: nothing that is measured at the speakers changes by its being there. */
+  const diveF = ctx.createBiquadFilter(); diveF.type = 'lowpass'; diveF.frequency.value = ctx.sampleRate/2; diveF.Q.value = 0;
+  comp.connect(outBus); outBus.connect(diveF); diveF.connect(lim); lim.connect(limTrim); limTrim.connect(ceil);
   /* Hush is the last thing before the speakers, the meter and the recorder: it fades everything, whatever made it. (hushSide does the same for the metronome, which
      goes round the recorder.) The volume comes after that and is for the speakers alone, so a recording made with the volume down is not a quiet recording. */
   const hushG = ctx.createGain(), hushSide = ctx.createGain(), vol = ctx.createGain(); vol.gain.value = VOL*VOL;
@@ -2384,7 +2390,7 @@ function startAudio(){
   audio = { ctx, master, comp, syncDelay, tap, mediaDest, masterAn, masterWave:new Float32Array(1024), wowG, warmIn, warmDry, warmWet,
             buffers:{}, captures:new Set(), outStage:null };
   audio.outBus = outBus; audio.outEnd = hushG;   // outEnd: what reaches the speakers (before their volume), for anything that has to measure it
-  audio.hushG = hushG; audio.hushSide = hushSide; audio.vol = vol;
+  audio.hushG = hushG; audio.hushSide = hushSide; audio.vol = vol; audio.diveF = diveF;
   audio.uiBus = ctx.createGain(); audio.uiBus.connect(syncDelay);   // the table's own small sounds (a poke, a snip): heard, never recorded
   const feed = (t0, ch) => {
     if(!audio.captures.size) return;
@@ -2650,13 +2656,27 @@ function buildNodes(o){
     o.src = o.carrier;   // so destroy stops it
     modFace(o);
   } else if(o.type==='lfo'){
-    o.src = ctx.createOscillator();
-    o.src.type = OSC_WAVES[o.option%4];
-    o.src.frequency.value = lfoRate(o);
     o.depthG = ctx.createGain(); o.depthG.gain.value=0;
-    o.src.connect(o.depthG);
-    o.src.start();
+    lfoBegin(o);
+  } else if(o.type==='seq'){   // its own plucked voice, straight to the middle: heard only while it has nothing else to play (seqAlone)
+    o.amp = ctx.createGain(); o.amp.gain.value = SEQ_OWN; o.amp.connect(o.out); o.an.connect(audio.master);
   }
+}
+/* A tune with nothing to play plays itself. Tapped onto an empty table, or put down out of reach of everything, it used to sit there silent with sixteen steps
+   going round: now it plucks its pattern on a small string of its own, from the home note of the key, until it stands beside something it can play. Then that
+   plays the tune and the string stops. Its line to the middle is a sound's line like any other: it can be cut and mended. */
+const SEQ_OWN = 2;
+const seqAlone = o => o.type==='seq' && o.hop==='C' && !o.away;
+/* A wobble on one of its faces that keep time starts its sweep on a bar line (on its own beat, when it goes round faster than a bar): the sound opens where the
+   music does, and does so again after the tempo, the face or the length has been changed. Until that line comes the one before goes on. (It used to start the
+   moment the block was put down, in step with nothing: a wobble "in time" went round once a bar and opened wherever in the bar it happened to have landed.) */
+function lfoKey(o){ return lfoSynced(o) && transport.timer ? lfoDiv(o).b+'|'+state.bpm : ''; }
+function lfoBegin(o){
+  const ctx = audio.ctx, now = ctx.currentTime, key = lfoKey(o), old = o.src; let t0 = now;
+  if(key){ const q = Math.min(lfoDiv(o).b, 4)*60/state.bpm; t0 = transport.anchor + Math.ceil((now+0.02-transport.anchor)/q)*q; if(!(t0 > now)) t0 = now; }
+  const src = ctx.createOscillator(); src.type = OSC_WAVES[o.option%4]; src.frequency.value = lfoRate(o); src.connect(o.depthG); src.start(t0);
+  if(old){ try{ old.stop(t0); }catch(e){} setTimeout(()=>{ try{ old.disconnect(); }catch(e){} }, Math.max(60, (t0-now)*1000+200)); }
+  o.src = src; o.lfoKey = key; o.lfoT0 = t0;
 }
 /* Nothing asks for the microphone until the child does: a voice block says "Tap to let me listen" and waits for the tap. Once the answer has
    been yes (in this visit, or kept by the browser) the next voice block listens as soon as it is put down. So does a printed one on the
@@ -2794,6 +2814,7 @@ function refreshCtlScales(){
   for(const l of objects) if(l.type==='lfo' && l.hop!=='C') rewireCtl(l);
   for(const o of objects) if(o.type==='osc' && o.fmTo) updateFmGain(o);
 }
+const oscAmp = o => o.ana ? o.arc*0.32*(ENG_TRIM[state.soundMode]||1) : o.option===5 ? o.arc*1.2*OSC_TRIM[5] : o.arc*0.22*(OSC_TRIM[o.option]||1);   // a tone's own level, whatever is making it
 function applyParams(o){
   saveSoon();
   if(!audio) return;
@@ -2801,14 +2822,14 @@ function applyParams(o){
   if((o.type==='warp' || o.type==='env' || o.type==='xpress') && o.hop!=='C'){ const q = objects.find(x=>x.id===o.hop); if(q && q.type==='mic') micFxCfg(q); }
   if(o.type==='osc'){
     o.midiNote = null;                 // a manual change reclaims the pitch from MIDI
-    if(o.ana){ o.ana.send({type:'dronefreq', f:oscFreq(o)}); o.amp.gain.setTargetAtTime(o.arc*0.32*(ENG_TRIM[state.soundMode]||1), t, 0.02); }
-    else if(o.option===5){ o.preF.frequency.setTargetAtTime(oscFreq(o), t, 0.02); o.amp.gain.setTargetAtTime(o.arc*1.2*OSC_TRIM[5], t, 0.02); }
+    if(o.ana){ o.ana.send({type:'dronefreq', f:oscFreq(o)}); o.amp.gain.setTargetAtTime(oscAmp(o), t, 0.02); }
+    else if(o.option===5){ o.preF.frequency.setTargetAtTime(oscFreq(o), t, 0.02); o.amp.gain.setTargetAtTime(oscAmp(o), t, 0.02); }
     else {
       if(!o.gated){
         o.src.frequency.setTargetAtTime(oscFreq(o), t, 0.02);
         o.src2.frequency.setTargetAtTime(oscFreq(o), t, 0.02);
       }
-      o.amp.gain.setTargetAtTime(o.arc*0.22*(OSC_TRIM[o.option]||1), t, 0.02);
+      o.amp.gain.setTargetAtTime(oscAmp(o), t, 0.02);
     }
   } else if(o.type==='sampler' || o.type==='rec' || o.type==='mic' || o.type==='drums' || o.type==='harp' || o.type==='marbles' || o.type==='hum' || o.type==='spheres'){
     o.amp.gain.setTargetAtTime(playLevel(o), t, 0.02);
@@ -2856,7 +2877,8 @@ function applyParams(o){
     o.dryG.gain.setTargetAtTime(1-o.arc, t, 0.02);
     modFace(o);
   } else if(o.type==='lfo'){
-    o.src.frequency.setTargetAtTime(lfoRate(o), t, 0.02);
+    if(o.lfoKey!==lfoKey(o)) lfoBegin(o);   // a face that keeps time, or its length or the tempo, has changed: it takes up the bar again
+    else o.src.frequency.setTargetAtTime(lfoRate(o), t, 0.02);
   } else if(o.type==='key'){   // the key body: the ring is the key, the face the scale, the slider the octave
     const k = seg(o,12), sc = o.option % SCALES.length, oct = keyOct();
     if(k!==state.key || sc!==state.scaleIdx || oct!==o.lastOct){
@@ -3181,8 +3203,11 @@ function buildLoopBuffers(){
     return b;
   };
   const beatN = sr*beat;
-  const kick = (d,at,sr)=>{ for(let i=0;i<sr*0.3 && at+i<d.length;i++){ const t=i/sr;
-      d[at+i] += Math.sin(TAU*(50+110*Math.exp(-t*30))*t)*Math.exp(-t*9)*0.9; } };
+  /* The loops' kick knocks as well as booms: it starts at 220 Hz and falls to 55 more slowly than it did, with a tick of noise on its front, so that about half
+     of it lies above 120 Hz, where a tablet's speakers are. (It was a sine from 160 Hz that was under 120 within a hundredth of a second: four fifths of the BEAT
+     loop's energy lay where a tablet gives nothing back, and the compressor ducked everything else for it.) */
+  const kick = (d,at,sr)=>{ let ph = 0; for(let i=0;i<sr*0.32 && at+i<d.length;i++){ const t=i/sr; ph += TAU*(55+165*Math.exp(-t*26))/sr;
+      d[at+i] += Math.sin(ph)*Math.exp(-t*11)*0.9 + (Math.random()*2-1)*Math.exp(-t*220)*0.12; } };
   const snare = (d,at,sr)=>{ for(let i=0;i<sr*0.2 && at+i<d.length;i++){ const t=i/sr;
       d[at+i] += ((Math.random()*2-1)*0.55 + Math.sin(TAU*190*t)*0.3)*Math.exp(-t*18); } };
   const hat = (d,at,sr,amp)=>{ let p=0; for(let i=0;i<sr*0.06 && at+i<d.length;i++){ const t=i/sr;
@@ -3193,7 +3218,7 @@ function buildLoopBuffers(){
   audio.buffers.BEAT = { beats:4, buffer: mk((d,sr)=>{
     for(let b=0;b<4;b++) kick(d, Math.floor(b*beatN), sr);
     snare(d, Math.floor(1*beatN), sr); snare(d, Math.floor(3*beatN), sr);
-    for(let e=0;e<8;e++) hat(d, Math.floor(e*beatN/2), sr, 0.25);
+    for(let e=0;e<8;e++) hat(d, Math.floor(e*beatN/2), sr, 0.42);
   }) };
   audio.buffers.HATS = { beats:4, buffer: mk((d,sr)=>{
     for(let e=0;e<16;e++) hat(d, Math.floor(e*beatN/4 + (e%2)*sw), sr, e%4===2?0.5:0.3);
@@ -3202,29 +3227,32 @@ function buildLoopBuffers(){
 }
 function buildTonalBuffers(){
   if(!audio) return;
-  const beat = 60/state.bpm, sr = audio.ctx.sampleRate, N = Math.floor(sr*4*beat);
-  const mk = fn => {
-    const b = audio.ctx.createBuffer(1,N,sr), d = b.getChannelData(0);
+  const beat = 60/state.bpm, sr = audio.ctx.sampleRate, N1 = Math.floor(sr*4*beat);
+  const mk = (fn, bars) => {
+    const N = N1*(bars||1), b = audio.ctx.createBuffer(1,N,sr), d = b.getChannelData(0);
     fn(d,sr,N);
     const F = Math.floor(sr*0.004);
     for(let i=0;i<F;i++){ d[i]*=i/F; d[N-1-i]*=i/F; }
     return b;
   };
   const eighthN = sr*beat/2;
-  audio.buffers.BASS = { beats:4, buffer: mk((d,sr)=>{
-    const degs = [0,null,0,1,null,0,2,1];
+  /* BASS is two bars long: its figure on the home note, then the same figure on the fifth (the note of the scale nearest to one), so whatever plays over it is
+     heard against two notes and a table with a bass on it does not come round every two seconds. Each note is a square wave with a saw an octave above it, and the
+     octave is what a small speaker gives back of a note at 65 Hz. (It was one bar of a low-passed square, 85 % of it under 120 Hz: on a tablet, next to nothing.) */
+  audio.buffers.BASS = { beats:8, buffer: mk((d,sr)=>{
+    const fig = [0,null,0,1,null,0,2,1], st = scaleSteps(); let up = 0; st.forEach((s,i)=>{ if(Math.abs(s-7) < Math.abs(st[up]-7)) up = i; });
     let y=0;
-    for(let e=0;e<8;e++){
-      if(degs[e]===null) continue;
-      const f = pitchHz(36+state.key+degSemis(degs[e]), true);
+    for(let e=0;e<16;e++){
+      if(fig[e%8]===null) continue;
+      const f = pitchHz(36+state.key+degSemis(fig[e%8]+(e<8 ? 0 : up)), true);
       const at = Math.floor(e*eighthN);
-      for(let i=0;i<eighthN*0.95 && at+i<d.length;i++){ const t=i/sr;
-        const x = (Math.sin(TAU*f*t)>0?1:-1)*Math.exp(-t*6)*0.5;
-        y += 0.12*(x-y);
+      for(let i=0;i<eighthN*0.95 && at+i<d.length;i++){ const t=i/sr, p1=(f*t)%1, p2=(2*f*t)%1;
+        const x = ((p1<0.5?1:-1)*0.33 + (1-2*p2)*0.55)*Math.exp(-t*6);
+        y += 0.2*(x-y);
         d[at+i] += y;
       }
     }
-  }) };
+  }, 2) };
   audio.buffers.CHORD = { beats:4, buffer: mk((d,sr,N)=>{
     const semis = [0,2,4].map(degSemis);
     for(const s of semis){
@@ -3567,6 +3595,7 @@ function startTransport(){
 }
 function schedulerTick(){
   const now = audio.ctx.currentTime;
+  auditionsTick(now);
   for(const o of objects) if((o.type==='sampler' || o.type==='rec') && !o.playing && !o.gated && o.amp) loopNow(o);   // a loop with nothing sounding joins now
   while(transport.nextTime < now + 0.12){
     scheduleStep(transport.step, transport.nextTime);
@@ -3601,9 +3630,9 @@ function scheduleStep(stepAbs, t){
       if((o.type==='sampler' || o.type==='rec') && !o.gated) scheduleBar(o, t, barAbs);
   }
   const sw = (s16%2) ? swingAmt()*stepDur() : 0;
-  for(const o of objects) if(o.type==='seq' && o.hop!=='C'){
-    const target = objects.find(x=>x.id===o.hop);
-    if(!target) continue;
+  for(const o of objects) if(o.type==='seq' && (o.hop!=='C' || (seqAlone(o) && o.amp))){
+    const target = o.hop!=='C' ? objects.find(x=>x.id===o.hop) : null;   // nothing to play: it plays itself
+    if(!target && o.hop!=='C') continue;
     const sp = seqSpec(o), ch = chanceFor(o);
     if(sp.rate<1 && stepAbs % Math.round(1/sp.rate) !== 0) continue;
     const sub = sp.rate>=1 ? sp.rate : 1;
@@ -3631,12 +3660,13 @@ function scheduleStep(stepAbs, t){
       if(ghost) hits.push([tt + stepDur()/sub*0.5, vel*0.4]);
       for(const [th, vh] of hits){
         const ti = Math.max(th, audio.ctx.currentTime);
-        if(target.type==='osc') noteOn(target, deg, ti, len*0.9, vh);
+        if(!target) ksPluck(o, pitchHz(60+state.key+degSemis(deg)), 1, vh, ti);
+        else if(target.type==='osc') noteOn(target, deg, ti, len*0.9, vh);
         else if(target.type==='mic') micGate(target, ti, len*0.9, deg);
         else sliceOn(target, deg, ti, len*0.9, vh);
       }
       o.flashAt = tt; o.flashIdx = idx;
-      target.flashAt = tt;
+      if(target) target.flashAt = tt;
     }
   }
 }
@@ -4320,7 +4350,7 @@ function flyPose(o, nowMs){
   f.el.style.width = f.el.style.height = d.toFixed(1)+'px'; f.el.style.transform = `translate(${(x-d/2).toFixed(1)}px,${(y-d/2).toFixed(1)}px)`;
 }
 function flyEnd(o){ const f = o.fly; if(!f) return; clearTimeout(f.timer); f.el.remove(); o.fly = null; flights.delete(o); }
-function flyLand(o){ if(!o.fly) return; flyEnd(o); setAway(o, false); o.bornAt = performance.now(); arrive(o); }
+function flyLand(o){ if(!o.fly) return; flyEnd(o); setAway(o, false); o.bornAt = performance.now(); arrive(o, true); }
 function flightsTick(nowMs){
   for(const o of [...flights]){
     if(!objects.includes(o)){ flyEnd(o); continue; }
@@ -4328,7 +4358,70 @@ function flightsTick(nowMs){
   }
 }
 /* a block has come onto the table: the glass answers under it, it flashes, and what a fresh placement means begins (an oscillator sounds its note, a recorder arms) */
-function arrive(o){ addRipple(o.x, o.y, 0.75); o.flashAt = visNow(); onPlace(o); firstBlock(o); }
+function arrive(o, flown){ addRipple(o.x, o.y, 0.75); o.flashAt = visNow(); onPlace(o); audition(o, flown); firstBlock(o); }   // flown: it was tapped and has just landed (a carried block has been on the table, and heard, since it crossed the rim)
+/* ================= a sound for every tap =================
+   A block that comes out of the tray answers at once with the sound it is for, so that no tap is answered with silence (it was twenty-one taps in twenty-four: only
+   a tone, a loop and the planets said anything). A harp strums its strings once, drums play a short fill in time, a marble is flicked at the rim, the waterphone
+   takes one soft strike, the theremin swoops once with a dot showing where a finger would go. A green block with no sound coming into it plays one plucked note
+   through itself, so what it does is heard before there is anything to do it to; a tune with nothing to play plays itself (seqAlone); the speed block counts
+   four beats. Whatever has no sound of its own to give lands with a soft one. None of this counts as the child having played the block: its hint stays.
+   A hushed table stays hushed. */
+const AUD = [], DRUM_FILL = [[0,0,0.9],[2,2,0.55],[3,2,0.45],[4,1,0.85],[6,0,0.8],[7,1,0.5],[8,3,0.9]];   // sixteenths from now: pad, how hard (kick, two hats, snare, kick, snare, clap)
+const FX_PLUCK = 1.1;
+function audAt(at, o, run){ AUD.push({ at, o, run }); }
+function auditionsTick(now){
+  for(let i=0;i<AUD.length;i++){ const a = AUD[i]; if(a.at > now+0.03) continue; AUD.splice(i--, 1);
+    if(objects.includes(a.o) && !a.o.away && a.o.amp!==null && !hush.on){ try{ a.run(Math.max(a.at, now)); }catch(e){} } }
+}
+function fxPluck(o, at){
+  const src = audio.ctx.createBufferSource(), gn = audio.ctx.createGain(); src.buffer = ksBuffer(pitchHz(60+state.key), 1); gn.gain.value = FX_PLUCK;
+  src.connect(gn); gn.connect(o.inG); try{ src.start(at); }catch(e){} o.flashAt = at;
+}
+function uiPlop(){
+  if(!audio) return;
+  const t = audio.ctx.currentTime+0.01, os = audio.ctx.createOscillator(), gn = audio.ctx.createGain();
+  os.type = 'sine'; os.frequency.setValueAtTime(330, t); os.frequency.exponentialRampToValueAtTime(520, t+0.09);
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(0.09, t+0.012); gn.gain.setTargetAtTime(0.0001, t+0.06, 0.05);
+  os.connect(gn); gn.connect(audio.uiBus); os.start(t); os.stop(t+0.45);
+}
+function audition(o, flown){
+  if(!audio || hush.on || o.away || (spheres.on && o!==spheres.puck)) return;
+  const t = audio.ctx.currentTime, sd = stepDur(), g0 = Math.ceil((t+0.04-transport.anchor)/sd), fam = FAMILY[o.type];
+  const mine = fn => at => { const u = o.used; fn(at); o.used = u; };   // the table played it, not the child
+  if(o.type==='osc'){ if(flown && o.amp && !o.gated){ const p = o.amp.gain; p.cancelScheduledValues(t); p.setValueAtTime(0.0001, t); p.linearRampToValueAtTime(oscAmp(o), t+0.3); } }   // a tone comes in over a third of a second, not as a switch thrown
+  else if(o.type==='harp') harpStrings(o).forEach((s,k)=>audAt(t+0.04+k*0.05, o, at=>{ o.strFlash[s.k] = at; ksPluck(o, pitchHz(s.midi), o.option%6, 0.55, at); }));
+  else if(o.type==='drums'){ for(const [n,pad,vel] of DRUM_FILL) audAt(transport.anchor+(g0+n)*sd, o, mine(at=>drumHit(o, pad, vel, at))); }
+  else if(o.type==='marbles'){ const a = distC(o) > 8 ? Math.atan2(o.y-CY, o.x-CX) : -Math.PI/2; launchBall(o, Math.cos(a), Math.sin(a), TABLE_R*0.9); }   // at the rim beside it: the first note comes at once, and the marble comes back across the table
+  else if(o.type==='water'){ let tries = 0; const strike = mine(at=>{ if(o.ana) waterStrike(o, 0, 0.5); else if(++tries < 40) audAt(at+0.1, o, strike); }); audAt(t+0.05, o, strike); }   // (its bowl is built a moment after it lands)
+  else if(o.type==='theremin'){ const d = distC(o), ux = d > 8 ? (o.y-CY)/d : 1, uy = d > 8 ? (CX-o.x)/d : 0, N = 26;   // (the dot swoops beside the block, across its glow and clear of its line)
+    for(let i=0;i<=N;i++) audAt(t+0.04+i*0.03, o, at=>{ if(o.thTouch || o.thHand) return;   // a finger has taken over
+      if(i===N){ thereminSet(o, null); o.thAt = null; return; }
+      const pos = 0.25+0.5*Math.sin(Math.PI*i/(N-1)), r = (1-pos)*thereminField(); o.thAt = { x:o.x+ux*r, y:o.y+uy*r }; thereminSet(o, pos, 0.65); }); }
+  else if(fam==='fx'){ if(o.inG && !fxFed(o)) fxPluck(o, t+0.03); }
+  else if(o.type==='tempo'){ const b0 = Math.ceil((t+0.04-transport.anchor)/(4*sd)); for(let i=0;i<4;i++) audAt(transport.anchor+(b0+i)*4*sd, o, at=>clickTick(o, at, i===0)); }
+  else if(!(o.type==='sampler' || o.type==='spheres' || o.type==='seq')) uiPlop();
+}
+/* The second block of a kind is not the first one over again. A second loops block arrives on the first loop that is not on the table yet (beat, bass, arp, hats,
+   chord, kick): three taps used to give three BEATs in step, which was louder and nothing else. A tone arrives on a saw, which a filter can bite on; the next
+   tone arrives a third above the last one (a fifth, where the scale has no third there), on the next wave and at a gentler level, so six taps build a chord
+   instead of one note six times over. A block loaded from a kept table, or laid by the demo, is whatever it was. */
+const LOOP_ORDER = [1,3,5,2,4,0], WAVE_ORDER = [1,2,3,4,0];
+function trayDress(o){
+  if(o.type==='sampler'){
+    const n = i => objects.filter(q=>q!==o && q.type==='sampler' && samplerLoop(q)===i).length; let best = LOOP_ORDER[0];
+    for(const i of LOOP_ORDER) if(n(i) < n(best)) best = i;
+    if(best!==o.option) setOption(o, best);
+  } else if(o.type==='osc'){
+    const others = objects.filter(q=>q!==o && q.type==='osc'), last = others[others.length-1];
+    if(!last){ setOption(o, WAVE_ORDER[0]); return; }
+    const st = scaleSteps(), have = new Set(others.map(oscMidi)), lo = 33+keyOct(), top = 79+keyOct(), fit = m => { while(m > top) m -= 12; return m; };
+    const free = m => m >= lo && st.includes((((m-state.key)%12)+12)%12) && !have.has(m);
+    let note = null; for(const up of [4,3,7,5,9,8,12,2]){ const m = fit(oscMidi(last)+up); if(free(m)){ note = m; break; } }
+    if(note==null) note = quantMidi(fit(oscMidi(last)+7));
+    o.angle = Math.max(0, Math.min(TURN_MAX, ((note-33-keyOct())/48)*TAU)); o.arc = 0.5;
+    setOption(o, WAVE_ORDER[(WAVE_ORDER.indexOf(last.option)+1) % WAVE_ORDER.length]); applyParams(o);
+  }
+}
 /* ---- teaching on the table ----
    The three tricks are gestures, and a gesture is taught by showing it on the thing itself. On the first block a child ever puts on the table the ghost of a
    fingertip shows them on that block, one after another: it turns the ring, slides the curve, taps the middle. Each is a loop of a couple of seconds, and each
@@ -4529,7 +4622,7 @@ function objectAt(x,y){
 function connAt(x,y){   // the nearest audio line within a finger's width of the touch
   let best=null, bd=Math.max(22, 22*S);   // 44 px across at least: on a phone it was 27
   for(const o of objects){
-    if(FAMILY[o.type]==='ctl' || o.hop===undefined || o.fmTo || o.away) continue;
+    if((FAMILY[o.type]==='ctl' && !seqAlone(o)) || o.hop===undefined || o.fmTo || o.away) continue;
     const seg = connEnds(o); if(!seg) continue;
     const dx=seg.x2-seg.x1, dy=seg.y2-seg.y1, L2=dx*dx+dy*dy||1;
     const f=Math.max(0.08, Math.min(0.92, ((x-seg.x1)*dx+(y-seg.y1)*dy)/L2));   // not the ends, which belong to the blocks
@@ -4703,7 +4796,10 @@ canvas.addEventListener('pointerdown', e=>{
       return;
     }
   }
-  const hit = spheres.on ? { o:spheres.puck, d:Math.hypot(x-spheres.puck.x, y-spheres.puck.y) } : objectAt(x,y);   // in the sky the hidden blocks take no touches
+  let hit = spheres.on ? { o:spheres.puck, d:Math.hypot(x-spheres.puck.x, y-spheres.puck.y) } : objectAt(x,y);   // in the sky the hidden blocks take no touches
+  /* A block near the middle answers a finger's width beyond its drawn rings, and that margin can lie across the dot. There the dot wins: what is drawn there is
+     the dot. (On the first table a tap on the dot's edge nearest the echo turned the echo's level, and the table was not hushed.) */
+  if(hit && onDot && !spheres.on){ const k0 = OFF; OFF = offOf(hit.o); if(hit.d > ringsR(hit.o)+1) hit = null; OFF = k0; }
   if(hit){
     const { o, d } = hit; OFF = offOf(o); undoArm(e.pointerId); touched(o);
     if(o.type==='seq') o.openT = performance.now();
@@ -4760,8 +4856,9 @@ canvas.addEventListener('pointerdown', e=>{
   // empty table: begin a stroke — a swipe cuts lines, a doodle can become a waveform. Whatever it ends up doing is one undo step
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
   undoArm(e.pointerId);
-  drags.set(e.pointerId, { mode:'stroke', pts:[{x,y}], cuts:new Set(), far:0, centre });
-  if(centre){ pokes.push({ x:CX, y:CY, t:performance.now() }); if(pokes.length>8) pokes.shift(); }   // nothing changes at finger-down: the ring says the touch was felt, the tap hushes when it lifts
+  const st = { mode:'stroke', pts:[{x,y}], cuts:new Set(), far:0, centre }; drags.set(e.pointerId, st);
+  if(centre){ pokes.push({ x:CX, y:CY, t:performance.now() }); if(pokes.length>8) pokes.shift();   // nothing changes at finger-down: the ring says the touch was felt, the tap hushes when it lifts
+    st.diveT = setTimeout(()=>{ if(drags.get(e.pointerId)===st && st.far <= TAP_PX && !hush.on && !volDown()){ st.dive = true; diveSet(true); } }, DIVE_MS); }   // still there, and still: the table dives
   else if(!connAt(x,y)) poke(x,y);   // bare glass answers every touch; a touch on a line waits to see whether it is a tap (mend or cut)
 });
 function zoneAt(x,y){
@@ -4904,13 +5001,14 @@ canvas.addEventListener('pointermove', e=>{
       saveSoon();
     }
   } else if(dr.mode==='stroke'){
+    if(dr.dive) return;   // a finger holding the table under draws nothing and cuts nothing
     const prev = dr.pts[dr.pts.length-1];
     if(dr.pts.length < 500) dr.pts.push({x,y});
     dr.far = Math.max(dr.far||0, Math.hypot(x-dr.pts[0].x, y-dr.pts[0].y));
     for(const o of objects) if(o.type==='harp' && harpSweep(o, prev, {x,y}, 0.85)) dr.plucked = true;
     if(dr.harp) return;
     for(const o of objects){
-      if(FAMILY[o.type]==='ctl' || o.fmTo || o.away || dr.cuts.has(o.id)) continue;
+      if((FAMILY[o.type]==='ctl' && !seqAlone(o)) || o.fmTo || o.away || dr.cuts.has(o.id)) continue;
       const seg = connEnds(o);
       if(seg && segIntersect(prev, {x,y}, {x:seg.x1,y:seg.y1}, {x:seg.x2,y:seg.y2})){
         setMuted(o, !o.muted); snip(o);
@@ -5013,6 +5111,8 @@ function endDrag0(e){
     saveSoon();
   }
   if(dr.mode==='stroke' && !dr.harp){
+    clearTimeout(dr.diveT);
+    if(dr.dive){ dr.dive = false; diveSet(false); return; }   // the hold is over and the table comes up. It was not a tap: nothing is hushed
     const p0 = dr.pts[0], p = dr.pts[dr.pts.length-1];
     if((dr.far||0) <= TAP_PX && dr.cuts.size===0){   // a tap (a wobbly finger still counts) on a line cuts or mends it
       const c = dr.centre ? null : connAt(p0.x, p0.y) || connAt(p.x, p.y);
@@ -5060,9 +5160,9 @@ function trayTap(btn, snap){
   if(!seat){ trayRefuse(btn); if(snap) undoKeep(snap); return null; }
   snap = snap || JSON.stringify(sceneJSON());
   const flies = motionOn && !REDUCED && !document.hidden;   // it flies from its button to its seat; where nothing moves (reduced motion), it fades in where it stands
-  const o = traySpawn(type, seat.x, seat.y, flies); o.seated = true; if(seat.forced){ o.pin = seat.k; GROW.cap = Math.min(GROW.cap, seat.k); }
+  const o = traySpawn(type, seat.x, seat.y, flies); trayDress(o); o.seated = true; if(seat.forced){ o.pin = seat.k; GROW.cap = Math.min(GROW.cap, seat.k); }
   o.touchT = performance.now(); undoPush(snap); saveSoon();
-  if(flies) flyStart(o, btn); else { o.bornAt = performance.now(); arrive(o); }
+  if(flies) flyStart(o, btn); else { o.bornAt = performance.now(); arrive(o, true); }
   return o;
 }
 for(const btn of document.querySelectorAll('.spawn[data-type]')){
@@ -5081,7 +5181,7 @@ for(const btn of document.querySelectorAll('.spawn[data-type]')){
     const row = btn.closest('.srow'), slides = row && row.classList.contains('scrolls') ? 'x' : $('tray').classList.contains('vscroll') ? 'y' : '';
     const move = ev=>{
       const dx = Math.abs(ev.clientX-sx), dy = Math.abs(ev.clientY-sy); far = Math.max(far, Math.hypot(dx, dy));
-      if(!o){ if(far <= TAP_PX || (slides==='x' && dx > dy) || (slides==='y' && dy > dx)) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70, true); carried.add(o); }
+      if(!o){ if(far <= TAP_PX || (slides==='x' && dx > dy) || (slides==='y' && dy > dx)) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70, true); trayDress(o); carried.add(o); }
       o.x=ev.clientX; o.y=ev.clientY-70; carryLook(o); computePatch();
     };
     const up = ev=>{
@@ -6572,6 +6672,11 @@ function loadHashScene(){
     return loadSceneFrom(JSON.parse(json));
   }catch(e){ return false; }
 }
+/* What the first table sounds like. The tune is on a saw, so the filter has something to bite on (on a sine, taking the filter and the wobble away changed nothing
+   that could be heard); the filter stands at about 1 kHz with an edge to it, and the wobble opens and shuts it once a bar, in time. The levels put the tune in
+   front: measured at the speakers the table has at most 45 % of its energy under 120 Hz and at least 8 % above 1 kHz (it was 77 % and under 3 %), and
+   tests/ux.test.js holds it there. */
+const DEMO = { beat:0.75, bass:0.55, lead:0.9, gate:0.75, cut:0.62, q:0.33, wob:0.6, echo:0.36 };
 function demoScene(){
   for(const o of [...objects]) destroyObject(o);
   const P = (nx,ny)=>[CX+nx*TABLE_R, CY+ny*TABLE_R];
@@ -6581,10 +6686,10 @@ function demoScene(){
   const big = n=>growCount(n) > 1, reachIn = (c,t)=>{ const lim = CTL_LINK()-4, d = dist(c,t); if(d > lim){ c.x = t.x+(c.x-t.x)*lim/d; c.y = t.y+(c.y-t.y)*lim/d; } };
   if(W<760 || H<540){   // a small screen: four blocks, and every one of them at work. The oscillator plays through the filter, the sequencer plays the oscillator, the beat goes straight in
     const at = big(4) ? { beat:[0.322,0.414], osc:[-0.369,-0.552], flt:[-0.362,0.1], seq:[0.349,-0.472] } : { beat:[0.36,0.46], osc:[0.00,-0.52], flt:[-0.37,-0.18], seq:[0.50,-0.40] };
-    const beat = spawn('sampler', ...P(...at.beat)); beat.option=1; beat.angle=0;   // BEAT, from the top of the bar
-    const osc  = spawn('osc',     ...P(...at.osc)); osc.angle=(26/48)*TAU; osc.arc=0.6;
-    const flt  = spawn('filter',  ...P(...at.flt)); flt.angle=TAU*0.6; flt.arc=0.25;
-    const seq  = spawn('seq',     ...P(...at.seq)); reachIn(seq, osc);
+    const beat = spawn('sampler', ...P(...at.beat)); beat.option=1; beat.angle=0; beat.arc=DEMO.beat;   // BEAT, from the top of the bar
+    const osc  = spawn('osc',     ...P(...at.osc)); osc.angle=(26/48)*TAU; osc.arc=DEMO.lead; setOption(osc, 1);
+    const flt  = spawn('filter',  ...P(...at.flt)); flt.angle=TAU*DEMO.cut; flt.arc=DEMO.q;
+    const seq  = spawn('seq',     ...P(...at.seq)); seq.arc=DEMO.gate; reachIn(seq, osc);
     for(const o of objects) o.seated = true;
     computePatch();
     if(audio){ for(const o of objects){ rewireAudio(o); rewireCtl(o); applyParams(o); } }
@@ -6592,17 +6697,20 @@ function demoScene(){
   }
   /* The same patch as ever (the oscillator through the filter and the echo, the sequencer on the oscillator, the wobble on the filter, the beat through the echo,
      the bass straight in), laid out so that no block's touch zone is inside a neighbour's and no label lies under a block or a line: in the first layout a third of the
-     oscillator's ring answered for the sequencer. Found by search over these constraints, with 1.6 % of the radius to spare on each; and the patch is the same whichever order the blocks are put down in
+     oscillator's ring answered for the sequencer. The touch-screen places were found again for the wobble's longer name ("Wobble · sine · in time" is half as wide
+     again as its block), keeping the bay at the lower right where a harp tapped onto this table has all its strings to itself. (Places where every key of the tone's
+     little piano is clear of the filter and the sequencer exist as well, but none that also leaves that bay: the search found one of the first kind and a harp
+     landed there with two fifths of its strings under other blocks. One key in six still gives way to a neighbour.) Found by search over these constraints, with 1.6 % of the radius to spare on each; and the patch is the same whichever order the blocks are put down in
      (a yellow block holds on to the green one it has unless another is 15 % nearer). */
-  const at = big(7) ? { beat:[-0.232,0.505], bass:[-0.66,0.229], osc:[0.002,-0.711], seq:[-0.503,-0.42], flt:[0.356,-0.347], dly:[0.245,0.208], lfo:[0.751,-0.028] }
+  const at = big(7) ? { beat:[-0.159,0.531], bass:[-0.608,0.298], osc:[-0.099,-0.702], seq:[-0.558,-0.348], flt:[0.29,-0.373], dly:[0.288,0.179], lfo:[0.742,-0.144] }
                     : { beat:[0.39,0.54], bass:[-0.71,0.05], osc:[0.02,-0.42], seq:[-0.46,-0.53], flt:[0.38,-0.02], dly:[0.00,0.32], lfo:[0.77,-0.17] };
-  const beat = spawn('sampler', ...P(...at.beat)); beat.option=1; beat.angle=0;             // BEAT, from the top of the bar
-  const bass = spawn('sampler', ...P(...at.bass)); bass.option=3; bass.angle=0; bass.arc=0.85; // BASS
-  const osc = spawn('osc', ...P(...at.osc)); osc.angle=(26/48)*TAU; osc.arc=0.62;
-  const seq = spawn('seq', ...P(...at.seq)); reachIn(seq, osc);
-  const flt = spawn('filter', ...P(...at.flt)); flt.angle=TAU*0.60; flt.arc=0.22;
-  const dly = spawn('delay', ...P(...at.dly)); dly.option=2; dly.angle=0.42*TAU; dly.arc=0.30;   // a dotted-eighth echo: feedback a third, a third wet
-  const lfo = spawn('lfo', ...P(...at.lfo)); lfo.angle=TAU*0.40; lfo.arc=0.30; reachIn(lfo, flt);
+  const beat = spawn('sampler', ...P(...at.beat)); beat.option=1; beat.angle=0; beat.arc=DEMO.beat;   // BEAT, from the top of the bar
+  const bass = spawn('sampler', ...P(...at.bass)); bass.option=3; bass.angle=0; bass.arc=DEMO.bass;   // BASS: two bars, so the whole table is
+  const osc = spawn('osc', ...P(...at.osc)); osc.angle=(26/48)*TAU; osc.arc=DEMO.lead; setOption(osc, 1);
+  const seq = spawn('seq', ...P(...at.seq)); seq.arc=DEMO.gate; reachIn(seq, osc);
+  const flt = spawn('filter', ...P(...at.flt)); flt.angle=TAU*DEMO.cut; flt.arc=DEMO.q;
+  const dly = spawn('delay', ...P(...at.dly)); dly.option=2; dly.angle=0.42*TAU; dly.arc=DEMO.echo;   // a dotted-eighth echo: feedback a third
+  const lfo = spawn('lfo', ...P(...at.lfo)); lfo.angle=TAU*(2.5/LFO_DIVS.length); lfo.arc=DEMO.wob; setOption(lfo, 4); reachIn(lfo, flt);   // a sine, once a bar, in time
   GROW.stale = true;
   for(const o of objects){ o.seated = true; if(big(7)) o.pin = 1.2; }   // the seven stand at 1.2 times, not the 1.25 their number gives: at that size the search finds places for all of them with a hole left over (lower right) where an eighth block, pads and all, can land
   computePatch();
@@ -6797,6 +6905,23 @@ function hushSet(on){
   }
   hush.on = on; hush.wake = tb; hush.from = t;
   hushLook();
+}
+/* ---- the dive: press and hold the dot and the whole table goes under. A low-pass on everything sweeps down (from 16 kHz to under 300 Hz in about a second) for as
+   long as the finger stays, and comes back up the moment it lifts. Nothing slows and nothing is stored: it is the one thing on the table that is done for as long
+   as it is held and undoes itself, a drop for a child to perform to a parent. A tap on the dot is still Hush. (Every control was a state: a filter swept shut had
+   to be remembered and opened again.) ---- */
+const dive = { on:false, k:0, rest:0 }, DIVE_MS = 400, DIVE_TOP = 16000, DIVE_CENTS = 7000;
+function diveSet(on){
+  on = !!on; if(!audio || on===dive.on) return; dive.on = on; stir();
+  const f = audio.diveF, t = audio.ctx.currentTime, d = f.detune; clearTimeout(dive.rest);
+  d.cancelScheduledValues(t); d.setValueAtTime(Math.max(-DIVE_CENTS, Math.min(0, d.value)), t);
+  if(on){ f.frequency.setValueAtTime(DIVE_TOP, t); f.Q.setValueAtTime(3, t); d.setTargetAtTime(-DIVE_CENTS, t, 0.22); }
+  else { d.setTargetAtTime(0, t, 0.07);
+    dive.rest = setTimeout(()=>{ if(dive.on || !audio) return; const t2 = audio.ctx.currentTime; d.cancelScheduledValues(t2); d.setValueAtTime(0, t2); f.frequency.setValueAtTime(audio.ctx.sampleRate/2, t2); f.Q.setValueAtTime(0, t2); }, 650); }   // up again: out of the way altogether
+}
+function diveTick(dt){
+  if(dive.on && ![...drags.values()].some(dr=>dr.dive)) diveSet(false);   // the finger has gone, however it went
+  const want = dive.on ? 1 : 0; dive.k += (want-dive.k)*Math.min(1, dt/(want ? 0.25 : 0.09)); if(Math.abs(want-dive.k) < 0.004) dive.k = want;
 }
 function hushTick(dt){   // how dim the lines are, eased: dim while hushed and while waiting for the bar
   const want = hush.on || (audio && hush.wake > audio.ctx.currentTime - VIS_DELAY) ? 1 : 0;
@@ -8516,7 +8641,7 @@ function scopeOf(o){
 function drawConnection(o){
   const nowMs = performance.now();
   if(o.fly || (o.bornAt && nowMs < o.bornAt)) return;   // not on the table yet
-  const isCtl = FAMILY[o.type]==='ctl';
+  const isCtl = FAMILY[o.type]==='ctl' && !seqAlone(o);   // (a tune playing itself sends a sound to the middle)
   /* the line it has just let go of is drawn back into the block, over a tenth of a second; the new one grows out to where it goes (below) */
   if(o.linkWas!=null){ const f = (nowMs-(o.linkAt||0))/MOTION.back, w = o.linkWas==='C' ? (isCtl ? null : { x:CX, y:CY }) : objects.find(z=>z.id===o.linkWas);
     if(f >= 1 || REDUCED) o.linkWas = null;
@@ -8615,7 +8740,7 @@ function drawObject0(o){
   const now = visNow();
   const flash = Math.max(0, 1-(now-o.flashAt)*4);
   const flashK = now-o.flashAt >= 0 && now-o.flashAt < 0.6 ? Math.exp(-(now-o.flashAt)/0.09) : 0, pressK = showWhole ? 0 : (o.pressK||0);   // a flash is a tint and a swell that die away fast; a press is the body going down under the finger
-  if(audio && o.an && FAMILY[o.type]!=='ctl'){
+  if(audio && o.an && (FAMILY[o.type]!=='ctl' || seqAlone(o))){
     o.an.getFloatTimeDomainData(o.wave); o.scopeAt = -1;
     let sum=0; const i0=Math.max(0, o.wave.length-SCOPE_N); for(let i=i0;i<o.wave.length;i+=4) sum+=o.wave[i]*o.wave[i];   // the level: from the newest 11.6 ms, as it always was
     o.lv = (o.lv||0)*0.7 + Math.min(1, Math.sqrt(sum/((o.wave.length-i0)/4))*2.6)*0.3;
@@ -8952,7 +9077,7 @@ function drawGlyph(o, col, rb, alpha){
       break;
     case 'lfo': {   // its wave, and a light riding it at its own speed
       const kind = OSC_WAVES[o.option%4], w = rb*1.05, h = w*0.34*0.8; drawWaveGlyph(x, y+rb*0.1, w, kind, col, 0.8);
-      const ph = REDUCED ? 0.25 : (nowMs/1000*lfoRate(o)) % 1;
+      const ph = REDUCED ? 0.25 : ((audio && o.lfoT0!=null ? Math.max(0, visNow()-o.lfoT0) : nowMs/1000)*lfoRate(o)) % 1;   // where the wobble really is: on its timed faces the dot crosses the picture with the bar
       const v = kind==='sine' ? Math.sin(ph*TAU) : kind==='sawtooth' ? ((ph*2)%1)*2-1 : kind==='square' ? (ph<0.5 ? 1 : -1) : ph<0.25 ? ph*8-1 : ph<0.75 ? 1-(ph-0.25)*4 : (ph-0.75)*8-1;
       g.fillStyle = hot; g.beginPath(); g.arc(x-w/2+ph*w, y+rb*0.1-v*h, 2.6*S, 0, TAU); g.fill();
       break; }
@@ -9117,7 +9242,7 @@ const REST_STAMPS = [['bornAt',900],['pulseAt',700],['faceAt',1000],['endAt',320
 function restful(nowMs){
   if(nowMs < REST.wake || REST.labels) return false;
   if(drags.size || carried.size || flights.size || leavers.length || sparks.length || motes.length || doodleFx || spheres.on || cam.on || cam.calib || cam.refine || hands.mode!=='off' || song.playing || TEACH.o || GROW.k!==GROW.to) return false;
-  if((hush.k > 0.001 && hush.k < 0.999) || nowMs-rimPulseAt < 700 || (sync.flash && nowMs < sync.flash.until+100)) return false;
+  if(dive.on || dive.k > 0.001 || (hush.k > 0.001 && hush.k < 0.999) || nowMs-rimPulseAt < 700 || (sync.flash && nowMs < sync.flash.until+100)) return false;
   for(const p of pokes) if(nowMs-p.t < 700) return false;
   if(G){ const tn = (nowMs-G.t0)/1000; for(const r of ripples) if(tn-r.t0 < 2.6) return false; }
   for(const o of objects){
@@ -9178,14 +9303,14 @@ function frameBody(){ OFF = OFF_BASE; growTick(performance.now()); motionOn = tr
   if(spheres.on) spheresTick(dt);
   if(song.puck) songTick(dt);
   frameN++;
-  hushTick(dt);
+  hushTick(dt); diveTick(dt);
   if(audio) ballsTick(dt);
   if(audio && objects.some(o=>o.type==='space' && o.option%3===1)) updateSpace();
   const stepNow = currentStepVis();
   if(stepNow>=0 && stepNow!==lastStep16){
     lastStep16=stepNow;
     if(!REDUCED && motes.length<240 && hush.k<0.5) for(const o of objects){
-      if(FAMILY[o.type]==='ctl' || o.muted || o.fmTo || o.away || o.hop===undefined) continue;
+      if((FAMILY[o.type]==='ctl' && !seqAlone(o)) || o.muted || o.fmTo || o.away || o.hop===undefined) continue;
       const lv=o.lv||0; if(lv>0.04 && Math.random()<0.25+lv)
         motes.push({ id:o.id, f:0, spd:0.35+Math.random()*0.3, sz:(1.1+Math.random()*1.3)*S });
     }
@@ -9308,9 +9433,12 @@ function frameDraw(nowMs, dt){
       g.beginPath(); g.arc(CX,CY,(16+level*30)*S,0,TAU); g.stroke();
       g.globalAlpha=1;
     }
-    const hk=hush.k;   // hushed: the dot rests, dim and still
+    const hk=hush.k, dk=dive.k;   // hushed: the dot rests, dim and still. Diving: it shrinks, and rings run in to it from a hand's width away
+    if(dk > 0.01){ g.save(); g.strokeStyle=COL.line; g.lineWidth=2;
+      for(let j=0;j<3;j++){ const q = REDUCED ? (j+1)/3.5 : ((nowMs/900)+j/3)%1, r = (12+86*(1-q))*S; g.globalAlpha = dk*0.6*Math.sin(Math.PI*q); g.beginPath(); g.arc(CX,CY,r,0,TAU); g.stroke(); }
+      g.restore(); }
     g.fillStyle='#ffffff'; g.globalAlpha=(1-0.5*hk)*(REDUCED ? 0.7+0.3*ease : 1); glow(COL.line, 22*(1-hk));   // (asked for less motion: the dot keeps the beat by brightening, not by growing)
-    g.beginPath(); g.arc(CX,CY,(6+(REDUCED?0:3.5*ease*(1-hk)))*S,0,TAU); g.fill(); g.globalAlpha=1;
+    g.beginPath(); g.arc(CX,CY,(6+(REDUCED?0:3.5*ease*(1-hk)))*S*(1-0.45*dk),0,TAU); g.fill(); g.globalAlpha=1;
     if(!REDUCED && hk<0.99){
       g.strokeStyle=COL.line; g.globalAlpha=ease*0.5*(1-hk); g.lineWidth=1.5;
       g.beginPath(); g.arc(CX,CY,(10+42*ph)*S,0,TAU); g.stroke();
@@ -9349,6 +9477,7 @@ document.getElementById('begin').addEventListener('click', ()=>{
   computePatch();
   for(const o of objects){ rewireAudio(o); rewireCtl(o); applyParams(o); }
   startTransport();
+  for(const o of objects) if(o.type==='lfo' && o.depthG && o.lfoKey!==lfoKey(o)) lfoBegin(o);   // the clock has just started: a wobble that keeps time starts with it
   initMidi();
   applySync();
   handsSync();

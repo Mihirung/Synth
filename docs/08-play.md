@@ -24,8 +24,14 @@ blocks are out, the switch wears the one word **Hands**: its words stay inside i
 button.) The **hum** block waits the same way for the microphone: it says
 *Tap to let me listen*, and the first tap is the asking.
 
+Tapped out of the tray, each of them says what it is at once: the harp strums its strings,
+the drums play a short fill in time, a marble is flicked at the rim, the waterphone takes one
+soft strike and the theremin swoops once. The hint under the block stays until a hand has
+played it.
+
 **Hush** in the header (or a tap on the dot in the middle of the table) makes every one of
-them quiet at once, and brings them back on the next bar. **Record** takes down whatever is
+them quiet at once, and brings them back on the next bar. **Press and hold the dot** and the
+whole table dives under a low-pass for as long as it is held, and comes back when it is let go. **Record** takes down whatever is
 played, by hand or by block, and shows the take on a card to play, keep or share.
 
 Each instrument says what to do with it under its name (*Tap the pads*, *Sweep the strings*,

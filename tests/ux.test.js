@@ -16,7 +16,10 @@
 // ticks at its end; the picture on a line stands still; the real table's labels face the nearest edge and its rings are eased; and four repairs to step 3. Step 5b, motion in the chrome, teaching on the table, and rest: shelves that
 // cross-fade over a table that does not move, a pressed state on every button, sheets and cards that open and shut, a first screen that fades over a table waking block by block, a
 // pendulum, a count-in and a record button that keep the table's time, a picture that rests, reduced motion that keeps what answers and drops what decorates, the three tricks shown
-// on the first block by the ghost of a finger, a pinch answered where the hand is; and eight repairs to step 4 (sizes that follow the count, seats that work, the little piano).   node tests/ux.test.js
+// on the first block by the ghost of a finger, a pinch answered where the hand is; and eight repairs to step 4 (sizes that follow the count, seats that work, the little piano). Step 6a,
+// a demo that sings and a sound for every tap: a first table that is bright, two bars long and has every block heard at work, on five screens; every tray tap answered with
+// sound; a second block of a kind that is not the first again; a green block alone that plays a note through itself and a tune block alone that plays itself; the dive under a
+// held dot; a wobble that keeps the bar.   node tests/ux.test.js
 let pw; try{ pw = require('playwright'); }catch(e){ pw = require('/opt/node22/lib/node_modules/playwright'); }
 const { chromium } = pw; const fs=require('fs'), path=require('path'); const ROOT=path.resolve(__dirname,'..');
 const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
@@ -789,8 +792,8 @@ const HELP = ()=>{
   const simple = await page.evaluate(WORDS_OF, 'simple'), synth = await page.evaluate(WORDS_OF, 'synth'); await page.evaluate(()=>setWords('simple', false));
   const SIMPLE = { osc:'tone', sampler:'loops', rec:'record', mic:'voice', song:'song', seq:'tune', filter:'filter', delay:'echo', dist:'growl', reverb:'room', chorus:'shimmer', crush:'robot', mod:'ring', lfo:'wobble', tempo:'speed', drums:'drums', harp:'harp', marbles:'marbles', spheres:'planets', water:'waterphone', theremin:'theremin', hum:'hum' };
   check('every block has one name, the same in the tray and under the block on the table, whichever face it shows: all thirty-nine kinds, every face, in simple words (seven names used to change on the way: REC landed as RECORD, DRIVE as DIRT, VERB as REVERB, CHORUS as MOD, SEQ as SEQUENCER, TEMPO as CLOCK, STEPS as WALK)', !simple.bad.length && Object.keys(simple.names).length===39, simple.bad.slice(0,6));
-  check('the simple names are a child\'s: tone, loops, record, voice, song, tune, filter, echo, growl, room, shimmer, robot, ring, wobble, speed, and drums, harp, marbles, planets, waterphone, theremin, hum; the demo reads Loops, Tone, Tune, Filter, Echo, Wobble', Object.entries(SIMPLE).every(([t,n])=>simple.names[t]===n) && simple.demo==='Loops · beat|Loops · bass|Tone · sine|Tune · A|Filter · low|Echo · 1/8·|Wobble · sine', { demo:simple.demo });
-  check('Words, behind the door, changes the whole set at once: in Synth words the tray and the table both say osc, mic, rec, seq, delay, reverb, drive, chorus, crush, mod, LFO, tempo, with the faces a synthesiser gives them', !synth.bad.length && ['osc','mic','rec','seq','delay','reverb','drive','chorus','crush','mod','LFO','tempo','air drums'].join()===['osc','mic','rec','seq','delay','reverb','dist','chorus','crush','mod','lfo','tempo','drums'].map(t=>synth.names[t]).join() && synth.demo==='Loops · beat|Loops · bass|Osc · sine|Seq · A|Filter · LP|Delay · 1/8·|LFO · sin', { bad:synth.bad.slice(0,6), demo:synth.demo });
+  check('the simple names are a child\'s: tone, loops, record, voice, song, tune, filter, echo, growl, room, shimmer, robot, ring, wobble, speed, and drums, harp, marbles, planets, waterphone, theremin, hum; the demo reads Loops, Tone, Tune, Filter, Echo, Wobble', Object.entries(SIMPLE).every(([t,n])=>simple.names[t]===n) && simple.demo==='Loops · beat|Loops · bass|Tone · saw|Tune · A|Filter · low|Echo · 1/8·|Wobble · sine · in time', { demo:simple.demo });
+  check('Words, behind the door, changes the whole set at once: in Synth words the tray and the table both say osc, mic, rec, seq, delay, reverb, drive, chorus, crush, mod, LFO, tempo, with the faces a synthesiser gives them', !synth.bad.length && ['osc','mic','rec','seq','delay','reverb','drive','chorus','crush','mod','LFO','tempo','air drums'].join()===['osc','mic','rec','seq','delay','reverb','dist','chorus','crush','mod','lfo','tempo','drums'].map(t=>synth.names[t]).join() && synth.demo==='Loops · beat|Loops · bass|Osc · saw|Seq · A|Filter · LP|Delay · 1/8·|LFO · sin · sync', { bad:synth.bad.slice(0,6), demo:synth.demo });
   check('no label says the same word twice (it was CRUSH · CRUSH and HARP · HARP; it is Robot and Harp), in either set of words', !simple.twice.length && !synth.twice.length, { simple:simple.twice, synth:synth.twice });
   check('what a waiting block says, and what the help says, use the same names and the right article: "Put me next to a tone block" and "a tune block", or "an osc block" and "a seq block"', simple.says.join('|')==='Put me next to a tone block|Put me next to a tune block' && synth.says.join('|')==='Put me next to an osc block|Put me next to a seq block'
     && simple.help.join('|')==='Tap the pads around a tune block|right beside a tone block|A voice block hears you' && synth.help.join('|')==='Tap the pads around a seq block|right beside an osc block|A mic block hears you', { simple:[simple.says, simple.help], synth:[synth.says, synth.help] });
@@ -1639,7 +1642,7 @@ const HELP = ()=>{
     doUndo(); await WT(60); const q=objects[0]; out.undo={ flashed:visNow()-q.flashAt < 0.5, ring:performance.now()-(q.pulseAt||-1e9) < 500, glide:!!q.glide }; return out; });
   await calm5.context().close();
   check('with reduced motion set on the device nothing flies, turns over or slides: a tapped block is on the table at once (heard, and fading in where it stands), a face changes with its name written large and a ring that does not travel, and after an Undo the changed block still flashes',
-    still.reduced && !still.tap.away && !still.tap.flyer && still.tap.born && still.tap.flash && still.heard && still.flip.face===1 && still.flip.said==='Saw' && still.flip.pulse && still.undo.flashed && still.undo.ring && !still.undo.glide, still);
+    still.reduced && !still.tap.away && !still.tap.flyer && still.tap.born && still.tap.flash && still.heard && still.flip.face===2 && still.flip.said==='Square' && still.flip.pulse && still.undo.flashed && still.undo.ring && !still.undo.glide, still);
 
   // ---- 71. the real table: labels face the nearest edge, and the drawn rings follow the camera smoothly ---------------------------------------------------------
   const tbl5 = await open({ width:1280, height:720 }, DESK5, { desktop:true }); await tbl5.evaluate(MORE);
@@ -1683,7 +1686,7 @@ const HELP = ()=>{
   await desk5.context().close();
   check('on a phone the tapped block flies up out of the tray along the bottom, over it, and lands on the disc; a block put away over the bottom of the disc leaves its "Put it back" on the table, inside the window and clear of the tray. With a mouse a click on a tray button flies the block in the same way, a press is seen, a click flips and a long still press does not',
     pfly.air>2 && pfly.fromTray && pfly.over && pfly.landed && pfly.onDisc && pfly.pill.shown && pfly.pill.h>=44 && pfly.pill.clear && pfly.pill.inWin && pfly.pill.onDisc
-    && mfly.air.n===1 && mfly.air.away && mfly.air.flyer && mfly.landed && mfly.pressed>0.9 && mfly.face===1 && mfly.afterHold===1, { phone:pfly, mouse:mfly });
+    && mfly.air.n===1 && mfly.air.away && mfly.air.flyer && mfly.landed && mfly.pressed>0.9 && mfly.face===2 && mfly.afterHold===2, { phone:pfly, mouse:mfly });
 
   await page.evaluate(()=>{ CLR(); toastHide(); setShelf('blocks'); undoStack.length=0; undoLook(); });
   }
@@ -1885,7 +1888,7 @@ const HELP = ()=>{
   check('on the first block a child ever puts on the table the ghost of a fingertip shows the three tricks on that block, one after another, each a loop of 2.4 seconds with what it is doing written under the block in the block\'s colour: "Turn the ring", "Slide the curve", "Tap the middle", and then round once more. The ghost is a picture only: the block\'s ring, level and face are as they were',
     L6.length===5 && L6.every(Boolean) && L6.map(e=>e.k).join()==='0,0,1,2,0' && L6[0].say==='Turn the ring' && L6[2].say==='Slide the curve' && L6[3].say==='Tap the middle' && L6.every(e=>e.sayIs && e.white>40) && teach6.unchanged, L6);
   check('each loop stops the moment she does it herself: the ghost is not drawn while her own finger is on the block, a turn of the ring ends "Turn the ring" for good and the ghost goes on to the curve, a slide of the curve ends that one, and a tap on the middle ends the lesson, which is then remembered: the next block is not taught again, nor is the first block after a reload. Help shows the three tricks again, on a block that the help is not lying over; so does "Show me" on its Three tricks card, which shuts the help first',
-    !teach6.under && teach6.afterRing.done==='true,false,false' && teach6.afterRing.k===1 && teach6.afterArc.done==='true,true,false' && teach6.afterArc.k===2 && teach6.afterArc.on && teach6.third===2 && teach6.afterTap.done==='true,true,true' && !teach6.afterTap.on && teach6.afterTap.taught && teach6.afterTap.stored==='1' && teach6.afterTap.face===1 && teach6.ghostGone && !teach6.second
+    !teach6.under && teach6.afterRing.done==='true,false,false' && teach6.afterRing.k===1 && teach6.afterArc.done==='true,true,false' && teach6.afterArc.k===2 && teach6.afterArc.on && teach6.third===2 && teach6.afterTap.done==='true,true,true' && !teach6.afterTap.on && teach6.afterTap.taught && teach6.afterTap.stored==='1' && teach6.afterTap.face===2 && teach6.ghostGone && !teach6.second
     && teach6.help.on && teach6.help.beside && teach6.help.pose && teach6.showMe.open===null && teach6.showMe.on && teach6.showMe.words==='Show me' && teach6.showMe.in==='Three tricks' && teach6b.taught && !teach6b.lesson, { ring:teach6.afterRing, arc:teach6.afterArc, tap:teach6.afterTap, under:teach6.under, second:teach6.second, help:teach6.help, showMe:teach6.showMe, reload:teach6b });
   await new6.context().close();
 
@@ -1967,6 +1970,140 @@ const HELP = ()=>{
 
   await fone6.context().close(); await desk6.context().close();
   await page.evaluate(()=>{ CLR(); toastHide(); popClose(); setShelf('blocks'); undoStack.length=0; undoLook(); });
+  }
+
+  // ================= step 6a: a demo that sings and a sound for every tap =================
+  {
+  const PHONE7 = IPAD_UA.replace('iPad','iPhone'), DESK7 = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+  const fone7 = await open({ width:390, height:844 }, PHONE7), land7 = await open({ width:844, height:390 }, PHONE7), port7 = await open({ width:820, height:1180 }), desk7 = await open({ width:1440, height:900 }, DESK7, { desktop:true });
+  /* the ear of these checks: a stretch of what a node gives out, cut to the table's own clock; and where its energy lies */
+  const EAR = ()=>{
+    window.TAKE=(node, from, dur)=>new Promise(res=>{ const blocks=[], sr=audio.ctx.sampleRate; let last=0; const tap=pcmTap(node,(t0,d)=>{ last=t0+d.length/sr; if(last > from && t0 < from+dur+0.1) blocks.push({ t0, data:new Float32Array(d) }); });
+      const wait=()=>{ if(last < from+dur+0.02 && audio.ctx.currentTime < from+dur+4){ setTimeout(wait, 30); return; } tap.stop(); res(blocksToArray(blocks, from, Math.round(dur*sr), sr)); }; wait(); });   // until the block that ends the stretch has come in (a busy page hands them over late)
+    window.FFT7=(re,im)=>{ const n=re.length; for(let i=1,j=0;i<n;i++){ let bit=n>>1; for(;j&bit;bit>>=1) j^=bit; j^=bit; if(i<j){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
+      for(let len=2;len<=n;len<<=1){ const ang=-2*Math.PI/len, wr=Math.cos(ang), wi=Math.sin(ang); for(let i=0;i<n;i+=len){ let cr=1, ci=0; for(let k=0;k<len/2;k++){ const ur=re[i+k], ui=im[i+k], vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci, vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr; re[i+k]=ur+vr; im[i+k]=ui+vi; re[i+k+len/2]=ur-vr; im[i+k+len/2]=ui-vi; const t=cr*wr-ci*wi; ci=cr*wi+ci*wr; cr=t; } } } };
+    /* of a stretch of sound: its level, and the share of its energy under 120 Hz, above 1 kHz and between f0 and f1 */
+    window.BANDS=(a, f0, f1)=>{ const sr=audio.ctx.sampleRate, N=4096, re=new Float32Array(N), im=new Float32Array(N), mag=new Float64Array(N/2); let ss=0; for(let i=0;i<a.length;i++) ss+=a[i]*a[i];
+      for(let o=0;o+N<=a.length;o+=N/2){ for(let i=0;i<N;i++){ re[i]=a[o+i]*(0.5-0.5*Math.cos(2*Math.PI*i/(N-1))); im[i]=0; } FFT7(re,im); for(let i=0;i<N/2;i++) mag[i]+=re[i]*re[i]+im[i]*im[i]; }
+      let tot=0, sub=0, hi=0, band=0; for(let i=1;i<N/2;i++){ const f=i*sr/N, e=mag[i]; tot+=e; if(f<120) sub+=e; if(f>=1000) hi+=e; if(f>=(f0||0) && f<(f1||0)) band+=e; }
+      return { rms:Math.sqrt(ss/Math.max(1,a.length)), db:+(10*Math.log10(Math.max(1e-12, ss/Math.max(1,a.length)))).toFixed(1), sub:+(100*sub/(tot||1)).toFixed(1), hi:+(100*hi/(tot||1)).toFixed(1), band:band/(N*N)*1e3 }; };
+    window.BAR=()=>16*stepDur(); window.NEXTBAR=()=>{ let t=nextBarTime(); if(t < audio.ctx.currentTime+0.08) t+=BAR(); return t; };
+    window.PK7=node=>{ let pk=0; const tap=pcmTap(node,(t0,d)=>{ for(let i=0;i<d.length;i++) pk=Math.max(pk, Math.abs(d[i])); }); return ()=>{ tap.stop(); return +(20*Math.log10(Math.max(1e-9,pk))).toFixed(1); }; };
+    window.LAID=async()=>{ CLR(); demoScene(); computePatch(); growSet(); await WT(900); };
+  };
+  for(const p of [page, fone7, land7, port7, desk7]) await p.evaluate(EAR);
+
+  // ---- 6a.1 the first table is bright ----------------------------------------------------------------------------------------------------------------
+  const BRIGHT = async()=>{ await LAID(); const a=await TAKE(audio.outEnd, NEXTBAR(), 4*BAR()), b=BANDS(a); return { n:objects.length, sub:b.sub, hi:b.hi, db:b.db, lead:readout(objects.find(o=>o.type==='osc'))[0] }; };
+  const brightPad = await page.evaluate(BRIGHT), brightFone = await fone7.evaluate(BRIGHT);
+  check('the first table is bright: over four bars at the speakers, at most 45 % of its energy lies under 120 Hz and at least 8 % above 1 kHz, on a tablet (seven blocks) and on a phone (four); its tune is on a saw (it was 77 % under 120 Hz and under 3 % above 1 kHz, on a sine)',
+    brightPad.n===7 && brightFone.n===4 && [brightPad, brightFone].every(b=>b.sub<=45 && b.hi>=8 && b.db>-30 && b.lead==='Tone · saw'), { tablet:brightPad, phone:brightFone });
+
+  // ---- 6a.2 two bars long: the bass, and the loops' kick ----------------------------------------------------------------------------------------------
+  const bass7 = await page.evaluate(()=>{ const e=audio.buffers.BASS, d=e.buffer.getChannelData(0), sr=e.buffer.sampleRate, h=d.length>>1;
+    const tone=(a, f)=>{ let re=0, im=0; for(let i=0;i<a.length;i++){ re+=a[i]*Math.cos(6.283185*f*i/sr); im+=a[i]*Math.sin(6.283185*f*i/sr); } return Math.hypot(re,im)/a.length; };
+    const home=pitchHz(36+state.key), fifth=pitchHz(43+state.key), b1=d.subarray(0,h), b2=d.subarray(h);   // the home note of the bass, and the fifth above it
+    const k=audio.buffers.KICK.buffer.getChannelData(0), kb=BANDS(k), ob=BANDS(d);
+    return { beats:e.beats, bars:+(e.buffer.duration/BAR()).toFixed(3), bar1:+(tone(b1,home)/Math.max(1e-9,tone(b1,fifth))).toFixed(1), bar2:+(tone(b2,fifth)/Math.max(1e-9,tone(b2,home))).toFixed(1), bassSub:ob.sub, kickSub:kb.sub, demoBass:(()=>{ const o=objects.find(q=>q.type==='sampler' && q.option===3); return !!o && entryFor(o).beats; })() }; });
+  check('the first table does not come round every bar: its bass is two bars long, the figure on the home note and then on the fifth; and the loops carry on a small speaker: under half of the bass and at most 60 % of the kick lie under 120 Hz (85 % and 82 %)',
+    bass7.beats===8 && Math.abs(bass7.bars-2)<0.01 && bass7.bar1>=2 && bass7.bar2>=2 && bass7.bassSub<50 && bass7.kickSub<=60 && bass7.demoBass===8, bass7);
+
+  // ---- 6a.3 every block of the first table is heard doing its job ---------------------------------------------------------------------------------------
+  const jobs = await page.evaluate(async()=>{ await LAID(); const out={}, by=t=>objects.find(o=>o.type===t), osc=by('osc'), flt=by('filter'), lfo=by('lfo'), seq=by('seq'), dly=by('delay'), beat=objects.find(o=>o.type==='sampler' && o.option===1), bass=objects.find(o=>o.type==='sampler' && o.option===3);
+    const slices=(a, n)=>{ const w=Math.floor(a.length/n), r=[]; for(let i=0;i<n;i++) r.push(BANDS(a.subarray(i*w,(i+1)*w), 1500, 6000)); return r; };
+    /* the tune: with the tune block the tone plays notes with gaps between them; taken away, the tone is one held note */
+    { const t=NEXTBAR(), a=await TAKE(osc.an, t, BAR()), s=slices(a, 16).map(b=>b.rms); out.tune={ gated:osc.gated, least:+(Math.min(...s)/Math.max(...s)).toFixed(3) };
+      setAway(seq, true); await WT(500); const a2=await TAKE(osc.an, NEXTBAR(), BAR()), s2=slices(a2, 16).map(b=>b.rms); out.drone={ gated:osc.gated, least:+(Math.min(...s2)/Math.max(...s2)).toFixed(3) }; }
+    /* the filter and the wobble, on that held note: the filter takes the top off the saw; the wobble opens and shuts it once a bar, brightest on the second beat of every bar; with the wobble away it stands still */
+    { const t=NEXTBAR(), [raw, cut]=await Promise.all([TAKE(osc.an, t, 2*BAR()), TAKE(flt.an, t, 2*BAR())]), top=a=>BANDS(a, 3000, 9000).band/Math.max(1e-12, BANDS(a, 100, 9000).band);
+      const s=slices(cut, 16).map(b=>b.band), bar1=s.slice(0,8), bar2=s.slice(8), at=v=>v.indexOf(Math.max(...v));
+      out.filter={ rawTop:+top(raw).toFixed(4), cutTop:+top(cut).toFixed(4) }; out.wobble={ swing:+(Math.max(...s)/Math.max(1e-12, Math.min(...s))).toFixed(1), peaks:[at(bar1), at(bar2)], face:readout(lfo)[0], onBar:+(((lfo.lfoT0-transport.anchor)/BAR())%1).toFixed(4) };
+      setAway(lfo, true); await WT(400); const still=slices(await TAKE(flt.an, NEXTBAR(), BAR()), 8).map(b=>b.band); out.still=+(Math.max(...still)/Math.max(1e-12, Math.min(...still))).toFixed(2); setAway(lfo, false); setAway(seq, false); computePatch(); await WT(300); }
+    /* the echo: when what feeds it is cut, it is still repeating a quarter of a second later */
+    { const t=NEXTBAR()+BAR()*0.55; while(audio.ctx.currentTime < t) await WT(4); setMuted(beat, true); setMuted(osc, true); const t0=audio.ctx.currentTime, a=await TAKE(dly.an, t0+0.22, 0.42), late=await TAKE(dly.an, audio.ctx.currentTime+1.6, 0.3);
+      out.echo={ tail:+BANDS(a).rms.toFixed(4), later:+BANDS(late).rms.toFixed(5) }; setMuted(beat, false); setMuted(osc, false); }
+    await WT(300); const lv=async o=>+BANDS(await TAKE(o.an, NEXTBAR(), BAR())).rms.toFixed(4); out.beat=await lv(beat); out.bass=await lv(bass);
+    out.patch=objects.map(o=>o.type+'>'+(o.hop==='C' ? 'C' : (objects.find(q=>q.id===o.hop)||{}).type)).sort().join(' '); return out; });
+  check('every block of the first table is heard doing its job. The tune block plays the tone in notes with gaps (taken away, the tone is one held note); the filter takes the top off the saw; the wobble opens and shuts the filter once a bar, starting on the bar line, brightest on the second beat of both bars (taken away, the filter stands still); the echo is still repeating a quarter of a second after its sounds are cut; the beat and the bass are both sounding. On a sine, taking the filter and the wobble away changed nothing that could be heard',
+    jobs.tune.gated && jobs.tune.least<0.2 && !jobs.drone.gated && jobs.drone.least>0.3 && jobs.drone.least>jobs.tune.least*4 && jobs.filter.cutTop<jobs.filter.rawTop*0.5 && jobs.wobble.swing>=4 && jobs.wobble.peaks.every(p=>p>=1 && p<=3) && /in time/.test(jobs.wobble.face) && (jobs.wobble.onBar<0.002 || jobs.wobble.onBar>0.998) && jobs.still<2.5 && jobs.still<jobs.wobble.swing/2
+      && jobs.echo.tail>0.003 && jobs.echo.tail>jobs.echo.later*4 && jobs.beat>0.01 && jobs.bass>0.01 && jobs.patch==='delay>C filter>delay lfo>filter osc>filter sampler>C sampler>delay seq>osc', jobs);
+
+  // ---- 6a.4 the first table on five screens: everybody has a partner, no label is under anything, the middle is clear, the little piano can be played --------
+  const FIRST = async()=>{ await LAID(); const o=objects.find(q=>q.type==='osc'); o.piano=true; o.pbase=null; const G=pianoGeo(o), near=pianoNear(o, G), hid=G.keys.filter(k=>pianoHid(o, G, k, near)).length; o.piano=false;
+    const nb=objects.slice().sort((a,b)=>(Math.hypot(a.x-CX,a.y-CY)-ringsR(a))-(Math.hypot(b.x-CX,b.y-CY)-ringsR(b)))[0], gap=Math.hypot(nb.x-CX,nb.y-CY)-ringsR(nb), r=Math.min(centreR()-1, gap-3), ux=(nb.x-CX)/Math.hypot(nb.x-CX,nb.y-CY), uy=(nb.y-CY)/Math.hypot(nb.x-CX,nb.y-CY);
+    const was=JSON.stringify(objects.map(q=>[q.option, q.arc, q.angle, q.x, q.y])), dot=[]; for(const [x,y] of [[CX,CY],[CX+ux*r,CY+uy*r]]){ const h0=hush.on; FINGER('pointerdown', 77, x, y); FINGER('pointerup', 77, x, y); await WT(60); dot.push(hush.on!==h0); } if(hush.on) hushSet(false);
+    return { w:innerWidth, n:objects.length, alone:objects.filter(q=>wants(q) || (FAMILY[q.type]==='ctl' && q.hop==='C')).map(q=>q.type), labels:objects.filter(q=>!q.lab || q.lab.bad).map(q=>q.type), nearest:nb.type, gap:+gap.toFixed(1), edge:+r.toFixed(1), slopOver:(Math.hypot(nb.x-CX,nb.y-CY)-hitR(nb))<r, dot, same:was===JSON.stringify(objects.map(q=>[q.option, q.arc, q.angle, q.x, q.y])), keys:G.keys.length, hid }; };
+  const first7 = []; for(const p of [fone7, land7, port7, page, desk7]) first7.push(await p.evaluate(FIRST));
+  check('the first table at 390, 844, 820, 1180 and 1440 px wide: no green or purple block is without a partner, no label is under a block, a label, the rim or the tray, and the dot in the middle answers a tap at its centre and at its edge nearest a block: the table is hushed and no block is changed (the echo used to stand on the dot, and took its taps). Opened on the first table, the tone\'s little piano has all six keys to itself with a mouse, gives up one at most to a neighbour on a tablet either way up, and two at most on a phone',
+    first7.map(f=>f.w).join()==='390,844,820,1180,1440' && first7.every(f=>!f.alone.length && !f.labels.length && f.edge>=10 && f.dot.every(Boolean) && f.same && f.keys===6) && first7.slice(2).every(f=>f.n===7 && f.hid<=1) && first7[4].hid===0 && first7.slice(0,2).every(f=>f.n===4 && f.hid<=2), first7);
+
+  // ---- 6a.5 every tray tap is answered with sound ----------------------------------------------------------------------------------------------------------
+  await page.evaluate(()=>{ CLR(); growSet(); if(hush.on) hushSet(false); }); await page.waitForTimeout(500);
+  const heard = {}; for(const t of ['drums','harp','marbles','spheres','water','theremin','hum','sampler','osc','mic','rec','seq','song','filter','delay','reverb','dist','lfo','tempo','chorus','crush','mod']){
+    await page.evaluate(()=>{ CLR(); growSet(); balls.length=0; AUD.length=0; }); await page.waitForTimeout(450);
+    await page.evaluate(()=>{ window.__h={ out:PK7(audio.outEnd), ui:PK7(audio.uiBus), side:PK7(audio.hushSide) }; }); await tapType(page, t); await page.waitForTimeout(t==='water' ? 2600 : t==='tempo' ? 2400 : 1500);
+    heard[t] = await page.evaluate(()=>{ const o=objects[objects.length-1]; return { out:__h.out(), ui:__h.ui(), side:__h.side(), used:!!o.used, says:readout(o)[1] }; }); }
+  const OWN = ['drums','harp','marbles','spheres','water','theremin','sampler','osc','seq','filter','delay','reverb','dist','chorus','crush','mod'], SOFT = ['hum','mic','rec','song','lfo'];
+  check('every tap on the tray is answered with sound, on an empty table: drums, harp, marbles, planets, waterphone, theremin, a loop, a tone, a tune block and seven effects are heard at the speakers (-40 dBFS or more); the speed block counts its beats; hum, voice, record, song and wobble, which have no sound of their own to give yet, land with a soft one. It was three taps in twenty-four. The table played these, not the child: the hints stay ("Tap the pads", "Sweep the strings")',
+    OWN.every(t=>heard[t].out>-40) && heard.tempo.side>-40 && SOFT.every(t=>heard[t].ui>-40 && heard[t].out<-60) && OWN.every(t=>heard[t].ui<-60) && !heard.drums.used && heard.drums.says==='Tap the pads' && !heard.harp.used && heard.harp.says==='Sweep the strings' && !heard.water.used && !heard.theremin.used && !heard.marbles.used,
+    Object.fromEntries(Object.entries(heard).map(([k,v])=>[k, [v.out, v.ui, v.side].join('/')])));
+  await page.evaluate(()=>{ CLR(); growSet(); AUD.length=0; hushSet(true); }); await page.waitForTimeout(500); await page.evaluate(()=>{ window.__h={ ui:PK7(audio.uiBus) }; }); await tapType(page, 'harp'); await tapType(page, 'lfo'); await page.waitForTimeout(500);
+  const hushed7 = await page.evaluate(async()=>{ const r={ n:objects.length, waiting:AUD.length, ui:__h.ui(), hush:hush.on }; hushSet(false); CLR(); await WT(300); return r; });
+  check('a hushed table stays hushed: a harp and a wobble tapped onto it land without a strum and without the soft landing sound', hushed7.n===2 && hushed7.hush && hushed7.waiting===0 && hushed7.ui<-80, hushed7);
+
+  // ---- 6a.6 the second block of a kind is not the first again ----------------------------------------------------------------------------------------------------
+  await page.evaluate(()=>{ CLR(); growSet(); }); await page.waitForTimeout(400); for(let i=0;i<3;i++) await tapType(page, 'sampler');
+  const loops7 = await page.evaluate(()=>objects.map(o=>readout(o)[0]));
+  await page.evaluate(()=>{ CLR(); growSet(); }); await page.waitForTimeout(400); await shelf(page, 'main');
+  const fade7 = await page.evaluate(async()=>{ const b=document.querySelector('#dock .spawn[data-type="osc"]'), r=b.getBoundingClientRect(), ev=t=>b.dispatchEvent(new PointerEvent(t,{ clientX:r.left+r.width/2, clientY:r.top+20, pointerId:61, pointerType:'touch', bubbles:true, isPrimary:true }));
+    ev('pointerdown'); ev('pointerup'); const o=objects[0]; while(o.fly) await WT(4); const t0=performance.now(), v=[]; for(const ms of [0, 60, 150, 420]){ while(performance.now()-t0 < ms) await WT(4); v.push(+(o.amp.gain.value/oscAmp(o)).toFixed(2)); } return v; });   // timed in the page, from the moment it lands
+  for(let i=0;i<3;i++) await tapType(page, 'osc');
+  const tones7 = await page.evaluate(()=>{ const os=objects.filter(o=>o.type==='osc'); const r={ faces:os.map(o=>readout(o)[0]), notes:os.map(o=>noteName(oscMidi(o))), midi:os.map(oscMidi), arcs:os.map(o=>o.arc) }; CLR(); const a=spawn('osc', CX, CY-TABLE_R*0.4); r.plain=readout(a)[0]; CLR(); return r; });
+  check('tapped again, a block comes as something new. Three taps on loops give a beat, a bass and an arp (they gave three beats in step). A tone arrives on a saw and comes in over a third of a second; the next three arrive a third or a fifth above the one before, each on the next wave and at a gentler level: four taps are a chord (they were four times C4 on a sine). A tone that a kept table or a check lays down is still what it was',
+    loops7.join()==='Loops · beat,Loops · bass,Loops · arp' && fade7[0]<0.15 && fade7[1]<0.5 && fade7[1]<fade7[2] && fade7[3]>0.9 && tones7.faces.join()==='Tone · saw,Tone · square,Tone · triangle,Tone · pulse' && tones7.notes[0]==='C4' && new Set(tones7.midi).size===4
+      && tones7.midi.slice(1).every((m,i)=>[3,4,7].includes(m-tones7.midi[i])) && tones7.arcs[0]>0.7 && tones7.arcs.slice(1).every(a=>a===0.5) && tones7.plain==='Tone · sine', { loops7, fade7, tones7 });
+
+  // ---- 6a.7 a green block with nothing coming into it plays one note through itself; a tune with nothing to play plays itself ------------------------------------------
+  const pluck7 = await page.evaluate(()=>{ CLR(); growSet(); window.__n=0; const f0=fxPluck; window.__f0=f0; fxPluck=function(o, at){ __n++; return f0(o, at); }; return typeof fxPluck; });
+  await tapType(page, 'osc'); await tapType(page, 'filter'); await page.waitForTimeout(200);
+  const fed7 = await page.evaluate(()=>({ n:__n, fed:fxFed(objects[1]), says:wants(objects[1]) })); await page.evaluate(()=>{ CLR(); growSet(); __n=0; }); await page.waitForTimeout(300); await tapType(page, 'delay'); await page.waitForTimeout(200);
+  const unfed7 = await page.evaluate(()=>{ const r={ n:__n, says:wants(objects[0]) }; CLR(); __n=0; return r; });
+  /* a phone's table fills: whatever a tap cannot land working is still heard */
+  await fone7.evaluate(()=>{ CLR(); growSet(); window.__n=0; const f0=fxPluck; window.__f0=f0; fxPluck=function(o, at){ __n++; return f0(o, at); }; }); await fone7.waitForTimeout(400);
+  const small7 = []; for(const t of ['sampler','osc','filter','seq','delay','reverb','dist']){ const n0 = await fone7.evaluate(()=>__n); await tapType(fone7, t); await fone7.waitForTimeout(350);
+    small7.push(await fone7.evaluate(([t,n0])=>{ const o=objects[objects.length-1]; return { t, on:o.type===t, idle:!!wants(o), plucked:__n-n0, alone:seqAlone(o) }; }, [t,n0])); }
+  await fone7.evaluate(()=>{ fxPluck=__f0; CLR(); growSet(); }); await page.evaluate(()=>{ fxPluck=__f0; });
+  await page.evaluate(()=>{ CLR(); growSet(); }); await page.waitForTimeout(400); await tapType(page, 'seq');
+  const self7 = await page.evaluate(async()=>{ const q=objects[0], out={ alone:seqAlone(q), says:wants(q) }; const a=await TAKE(q.an, NEXTBAR(), BAR()); out.own=+BANDS(a).rms.toFixed(4); out.speakers=BANDS(await TAKE(audio.outEnd, NEXTBAR(), BAR())).db;
+    out.line=connAt((q.x+CX)/2, (q.y+CY)/2)===q; const o=spawn('osc', q.x+(CX-q.x)*0.01+R_PAD1()+R_ARC1()+10, q.y); computePatch(); await WT(1300); out.joined={ hop:q.hop===o.id, alone:seqAlone(q), gated:o.gated, own:+BANDS(await TAKE(q.an, NEXTBAR(), BAR())).rms.toFixed(5), tone:+BANDS(await TAKE(o.an, NEXTBAR(), BAR())).rms.toFixed(4) }; CLR(); return out; });
+  check('a green block that lands with no sound coming into it plays one plucked note through itself, so what it does is heard (an echo alone: one pluck); one that lands on a sound does not. On a phone, seven taps in a row: every green block that could not land working was heard all the same. A tune block with nothing to play plucks its own tune, heard at the speakers, along a line to the middle that a finger can cut; put beside a tone, the tone plays the tune and the string stops',
+    pluck7==='function' && fed7.n===0 && fed7.fed && !fed7.says && unfed7.n===1 && unfed7.says==='Put me next to a sound' && small7.every(s=>s.on && (['filter','delay','reverb','dist'].includes(s.t) ? (s.idle ? s.plucked===1 : s.plucked===0) : true))
+      && self7.alone && self7.own>0.005 && self7.speakers>-40 && self7.line && self7.says && self7.joined.hop && !self7.joined.alone && self7.joined.gated && self7.joined.own<0.0005 && self7.joined.tone>0.005, { fed7, unfed7, small7, self7 });
+
+  // ---- 6a.8 press and hold the dot: the table dives, and comes back; a tap is still Hush ----------------------------------------------------------------------------
+  const dive7 = await page.evaluate(async()=>{ await LAID(); undoStack.length=0; const out={}, top=async()=>BANDS(await TAKE(audio.outEnd, audio.ctx.currentTime+0.05, 2*BAR())).hi;
+    const resp=()=>{ const f=new Float32Array([100,1000,8000,16000]), m=new Float32Array(4), p=new Float32Array(4); audio.diveF.getFrequencyResponse(f,m,p); return [...m].map(v=>+v.toFixed(3)).join()+'|'+[...p].map(v=>+v.toFixed(3)).join(); };
+    out.rest=resp(); out.before=await top();
+    FINGER('pointerdown', 71, CX, CY); await WT(250); out.early={ dive:dive.on, hush:hush.on }; await WT(1400); out.held={ dive:dive.on, hush:hush.on, top:await top(), cut:Math.round(audio.diveF.frequency.value*Math.pow(2, audio.diveF.detune.value/1200)), k:+dive.k.toFixed(2) };
+    FINGER('pointerup', 71, CX, CY); await WT(900); out.after={ dive:dive.on, hush:hush.on, top:await top(), rest:resp(), undo:undoStack.length, n:objects.length };
+    FINGER('pointerdown', 72, CX, CY); await WT(120); FINGER('pointerup', 72, CX, CY); await WT(500); out.tap={ hush:hush.on, dive:dive.on }; FINGER('pointerdown', 73, CX, CY); FINGER('pointerup', 73, CX, CY); await WT(200); out.tap2=hush.on;
+    /* a finger that wanders off the dot before the hold begins is drawing, not diving */
+    FINGER('pointerdown', 74, CX, CY); await WT(100); FINGER('pointermove', 74, CX+40, CY+10); await WT(500); out.wander=dive.on; FINGER('pointerup', 74, CX+40, CY+10); await WT(2600); hushSet(false); return out; });
+  check('press and hold the dot in the middle and the whole table dives: after four tenths of a second a low-pass on everything sweeps down (nothing above 1 kHz is left, the cut-off is under 400 Hz) for as long as the finger stays; lifted, the top is back within a second and the filter passes everything through untouched again. Nothing is hushed, nothing is stored and it is not an undo step. A tap on the dot is still Hush, and a finger that wanders off the dot is not a dive',
+    dive7.rest==='1,1,1,1|0,0,0,0' && dive7.before>=8 && !dive7.early.dive && dive7.held.dive && !dive7.held.hush && dive7.held.top<1 && dive7.held.cut<400 && dive7.held.k>0.9 && !dive7.after.dive && !dive7.after.hush && dive7.after.top>=8 && dive7.after.rest==='1,1,1,1|0,0,0,0' && dive7.after.undo===0 && dive7.after.n===7
+      && dive7.tap.hush && !dive7.tap.dive && !dive7.tap2 && !dive7.wander, dive7);
+
+  // ---- 6a.9 a wobble that keeps time keeps the bar ----------------------------------------------------------------------------------------------------------------
+  const lock7 = await page.evaluate(async()=>{ CLR(); growSet(); await WT(200); const f=spawn('filter', CX-TABLE_R*0.3, CY), l=spawn('lfo', CX-TABLE_R*0.3, CY-R_ARC1()*2-30); computePatch(); const out={}, on=()=>+((((l.lfoT0-transport.anchor)/BAR())%1+1)%1).toFixed(4);
+    out.free={ key:l.lfoKey, late:+(l.lfoT0-audio.ctx.currentTime).toFixed(2) }; l.angle=TAU*(2.5/LFO_DIVS.length); setOption(l, 4); out.timed={ key:l.lfoKey, onBar:on(), hz:+l.src.frequency.value.toFixed(4), want:+(1/BAR()).toFixed(4), wait:l.lfoT0-audio.ctx.currentTime<=BAR()+0.05 };
+    const bpm=state.bpm; setBpm(bpm+8); await WT(80); out.faster={ key:l.lfoKey, onBar:on(), hz:+l.src.frequency.value.toFixed(4), want:+(1/BAR()).toFixed(4) }; setBpm(bpm); await WT(80);
+    l.angle=TAU*(4.5/LFO_DIVS.length); applyParams(l); out.beat={ div:lfoDiv(l).n, onBeat:+((((l.lfoT0-transport.anchor)/(4*stepDur()))%1+1)%1).toFixed(4) }; CLR(); return out; });
+  const near0 = v=>v<0.003 || v>0.997;
+  check('a wobble on a face that keeps time starts its sweep on a bar line, and takes the bar up again when the tempo changes; one that goes round faster than a bar starts on its own beat. A free-running face starts at once. (It used to start the moment the block was put down, in step with nothing)',
+    lock7.free.key==='' && lock7.free.late<=0.01 && lock7.timed.key && near0(lock7.timed.onBar) && Math.abs(lock7.timed.hz-lock7.timed.want)<0.001 && lock7.timed.wait && lock7.faster.key!==lock7.timed.key && near0(lock7.faster.onBar) && Math.abs(lock7.faster.hz-lock7.faster.want)<0.001 && lock7.beat.div==='1/4' && near0(lock7.beat.onBeat), lock7);
+
+  for(const p of [fone7, land7, port7, desk7]) await p.context().close();
+  await page.evaluate(()=>{ CLR(); toastHide(); popClose(); setShelf('blocks'); if(hush.on) hushSet(false); undoStack.length=0; undoLook(); });
   }
 
   console.log(res.join('\n')); if(errors.length) console.log('page errors:', errors.slice(0,5));

@@ -30,6 +30,12 @@ The header is the same on a tablet, a phone and a desktop: **Help**, **Undo**, *
 again**, **Hush** and **Record**, each a picture with its word under it, then **More**. It
 never scrolls.
 
+- **Press and hold the dot in the middle** and the whole table **dives**: a low-pass on
+  everything that is heard sweeps down from 16 kHz to under 300 Hz in about a second, and
+  stays there for as long as the finger does. Let go and it comes straight back up. Nothing
+  slows, nothing is stored and it is not an undo step: it is the one thing on the table that
+  lasts only while it is held. The hold begins after 0.4 s; anything shorter is a tap, and a
+  tap is still Hush. At rest the filter passes its input through untouched.
 - **Hush** fades everything out in a third of a second and dims the lines; again, and the
   sound comes back on the next bar. The dot in the middle of the table does the same (with
   a song block down the middle keeps the song's play and stop), and it answers whatever
@@ -230,6 +236,33 @@ never changes anybody's size: sizes are looked at again only when a block arrive
 leaves. Blocks the table itself has seated are never grown into each other. With a mouse,
 and on the real table, sizes do not change. The first table (the demo) stands at 1.2 times
 on a tablet, with room left for an eighth block.
+
+**The first table.** Seven blocks, each one heard doing its job: a beat through an echo, a
+two-bar bass straight in, and a tune on a saw through a filter that a wobble opens and shuts
+once a bar, in time. Take the filter or the wobble away and the tune changes (on the sine it
+used to be played on, neither could be heard). Measured at the speakers it has at most 45 %
+of its energy under 120 Hz and at least 8 % above 1 kHz (it was 77 % and under 3 %), and a
+check holds it there. On a tablet it was laid out again for the wobble's longer name, and
+keeps a bay at the lower right where a harp tapped onto it has all its strings to itself.
+On a phone the first table is four blocks: the beat, and a tune on a saw through a filter.
+A tap on the dot in the middle, right to its edge, is the dot's: a block standing near the
+middle answers a finger's width beyond its rings everywhere but there.
+
+**What a tapped block says.** Every block that comes out of the tray answers at once, so no
+tap is met with silence. A harp strums its strings once, drums play a short fill in time, a
+marble is flicked at the rim, the waterphone takes one soft strike, the theremin swoops once
+(a dot in its glow shows where a finger would go). A green block with no sound coming into it
+plays one plucked note through itself, so what it does is heard before there is anything to
+do it to. A tune block with nothing to play plucks its own tune (below). The speed block
+counts four beats. A block with no sound of its own to give lands with a soft one. None of
+this counts as the block having been played: its hint stays. A hushed table stays hushed.
+
+**The second block of a kind is not the first again.** A second loops block arrives on the
+first loop that is not on the table yet, in the order beat, bass, arp, hats, chord, kick. A
+tone from the tray arrives on a saw (a filter has something to bite on; sine is one tap back
+on the dots) and comes in over a third of a second; the next tone arrives a third above the
+last one, or a fifth where the scale has no third there, on the next wave and at a gentler
+level, so six taps build a chord. Blocks laid by a kept table or the demo are what they were.
 
 **Where a tapped block lands.** A green block goes between its sound and the middle; one
 that carries a line on goes only a little nearer the middle than the last, to whichever side
@@ -502,6 +535,13 @@ oscillator drones as it always did.
 Six bar-locked loops, one per face: KICK, BEAT, HATS, BASS, CHORD and ARP. They are
 synthesised at start-up, follow the tempo, and follow the tuning puck.
 
+**BASS is two bars long**: its figure on the home note, then the same figure on the fifth
+(the note of the scale nearest to one), so a table with a bass on it does not come round
+every two seconds. Each note is a square wave with a saw an octave above it, because the
+octave is what a small speaker gives back of a note at 65 Hz. **The kick** of KICK and BEAT
+starts at 220 Hz and falls to 55 with a tick on its front, so about half of it lies above
+120 Hz where a tablet's speakers are (four fifths of a BEAT used to lie below).
+
 **The ring is new**: it shifts where in the loop the bar begins, in sixteenths. Straight up is
 the downbeat. Turn it two clicks and the loop starts two sixteenths in, so a straight beat
 becomes a shuffle against everything else, and two loops of the same sample play against each
@@ -581,7 +621,10 @@ a set of offbeat stabs, so the bank covers a fuller arrangement before you edit 
 whichever is playing.
 
 A sequencer beside an oscillator plays it, beside a loop slices it, beside a mic gates and
-retunes the voice.
+retunes the voice. **With nothing to play it plays itself**: it plucks its pattern on a small
+string of its own, from the home note of the key, and sends it to the middle along a line
+that can be cut and mended like any other. Put it beside something it can play and that
+takes the tune over. (Alone it used to go round in silence.)
 
 ## The effects
 
@@ -687,7 +730,11 @@ Wobbles the nearest oscillator, filter or delay. Rate on the ring, depth on the 
 **Eight faces**, which is why it is a truncated octahedron in the printed kit and not a cube:
 the four shapes free-running (0.05 to 16 Hz) and then the same four locked to the beat (four
 bars down to a sixteenth). Free-running is for texture, beat-locked for rhythm, and having
-both on one body means one flip moves between them.
+both on one body means one flip moves between them. A beat-locked face starts its sweep on a
+bar line (on its own beat, when it goes round faster than a bar), and takes the bar up again
+after the tempo, the face or the length is changed, so the sound opens where the music does;
+the dot on its picture crosses with the bar. (It used to start wherever in the bar the block
+happened to be put down.)
 
 ### tempo (speed)
 
