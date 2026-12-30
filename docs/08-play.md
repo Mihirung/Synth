@@ -26,8 +26,8 @@ its words stay inside its own button.) The **hum** block waits the same way for 
 middle and sing*, and the first hold is the asking.
 
 Tapped out of the tray, each of them says what it is at once: the harp strums its strings,
-the drums play a short fill in time, a marble is flicked at the rim, the waterphone takes one
-soft strike and the theremin swoops once. The hint under the block stays until a hand has
+the drums play a short fill in time, a marble is flicked at something it can play, the
+waterphone takes one soft strike and the theremin swoops once. The hint under the block stays until a hand has
 played it. A my voice block has nothing to say until it has been given a sound; a second one
 arrives with the first one's sound, a third above it, and says it.
 
@@ -46,10 +46,14 @@ landing with its pads under them. The first time a block is ever put on the tabl
 ghost of a fingertip shows the three things every block does (turn the ring, slide the
 curve, tap the middle); **Help** shows them again.
 
-What a hand plays sits level with what plays itself. Each of harp, marbles, drums,
-theremin, waterphone and planets, alone at its default level, has its loudest 400 ms at
-the speakers within 2 dB of -18 dBFS (`tests/ux.test.js` holds them there). A strummed
-harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.
+What a hand plays sits level with what plays itself. Each of harp, drums, theremin,
+waterphone and planets, alone at its default level, has its loudest 400 ms at the
+speakers within 2 dB of -18 dBFS (`tests/ux.test.js` holds them there). A strummed
+harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp. The
+marbles have no instrument of their own to level: what a marble plays is the instrument
+it rolls over, at that instrument's level (a hard flick across six harp strings comes to
+about -21 dBFS beside a finger's -18 across all eleven). The rim's tick is 10 dB and more
+under any of it.
 
 ## The instruments
 
@@ -58,7 +62,7 @@ harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.
 | **theremin** | drag a finger in its field: nearer the block is higher | on the table, the block is the antenna: a hand closer to it is higher, a second hand's height is the volume; at a webcam, pitch runs left to right | range, 1–4 octaves | level | FREE · IN KEY · GLIDE |
 | **air drums** | tap the four pads around it; slide onto another pad for a roll | strike downward over a pad; the depth of the strike is the velocity | kit pitch | level | FREE · ON THE GRID · BIG KIT · TOMS · ELECTRO · WOOD |
 | **harp** | sweep across the strings that fan out from it, or tap one string to pluck it | sweep a fingertip across them in the air | root note (C3–C5) | level | HARP · NYLON · STEEL · BELL · GLASS · KOTO |
-| **marbles** | flick from the ring around it to launch a marble | pinch on the ring and flick | energy: speed and how many bounces | level | FLICK · ONE A BAR · TWO A BAR · EVERY BEAT |
+| **marbles** | flick from the ring around it to launch a marble; it plays whatever it rolls over | pinch on the ring and flick | energy: speed, and how many blocks it can bounce off | level of its own voice (the rim's tick) | FLICK · ONE A BAR · TWO A BAR · EVERY BEAT |
 | **hum** | hum or sing into the microphone | — | octave, −2 to +2 | level | FOLLOW · NOTES · HARMONY · OCTAVES |
 | **my voice** | hold its middle and make a sound (two seconds at most); let go and it is an instrument | — | its note, in the key, an octave either side of the one it was made on | level | ME · CHIPMUNK · MONSTER · BACKWARDS · ROBOT |
 | **conductor** | tap its ring in time | beat time in the air; strikes are beats | — | how quickly the tempo follows | TEMPO · TEMPO + DYNAMICS |
@@ -95,13 +99,54 @@ rings for four and a half seconds with almost no damping and a very dark pluck, 
 struck wine glass. Koto is the opposite: a bright, hard pluck that dies in about a second,
 with the short decay of a plucked silk string.
 
-**Marbles.** Flick from the ring and a marble rolls off across the disc. The rim is a tone
-circle: every bounce plays the note in key at that angle, on a plucked string. Everything a
-marble hits also plays: an oscillator plucks a chord note, a loop slices, the drums hit a
-pad, the harp plucks, a filter opens its envelope, anything else rings a note from its
-angle. Marbles bounce off each other, lose energy slowly, and fade after a number of
-bounces set by the turn. The auto faces launch marbles on the bar or on every beat, which
-is a generative sequencer you can rearrange by moving blocks.
+**Marbles.** Flick from the ring and a marble rolls off across the disc. A marble is a
+rolling finger: whatever is drawn on the glass for a finger to play, a marble that rolls
+over it plays, at the very place it crosses and as hard as it is moving.
+
+- *A harp.* A marble that crosses a string plucks that string and no other, from either
+  side, and the string flashes as it does under a finger. Rolled across the fan it is a
+  glissando, in the order it crosses the strings.
+- *A waterphone.* A marble that crosses a rod strikes that rod. One that hits the bowl
+  strikes the bowl, bounces off, and sets the water sloshing the way it was going, so the
+  whole instrument bends as it does when the block is wobbled.
+- *Drums.* A marble that rolls onto a pad hits that pad, once each time it comes onto it:
+  not again while it rolls along the pad, once more for the next pad it crosses onto.
+- *A theremin.* While a marble is in the glow the theremin sings, higher the nearer the
+  marble passes, as it does for a finger sliding there. A finger in the glow takes it over.
+- *An open little piano* (a tone block's, or my voice's). A key sounds as the marble rolls
+  onto it. The block stays on the note it was on.
+
+Strings, rods and pads do not stop a marble. A block's body does: the marble bounces off and
+plays the block where it struck it (the harp string rooted there, the drum pad on that side,
+the waterphone's bowl; a tone plucks a note of the scale, a loop slices, a filter opens its
+envelope, anything with no sound of its own rings a note on the marbles' own plucked
+string). A marble plays and never edits: it flips no face, sets no step, changes no level,
+no note of the scale, no line and no tempo, and nothing it does is a step for Undo. The
+hints under the blocks stay too, since the table played them, not a hand.
+
+The rim is still a tone circle, a note of the key for every place on it, but it only ticks:
+a short struck-glass sound, over in a quarter of a second, 10 dB and more under whatever
+the same marble plays on an instrument (`tests/play.test.js` holds it at least 6 dB under),
+and it costs the marble nothing. It goes out through the marbles block, so the block's
+slider and any echo or room on its line are heard on it. Marbles bounce off each other,
+lose speed slowly and stop after a number of bounces off blocks set by the turn; a marble
+flicked by hand crosses the table four or five times.
+
+The auto faces flick marbles on the bar or on every beat, and the block flicks one as it
+lands. The table aims these: each goes to something that can be played (a place on a
+string, a rod, the bowl, a pad, a glow, a key, or a block that sounds when struck), a
+different one each time, past any block that stands in the way. That is a generative
+sequencer you can rearrange by moving blocks: how far away an instrument stands is how
+long after the beat it sounds. On the real table the marbles are light on the glass and
+the blocks are printed ones placed by the camera: strings, rods and pads are where they
+are drawn round each block, and a marble bounces off each body at that body's own size.
+
+Until December 2026 a marble played a block only by bouncing off its body, and then a
+string, rod or pad chosen by chance, and every bounce off the rim plucked the harp's own
+string voice. When the hand instruments were levelled, one bounce off the rim was brought
+up to -18 dBFS like a whole strummed harp: 7 dB over the harp string a marble plucked.
+That, with blocks seated further apart, is why the harp seemed to play at the sides of
+the table.
 
 **Hum.** Sing and a synth line follows. Pitch is tracked by normalised autocorrelation
 (2048 samples, the first strong peak after the correlation dips, parabolic interpolation,
@@ -178,7 +223,8 @@ the analogue engines, so it runs in every sound mode:
   heavy pressure. Light pressure (or the GHOST face) makes the second partial sing, the
   whistling harmonics players get by bowing near the tip.
 - *Striking* is a short noise burst weighted toward the struck rod, or onto the bowl for a
-  gong when a marble or an air strike lands on the dome.
+  gong when a marble or an air strike lands on the dome. A marble that rolls across a rod
+  strikes that rod; one that hits the bowl also rocks the water the way it was rolling.
 
 Several fingers bow several rods. Faces: WHALE (bowing, the default), STORM (deep water
 and random gusts, so it plays itself as a horror bed), GONG (bowl-heavy strikes, longer

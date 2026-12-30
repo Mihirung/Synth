@@ -288,8 +288,9 @@ middle answers a finger's width beyond its rings everywhere but there.
 
 **What a tapped block says.** Every block that comes out of the tray answers at once, so no
 tap is met with silence. A harp strums its strings once, drums play a short fill in time, a
-marble is flicked at the rim, the waterphone takes one soft strike, the theremin swoops once
-(a dot in its glow shows where a finger would go). A green block with no sound coming into it
+marble is flicked at something on the table that can be played (a string, a rod, a pad; at
+the rim beside the block when the table is bare), the waterphone takes one soft strike, the
+theremin swoops once (a dot in its glow shows where a finger would go). A green block with no sound coming into it
 plays one plucked note through itself, so what it does is heard before there is anything to
 do it to. A tune block with nothing to play plucks its own tune (below). The speed block
 counts four beats. A block with no sound of its own to give lands with a soft one. None of

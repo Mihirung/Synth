@@ -644,7 +644,7 @@
     <p>Tap <b>Play</b> at the tray. Here are instruments for hands and voices.</p>
     <p><b><span data-n="drums" data-cap>Drums</span>.</b> Hit the four pads: kick, snare, hat, clap.</p>
     <p><b>Harp.</b> Sweep across the strings. Or tap one string.</p>
-    <p><b>Marbles.</b> Flick one from the ring. It bounces and plays everything it bumps into.</p>
+    <p><b>Marbles.</b> Flick one from the ring. It rolls like a finger: it plays every string, rod and pad it rolls over, and every block it bumps into. Send one across the harp, or into the waterphone!</p>
     <p><b>Waterphone.</b> Hold a rod to bow it. Tap a rod to hit it. Wobble the block to slosh the water. Spooky!</p>
     <p><b>Theremin.</b> Wave a finger in its glow. Near the block is high, far away is low.</p>
     <p><b>Hum.</b> Tap it once to let it listen. Then hum a tune. The table hums it back.</p>
@@ -717,7 +717,7 @@
     <div class="srow" data-wrap="2">
     <button class="spawn" data-type="drums" title="air drums: hit the pads with your hands or fingers"><span class="chipico"></span><span class="nm">Drums</span></button>
     <button class="spawn" data-type="harp" title="a harp: sweep across its strings"><span class="chipico"></span><span class="nm">Harp</span></button>
-    <button class="spawn" data-type="marbles" title="flick marbles that play the rim and everything they hit"><span class="chipico"></span><span class="nm">Marbles</span></button>
+    <button class="spawn" data-type="marbles" title="flick marbles that play whatever they roll over"><span class="chipico"></span><span class="nm">Marbles</span></button>
     <button class="spawn" data-type="spheres" title="the solar system on the disc, and the music of the spheres"><span class="chipico"></span><span class="nm">Planets</span></button>
     <button class="spawn" data-type="water" title="a waterphone: bow or strike its rods, tilt the water"><span class="chipico"></span><span class="nm">Waterphone</span></button>
     <button class="spawn" data-type="theremin" title="a theremin: wave a hand in its field"><span class="chipico"></span><span class="nm">Theremin</span></button>
@@ -2636,7 +2636,7 @@ function startAudio(){
   audio = { ctx, master, comp, syncDelay, tap, mediaDest, masterAn, masterWave:new Float32Array(1024), wowG, warmIn, warmDry, warmWet,
             buffers:{}, captures:new Set(), outStage:null };
   audio.outBus = outBus; audio.outEnd = hushG;   // outEnd: what reaches the speakers (before their volume), for anything that has to measure it
-  audio.hushG = hushG; audio.hushSide = hushSide; audio.vol = vol; audio.diveF = diveF;
+  audio.hushG = hushG; audio.hushSide = hushSide; audio.vol = vol; audio.diveF = diveF; audio.lim = lim;   // (lim: so that a check can read how far the limiter is pulling down)
   audio.uiBus = ctx.createGain(); audio.uiBus.connect(syncDelay);   // the table's own small sounds (a poke, a snip): heard, never recorded
   const feed = (t0, ch) => {
     if(!audio.captures.size) return;
@@ -3125,10 +3125,12 @@ function voxEvery(o){   // left to itself: how many sixteenths between one sayin
 }
 /* What a finger plays sits level with what plays itself. Each of these, alone on the table at its default level and played as a hand plays
    it, has its loudest 400 ms at the speakers within 2 dB of -18 dBFS: tests/ux.test.js measures them and holds them there. (A strummed
-   harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.) A plucked string starts from a burst of noise, so one marble's
-   bounce lands anywhere within 2.5 dB of its mean: the marbles' figure is that mean (-17.9 over fifteen bounces at 7.6; at 8 it was -17.4, and one visit
-   to the page in three measured outside the 2 dB). */
-const PLAY_TRIM = { harp:2.8, marbles:7.6, drums:1.6, theremin:1.85, water:1.4, spheres:0.46, vox:2.5 };
+   harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.) The marbles are not one of them: a marbles block has no instrument
+   of its own, and what a marble plays is the instrument it rolls over, at that instrument's level. Its own voice is the rim's tick and the plucked note it
+   knocks out of a block that has no sound of its own: the trim puts that note level with a harp string plucked by the same marble, and the tick (MARBLE.rim)
+   well under both. (The trim was 7.6, to bring one bounce off the rim to -18 dBFS like a whole strummed harp: the rim was then 7 dB over the harp string a
+   marble plucked, where it had been 5 dB under, and as loud as a waterphone's rod, where it had been 11 dB under.) */
+const PLAY_TRIM = { harp:2.8, marbles:3.0, drums:1.6, theremin:1.85, water:1.4, spheres:0.46, vox:2.5 };
 const playLevel = o => o.arc*(PLAY_TRIM[o.type]||1);
 let softCurve = null;
 function softCeil(){   // straight up to 0.6, then leaning over to 1
@@ -3906,65 +3908,201 @@ function humFaces(o){
   const t = audio.ctx.currentTime, on = o.option%4>=2;
   o.humG2.gain.setTargetAtTime(on ? 0.6 : 0, t, 0.05); o.humG3.gain.setTargetAtTime(on ? (o.option%4===3 ? 0.35 : 0.5) : 0, t, 0.05);
 }
-/* marbles: little bouncing lights; the rim is a tone circle, and everything they hit plays */
+/* marbles: little rolling lights. A marble is a rolling finger: whatever is drawn on the glass for a finger to play, a marble that rolls over it plays, at the
+   very place it crosses and as hard as it is moving. It plucks the harp string it crosses and no other, strikes the waterphone rod it crosses, hits the drum pad
+   it rolls onto (once each time it comes onto it), sings through a theremin's glow and sounds the key of an open little piano it rolls onto. Strings, rods and
+   pads do not stop it. A block's body does: it bounces off and plays the block there, the string rooted where it struck, the pad on that side, the waterphone's
+   bowl, with the water set sloshing the way it was going. It plays; it never edits: no face, step, level, note of the scale, line or tempo is changed by a marble,
+   and nothing it does is a step for Undo (the hints stay too: the table played, not the child).
+   (A marble used to play a block only by bouncing off its body, and then a string, a rod or a pad chosen by chance. That was heard well while every block landed
+   in a ring round the middle and the rim was a faint tick; once the blocks were seated apart and the rim's notes, on the harp's own plucked string, were made
+   as loud as a whole strummed harp, what was left was a harp at the sides of the table, and marbles rolling across strings in silence.) */
 const balls = [];
+const MARBLE = { rim:0.054,     // the rim's tick beside the marbles' own plucked note: ten decibels under a harp string plucked by the same marble, where it was in the autumn (tests/play.test.js holds it 6 dB and more under any instrument's note)
+                 step:13,       // the longest step, in units of S: half a body, so nothing a marble bounces off or rolls onto can be stepped over
+                 soft:0.08, full:1.2 };   // how hard it plays what it rolls over: `soft` when it is barely moving, rising to full at `full` table radii a second (a hard flick), so a marble's notes fade as it slows
+let ballSang = false;           // a marble is in a theremin's glow
+const ballVel = sp => Math.min(1, MARBLE.soft + sp/(TABLE_R*MARBLE.full));   // how hard a marble plays: as hard as it is moving
 function launchBall(o, dx, dy, speed){
   const len = Math.hypot(dx,dy)||1; dx/=len; dy/=len;
   const energy = 0.4 + (o.angle/TAU)*0.8;
-  const r = 5*S + Math.random()*3*S;
-  balls.push({ x:o.x+dx*(R_ARC1()+10*S), y:o.y+dy*(R_ARC1()+10*S), vx:dx*speed*energy, vy:dy*speed*energy, r,
-               life: Math.round(6 + (o.angle/TAU)*18), owner:o.id, born:performance.now(), cool:{}, trail:[] });
+  const r = 5*S + Math.random()*3*S, k0 = OFF; OFF = offOf(o); const from = R_ARC1()+10*S; OFF = k0;   // from the ring as it is drawn round this block
+  const b = { x:o.x+dx*from, y:o.y+dy*from, vx:dx*speed*energy, vy:dy*speed*energy, r,
+              life: Math.round(6 + (o.angle/TAU)*18), owner:o.id, born:performance.now(), cool:{}, on:{}, trail:[] };
+  balls.push(b);
   if(balls.length>24) balls.shift();
+  return b;
+}
+/* What is on the glass for a marble, looked up once a tick: every block's body at the size it is drawn (bigger on an emptier table; on the real table the size
+   of the printed block that stands there), and round it the strings, rods, pads, glow and keys as they are drawn. */
+function ballField(){
+  const F = { bodies:[], harps:[], waters:[], drums:[], glows:[], pianos:[] }, k0 = OFF;
+  for(const q of objects){
+    if(q.away) continue;                                   // held past the rim, or still flying in from the tray: not on the table
+    OFF = offOf(q); F.bodies.push({ q, R:R_BODY() });
+    if(q.type==='harp'){ const st = harpStrings(q); let far = 0; for(const s of st) far = Math.max(far, Math.hypot(s.x2-q.x, s.y2-q.y)); F.harps.push({ q, st, far }); }
+    else if(q.type==='water'){ const rods = waterRods(q); F.waters.push({ q, rods, far:rods[0].r1 }); }
+    else if(q.type==='drums') F.drums.push({ q, r0:R_ARC1()+4, r1:drumPadR() });
+    else if(q.type==='theremin') F.glows.push({ q, r0:R_ARC1()+4, r1:thereminField(), best:null });
+    else if(pianoHas(q) && q.piano) F.pianos.push({ q, off:OFF, far:pianoGeo(q).r2+8 });
+  }
+  OFF = k0; return F;
+}
+/* where along a marble's step (0 to 1) it crosses a line drawn on the glass, or -1. A marble rolling along a string does not pluck it */
+function ballCross(ax, ay, bx, by, cx, cy, dx, dy){
+  const rx = bx-ax, ry = by-ay, sx = dx-cx, sy = dy-cy, den = rx*sy - ry*sx; if(Math.abs(den) < 1e-9) return -1;
+  const u = ((cx-ax)*sy - (cy-ay)*sx)/den, v = ((cx-ax)*ry - (cy-ay)*rx)/den;
+  return u >= 0 && u < 1 && v >= 0 && v <= 1 ? u : -1;
 }
 function ballsTick(dt){
-  if(!balls.length) return;
-  const t = audio ? audio.ctx.currentTime : 0, st = scaleSteps(), nDeg = st.length*2;
+  if(!balls.length){ if(ballSang) ballSings(null); return; }
+  const t = audio ? audio.ctx.currentTime : 0, now = performance.now(), k0 = OFF, F = ballField(), reach = Math.max(4, MARBLE.step*S);
   for(let i=balls.length-1;i>=0;i--){
-    const b = balls[i];
-    b.x += b.vx*dt; b.y += b.vy*dt;
+    const b = balls[i], owner = objects.find(q=>q.id===b.owner);
+    /* a tick is as many steps as it takes for none to be longer than half a body: on a slow frame a fast marble used to pass clean through a block. What it
+       plays on the way is sounded in the order and at the spacing it was crossed, so a run of strings is a run of notes on a phone at ten frames a second too */
+    const n = Math.max(1, Math.min(32, Math.ceil(Math.hypot(b.vx,b.vy)*dt/reach))), h = dt/n;
+    for(let k=0;k<n && b.life>0;k++) ballStep(b, h, F, owner, t+k*h, now);
     b.vx *= (1 - 0.12*dt); b.vy *= (1 - 0.12*dt);
     b.trail.push({x:b.x,y:b.y}); if(b.trail.length>10) b.trail.shift();
-    const owner = objects.find(q=>q.id===b.owner);
-    const dc = Math.hypot(b.x-CX, b.y-CY), lim = TABLE_R - b.r - 2;
-    if(dc > lim){   // the rim: a tone circle
-      const nx = (b.x-CX)/dc, ny = (b.y-CY)/dc, dot = b.vx*nx + b.vy*ny;
-      if(dot > 0){ b.vx -= 2*dot*nx; b.vy -= 2*dot*ny; }
-      b.x = CX + nx*lim; b.y = CY + ny*lim;
-      const ang = ((Math.atan2(ny,nx) + Math.PI/2)/TAU % 1 + 1) % 1;
-      const deg = Math.floor(ang*nDeg), vel = Math.min(1, Math.hypot(b.vx,b.vy)/(TABLE_R*1.4));
-      if(owner) ksPluck(owner, pitchHz(60 + state.key + degSemis(deg)), 0, 0.3+vel*0.7, t);
-      b.life--; b.hitAt = performance.now(); addRipple(b.x, b.y, 0.25, 0.3);
-    }
-    for(const q of objects){   // things on the table: bounce off them, and play them
-      if(q.id===b.owner && performance.now()-b.born < 400) continue;
-      const d = Math.hypot(b.x-q.x, b.y-q.y), R = R_BODY()+b.r;
-      if(d >= R) continue;
-      const nx = (b.x-q.x)/(d||1), ny = (b.y-q.y)/(d||1), dot = b.vx*nx + b.vy*ny;
-      if(dot < 0){ b.vx -= 2*dot*nx; b.vy -= 2*dot*ny; }
-      b.x = q.x + nx*R; b.y = q.y + ny*R;
-      const last = b.cool[q.id]||0; if(performance.now()-last < 160) continue; b.cool[q.id] = performance.now();
-      const vel = Math.min(1, 0.35 + Math.hypot(b.vx,b.vy)/(TABLE_R*1.4));
-      ballPlays(q, owner, vel, t); q.flashAt = t; b.life--; b.hitAt = performance.now();
-    }
     for(let j=i-1;j>=0;j--){   // marbles bounce off each other
       const c = balls[j], d = Math.hypot(b.x-c.x, b.y-c.y);
       if(d < b.r + c.r && d > 0){ const nx=(b.x-c.x)/d, ny=(b.y-c.y)/d, rel=(b.vx-c.vx)*nx + (b.vy-c.vy)*ny;
         if(rel < 0){ b.vx -= rel*nx; b.vy -= rel*ny; c.vx += rel*nx; c.vy += rel*ny; } }
     }
-    if(b.life<=0 || Math.hypot(b.vx,b.vy) < 12*S || performance.now()-b.born > 40000 || !owner) balls.splice(i,1);
+    if(b.life<=0 || Math.hypot(b.vx,b.vy) < 12*S || now-b.born > 40000 || !owner) balls.splice(i,1);
+  }
+  ballSings(F);
+  OFF = k0;
+}
+function ballStep(b, h, F, owner, at, now){
+  const x0 = b.x, y0 = b.y, sp = Math.hypot(b.vx, b.vy), vel = ballVel(sp);
+  b.x += b.vx*h; b.y += b.vy*h;
+  const dc = Math.hypot(b.x-CX, b.y-CY), lim = TABLE_R - b.r - 2;
+  if(dc > lim){
+    /* The rim. It is still a tone circle, a note of the key for every place on it, but it only ticks: a short glassy tick, nothing like a string, well under
+       whatever a marble plays on the table, and it costs the marble nothing. (Each bounce was a harp string plucked at full level and a life spent: a marble
+       flicked outwards went to and fro between the rim and its own block and was gone in five seconds without crossing the table once.) */
+    const nx = (b.x-CX)/dc, ny = (b.y-CY)/dc, dot = b.vx*nx + b.vy*ny;
+    b.x = CX + nx*lim; b.y = CY + ny*lim;
+    if(dot > 0){
+      b.vx -= 2*dot*nx; b.vy -= 2*dot*ny;
+      if(now-(b.rimAt||-1e9) > 90){ b.rimAt = now;
+        const st = scaleSteps(), ang = ((Math.atan2(ny,nx) + Math.PI/2)/TAU % 1 + 1) % 1, deg = Math.floor(ang*st.length*2);
+        if(owner) rimTick(owner, pitchHz(72 + state.key + degSemis(deg)), vel, at);
+        b.hitAt = now; addRipple(b.x, b.y, 0.25, 0.3); }
+    }
+  }
+  for(const e of F.bodies){   // a block's body, at the size it is drawn: bounce off it, and play the block where it was struck
+    const q = e.q; if(q.id===b.owner && now-b.born < 400) continue;
+    const ex = b.x-q.x, ey = b.y-q.y, R = e.R+b.r; if(ex*ex+ey*ey >= R*R) continue;
+    const d = Math.hypot(ex,ey), nx = d ? ex/d : 1, ny = d ? ey/d : 0, dot = b.vx*nx + b.vy*ny, vx = b.vx, vy = b.vy;
+    if(dot < 0){ b.vx -= 2*dot*nx; b.vy -= 2*dot*ny; }
+    b.x = q.x + nx*R; b.y = q.y + ny*R;
+    const last = b.cool[q.id]||0; if(now-last < 160) continue; b.cool[q.id] = now;
+    const used = q.used; ballPlays(q, owner, Math.min(1, 0.35 + sp/(TABLE_R*1.4)), at, { nx, ny, vx, vy }); q.used = used;
+    q.flashAt = at; b.life--; b.hitAt = now;
+  }
+  const x1 = b.x, y1 = b.y, far = Math.hypot(x1-x0, y1-y0);
+  for(const H of F.harps){   // a string crossed is that string plucked, in either direction; several crossed in one step sound in the order they were crossed
+    const q = H.q; if(Math.hypot(x1-q.x, y1-q.y) > H.far+far) continue;
+    let run = null;
+    for(const s of H.st){ const u = ballCross(x0, y0, x1, y1, s.x1, s.y1, s.x2, s.y2); if(u >= 0) (run || (run = [])).push({ u, s }); }
+    if(!run) continue; run.sort((p, r)=>p.u-r.u);
+    for(const { u, s } of run){ const when = at+u*h; if(when-(q.strFlash[s.k]||-9) < 0.06) continue;
+      q.strFlash[s.k] = when; ksPluck(q, pitchHz(s.midi), q.option%6, vel, when); kickFilterEnvs(when, 0.7*vel, 0.3); b.hitAt = now; }
+  }
+  for(const Wp of F.waters){   // a rod crossed is that rod struck, and the bowl rocks a little the way the marble went
+    const q = Wp.q; if(Math.hypot(x1-q.x, y1-q.y) > Wp.far+far) continue;
+    for(const r of Wp.rods){ if(ballCross(x0, y0, x1, y1, r.x1, r.y1, r.x2, r.y2) < 0) continue;
+      if(audio && audio.ctx.currentTime-(q.rodFlash[r.k]||-9) < 0.08) continue;
+      const used = q.used; waterStrike(q, r.k, vel, (b.vx + 0.6*b.vy)/TABLE_R*0.3); q.used = used; b.hitAt = now; }
+  }
+  for(const D of F.drums){   // a pad is hit as the marble comes onto it: once, until it has left that pad and come back, or rolled on to the next
+    const q = D.q, ex = x1-q.x, ey = y1-q.y, d = Math.hypot(ex, ey), pad = d > D.r0 && d <= D.r1 ? (ey < 0 ? (ex < 0 ? 2 : 3) : (ex < 0 ? 0 : 1)) : -1, was = b.on[q.id];
+    b.on[q.id] = pad;
+    if(pad >= 0 && was!==undefined && pad!==was && at-q.padFlash[pad] >= 0.05){ let same = 0; for(const tf of q.padFlash) if(Math.abs(at-tf) < 0.04) same++;   /* marbles on several pads at one moment share the blow: four full hits at once reached the limiter */
+      const used = q.used; drumHit(q, pad, vel/(1+0.6*same), at); q.used = used; b.hitAt = now; }   // (a marble that starts on a pad has not come onto it; two that come onto one pad in the same instant are one hit)
+  }
+  for(const Th of F.glows){   // in a theremin's glow it is a finger sliding there: the nearest marble sings (see ballSings)
+    const d = Math.hypot(x1-Th.q.x, y1-Th.q.y); if(d > Th.r0 && d <= Th.r1 && (!Th.best || d < Th.best.d)) Th.best = { d, x:x1, y:y1, vel };
+  }
+  for(const Pn of F.pianos){   // a key of an open little piano sounds as the marble comes onto it; the block's own note stays where the child left it
+    const q = Pn.q; let key = -1;
+    if(Math.hypot(x1-q.x, y1-q.y) <= Pn.far){ OFF = Pn.off; key = pianoPlayAt(q, x1, y1); }
+    const id = 'k'+q.id, was = b.on[id]; b.on[id] = key;
+    if(key >= 0 && was!==undefined && key!==was && audio){ const note = pianoKeys(q)[key];
+      if(note!=null){ if(q.type==='vox') voxMono(q, note, at, vel, 0.5); else pluckVoice(q, note, at, 0.25, vel); q.keyHit = { i:key, at:now }; q.flashAt = at; b.hitAt = now; } }
   }
 }
-function ballPlays(q, owner, vel, t){
+/* a theremin sings while a marble is in its glow, nearer the block higher, as loud as the marble is quick; a finger or a hand there takes it over */
+function ballSings(F){
+  let any = false;
+  if(F) for(const Th of F.glows){ const q = Th.q;
+    if(q.thTouch || q.thHand){ q.thBall = false; continue; }
+    if(Th.best){ q.thBall = true; any = true; q.thAt = { x:Th.best.x, y:Th.best.y }; thereminSet(q, 1-Math.min(1, Th.best.d/Th.r1), 0.25+0.6*Th.best.vel); }
+    else if(q.thBall){ q.thBall = false; thereminSet(q, null); } }
+  else for(const q of objects) if(q.thBall){ q.thBall = false; if(!q.thTouch && !q.thHand) thereminSet(q, null); }
+  ballSang = any;
+}
+/* a marble has bounced off a block's body: the block is played where it was struck */
+function ballPlays(q, owner, vel, t, hit){
   if(!audio) return;
   if(q.type==='osc' && (q.src||q.ana)){ const deg = Math.floor(Math.random()*scaleSteps().length); pluckVoice(q, quantMidi(oscMidi(q)+degSemis(deg)), t, 0.25, vel); }
   else if(q.type==='vox'){ if(q.vox) voxNote(q, Math.floor(Math.random()*scaleSteps().length), t, 0.12, vel); }
   else if(q.type==='sampler' || q.type==='rec'){ sliceOn(q, Math.floor(Math.random()*scaleSteps().length*2), t, 0.22, vel); }
-  else if(q.type==='drums'){ drumHit(q, Math.floor(Math.random()*4), vel, t); }
-  else if(q.type==='harp'){ const s = harpStrings(q); const k = Math.floor(Math.random()*s.length); q.strFlash[k]=t; ksPluck(q, pitchHz(s[k].midi), q.option%6, vel, t); }
-  else if(q.type==='water'){ waterStrike(q, Math.random()<0.5 ? -1 : Math.floor(Math.random()*10), vel); }
+  else if(q.type==='drums'){ drumHit(q, hit ? (hit.ny < 0 ? (hit.nx < 0 ? 2 : 3) : (hit.nx < 0 ? 0 : 1)) : Math.floor(Math.random()*4), vel, t); }   // the pad on the side it struck
+  else if(q.type==='harp'){ const k0 = OFF; OFF = offOf(q); const s = harpStrings(q); OFF = k0; let k = Math.floor(Math.random()*s.length);
+    if(hit){ let best = 9; s.forEach((z, i)=>{ const a = Math.atan2(z.y2-z.y1, z.x2-z.x1) - Math.atan2(hit.ny, hit.nx), da = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if(da < best){ best = da; k = i; } }); }   // the string rooted nearest where it struck
+    q.strFlash[s[k].k] = t; ksPluck(q, pitchHz(s[k].midi), q.option%6, vel, t); }
+  else if(q.type==='water'){ if(!hit || audio.ctx.currentTime-(q.domeFlash||-9) >= 0.08) waterStrike(q, -1, vel, hit ? (hit.vx + 0.6*hit.vy)/TABLE_R*1.1 : null); }   // the bowl, and the water sloshes the way the marble was going
   else if(q.type==='filter'){ kickFilterEnvs(t, vel, 0.3); }
   else if(q.type==='mic' || q.type==='hum' || q.type==='theremin' || q.type==='marbles'){ if(owner) ksPluck(owner, pitchHz(72 + state.key + degSemis(Math.floor(Math.random()*scaleSteps().length))), 1, vel, t); }
   else if(owner){ const deg = Math.round((q.angle/TAU)*scaleSteps().length*2); ksPluck(owner, pitchHz(48 + state.key + degSemis(deg)), 2, vel, t); }
+}
+/* the rim's tick: a small struck-glass sound at the note of that place on the rim, over in a quarter of a second. It goes out through the marbles block, so
+   the block's level and whatever its line runs into (an echo, a room) are heard on it */
+const rimCache = new Map();
+function rimBuffer(freq){
+  const sr = audio.ctx.sampleRate, key = Math.round(freq*10)+'|'+sr; let b = rimCache.get(key); if(b) return b;
+  const L = Math.floor(sr*0.3); b = audio.ctx.createBuffer(1, L, sr); const d = b.getChannelData(0), F = Math.floor(sr*0.03), A = Math.floor(sr*0.0015);
+  for(let i=0;i<L;i++){ const t = i/sr; d[i] = Math.sin(TAU*freq*t)*Math.exp(-t*24) + 0.3*Math.sin(TAU*freq*2.76*t)*Math.exp(-t*70) + 0.16*Math.sin(TAU*freq*5.4*t)*Math.exp(-t*160); }
+  for(let i=0;i<A;i++) d[i] *= i/A;
+  for(let i=0;i<F;i++) d[L-1-i] *= i/F;
+  if(rimCache.size>64) rimCache.delete(rimCache.keys().next().value);
+  rimCache.set(key, b); return b;
+}
+function rimTick(o, freq, vel, t){
+  if(!audio || !o.amp) return;
+  t = t || audio.ctx.currentTime;
+  const src = audio.ctx.createBufferSource(); src.buffer = rimBuffer(freq);
+  const g = audio.ctx.createGain(); g.gain.value = MARBLE.rim*Math.max(0.05, Math.min(1, vel==null ? 0.8 : vel));
+  src.connect(g); g.connect(o.amp); try{ src.start(onFrame(t)); }catch(e){}
+  o.flashAt = t;
+}
+/* Where the table flicks a marble by itself (the one a marbles block flicks as it lands, and the faces that flick in time): at something on the table that can be
+   played, a place on a string, a rod, the bowl, a pad, in a glow, on a key, or the body of a block that sounds when it is struck; a different one each time
+   where there is a choice. null: the table has nothing to play. (They went wherever chance sent them, or straight at the bare rim.) */
+function ballAim(o){
+  const k0 = OFF; OFF = offOf(o); const from = R_ARC1()+10*S, C = [], soft = [], rnd = Math.random;
+  const ok = p => Math.hypot(p.x-CX, p.y-CY) < TABLE_R-8*S-6 && Math.hypot(p.x-o.x, p.y-o.y) > from+12*S;   // a place the marble's middle can reach before its edge meets the rim, and further off than the ring it sets out from (on the real table a neighbour's rods can lie inside that ring)
+  for(const q of objects){ if(q===o || q.away) continue; const off = offOf(q); OFF = off;
+    if(q.type==='harp'){ const st = harpStrings(q); C.push({ q, w:3, pt:()=>{ const s = st[Math.floor(rnd()*st.length)], f = 0.25+0.65*rnd(); return { x:s.x1+(s.x2-s.x1)*f, y:s.y1+(s.y2-s.y1)*f, k:s.k }; } }); }
+    else if(q.type==='water'){ const rods = waterRods(q); C.push({ q, w:3, pt:()=>{ if(rnd() < 0.3) return { x:q.x, y:q.y, k:-1 }; const r = rods[Math.floor(rnd()*rods.length)], f = 0.3+0.6*rnd(); return { x:r.x1+(r.x2-r.x1)*f, y:r.y1+(r.y2-r.y1)*f, k:r.k }; } }); }
+    else if(q.type==='drums'){ const r = (R_ARC1()+4+drumPadR())/2; C.push({ q, w:3, pt:()=>{ const k = Math.floor(rnd()*4), a = [Math.PI*0.75, Math.PI*0.25, -Math.PI*0.75, -Math.PI*0.25][k]+(rnd()-0.5)*0.9; return { x:q.x+Math.cos(a)*r, y:q.y+Math.sin(a)*r, k }; } }); }
+    else if(q.type==='theremin'){ const r1 = thereminField(); C.push({ q, w:2, pt:()=>{ const a = rnd()*TAU, r = r1*(0.4+0.45*rnd()); return { x:q.x+Math.cos(a)*r, y:q.y+Math.sin(a)*r, k:Math.floor(a*2) }; } }); }
+    else if((q.type==='osc' && (q.src||q.ana)) || (q.type==='vox' && q.vox) || q.type==='sampler' || (q.type==='rec' && q.ownLoop)){
+      if(pianoHas(q) && q.piano) C.push({ q, w:2, pt:()=>{ OFF = off; const n = pianoKeys(q).length, k = Math.floor(rnd()*Math.max(1, n)), p = pianoKeyPos(q, k); return { x:p.x, y:p.y, k }; } });
+      else C.push({ q, w:1, pt:()=>({ x:q.x, y:q.y, k:0 }) }); }
+    else soft.push({ q, w:1, pt:()=>({ x:q.x, y:q.y, k:0 }) });
+  }
+  const L = C.length ? C : soft; let pick = null;
+  const open = (p, to) => { const ax = p.x-o.x, ay = p.y-o.y, len = ax*ax+ay*ay || 1;   // no other block's body on the straight way there
+    for(const q of objects){ if(q===o || q===to || q.away) continue; OFF = offOf(q); const f = Math.max(0, Math.min(1, ((q.x-o.x)*ax+(q.y-o.y)*ay)/len)); if(Math.hypot(o.x+ax*f-q.x, o.y+ay*f-q.y) < R_BODY()+9*S) return false; } return true; };
+  if(L.length){ const sum = L.reduce((s, c)=>s+c.w, 0);
+    for(let go=0; go<10 && !pick; go++){ let x = rnd()*sum, c = L[0]; for(const z of L){ c = z; if((x -= z.w) < 0) break; }
+      const p = c.pt(), key = c.q.id+':'+p.k; if(!ok(p) || (go < 6 && (key===o.aimKey || !open(p, c.q)))) continue; pick = p; o.aimKey = key; } }
+  OFF = k0; return pick;
 }
 /* the waterphone: its rods are around the puck; hold one to bow it, tap one to
    strike it, move or turn the puck (or tilt the cube) and the water sloshes */
@@ -3995,12 +4133,12 @@ function waterRodAt(o, x, y){   // which rod a point is on, or -1
   for(const r of waterRods(o)){ let da = Math.abs(Math.atan2(Math.sin(a-r.a), Math.cos(a-r.a))); if(da<bd && d <= r.r1+8*S){ bd=da; best=r.k; } }
   return best;
 }
-function waterStrike(o, rod, vel){
+function waterStrike(o, rod, vel, slosh){   // slosh: which way and how far the strike rocks the water (a marble's way); left out, a little either way
   o.used = true;
   if(!audio) return;
   if(o.ana) o.ana.send({ type:'strike', rod, vel });
   const t = audio.ctx.currentTime; o.flashAt = t; if(rod>=0) o.rodFlash[rod] = t; else o.domeFlash = t;
-  waterSlosh(o, (Math.random()-0.5)*vel*1.5);
+  waterSlosh(o, slosh==null ? (Math.random()-0.5)*vel*1.5 : slosh);
   kickFilterEnvs(t, vel, 0.4);
 }
 function waterBow(o, rod, on, press, speed, who){
@@ -4247,7 +4385,7 @@ function scheduleStep(stepAbs, t){
   for(const m of objects) if(m.type==='marbles' && m.option%4){   // auto marbles: one or two a bar, or one every beat
     const face = m.option%4;
     const go = face===3 ? (s16%4===0) : (s16===0 || (face===2 && s16===8));
-    if(go){ const a = Math.random()*TAU; launchBall(m, Math.cos(a), Math.sin(a), TABLE_R*0.9); }
+    if(go){ const p = ballAim(m), a = Math.random()*TAU; launchBall(m, p ? p.x-m.x : Math.cos(a), p ? p.y-m.y : Math.sin(a), TABLE_R*1.1); }   // at something to play; on a table with nothing on it, anywhere
   }
   if(s16===0){
     const barAbs = Math.round(stepAbs/16);
@@ -5109,7 +5247,7 @@ function flightsTick(nowMs){
 function arrive(o, flown){ addRipple(o.x, o.y, 0.75); o.flashAt = visNow(); onPlace(o); audition(o, flown); firstBlock(o); }   // flown: it was tapped and has just landed (a carried block has been on the table, and heard, since it crossed the rim)
 /* ================= a sound for every tap =================
    A block that comes out of the tray answers at once with the sound it is for, so that no tap is answered with silence (it was twenty-one taps in twenty-four: only
-   a tone, a loop and the planets said anything). A harp strums its strings once, drums play a short fill in time, a marble is flicked at the rim, the waterphone
+   a tone, a loop and the planets said anything). A harp strums its strings once, drums play a short fill in time, a marble is flicked at something it can play (see ballAim), the waterphone
    takes one soft strike, the theremin swoops once with a dot showing where a finger would go. A green block with no sound coming into it plays one plucked note
    through itself, so what it does is heard before there is anything to do it to; a tune with nothing to play plays itself (seqAlone); the speed block counts
    four beats. Whatever has no sound of its own to give lands with a soft one. None of this counts as the child having played the block: its hint stays.
@@ -5139,7 +5277,8 @@ function audition(o, flown){
   if(o.type==='osc'){ if(flown && o.amp && !o.gated){ const p = o.amp.gain; p.cancelScheduledValues(t); p.setValueAtTime(0.0001, t); p.linearRampToValueAtTime(oscAmp(o), t+0.3); } }   // a tone comes in over a third of a second, not as a switch thrown
   else if(o.type==='harp') harpStrings(o).forEach((s,k)=>audAt(t+0.04+k*0.05, o, at=>{ o.strFlash[s.k] = at; ksPluck(o, pitchHz(s.midi), o.option%6, 0.55, at); }));
   else if(o.type==='drums'){ for(const [n,pad,vel] of DRUM_FILL) audAt(transport.anchor+(g0+n)*sd, o, mine(at=>drumHit(o, pad, vel, at))); }
-  else if(o.type==='marbles'){ const a = distC(o) > 8 ? Math.atan2(o.y-CY, o.x-CX) : -Math.PI/2; launchBall(o, Math.cos(a), Math.sin(a), TABLE_R*0.9); }   // at the rim beside it: the first note comes at once, and the marble comes back across the table
+  else if(o.type==='marbles'){ const p = ballAim(o);   // at something on the table that can be played. With nothing there, at the rim beside it and on the slant: the first tick comes at once, and the marble comes back across the table (straight out, it went to and fro between the rim and its own block until it was spent)
+    if(p) launchBall(o, p.x-o.x, p.y-o.y, TABLE_R*1.4); else { const a = (distC(o) > 8 ? Math.atan2(o.y-CY, o.x-CX) : -Math.PI/2) + (Math.random() < 0.5 ? -1 : 1)*(0.85+0.3*Math.random()); launchBall(o, Math.cos(a), Math.sin(a), TABLE_R*0.9); } }
   else if(o.type==='water'){ let tries = 0; const strike = mine(at=>{ if(o.ana) waterStrike(o, 0, 0.5); else if(++tries < 40) audAt(at+0.1, o, strike); }); audAt(t+0.05, o, strike); }   // (its bowl is built a moment after it lands)
   else if(o.type==='theremin'){ const d = distC(o), ux = d > 8 ? (o.y-CY)/d : 1, uy = d > 8 ? (CX-o.x)/d : 0, N = 26;   // (the dot swoops beside the block, across its glow and clear of its line)
     for(let i=0;i<=N;i++) audAt(t+0.04+i*0.03, o, at=>{ if(o.thTouch || o.thHand) return;   // a finger has taken over
@@ -7297,7 +7436,7 @@ const CARD_TEXT = {
   theremin:'Touch or wave a hand in its field: nearer the block is higher (or, at a webcam, left to right). A second hand\'s height is the volume. Faces: free pitch, in key, or a slow glide.',
   drums:'Four pads around the block: kick and snare below, hat and clap above. Tap them, or strike downward in the air over one. Faces snap hits to the grid, swap in a big kit, or make the pads toms.',
   harp:'Strings fan out from the block. Sweep a finger or a hand across them; every string is a note in key. Faces are string types, from nylon to bell.',
-  marbles:'Flick from the ring to launch a marble. The rim is a tone circle, and everything a marble hits plays: {osc} blocks, loops, drums, the harp. Faces launch marbles by themselves.',
+  marbles:'Flick from the ring to launch a marble. A marble is a rolling finger: it plucks each harp string it rolls across, strikes a waterphone\'s rods, hits the drum pad it rolls onto and plays any block it bumps into. The rim only ticks. Faces flick marbles by themselves, at something to play.',
   hum:'Hum or sing into the microphone and a synth follows your voice. Faces: follow every slide, snap to notes, add a harmony, or add octaves.',
   conduct:'Beat time in the air (or tap its ring) and the whole table takes your tempo. The second face also follows your hand\'s height as dynamics.',
   air:'Sits by any block. Raise or lower a hand to turn that block\'s ring without touching it; faces choose the ring, the slider, or both.',
@@ -10012,6 +10151,7 @@ function pianoDraw(o, A, col, top){   // top: it lies over its neighbours (piano
     const m=G.notes[k.i], a0=G.a0+G.dir*(k.t0+pad), a1=G.a0+G.dir*(k.t1-pad), on=m===cur, home=((m-state.key)%12+12)%12===0, kr0=k.r0+(k.row ? 2 : 0);
     g.beginPath(); g.arc(o.x,o.y,k.r1,a0,a1,G.dir<0); g.arc(o.x,o.y,kr0,a1,a0,G.dir>0); g.closePath();
     g.globalAlpha=A*(on ? (held ? 0.95 : 0.6) : 0.9); g.fillStyle=on ? col : k.row ? '#0a1322' : '#101b2e'; g.fill();
+    if(!on && o.keyHit && o.keyHit.i===k.i){ const fl = 1-(performance.now()-o.keyHit.at)/260; if(fl > 0){ g.globalAlpha=A*0.55*fl; g.fillStyle=col; g.fill(); } }   // a marble has just rolled onto it
     g.globalAlpha=A*(on ? 1 : home ? 0.9 : 0.5); g.strokeStyle=col; g.lineWidth=home ? 2 : 1.3; if(on && held) glow(col, 12); g.stroke(); noGlow();
     const am=(a0+a1)/2, rm=(kr0+k.r1)/2;
     g.globalAlpha=A; g.fillStyle=on ? '#0a1220' : (home ? '#ffffff' : COL.text); g.fillText(NOTE_NAMES[((m%12)+12)%12], o.x+Math.cos(am)*rm, o.y+Math.sin(am)*rm+0.5);
@@ -10247,7 +10387,7 @@ function glFallback(){   // the GPU path failed at runtime: show the fully-drawn
 const REST_STAMPS = [['bornAt',900],['pulseAt',700],['faceAt',1000],['endAt',320],['rockAt',480],['cutAt',2100],['linkAt',420],['hardAt',320],['keyAt',320],['arcTap',700],['touchT',2400],['tapAt',420],['openT',SEQ_OPEN_MS+400]];
 function restful(nowMs){
   if(nowMs < REST.wake || REST.labels) return false;
-  if(drags.size || carried.size || flights.size || leavers.length || sparks.length || motes.length || doodleFx || spheres.on || cam.on || cam.calib || cam.refine || hands.mode!=='off' || song.playing || (TEACH.o && !TEACH.hid) || GROW.k!==GROW.to) return false;
+  if(drags.size || carried.size || flights.size || leavers.length || sparks.length || motes.length || balls.length || doodleFx || spheres.on || cam.on || cam.calib || cam.refine || hands.mode!=='off' || song.playing || (TEACH.o && !TEACH.hid) || GROW.k!==GROW.to) return false;
   if(dive.on || dive.k > 0.001 || (hush.k > 0.001 && hush.k < 0.999) || nowMs-rimPulseAt < 700 || (sync.flash && nowMs < sync.flash.until+100)) return false;
   for(const p of pokes) if(nowMs-p.t < 700) return false;
   if(G){ const tn = (nowMs-G.t0)/1000; for(const r of ripples) if(tn-r.t0 < 2.6) return false; }

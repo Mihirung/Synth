@@ -73,8 +73,10 @@ const HELP = ()=>{
     // a finger swept across every string in a third of a second
     harp: async o=>{ const st=harpStrings(o), m=s=>({ x:s.x1+(s.x2-s.x1)*0.5, y:s.y1+(s.y2-s.y1)*0.5 }), p0=m(st[0]), p1=m(st[st.length-1]), r=Math.hypot(p0.x-o.x,p0.y-o.y), a0=Math.atan2(p0.y-o.y,p0.x-o.x)-0.1; let a1=Math.atan2(p1.y-o.y,p1.x-o.x)+0.1; while(a1<a0) a1+=TAU;
       const t0=audio.ctx.currentTime, n=12; FINGER('pointerdown',31,o.x+Math.cos(a0)*r,o.y+Math.sin(a0)*r); for(let i=1;i<=n;i++){ await AT(t0+0.3*i/n); const t=a0+(a1-a0)*i/n; FINGER('pointermove',31,o.x+Math.cos(t)*r,o.y+Math.sin(t)*r); } FINGER('pointerup',31,o.x+Math.cos(a1)*r,o.y+Math.sin(a1)*r); await WT(1200); },
-    // one marble flicked hard from the ring: its first bounce off the rim
-    marbles: async o=>{ const r=(R_PAD0()+R_PAD1())/2; FINGER('pointerdown',32,o.x,o.y-r); FINGER('pointermove',32,o.x,o.y-r-140); FINGER('pointerup',32,o.x,o.y-r-140); await WT(2600); },
+    // one marble flicked hard from the ring, straight across a harp's strings a third of the way out along them
+    marbles: async o=>{ const h=spawn('harp', CX+TABLE_R*0.05, CY+TABLE_R*0.05); computePatch(); growSet(); await WT(350); const st=harpStrings(h), len=Math.hypot(st[0].x2-st[0].x1, st[0].y2-st[0].y1), a=Math.atan2(h.y-CY,h.x-CX), rho=R_ARC1()+6*S+len*0.35, px=h.x+Math.cos(a)*rho, py=h.y+Math.sin(a)*rho, ux=-Math.sin(a), uy=Math.cos(a);
+      o.x=px-ux*TABLE_R*0.62; o.y=py-uy*TABLE_R*0.62; computePatch(); await WT(80); const r=(R_PAD0()+R_PAD1())/2, f0=st.map(s=>h.strFlash[s.k]||0); FINGER('pointerdown',32,o.x+ux*r,o.y+uy*r); FINGER('pointermove',32,o.x+ux*(r+140),o.y+uy*(r+140)); FINGER('pointerup',32,o.x+ux*(r+140),o.y+uy*(r+140)); await WT(1300);
+      window.__gliss=st.filter((s,i)=>(h.strFlash[s.k]||0)>f0[i]).length; balls.length=0; destroyObject(h); },
     // the four pads, one after another
     drums: async o=>{ const rm=(R_ARC1()+8*S+drumPadR())/2, t0=audio.ctx.currentTime; let i=0; for(const [dx,dy] of [[-1,1],[1,1],[-1,-1],[1,-1],[-1,1],[1,1]]){ await AT(t0+0.2*i++); const x=o.x+dx*rm*0.707, y=o.y+dy*rm*0.707; FINGER('pointerdown',33,x,y); FINGER('pointerup',33,x,y); } await WT(700); },
     // a finger held in the glow
@@ -266,11 +268,15 @@ const HELP = ()=>{
   // ---- 6. loudness: what a hand plays -------------------------------------------------------------------------------------------------
   const loud={}; for(const t of ['harp','drums','theremin']) loud[t] = await page.evaluate(t=>LOUD(t), t);
   const five = async (t, fresh)=>{ const goes=[]; for(let i=0;i<5;i++) goes.push((await page.evaluate(([t,fresh])=>{ if(fresh) ksCache.clear(); return LOUD(t); }, [t,fresh])).loud); return { loud:+(goes.reduce((a,b)=>a+b,0)/goes.length).toFixed(1), goes }; };
-  loud.marbles = await five('marbles', true);   // a fresh pluck for every go: the page keeps each string's burst of noise for the visit, so one visit's bounces are all loud or all soft together
+  loud.marbles = await five('marbles', true);   // a fresh pluck for every go: the page keeps each string's burst of noise for the visit, so one visit's strings are all loud or all soft together
+  loud.marbles.strings = await page.evaluate(()=>__gliss);
+  /* and the rim by itself: the same hard flick on a table with nothing else on it, sideways, so that the one thing heard is the tick where the marble first meets the rim */
+  loud.rim = await page.evaluate(async()=>{ CLR(); await WT(400); const o=spawn('marbles', CX, CY-TABLE_R*0.45); computePatch(); await WT(500); const c=CAP(), r=(R_PAD0()+R_PAD1())/2; FINGER('pointerdown',32,o.x+r,o.y); FINGER('pointermove',32,o.x+r+140,o.y); FINGER('pointerup',32,o.x+r+140,o.y); await WT(700); const out=c.stop(); balls.length=0; destroyObject(o); return out; });
   loud.water = await five('water');
   const near = t=>Math.abs(loud[t].loud+18)<=2;
   check('harp: a finger swept across the strings at the default level has its loudest 400 ms within 2 dB of -18 dBFS (it was -33)', near('harp'), loud.harp);
-  check('marbles: one marble flicked hard, its bounce off the rim within 2 dB of -18 dBFS averaged over five goes, a fresh pluck each time (a pluck starts from a burst of noise, so one bounce alone lands up to 2.5 dB either side; it was -44)', near('marbles'), loud.marbles);
+  check('marbles: one marble flicked hard across a harp plays its strings at the harp\'s own level: the six it crosses have their loudest 400 ms within 5 dB of a finger\'s sweep across all eleven and no louder than that by 2 dB, averaged over five goes, a fresh pluck each time; the rim, by itself, only ticks, 20 dB and more under those strings and heard all the same (-40 dBFS or more at its peak). (A bounce off the rim had been brought up to -18 dBFS, as loud as the whole strummed harp: the harp was heard at the sides of the table)',
+    loud.marbles.strings>=4 && loud.marbles.loud >= loud.harp.loud-5 && loud.marbles.loud <= loud.harp.loud+2 && loud.rim.loud <= loud.marbles.loud-20 && loud.rim.peak >= -40, { strings:loud.marbles.strings, across:loud.marbles, finger:loud.harp, rim:loud.rim });
   check('drums: the four pads tapped in turn within 2 dB of -18 dBFS', near('drums'), loud.drums);
   check('theremin: a finger held in the glow within 2 dB of -18 dBFS', near('theremin'), loud.theremin);
   check('waterphone: every rod tapped and one bowed, within 2 dB of -18 dBFS averaged over five goes (each strike is a burst of noise, so no two goes are alike)', near('water'), loud.water);

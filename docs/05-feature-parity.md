@@ -93,7 +93,7 @@ excluded, with reason.
 | Printed kit | **done** | STL/OBJ cube and pucks with marker pockets, 8-bit marker sheets, printable cards |
 | Hand instruments | **done** | Theremin, air drums, harp, marbles, conductor, air knob: touch everywhere, hands via the device camera or the table camera (docs/08) |
 | Voice as an instrument | **done** | *Hum* block: autocorrelation pitch tracking drives an in-key synth, with harmony and octave faces |
-| Physical-model strings | **done** | Karplus–Strong plucks for the harp and the marbles' tone circle |
+| Physical-model strings | **done** | Karplus–Strong plucks for the harp, and for the note a marble knocks out of a block with no sound of its own (the rim's tone circle is a struck-glass tick) |
 
 ## Still open (genuine diminishing returns, not blockers)
 

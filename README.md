@@ -130,8 +130,8 @@ most of Phase 2 of the plan:
   the key), the turn is the continuous control, and the on-screen slider is the level. A tap
   flips to the next face; the record bodies arm on a double tap.
 - **The play shelf**: ten instruments for hands and voice, the first thing the tray shows. A
-  theremin, air drums, a Karplus–Strong harp, marbles that play the rim and everything they
-  hit, a hum-to-synth voice follower, **my voice** (hold the block, make a sound for up to two
+  theremin, air drums, a Karplus–Strong harp, marbles that play every string, rod and pad they
+  roll over, a hum-to-synth voice follower, **my voice** (hold the block, make a sound for up to two
   seconds, and it is an instrument: its ring is its note in the key, a tune block and the
   little piano play it, and it has five faces: me, chipmunk, monster, backwards, robot; it is
   kept on the device with its table), a conductor that takes the tempo from your beats, an
