@@ -98,7 +98,8 @@ on a tablet on its side the disc is 362 px in radius where a tray along the bott
 329. **Changing shelf never moves or resizes the table**: along the bottom the tray keeps
 the room of its tallest shelf whichever one is open. On a phone the two rows of More are one
 line each and slide sideways; a block is carried out of a sliding row upwards, across the way
-it slides.
+it slides. Down the side of a phone held sideways a shelf taller than the screen slides up and
+down, and it stays where it was slid when the page draws fewer pixels to keep up.
 
 **One picture per block.** Every block has a pictogram, drawn as strokes on a 24-unit grid,
 and one table in the code (`PICTO`) holds all of them. The tray draws its buttons from it,
@@ -390,7 +391,8 @@ a second and shut a little faster; the help's pages and the tray's shelves cross
 changing shelf moves nothing on the table. Play, the first screen's button, fades that
 screen while the table wakes, its blocks popping in one after another. A second tap on Play
 is not a tap on the dot under it: for the first second and a half the dot only ripples, so a
-child who taps twice still hears the table play.
+child who taps twice still hears the table play. (A volume that was left at nothing is the
+exception: the dot turns it up at once, as the table says.)
 
 **The picture rests.** With no finger down, no sound and nothing moving, the table is drawn
 one frame in three and its grain is held still. The first touch, or the first note, has it

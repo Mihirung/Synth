@@ -1522,7 +1522,7 @@ const HELP = ()=>{
     for(let i=1;i<=6;i++){ FINGER('pointermove',9,px+(fx-px)*i/6,py+(fy-py)*i/6); await WT(8); } await WT(350);
     out.back={ away:!!f.away, hop:osc.hop===f.id, rimHere:rim1(a-0.2)+rim1(a+0.2), dim:+(f.dimK||0).toFixed(2) };
     /* the tone itself held past the rim: the speakers go quiet while it is held there, and it sounds again when it is brought back */
-    { const ox=osc.x, oy=osc.y, b2=-Math.PI*0.62, qx=CX+Math.cos(b2)*(TABLE_R+6), qy=CY+Math.sin(b2)*(TABLE_R+6); FINGER('pointerup',9,fx,fy); await WT(250); out.sound={ before:level() };
+    { const ox=osc.x, oy=osc.y, b2=-Math.PI*0.62, qx=CX+Math.cos(b2)*(TABLE_R+6), qy=CY+Math.sin(b2)*(TABLE_R+6); FINGER('pointerup',9,fx,fy); await WT(250); out.sound={ before:0 }; for(let i=0;i<10;i++){ await WT(100); out.sound.before=Math.max(out.sound.before, level()); }   // (the loudest of a second's looks, as for the level when it is back: see below)
       FINGER('pointerdown',10,ox,oy); for(let i=1;i<=8;i++){ FINGER('pointermove',10,ox+(qx-ox)*i/8,oy+(qy-oy)*i/8); await WT(8); } await WT(450); out.sound.held=level(); out.sound.away=!!osc.away; out.sound.gain=+osc.out.gain.value.toFixed(3);
       for(let i=1;i<=8;i++){ FINGER('pointermove',10,qx+(ox-qx)*i/8,qy+(oy-qy)*i/8); await WT(8); } FINGER('pointerup',10,ox,oy); await WT(250); out.sound.back=0; for(let i=0;i<10;i++){ await WT(100); out.sound.back=Math.max(out.sound.back, level()); }   // (a lone tone's level swells and sinks over about a second: the loudest of a second's readings, not whichever one a single look happens on)
       out.sound.stack=undoStack.length; undoStack.length=0; undoLook();
@@ -1619,15 +1619,22 @@ const HELP = ()=>{
     /* eight pictures of the line, 37 ms apart: how well the worst of them matches the first, where 1 is the same shape in the same place, 0 no likeness and -1 the same shape upside down
        (a likeness and not a difference, because a tone is two voices a few cents apart and its height breathes as they beat) */
     const match=a=>{ let worst=1; for(let i=1;i<a.length;i++){ let ab=0, aa=0, bb=0; for(let k=0;k<a[i].length;k++){ ab+=a[i][k]*a[0][k]; aa+=a[i][k]*a[i][k]; bb+=a[0][k]*a[0][k]; } worst=Math.min(worst, ab/Math.sqrt(aa*bb+1e-12)); } return +worst.toFixed(3); };
-    const take=async trig=>{ const a=[]; for(let i=0;i<8;i++){ o.an.getFloatTimeDomainData(o.wave); o.scopeAt=-1; a.push(Float32Array.from(trig ? scopeOf(o) : o.wave.subarray(o.wave.length-512))); await WT(37); } return a; };
+    const take=async (trig, loud)=>{ const a=[]; for(let i=0;i<8;i++){ if(loud) await loud(); o.an.getFloatTimeDomainData(o.wave); o.scopeAt=-1; a.push(Float32Array.from(trig ? scopeOf(o) : o.wave.subarray(o.wave.length-512))); await WT(37); } return a; };
     const out={ hz:Math.round(oscFreq(o)), sine:match(await take(true)), sineAsItWas:match(await take(false)), len:scopeOf(o).length, buffer:o.wave.length };
     { o.an.getFloatTimeDomainData(o.wave); o.scopeAt=-1; const w=scopeOf(o); out.startsRising=w[0]>=0 && w[0]<0.2*Math.max(...w) && w[12]>w[0]; }
-    o.angle=0; applyParams(o); await WT(600); out.low={ hz:Math.round(oscFreq(o)), match:match(await take(true)) };
+    /* The low note. A tone's two voices cancel as they beat: at 55 Hz once in 2.4 s, and for a few hundredths of a second there the wave passes through nothing inside one picture, so a picture
+       taken then is like no other (0.86 to 0.92). Whether one of the eight was taken then was down to how fast the machine had run since the block was put down: never alone, and in two whole
+       runs of three after the sealing step. So the wave's height is watched for one whole breath, and each of the eight pictures is taken while it stands at half its crest or more: the note is
+       asked to stand still where it is sounding. */
+    o.angle=0; applyParams(o); await WT(600);
+    { const tall=()=>{ o.an.getFloatTimeDomainData(o.wave); let m=0; for(const v of o.wave) m=Math.max(m, Math.abs(v)); return m; }; let crest=0, least=1; const t0=performance.now(); while(performance.now()-t0<2600){ crest=Math.max(crest, tall()); await WT(25); }
+      const loud=async()=>{ const t1=performance.now(); while(tall()<0.5*crest && performance.now()-t1<3000) await WT(20); least=Math.min(least, tall()/crest); };
+      out.low={ hz:Math.round(oscFreq(o)), match:match(await take(true, loud)), least:+least.toFixed(2) }; }
     /* a saw is two voices a few cents apart sliding past each other, so its shape really does change from one moment to the next: what can be asked of its picture is that it always starts in the same kind of place, where the wave comes up through nought */
     o.angle=(26/48)*TAU; setOption(o, 1); applyParams(o); await WT(600); out.sawStarts=(await take(true)).every(w=>{ let m=0; for(const v of w) m=Math.max(m, Math.abs(v)); return w[0]>=0 && w[0]<0.25*m && w[6]>w[0]; });
     await WT(300); out.level=+(o.lv||0).toFixed(3); return out; });
-  check('the picture of a sound on its line stands still for a steady note: eight pictures of a sine, 37 ms apart, start where the wave comes up through nought and lie on top of each other (each is the first one\'s likeness to 0.95 or better; taken as they were, from wherever the buffer began, one of them was nearer its opposite), and so does a note as low as 55 Hz; a saw, whose two voices slide past each other, always starts where it comes up through nought. The picture is still 512 samples long, and the block\'s level is read as before',
-    scope.len===512 && scope.buffer===2048 && scope.sine>=0.95 && scope.sineAsItWas<0.5 && scope.startsRising && scope.low.hz<=56 && scope.low.match>=0.95 && scope.sawStarts && scope.level>0.05, scope);
+  check('the picture of a sound on its line stands still for a steady note: eight pictures of a sine, 37 ms apart, start where the wave comes up through nought and lie on top of each other (each is the first one\'s likeness to 0.95 or better; taken as they were, from wherever the buffer began, one of them was nearer its opposite), and so does a note as low as 55 Hz, looked at while it sounds at half its height or more (where its two voices cancel, once in 2.4 s, there is nothing to hold still); a saw, whose two voices slide past each other, always starts where it comes up through nought. The picture is still 512 samples long, and the block\'s level is read as before',
+    scope.len===512 && scope.buffer===2048 && scope.sine>=0.95 && scope.sineAsItWas<0.5 && scope.startsRising && scope.low.hz<=56 && scope.low.match>=0.95 && scope.low.least>=0.5 && scope.sawStarts && scope.level>0.05, scope);
 
   // ---- 68. pictures that move with their notes ------------------------------------------------------------------------------------------------------------------
   const pict = await page.evaluate(async()=>{ CLR(); await WT(300); const d=spawn('drums', CX-TABLE_R*0.45, CY+TABLE_R*0.1), osc=spawn('osc', CX+TABLE_R*0.3, CY-TABLE_R*0.45), dl=spawn('delay', CX+TABLE_R*0.25, CY-TABLE_R*0.08); computePatch(); for(const o of objects){ rewireAudio(o); applyParams(o); } await WT(800);
@@ -3057,6 +3064,17 @@ const HELP = ()=>{
     window.scheduleBar=sb; await EMPTY9(); return rows; });
   check('a round that is cued after its bar line, because the page was busy as the line went by, comes in with no step in the sound: a take of one steady note, its round cued just after the line, six hundredths of a second after it and a fifth of a second after it. In the first two the round before is still sounding and goes out under the new one, the same sound in step: the note is heard unbroken, its level never off by a tenth. A fifth of a second late the round before has ended softly and the new one comes in under a short fade. In none of them is a step between two samples more than twice the note\'s own (the round before stopped dead three hundredths of a second after the line and the late one came in at full level in the middle of the wave: two clicks)',
     sLate.length===3 && sLate.every(r=>r && r.step<=2 && r.back>=0.9 && r.back<=1.1) && sLate.slice(0,2).every(r=>r.low>=0.9 && r.high<=1.1) && sLate[2].low<0.5, sLate);
+  // ---- S25 a side tray's shelf stays where she slid it when the page changes how many pixels it draws ---------------------------------------------------------------------------
+  await land9.evaluate(()=>EMPTY9()); await shelf(land9, 'more'); await land9.waitForTimeout(450);   // (the shelf has finished coming in: while it rises its box is 8 px taller)
+  const sSlid = await land9.evaluate(()=>{ const el=document.querySelector('#dock2 .spawn[data-type="scene"]'), sh=$('shelves'); el.scrollIntoView({ block:'nearest', inline:'nearest' });
+    const ic=el.querySelector('.chipico').getBoundingClientRect(), x=ic.left+ic.width/2, y=ic.top+ic.height/2, under=()=>{ const e=document.elementFromPoint(x, y), b=e && e.closest('.spawn'); return b ? b.dataset.type : null; };
+    const out={ x:Math.round(x), y:Math.round(y), slid:Math.round(sh.scrollTop), was:under(), res:[RES_SCALE] }, r0=RES_SCALE;
+    RES_SCALE = r0>0.5 ? r0-0.25 : 0.75; resize(); out.res.push(RES_SCALE); out.top=Math.round(sh.scrollTop); out.now=under();   // what frame() does when ninety frames have averaged over 24 ms (or under 13): another resolution, and the page laid out again
+    RES_SCALE = r0; resize(); out.top2=Math.round(sh.scrollTop); return out; });
+  await land9.touchscreen.tap(sSlid.x, sSlid.y); await land9.waitForTimeout(60); await land9.waitForFunction(()=>!objects.some(o=>o.fly), null, { timeout:4000 }).catch(()=>{});
+  sSlid.got = await land9.evaluate(()=>objects.map(o=>o.type).join());
+  check('on a phone held sideways the tray\'s shelf stays where she slid it when the page changes how many pixels it draws: More slid down to its last row, the page changes its resolution (as it does by itself when its frames are slow) and the shelf has not moved, Scene is still under the finger, and a tap there puts Scene on the table (the shelf jumped back to its top and the tap took Steps, the button one row above)',
+    sSlid.slid>20 && sSlid.top===sSlid.slid && sSlid.top2===sSlid.slid && sSlid.was==='scene' && sSlid.now==='scene' && sSlid.got==='scene', sSlid);
   for(const p of [fone9, land9, desk9]) await p.context().close();
   await page.evaluate(async()=>{ await EMPTY9(); setShelf('blocks'); });
   }

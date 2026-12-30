@@ -1503,6 +1503,7 @@ function trayFit(){
   const w = innerWidth, h = innerHeight, wide = WIDE.matches, low = LOWSIDE.matches, sideBtn = wide || low, cell = TRAY.cell;   // sideBtn: the header is a column at the right (a wide screen, or a phone held sideways)
   if(TABLE.on && w>=h){ TRAY.side = false; return; }   // on the real table there is no tray
   const rows = [...tray.querySelectorAll('.srow')]; let cols = h < 560 ? 4 : 3;
+  const sh = document.getElementById('shelves'), slid = sh ? sh.scrollTop : 0;   // how far a side tray's shelf has been slid: kept, see below
   const lay = side => {
     document.body.classList.toggle('tray-side', side); TRAY.side = side;
     tray.style.setProperty('--trayW', (cols*cell+12)+'px');
@@ -1525,6 +1526,9 @@ function trayFit(){
   const left = 8 + cols*cell + 12 + 12, right = sideBtn ? (w - hb.left) + 12 : 12;
   const rSide = sideBtn ? Math.min((w-left-right)/2 - 6, h/2 - 14) : Math.min((w-left-right)/2, (h-top-10)/2 - 6);
   if(sideBtn || (w > h && rSide > rBottom + 2)) lay(true);
+  /* Trying the tray along the bottom takes a side tray's shelf back to its top, and this runs every time the page changes how many pixels it draws (slow frames),
+     not only when the window changes: a shelf she had slid down to its last row jumped up under her finger, and her tap took the block one row above. */
+  if(sh && TRAY.side && slid) sh.scrollTop = slid;
   document.documentElement.style.setProperty('--trayClear', (TRAY.side ? 14 : Math.round(bottomH)+8)+'px');   // the camera's small picture and the sync panel stand clear of a tray along the bottom
   trayScrollLook(); handsFit();
 }
@@ -5954,7 +5958,7 @@ function endDrag0(e){
       const c = dr.centre ? null : connAt(p0.x, p0.y) || connAt(p.x, p.y);
       /* every line ends at the middle: there a tap is Hush, not a cut. Not in the first moments after Switch on: the big Play button stands exactly on the dot,
          and a child who tapped it twice hushed the table she had just switched on. Then the dot only answers with its ripple. */
-      if(dr.centre){ if(e.type!=='pointercancel'){ if(performance.now()-wokeAt < WAKE_MS) addRipple(CX, CY, 0.6); else if(volDown()) volUp(); else { hushSet(!hush.on); addRipple(CX, CY, 0.6); } } }
+      if(dr.centre){ if(e.type!=='pointercancel'){ if(volDown()) volUp(); else if(performance.now()-wokeAt < WAKE_MS) addRipple(CX, CY, 0.6); else { hushSet(!hush.on); addRipple(CX, CY, 0.6); } } }   // (a volume left at nothing is turned up by the dot at once: the table has just said so, and that is no Hush)
       else if(c){ setMuted(c, !c.muted); snip(c); addRipple(p.x, p.y, 0.3); }
     } else if(dr.cuts.size===0 && !dr.plucked && dr.pts.length >= 12){
       tryAbsorbWave(dr.pts);
