@@ -7339,7 +7339,7 @@ function loadHashScene(){
    that could be heard); the filter stands at about 1 kHz with an edge to it, and the wobble opens and shuts it once a bar, in time. The levels put the tune in
    front: measured at the speakers the table has at most 45 % of its energy under 120 Hz and at least 8 % above 1 kHz (it was 77 % and under 3 %), and
    tests/ux.test.js holds it there. */
-const DEMO = { beat:0.75, bass:0.55, lead:0.9, gate:0.75, cut:0.68, q:0.33, wob:0.6, echo:0.36 };
+const DEMO = { beat:0.75, bass:0.48, lead:0.97, gate:0.75, cut:0.62, q:0.33, wob:0.6, echo:0.36 };
 function demoScene(){
   for(const o of [...objects]) destroyObject(o);
   const P = (nx,ny)=>[CX+nx*TABLE_R, CY+ny*TABLE_R];
