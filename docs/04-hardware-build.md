@@ -63,7 +63,12 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
   from a block taken away by looking for its marker: both are simply unseen. So the table asks
   the screen. Under a block it has lost sight of it blinks a green disc. A block still
   standing there hides it, so a hand, an arm or a leaning head can cover a block for as long
-  as you like and it keeps playing, with its pattern and level intact. If the camera sees
+  as you like and it keeps playing, with its pattern and level intact. A block picked up and
+  put down somewhere else within four seconds comes back as it was: a record cube with its
+  take, the place its ring was resting on, and its name in the kept table, so the take is
+  still there after a reload (tried with the suite's ray-traced camera, not yet with a real
+  one). An Undo gives a printed block its settings back in place and leaves its lines as the
+  hands have them. If the camera sees
   that spot blink in time, nothing is standing on it, and the object leaves: about two thirds
   of a second after you lift the block. (A green sleeve does not blink, so it is not fooled.)
   The green is for the camera, not for the players, so it is kept short: the answer comes

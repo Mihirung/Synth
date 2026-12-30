@@ -94,7 +94,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     const json=JSON.stringify(sceneJSON()); await setSoundMode('moog'); await new Promise(r=>setTimeout(r,400));
     const w=objects.find(q=>q.type==='water'); const okAna=!!w.ana; await setSoundMode('original'); await new Promise(r=>setTimeout(r,300));
     for(const o of [...objects]) destroyObject(o); const ok=loadSceneFrom(JSON.parse(json));
-    return { okAna, ok, n: objects.length, cards: cardsHTML().includes('WATERPHONE'), sheet: markerSheetHTML(60).includes('WATERPHONE') };
+    return { okAna, ok, n: objects.length, cards: /<h3>Waterphone/.test(cardsHTML()), sheet: markerSheetHTML(60).includes('WATERPHONE') };
   });
   check('waterphone survives a sound-mode switch, persists, and prints', misc.okAna && misc.ok && misc.n===2 && misc.cards && misc.sheet, JSON.stringify(misc));
 

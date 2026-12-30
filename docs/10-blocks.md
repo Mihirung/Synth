@@ -62,7 +62,7 @@ never scrolls.
 - **More** is the door to everything a grown-up sets once, in three groups. *Music*: tempo,
   key, scale, swing, sound, volume and words. *Keep*: the kept recordings and a link that
   holds the whole table. *Real table*, shut until its heading is tapped: camera, calibrate,
-  markers, sync and MIDI.
+  markers, cards, sync and MIDI.
 - **Sound** names the engines by character: Clean is the original, and Warm, Fat, Wild and
   Grit are the Moog ladder, the zero-delay ladder, the SEM and the MS-20
   ([06-sound-engines.md](06-sound-engines.md)). **Volume** is for the speakers alone: a
@@ -264,7 +264,9 @@ everything heard is as it was. That is how a tune block tapped after drums, a to
 filter comes to stand beside the tone, and how the drums land whole on a phone's first
 table. A tray tap never takes a purple block's attention from the block it is working on:
 the first table goes on singing its tune whatever is tapped onto it. The tray shakes its head
-only when even that finds no room. The first table (the demo) stands at 1.2 times
+only when even that finds no room, or when the only room left is a place where the new block
+would take a sound away from the effect it is playing through: on a nearly full table a tap
+is refused rather than let it change what she has built. The first table (the demo) stands at 1.2 times
 on a tablet, with room left for an eighth block.
 
 **The first table.** Seven blocks, each one heard doing its job: a beat through an echo, a
@@ -272,7 +274,12 @@ two-bar bass straight in, and a tune on a saw through a filter that a wobble ope
 once a bar, in time. Take the filter or the wobble away and the tune changes (on the sine it
 used to be played on, neither could be heard). Measured at the speakers it has at most 45 %
 of its energy under 120 Hz and at least 8 % above 1 kHz (it was 77 % and under 3 %), and a
-check holds it there. On a tablet it was laid out again for the wobble's longer name, and
+check holds it there, listening to the first whole bar after the table is laid and to the
+bars after it: the first bar she hears is as whole as the fifth. The bass has more of the
+saw an octave above its note than it had, so that it is there on a tablet's own speaker (30 %
+of it lies under 120 Hz, where it was 44 %). A first table nobody has touched is not kept as
+her table: the page lays the first table afresh, as it is now, until she changes something.
+On a tablet it was laid out again for the wobble's longer name, and
 keeps a bay at the lower right where a harp tapped onto it has all its strings to itself.
 On a phone the first table is four blocks: the beat, and a tune on a saw through a filter.
 A tap on the dot in the middle, right to its edge, is the dot's: a block standing near the
@@ -309,7 +316,12 @@ lost.
 the rim and it is put away. (The line used to be 8 px from the rim for the block's centre,
 and a block parked there had its ring and its name under the tray.) **Let go at the edge of
 the glass, it slides in** until everything a finger does on it can be reached: its ring, its
-curve, the dots under it, a tune block's steps. On a phone the rim runs along the edge of
+curve, the dots under it, a tune block's steps. It slides straight in and no further than
+that: a tune block's open steps ask for their own depth and not for a way round a neighbour.
+A table that arrives from another screen, by a link, from where it was kept or from My
+tables, is slid in the same way, and so is a table when the screen changes shape. A table
+that comes back on the screen it was kept on is not: every block stands where it stood and
+every line goes where it went, after an Undo and after a reload alike. On a phone the rim runs along the edge of
 the screen, and a tune block parked at the left had 34 px of its steps off the glass; on a
 tablet the tray stands over the left of the disc. Held, a block still follows the finger
 exactly, and past the rim it is still put away. The strip of the header between its buttons
@@ -346,6 +358,9 @@ where a thing came from, what changed and where it went.
   settles into dashes; mended, it draws in from both ends.
 - **A bump** is a flash where the two blocks meet, two quick ticks, and a red clasp across
   the place they touch for as long as they stand body to body; pulled apart, the red line.
+  Only a hand makes one: blocks that come to touch because they have grown, on a table that
+  has emptied or one that has just been opened, are not bumped, and a link made by a push is
+  still there after a reload.
 - **Undo, and a table changed whole.** After an Undo the block that changed flashes and
   sends out a ring; one that had been moved goes back to its place. What an Undo takes away
   is seen leaving, and what it brings back pops in. An emptied table's blocks leave outward
@@ -372,8 +387,10 @@ The setting is heard when it changes, not only when the page loads.
 **The chrome moves too.** Every button gives under a finger (a touch smaller and brighter,
 down in 60 ms and back in 140). The help, the door's sheet and the cards open in a fifth of
 a second and shut a little faster; the help's pages and the tray's shelves cross-fade, and
-changing shelf moves nothing on the table. Switch on fades the first screen while the table
-wakes, its blocks popping in one after another.
+changing shelf moves nothing on the table. Play, the first screen's button, fades that
+screen while the table wakes, its blocks popping in one after another. A second tap on Play
+is not a tap on the dot under it: for the first second and a half the dot only ripples, so a
+child who taps twice still hears the table play.
 
 **The picture rests.** With no finger down, no sound and nothing moving, the table is drawn
 one frame in three and its grain is held still. The first touch, or the first note, has it
@@ -452,6 +469,11 @@ open shelf breathes.
   levelled, so turning to another face changes the colour and not the volume. Band-pass and
   high-pass are still quieter than low-pass on a low note, because they remove most of it.
 - **Loops keep their pitch at any tempo**, and a loop put down mid-bar joins at once, in step.
+  When the tempo changes, every loop and take that is sounding takes the new tempo at once,
+  where the bar has got to. Every loop starts on a whole sample of the sound card's clock, at
+  44,100 and at 48,000 samples a second alike: started between two, it lost its top. A round
+  that is cued late, because the page was busy as its bar line went by, comes in under the
+  round before it with no click: the two are the same sound in step.
 - **A take keeps the level it was played at** and lands on the grid. Takes on the song keep
   time when the tempo changes: like a loop, they play faster or slower.
 - **An LFO on an oscillator** is a vibrato over the first half of its slider (about half a
@@ -503,10 +525,10 @@ already had an equivalent we kept ours.
 | **osc** (tone) | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE | pitch, in key (turning plays it, with an envelope beside it) | level |
 | **loops** | KICK · BEAT · HATS · BASS · CHORD · ARP | pitch: up and down the scale (bass, chord, arp), or the drums' tuning (kick, beat, hats) | level |
 | **rec** (record) | 1 · 2 · 4 · 8 · 16 bars | the pitch of the take, an octave either way | level |
-| **mic** (voice) | LIVE · TUNED | — | level |
+| **mic** (voice) | LIVE · TUNED | the pitch of the voice, an octave either way | level |
 | **seq** (tune) | patterns A · B · C · D · E · F | shift the pattern | gate length |
 | **filter** | LOW-PASS · HIGH-PASS · BAND-PASS · NOTCH · PEAK · VOWEL | cutoff, or the vowel | resonance |
-| **delay** (echo) | 1/16 · 1/8 · dotted 1/8 · 1/4 · 1/2 · 1 BAR | feedback | mix |
+| **delay** (echo) | 1/16 · 1/8 · 1/8· (dotted) · 1/4 · 1/2 · 1 BAR | feedback | mix |
 | **drive** (growl) | DRIVE · WARM · FUZZ · FOLD | drive | mix |
 | **crush** (robot) | CRUSH · LO-FI | bits, 12 down to 2 | mix |
 | **reverb** (room) | ROOM · HALL · PLATE · SPRING · CATHEDRAL · GATED | size | mix |
@@ -603,8 +625,16 @@ loop stands on: *C2*, *E2*). KICK, BEAT and HATS are tuned, seven semitones eith
 stroke higher and shorter or lower and longer, like a drum tightened or slackened, and still
 on its beat. A loop of your own is pitched an octave either way and stays in time: it is cut
 at its strokes, each stroke is read at the new speed from its own moment, and between strokes
-the reading is taken up again where the waves fit. The turn is heard as it is made: the loop
-goes on at once and in step at its new pitch, the old one fading out under it. A table kept
+the reading is taken up again where the waves fit, never in a place markedly louder than
+where it had got to, so that strokes close together are heard once each. The new pitch is
+made off the page's own thread and kept: until it is ready, a tenth of a second or two for a
+long take, the round that is sounding goes on in its bar, and then gives way in step, the old
+one fading out under the new. Turning the ring of a take of any length does not hold up the
+picture or the clock, and neither does an Undo with long takes on the table. Several takes
+that come back off the middles of their rings, after a reload or from My tables, have their
+pitches made one after another, and each plays as soon as its own is ready. Pitched copies
+are kept by their size, a few megabytes of them for each take, and a take that nothing names
+any more is let go. A table kept
 before this opens with every loop as written. (The ring used to set which sixteenth the bar
 starts on. One loop on its own then played the same thing, displaced, and a child who turned
 "the big control" on the first block she touched heard nothing change.)

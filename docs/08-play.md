@@ -205,7 +205,9 @@ blocks** pill at the bottom of the circle puts the planets away and brings the t
 (so does Escape, or pulling the block off the circle; with a printed block, lift it). No
 world begins under the pill, the worlds are drawn over it, and a touch on a world that is
 passing over it plays the world. A block tapped from the tray while the planets are out
-sends them back to the tray first.
+sends them back to the tray first. Either way they are seen to go: the sky draws in toward
+the Planets button and fades over the table coming back, and the button flashes as it
+arrives.
 
 Everything is playable, in the manner of Holst. Mars gives the 5/4 ostinato on kettle
 drums with col legno beneath and a brass stab; Venus a soft rising horn under celesta

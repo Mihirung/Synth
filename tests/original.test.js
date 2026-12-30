@@ -18,14 +18,15 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     const osc = spawn('osc', CX-TABLE_R*0.3, CY), far = spawn('osc', CX+TABLE_R*0.45, CY+TABLE_R*0.3);
     const q = spawn('seq', CX-TABLE_R*0.3+CTL_LINK()*0.5, CY); computePatch();
     const near = q.hop===osc.id;
-    q.x = osc.x + R_BODY()*1.2; q.y = osc.y; computePatch();            // bump them together
+    const carry = (o, x, y)=>{ carried.add(o); o.x = x; o.y = y; computePatch(); carried.delete(o); };   // moved as a hand moves it: only a push by a hand makes or undoes a link (blocks that merely grow together are not bumped)
+    carry(q, osc.x + R_BODY()*1.2, osc.y);                              // bump them together
     const made = q.hard===osc.id, hopped = q.hop===osc.id;
-    q.x = CX+TABLE_R*0.5; q.y = CY-TABLE_R*0.45; computePatch();        // right across the table
+    carry(q, CX+TABLE_R*0.5, CY-TABLE_R*0.45);                          // right across the table
     const held = q.hop===osc.id, dd = Math.round(dist(q,osc)/CTL_LINK()*100);
     const nearerOther = dist(q,far) < dist(q,osc);
-    q.x = osc.x + R_BODY()*1.2; q.y = osc.y; computePatch();            // bump a second time
+    carry(q, osc.x + R_BODY()*1.2, osc.y);                              // bump a second time
     const undone = !q.hard;
-    q.x = CX+TABLE_R*0.5; q.y = CY-TABLE_R*0.45; computePatch();        // and now proximity rules again
+    carry(q, CX+TABLE_R*0.5, CY-TABLE_R*0.45);                          // and now proximity rules again
     const free = q.hop!==osc.id;
     return { near, made, hopped, held, dd, nearerOther, undone, free };
   });
@@ -85,7 +86,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     o.x = CX - TABLE_R*0.7; o.y = CY + TABLE_R*0.4; computePatch();   // and it lets go when moved well out of range
     const freed = o.hop==='C';
     o.y = f.y;
-    o.x = f.x + R_BODY()*1.2; computePatch();                // now it is a real bump
+    carried.add(o); o.x = f.x + R_BODY()*1.2; computePatch(); carried.delete(o);   // now it is a real bump: in a hand
     return { none, joined, freed, hard: o.hard===f.id };
   });
   check('a block placed touching another is not a hardlink: it patches by proximity as usual and lets go when moved, and only a deliberate bump afterwards secures it',

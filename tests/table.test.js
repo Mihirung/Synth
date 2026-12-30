@@ -110,6 +110,29 @@ const SETUP = ()=>{
   let gone2=null; for(let i=0;i<60 && gone2==null;i++){ await page.waitForTimeout(40); await shot(); const alive = await page.evaluate(()=>{ FEED([FAR],50); return objects.includes(O2); }); if(!alive) gone2=(i+1)*50; }
   check('with the picture arriving unevenly the green disc is seen three times with no answer: the block stays and the disc rests dark instead of going on blinking; with a steady picture again the block goes within two and a half seconds', un.every(u=>u.alive) && un.some(u=>u.rest) && Math.max(...un.map(u=>u.seen))<=3 && gone2!=null && gone2<=2500, `seen ${un.map(u=>u.seen).join(',')} · resting ${un.map(u=>u.rest?1:0).join('')} · gone after ${gone2} ms`);
 
+  // 8c. Undo on the real table: a printed block takes its settings back in place and keeps the line it has. A tone plays into a filter; the tempo is nudged; an
+  // echo is slid nearer than the filter, but not clearly nearer, so the tone rightly keeps the filter; Undo
+  const un8 = await page.evaluate(()=>{ RIG(55,[1920,1080]); undoStack.length=0; const mm=px=>px*R.scr.k, T=MK('cube','osc',-120,0,0.2), FL=MK('cube','filter',0,0,1.1), EC=MK('cube','delay',0,0,2.0);
+    const L=mm(LINK()); FL.pos[0]=R.c[0]-120+L*0.68; FL.pos[1]=R.c[1]; EC.pos[0]=R.c[0]+R.Rmm*0.6; EC.pos[1]=R.c[1]-R.Rmm*0.55; for(let i=0;i<6;i++) FEED([T,FL,EC]);   // the tone joins the filter: the echo is out of reach
+    EC.pos[0]=R.c[0]-120; EC.pos[1]=R.c[1]+L*0.9; for(let i=0;i<8;i++) FEED([T,FL,EC]);
+    const o=OF('osc'), f=OF('filter'), d=OF('delay'), into=()=>o.hop===f.id ? 'filter' : o.hop===d.id ? 'echo' : 'the middle', out={ first:into(), bpm0:state.bpm };
+    $('bpmUp').click(); out.bpm1=state.bpm; EC.pos[1]=R.c[1]+L*0.6; for(let i=0;i<8;i++) FEED([T,FL,EC]); out.slid=into(); out.nearer=dist(o,d) < dist(o,f) && dist(o,d) > dist(o,f)*0.86;
+    $('undoChip').click(); out.after=into(); for(let i=0;i<4;i++) FEED([T,FL,EC]); out.later=into(); out.bpm2=state.bpm; out.bodies=objects.length===3 && objects.every(q=>q.body); return out; });
+  check('Undo on the real table gives the tempo back and moves no sound: a tone that kept its filter while an echo was slid a little nearer still plays into the filter after the Undo (it was moved to the echo, though no block had been touched)',
+    un8.first==='filter' && un8.bpm1>un8.bpm0 && un8.slid==='filter' && un8.nearer && un8.after==='filter' && un8.later==='filter' && un8.bpm2===un8.bpm0 && un8.bodies, un8);
+
+  // 8d. a record cube holding a take, its ring resting between two places, is lifted and put down somewhere else: the take and the place come with it, and the kept table still names the take
+  await page.evaluate(()=>{ RIG(43,[1280,720]); window.TKC=MK('cube','rec',R.Rmm*0.3,0,1.0); window.FAR=MK('cube','filter',-R.Rmm*0.6,0,0.3); for(let i=0;i<6;i++) FEED([TKC,FAR]);
+    const o=OF('rec'), sr=audio.ctx.sampleRate, n=Math.round(16*stepDur()*sr), b=audio.ctx.createBuffer(1,n,sr), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=0.3*Math.sin(6.283185307*330*i/sr);
+    for(const c of [...audio.captures]) if(c.obj===o) audio.captures.delete(c);   /* (put down, it had armed itself: this cube already holds a take) */
+    o.ownLoop={ beats:4, buffer:b, ph:0 }; o.recState='play'; const L={ id:soundId('r'), sr, beats:4, ph:0, entry:o.ownLoop }; LOOP_BANK.set(L.id, L); o.loopId=L.id; o.angle=(12+2.6)/24*TAU; o.heldN=24; o.heldV=2; window.TKO=o;
+    window.TKWAS={ rl:sceneJSON().objects.find(q=>q.type==='rec').rl, place:loopTune(o), id:L.id }; });
+  let up8=false; for(let i=0;i<30 && !up8;i++){ await page.waitForTimeout(40); await shot(); up8 = await page.evaluate(()=>{ FEED([FAR],50); return !objects.includes(TKO); }); }
+  const tk8 = await page.evaluate(()=>{ TKC.pos[0]-=120; TKC.pos[1]+=90; for(let i=0;i<5;i++) FEED([TKC,FAR]); const o=OF('rec'), sc=o && sceneJSON().objects.find(q=>q.type==='rec');
+    return { was:TKWAS, back:!!o && o!==TKO, take:!!(o && o.ownLoop && o.ownLoop===(LOOP_BANK.get(TKWAS.id)||{}).entry), rl:sc ? sc.rl||null : null, place:o ? loopTune(o) : null, state:o && o.recState }; });
+  check('a record cube picked up and put down somewhere else keeps its take, the place its ring was resting on, and its name in the kept table (it played on, but the kept table no longer named the take, and after a reload it was gone; the ring came back a place higher)',
+    up8 && tk8.was.rl===tk8.was.id && tk8.was.place===2 && tk8.back && tk8.take && tk8.rl===tk8.was.id && tk8.place===2 && tk8.state==='play', tk8);
+
   // 9. calibration with three blocks left on the table, on a screen that shows each dot a fifth of a second late
   for(const lagFrames of [0,6]){ await page.evaluate(()=>{ RIG(43,[1280,720]); window.TRUTH=cam.H; cam.H=null; window.BL=[MK('cube','osc',R.Rmm*0.3,R.Rmm*0.4,0), MK('cube','filter',-R.Rmm*0.5,-R.Rmm*0.2,1), MK('cube','seq',R.Rmm*0.1,-R.Rmm*0.6,2)]; camCalibrate(); });
     const q=[]; let st={ calib:true };

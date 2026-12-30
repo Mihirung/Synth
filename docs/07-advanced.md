@@ -138,7 +138,12 @@ itself: the on-screen ring turns while the cube sits still.
 A loop or a recording is re-read as a cloud of Hann-windowed grains (20–200 ms), which
 lets it be pitched up to an octave either way **without** changing tempo, played at
 half or double speed at the same pitch, or backwards. The sequencer's slicing follows
-the pitch shift too.
+the pitch shift too. At half speed, at double speed and backwards a loop that has strokes
+in it is not a cloud: each stroke is played whole from its own moment in the new time (as a
+cloud, double speed lost three strokes in four of a beat, and half speed played each
+twice); a loop with nothing struck in it, a held chord, is still a cloud. Turn the loop's
+own ring with a warp block beside it and the turn is heard at once, not at the end of the
+round.
 
 ### Send, space, master
 
