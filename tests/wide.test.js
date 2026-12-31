@@ -50,7 +50,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   check('squarer: a 1100×800 window keeps the header on top (the same six buttons, in one row); the tray stands down the left under it and the disc beside it, clear of both', !d.wide && d.side && d.header.t === 0 && d.header.w >= d.W - 2 && d.tray.l < 40 && d.tray.t >= d.header.h && d.tray.h > d.tray.w && d.CX - d.R >= d.tray.r + 6 && d.CY - d.R >= d.header.h && d.kids.map(k=>k.id).join()===SIX && new Set(d.kids.map(k=>k.t)).size===1 && d.kids.every(k=>k.w>=48 && k.h>=48 && k.r<=d.W), JSON.stringify(d));
   await q.setViewportSize({ width:800, height:1100 }); await q.waitForTimeout(250);
   const u = await layout(q);
-  check('upright: an 800×1100 window lays the tray along the bottom, its switch at the left end under the shelf, the disc between tray and header', !u.side && u.tray.b >= u.H - 2 && u.tray.w > u.tray.h && u.sw.l < 20 && u.sw.b >= u.H - 20 && u.sw.t >= u.dock3.b && u.CY + u.R <= u.tray.t && u.CY - u.R >= u.header.h, JSON.stringify({ tray:u.tray, sw:u.sw, dock3:u.dock3, CY:u.CY, R:u.R }));
+  check('upright: an 800×1100 window lays the tray along the bottom, its switch at the left end beside the shelf, the disc between tray and header', !u.side && u.tray.b >= u.H - 2 && u.tray.w > u.tray.h && u.sw.l < 20 && u.sw.b >= u.H - 20 && u.sw.r <= u.dock3.l && Math.abs(u.sw.b-u.dock3.b) <= 2 && Math.abs(u.sw.t-u.dock3.t) <= 2 && u.CY + u.R <= u.tray.t && u.CY - u.R >= u.header.h, JSON.stringify({ tray:u.tray, sw:u.sw, dock3:u.dock3, CY:u.CY, R:u.R }));
 
   // 5. resizing the same page from wide to upright and back re-lays the table and keeps the blocks on the disc
   await p.setViewportSize({ width:800, height:1000 }); await p.waitForTimeout(250);

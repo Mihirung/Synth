@@ -96,7 +96,8 @@ most of Phase 2 of the plan:
   tracking. *markers* prints the sheet. See [docs/04-hardware-build.md](docs/04-hardware-build.md).
 - **One tray, three shelves**: a switch of three (Play, Blocks, More) that never moves, and
   a table that never moves when the shelf changes. The tray opens on Play the first time.
-  Buttons are 64 px wide with 44 px pictures, and every block has one pictogram, drawn from
+  Each block has a tile of its own, with a picture of 52 to 72 px and its name on one line, in
+  the glass the disc cannot use. Every block has one pictogram, drawn from
   one table for the tray, the table, the real table's badges and the printed marker sheets,
   inside its family's shape (rounded square, circle, hexagon). Every block has one name from the tray to the
   table, in simple words (tone, tune, echo, wobble) or a synthesiser's (osc, seq, delay,

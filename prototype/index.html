@@ -202,41 +202,40 @@
   #toast button[hidden]{display:none}
   /* ---- the tray: three shelves (play, blocks, more) and the switch that chooses between them. The switch never moves, and the tray keeps the room of its
      tallest shelf whichever one is showing, so changing shelf never moves or resizes the table. It lies along the bottom of an upright screen and stands down
-     the left side of a wide one, where height is what the table is short of. (It was three trays that took each other's place, each a different height, and
+     the left side of a wide one, where height is what the table is short of. How big its tiles are is worked out in trayFit(). (It was three trays that took each other's place, each a different height, and
      the play tray was the seventeenth button of the first.) ---- */
-  #tray{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;gap:6px;
+  #tray{--safeB:env(safe-area-inset-bottom,0px);position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;gap:6px;
     padding:0 6px calc(6px + env(safe-area-inset-bottom));pointer-events:none;touch-action:none}
   #tray>*{pointer-events:auto}
   #shelves{display:grid;min-width:0}   /* the three shelves stand in one place: the tray is as tall as the tallest of them */
   /* the chrome keeps out of the table's way: one plain dark panel for every shelf (the blocks on it carry the colour and the shape), no frosted glass and no tinted ground; the play shelf and the more shelf keep a thin edge of their own colour */
-  .shelf{grid-area:1/1;align-self:end;min-width:0;padding:6px 5px 5px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(10,17,30,.86);
+  .shelf{grid-area:1/1;align-self:stretch;min-width:0;padding:5px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(10,17,30,.86);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 44px rgba(0,0,0,.5)}
   .shelf[hidden]{display:block;visibility:hidden;pointer-events:none}
   #dock3{border-color:rgba(255,184,77,.3)}
   #dock2{border-color:rgba(180,140,255,.3)}
   .shelf .lbl{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#8fa0b5;padding:3px 7px 1px}
-  .srow{display:grid;grid-template-columns:repeat(var(--cols,6),var(--cw,64px));justify-content:center;row-gap:2px}
+  .srow{display:grid;grid-template-columns:repeat(var(--cols,6),var(--cw,64px));justify-content:center}   /* no gaps: the tiles meet */
+  body:not(.tray-side) .shelf{display:flex;flex-direction:column;justify-content:center}
   /* a row longer than the screen is wide slides sideways: a block is carried out of it upwards, across the way it slides */
   .srow.scrolls{justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}
-  .srow.scrolls.end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent)}
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+  .srow.scrolls.end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent)}
   .srow.scrolls::-webkit-scrollbar{display:none}
   .srow.scrolls .spawn{touch-action:pan-x}
   .spawn{
-    display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;
+    display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;height:var(--rh,88px);
     background:none;border:0;color:var(--text);font-family:var(--font);
-    font-size:11px;font-weight:600;letter-spacing:.01em;line-height:1.15;text-align:center;
-    padding:4px 1px 5px;border-radius:12px;cursor:grab;touch-action:none;
+    font-size:var(--nm,13px);font-weight:600;letter-spacing:.01em;line-height:1.2;text-align:center;
+    padding:var(--pt,4px) 1px 0;border-radius:16px;cursor:grab;touch-action:none;
   }
   .spawn[hidden]{display:none}
-  .spawn .nm{display:block;max-width:100%}
-  /* the hands switch says different things (hands in the air, starting, hands are on) and the shelf it stands on must not change height with them: along the
-     bottom, where the table stands on the tray's height, it keeps to one line; down the side it has room for two */
-  #handsLbl{white-space:nowrap}
-  body.tray-side #handsLbl{white-space:normal;min-height:2.3em}
+  .spawn .nm{display:block;max-width:100%;white-space:nowrap}
+  .spawn.airT{height:calc(var(--rh) + 5px);padding-top:calc(var(--pt) + 5px)} .spawn.airB{height:calc(var(--rh) + 5px)} .spawn.airT.airB{height:calc(var(--rh) + 10px)}   /* a little more air where a new kind of block begins: see sidePlan() */
   .spawn:focus-visible{outline:1px solid var(--line);outline-offset:-2px}
   @media (hover:hover){ .spawn:hover:not(.press):not(:active){transform:translateY(-1px)} .spawn:active .chipico{filter:drop-shadow(0 0 7px currentColor)} }
-  .spawn.press .chipico{filter:drop-shadow(0 0 7px currentColor)}   /* pressed: the block lights in its family's colour, as it will on the table */
+  .spawn.press{background:rgba(199,211,224,.13)} .spawn.press .chipico{filter:drop-shadow(0 0 7px currentColor)}   /* pressed: the whole tile lights under the finger, which covers the picture, and the block in its family's colour, as it will on the table */
+  @media (hover:hover){ .spawn:hover:not(.press){background:rgba(199,211,224,.06)} }
   .spawn.shake{animation:trayShake .2s linear}
   #shelfSw{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(10,17,30,.9);
     box-shadow:0 8px 30px rgba(0,0,0,.45)}
@@ -246,33 +245,39 @@
   #playBtn svg{color:var(--gen)} #blocksBtn svg{color:var(--fx)} #advBtn svg{color:var(--ctl)}
   .shelfBtn.on{color:#fff;background:rgba(127,216,232,.17);box-shadow:inset 0 0 0 1.5px var(--line)}
   .shelfBtn:focus-visible{outline:1px solid var(--line);outline-offset:2px}
-  @media (min-width:600px){ #shelfSw{align-self:flex-start;width:372px} }   /* along the bottom of a tablet: the switch at the left end */
+  @media (min-width:600px){   /* along the bottom of a tablet: the switch stands at the left end, as tall as the shelf, and the blocks have the rest */
+    body:not(.tray-side) #tray{flex-direction:row;align-items:stretch}
+    body:not(.tray-side) #shelfSw{flex:0 0 96px;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+    body:not(.tray-side) .shelfBtn{flex-direction:column;gap:2px}
+    body:not(.tray-side) #shelves{flex:1 1 auto}
+    body:not(.tray-side) #dock2{display:grid;grid-template-columns:auto minmax(0,4fr) auto minmax(0,3fr);align-items:center;align-content:center}
+    body:not(.tray-side) #dock2 .lbl{writing-mode:vertical-rl;transform:rotate(180deg);padding:0 4px 0 6px;text-align:center}
+  }
   @media (max-width:599px){   /* a phone: the shelf from edge to edge, the switch a bar under it where thumbs are */
     #tray{padding:0 0 env(safe-area-inset-bottom);gap:0}
     .shelf{padding:5px 3px 3px;border-width:1px 0 0;border-radius:16px 16px 0 0}
-    body:not(.tray-side) .spawn{padding:3px 1px 4px}   /* every pixel of the tray's height is one the table does not get */
     #shelfSw{padding:3px 6px;border-width:1px 0 0;border-radius:0}
-    /* More's two rows carry their names up their left ends, so that all three shelves are the same height and the table gives up no more room to the tray than it must */
-    body:not(.tray-side) #dock2{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
-    body:not(.tray-side) #dock2[hidden]{display:grid}
+    /* More's two groups carry their names up their left ends, so that all three shelves are the same height and the table gives up no more room to the tray than it must */
+    body:not(.tray-side) #dock2{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center}
     body:not(.tray-side) #dock2 .lbl{writing-mode:vertical-rl;transform:rotate(180deg);padding:0 1px 0 3px;font-size:10px;letter-spacing:.14em;text-align:center}
   }
-  /* down the left side: the switch on top, the shelf under it in three columns (four on a short screen). Nothing here is under the table, so only the shelf that shows takes room */
+  /* down the left side: the switch on top, the shelf under it. Nothing here is under the table, so only the shelf that shows takes room */
   body.tray-side #tray{left:8px;right:auto;top:var(--trayTop,74px);bottom:auto;width:var(--trayW,208px);flex-direction:column;padding:0;gap:6px;
     max-height:calc(100vh - var(--trayTop,74px) - 8px)}
   body.tray-side #shelfSw{align-self:stretch;width:auto;padding:3px;border-width:1px;border-radius:16px}
   body.tray-side .shelfBtn{flex-direction:column;gap:1px;min-height:54px;font-size:12px;padding:5px 2px 4px}
   body.tray-side #shelves{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:16px}
   body.tray-side #shelves::-webkit-scrollbar{display:none}
-  body.tray-side .shelf{align-self:start;padding:6px 5px 5px;border-width:1px;border-radius:16px}
+  body.tray-side .shelf{align-self:start;padding:5px;border-width:1px;border-radius:16px}
   body.tray-side .shelf[hidden]{display:none}
-  body.tray-side .srow{grid-template-columns:repeat(var(--cols,3),1fr)}
-  body.tray-side .srow.lone #handsBtn{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px;min-height:44px}
-  body.tray-side .srow.lone #handsLbl{white-space:nowrap;min-height:0}
+  body.tray-side .srow{grid-template-columns:repeat(var(--cols,2),1fr)}
+  body.tray-side .shelf .lbl{height:18px;box-sizing:border-box;line-height:14px}
+  body.tray-side .srow.lone #handsBtn{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px;height:60px;padding-top:0}   /* a switch, not a block: its picture and its words side by side, across the shelf */
+  body.tray-side .srow.lone #handsBtn .chipico{width:44px;height:44px}
   body.tray-side #tray.vscroll .spawn{touch-action:pan-y}
-  /* a shelf taller than the screen (More, on a phone held sideways) fades at whichever end has more beyond it */
-  body.tray-side #tray.vscroll #shelves{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)}
-  body.tray-side #tray.vscroll.vend #shelves{-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 30px),transparent)}
+  /* a shelf taller than the screen (More, on a tablet and on a phone held sideways) fades at whichever end has more beyond it */
+  body.tray-side #tray.vscroll #shelves{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
+  body.tray-side #tray.vscroll.vend #shelves{-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 22px),transparent)}
   @keyframes trayShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
   /* the hands switch is not a block and wears no block's shape: a hand, grey while it is off and lit while the camera is watching */
   #handsBtn.on{color:var(--text)}
@@ -295,8 +300,8 @@
   .handCur.shut{border-color:var(--gen);background:var(--gen);box-shadow:0 0 14px rgba(255,184,77,.8)}
   body.calib .handCur{display:none}
   .chip.aim{border-color:var(--line)}
-  /* a block's picture in the tray: its family's shape with its pictogram inside, 44 px across, drawn by blockIcon() from the one table of pictograms */
-  .spawn .chipico{width:44px;height:44px;position:relative;flex:0 0 auto;display:block}
+  /* a block's picture in the tray: its family's shape with its pictogram inside, as big as its tile allows, drawn by blockIcon() from the one table of pictograms */
+  .spawn .chipico{width:var(--pic,56px);height:var(--pic,56px);position:relative;flex:0 0 auto;display:block}
   .chipico.gen{color:var(--gen)} .chipico.fx{color:var(--fx)} .chipico.ctl{color:var(--ctl)} .chipico.tool{color:#b9c6d6}
   .chipico svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
   .chipico .f{fill:currentColor;stroke:none}
@@ -387,6 +392,9 @@
     body:not(.table) .chip.kid.door{ margin-left:0; }
     body:not(.table) #againChip .w{ white-space:normal; max-width:50px; line-height:1.05; text-align:center; }
     body.tray-side:not(.table) #tray{ left:calc(8px + env(safe-area-inset-left)); }
+    /* height is what is short here: More's two groups carry their names up their left ends, as they do on a phone held upright */
+    body.tray-side #dock2:not([hidden]),body.tray-side #dock2[hidden].out{ display:grid; grid-template-columns:auto minmax(0,1fr); }
+    body.tray-side #dock2 .lbl{ height:auto; writing-mode:vertical-rl; transform:rotate(180deg); align-self:start; padding:0; margin-top:8px; font-size:10px; letter-spacing:.14em; }
     body:not(.table) #syncPanel{ right:calc(82px + env(safe-area-inset-right)); left:auto; top:8px; bottom:auto; width:300px; }
     body:not(.table) #camWrap{ right:calc(82px + env(safe-area-inset-right)); bottom:8px; }
     .sheet{ padding-right:env(safe-area-inset-right); }
@@ -666,7 +674,7 @@
   </section>
   <section class="page" data-page="grown" hidden>
     <h3>The tray's three shelves</h3>
-    <p>A switch of three stays at the tray and chooses the shelf: <b>Play</b>, <b>Blocks</b> or <b>More</b>. The tray opens on Play the first time and on the shelf you left it on after that. Changing shelf never moves the table. A tap puts a block on the table; so does carrying it out. A row too long for a phone slides sideways.</p>
+    <p>A switch of three stays at the tray and chooses the shelf: <b>Play</b>, <b>Blocks</b> or <b>More</b>. The tray opens on Play the first time and on the shelf you left it on after that. Changing shelf never moves the table. A tap puts a block on the table; so does carrying it out. A shelf too long for the screen slides: when half a block shows at its end, there is more.</p>
     <p><b>Play</b> is the instruments. <b>Blocks</b> is the twelve that make sound, change it and boss it. <b>More</b> has two rows. Sound: shimmer, robot, ring, key, tuning, envelope, express, warp, send, space, master. Pattern: steps, euclid, chance, chain, scene, motion, stems, and <b>import</b>, which brings in a sound file of your own as a loop.</p>
     <p>The purple hexagons under More change how the block beside them behaves: <b>envelope</b>, <b>express</b>, <b>steps</b>, <b>euclid</b>, <b>chance</b>, <b>chain</b>, <b>motion</b>, <b>warp</b>, <b>send</b>. (So does the <b>air knob</b>, which is on the Play shelf while hands are on.) A <b>steps</b> block beside a loop sets which sixteenth the loop's bar starts on (the loop's own ring is its pitch); its faces and its slider are for a tune.</p>
     <p>Beside <span data-art="mic">a</span> <b data-n="mic">voice</b> block, <b>warp</b>, <b>envelope</b>, <b>express</b> and <span data-art="seq">a</span> <b data-n="seq">tune</b> block work on the live voice: pitch, the shape of each word, vibrato and tremolo, and a rhythm that gates and retunes the singing, with <b>steps</b>, <b>euclid</b> and <b>chance</b> on it as usual. The green blocks always did.</p>
@@ -722,14 +730,14 @@
   </div>
   <div id="shelves">
   <div class="shelf" id="dock3" role="tabpanel" aria-label="play: instruments for hands and voice">
-    <div class="srow" data-wrap="2">
+    <div class="srow" data-cell="72">
     <button class="spawn" data-type="drums" title="air drums: hit the pads with your hands or fingers"><span class="chipico"></span><span class="nm">Drums</span></button>
     <button class="spawn" data-type="harp" title="a harp: sweep across its strings"><span class="chipico"></span><span class="nm">Harp</span></button>
     <button class="spawn" data-type="marbles" title="flick marbles that play whatever they roll over"><span class="chipico"></span><span class="nm">Marbles</span></button>
     <button class="spawn" data-type="spheres" title="the solar system on the disc, and the music of the spheres"><span class="chipico"></span><span class="nm">Planets</span></button>
     <button class="spawn" data-type="water" title="a waterphone: bow or strike its rods, tilt the water"><span class="chipico"></span><span class="nm">Waterphone</span></button>
     <button class="spawn" data-type="theremin" title="a theremin: wave a hand in its field"><span class="chipico"></span><span class="nm">Theremin</span></button>
-    <button class="spawn" data-type="hum" title="hum or sing: the table plays your tune"><span class="chipico"></span><span class="nm">Hum</span></button>
+    <button class="spawn" data-type="hum" data-g title="hum or sing: the table plays your tune"><span class="chipico"></span><span class="nm">Hum</span></button>
     <button class="spawn" data-type="vox" title="your own voice as an instrument: hold its middle, make a sound, let go"><span class="chipico"></span><span class="nm">My voice</span></button>
     <button class="spawn" id="handsBtn" aria-pressed="false" title="play these by waving your hands in the air: the camera watches your hands"><span class="chipico"></span><span class="nm" id="handsLbl">Hands in the air</span></button>
     <button class="spawn" data-type="conduct" title="beat time in the air and the table follows" hidden><span class="chipico"></span><span class="nm">Conductor</span></button>
@@ -737,17 +745,17 @@
     </div>
   </div>
   <div class="shelf" id="dock" role="tabpanel" aria-label="blocks" hidden>
-    <div class="srow" data-wrap="2">
+    <div class="srow">
     <button class="spawn" data-type="sampler"><span class="chipico"></span><span class="nm">Loops</span></button>
     <button class="spawn" data-type="osc"><span class="chipico"></span><span class="nm">Tone</span></button>
     <button class="spawn" data-type="mic"><span class="chipico"></span><span class="nm">Voice</span></button>
     <button class="spawn" data-type="rec"><span class="chipico"></span><span class="nm">Record</span></button>
-    <button class="spawn" data-type="seq"><span class="chipico"></span><span class="nm">Tune</span></button>
-    <button class="spawn" data-type="song" title="a three-minute song around the rim: record blobs, lay them down, play, save"><span class="chipico"></span><span class="nm">Song</span></button>
-    <button class="spawn" data-type="filter"><span class="chipico"></span><span class="nm">Filter</span></button>
+    <button class="spawn" data-type="filter" data-g><span class="chipico"></span><span class="nm">Filter</span></button>
     <button class="spawn" data-type="delay"><span class="chipico"></span><span class="nm">Echo</span></button>
     <button class="spawn" data-type="reverb"><span class="chipico"></span><span class="nm">Room</span></button>
     <button class="spawn" data-type="dist"><span class="chipico"></span><span class="nm">Growl</span></button>
+    <button class="spawn" data-type="seq" data-g><span class="chipico"></span><span class="nm">Tune</span></button>
+    <button class="spawn" data-type="song" title="a three-minute song around the rim: record blobs, lay them down, play, save"><span class="chipico"></span><span class="nm">Song</span></button>
     <button class="spawn" data-type="lfo"><span class="chipico"></span><span class="nm">Wobble</span></button>
     <button class="spawn" data-type="tempo"><span class="chipico"></span><span class="nm">Speed</span></button>
     </div>
@@ -1322,8 +1330,8 @@ function seatAt(type, gone){
   /* A seat that works but leaves a block that is played round about with its pads or strings off the table or under its neighbours (its own, or a neighbour's
      because the new block stands in them) is taken only if the others cannot make room for it at that size or a bigger one. */
   const roomy = seat => { if(!(seat.rough || seat.lost > 0.04)) return seat;
-    const was = padsLost(type, gone, seat); if(was <= 0.04) return seat;
-    const r = room(sizes(seat.k), s=>s.pads <= 0.04); return r && r.pads < was-0.04 ? r : seat; };
+    const was = padsLost(type, gone, seat); if(was.pads <= 0.04) return seat;
+    const r = room(sizes(seat.k), s=>s.pads <= 0.04); return r && r.pads+r.mute*0.1 < was.pads+was.mute*0.1-0.04 ? r : seat; };   // (a name that has nowhere to stand counts for as much as a tenth of somebody's pads)
   const fine = s => !!s && s.q < 2 && !s.rough, full = at(k0); if(fine(full)) return roomy(full);
   let best = full && full.q < 2 ? full : null;   // it works at this size, but roughly: in somebody's pads, or with too many of its own under other blocks
   for(let k=k0-0.05; k > floor-0.001; k-=0.05){ const seat = at(k); if(!seat || seat.q===2) continue; if(fine(seat)) return roomy(seat);
@@ -1344,11 +1352,11 @@ function seatAt(type, gone){
   return lay(floor) || (floor < k0-0.001 ? room([floor]) : null) || first || lay(1) || lay(1, true);   // (a table is never taken more than two notches under its number for a block that could stand somewhere bigger, even with nothing to do there: only when there is no room for it at all)
 }
 /* how much of what a hand plays round the play blocks is lost (off the disc, or answering for a neighbour) with one more block standing at `seat`: the worst of
-   them, 0 to 1 */
+   them, 0 to 1; and how many names would have nowhere to stand (see namesLost) */
 function padsLost(type, gone, seat){
   const ghost = { id:-1, type, x:seat.x, y:seat.y, hop:'C' };
   return atScale(seat.k, ()=>{ objects.push(ghost);
-    try{ let m = 0; for(const o of objects) if(!o.away && o!==gone && zoneR(o.type)) m = Math.max(m, seatTest(o.type, o).taken(o.x, o.y)); return m; } finally{ objects.splice(objects.indexOf(ghost), 1); } });
+    try{ let m = 0; for(const o of objects) if(!o.away && o!==gone && zoneR(o.type)) m = Math.max(m, seatTest(o.type, o).taken(o.x, o.y)); return { pads:m, mute:namesLost(objects.filter(o=>!o.away && o!==gone), chromeRects()) }; } finally{ objects.splice(objects.indexOf(ghost), 1); } });
 }
 /* The table makes room, by search. Laying the blocks out again one at a time, each by the rule it was tapped by (reSeat), has no answer on tables that plainly
    have one: drums, a tone and a filter on a tablet left no place for a tune block within reach of the tone, with half the glass empty, because each of the three
@@ -1439,11 +1447,14 @@ function roomSeat(type, gone, k){
         for(const [id, hop] of plan){ const o = now.find(q=>q.id===id); if(o) o.hop = hop; }
         if(wants(ghost)) return null;
         let pads = 0; for(const o of now) if(zoneR(o.type)) pads = Math.max(pads, seatTest(o.type, o).taken(o.x, o.y));
-        return { x:me.x, y:me.y, k, loose:true, idle:false, pads, moves:B.filter(b=>b.o && b.mov && Math.hypot(b.x-b.x0, b.y-b.y0) > 0.01).map(b=>({ o:b.o, x:b.x, y:b.y })) };
+        const mute = namesLost(now, rects);
+        return { x:me.x, y:me.y, k, loose:true, idle:false, pads, mute, moves:B.filter(b=>b.o && b.mov && Math.hypot(b.x-b.x0, b.y-b.y0) > 0.01).map(b=>({ o:b.o, x:b.x, y:b.y })) };
       } finally { const gi = objects.indexOf(ghost); if(gi >= 0) objects.splice(gi, 1); for(const [o, w] of was){ o.x = w.x; o.y = w.y; o.hop = w.hop; } }
     };
-    let out = null;
-    for(const cand of cands) for(let salt=0; salt<2; salt++){ const r = solve(cand, salt); if(!r) continue; if(r.pads <= 0.04) return r; if(!out || r.pads < out.pads) out = r; }
+    /* the first answer that costs nobody a pad, a string or a name; else the best of them, pads first. (Names were not asked about, and which of a phone's first
+       five blocks lost its name to the drums' pads was the fall of the dice.) */
+    let out = null; const lost = r => (r.pads <= 0.04 ? 0 : r.pads*1000)+r.mute;
+    for(const cand of cands) for(let salt=0; salt<(out && out.mute ? 4 : 2); salt++){ const r = solve(cand, salt); if(!r) continue; if(!out || lost(r) < lost(out)) out = r; if(!lost(out)) return out; }
     return out;
   });
 }
@@ -1507,45 +1518,69 @@ const SBIG = () => (TABLE.on && TABLE.unit) ? S : S_LAY*(TOUCH.matches && !TABLE
    body that stands on the object (OFF_BASE for a cube, the commonest body). */
 const TABLE = { on:false, unit:0, force:/[?&]table\b/.test(location.search) };
 let OFF = 0, OFF_BASE = 0;
-/* How the tray is laid out. Along the bottom its rows are cut to the width: a row that fits is one line, the play and blocks shelves may take two, and a row
-   too long even for that slides sideways with half a button showing at its end to say so. Down the side it is three columns (four on a short screen). The side
-   is taken whenever it leaves the table bigger, and that is decided from the size of the window alone, never from which shelf is open or whether hands are on:
-   the table must not move when a shelf changes. Buttons are 64 px wide or more, always: a row that cannot give each of its buttons that much slides instead (a
-   phone 360 px wide used to squeeze the twelve blocks to 59 px each). */
-const TRAY = { side:false, cell:64 };
+/* How the tray is laid out. The table comes first: the tray takes the glass the table cannot use and no more. Along the bottom that is the height left over once
+   the disc is as wide as the screen lets it be; down the side it is the width left over once the disc is as tall as it can be. In neither is the disc a pixel
+   smaller than it was when the tray was a strip of 44 px pictures touching names (TRAY.foot, and the three or four columns of 64 px, are what it has always
+   given up). In that room each block gets a tile of its own, and the tiles meet, so there is no dead glass between two of them for a finger to land on.
+   - Down the side (a tablet on its side, a desktop, a phone held sideways): as few columns as let the first two shelves stand whole, which is two on a tablet and
+     four on a phone. (Four on a phone are 78 px and no wider: the glass left beside the disc is where the name of a block high on the table is written.) With a mouse there is no flick, and it is as few as let all three stand whole. A shelf that is still too long slides, and its rows are
+     cut to a height that leaves a row half in view at the foot.
+   - Along the bottom of a phone: three rows where the glass spares them, two on a short screen. A row too long for its tiles slides sideways, with half a tile
+     showing at its end.
+   - Along the bottom of a tablet held upright: the switch stands at the left end of the shelf and gives its own row to the blocks; More's two groups stand side
+     by side.
+   All of it is decided by the size of the window alone, never by which shelf is open or whether hands are on: the table must not move when a shelf changes. */
+const TRAY = { side:false, cell:64, foot:{ phone:199, tablet:254 } };   // cell: the narrowest a tile may be (a shelf with a longer name on it asks for more: data-cell)
+const kidsOf = r => [...r.children].filter(c=>c.tagName==='BUTTON' && !c.hidden);
 function trayFit(){
-  const tray = document.getElementById('tray'), head = document.querySelector('header'); if(!tray || !head) return;
-  const w = innerWidth, h = innerHeight, wide = WIDE.matches, low = LOWSIDE.matches, sideBtn = wide || low, cell = TRAY.cell;   // sideBtn: the header is a column at the right (a wide screen, or a phone held sideways)
+  const tray = document.getElementById('tray'), head = document.querySelector('header'), sh = document.getElementById('shelves'), sw = document.getElementById('shelfSw'); if(!tray || !head) return;
+  const w = innerWidth, h = innerHeight, wide = WIDE.matches, low = LOWSIDE.matches, sideBtn = wide || low, phone = w < 600;   // sideBtn: the header is a column at the right (a wide screen, or a phone held sideways)
   if(TABLE.on && w>=h){ TRAY.side = false; return; }   // on the real table there is no tray
-  const rows = [...tray.querySelectorAll('.srow')]; let cols = h < 560 ? 4 : 3;
-  const sh = document.getElementById('shelves'), slid = sh ? sh.scrollTop : 0;   // how far a side tray's shelf has been slid: kept, see below
-  const lay = side => {
-    document.body.classList.toggle('tray-side', side); TRAY.side = side;
-    tray.style.setProperty('--trayW', (cols*cell+12)+'px');
-    for(const r of rows){
-      const kids = [...r.children].filter(c=>c.tagName==='BUTTON'), shown = kids.filter(c=>!c.hidden), n = shown.length, avail = r.clientWidth;
-      r.classList.toggle('lone', side && n > cols && n%cols===1 && shown[n-1].id==='handsBtn');   // the Hands switch left over on a row by itself (nine buttons in four columns, a phone held sideways): it takes the whole row, as the switch it is, and is no orphan
-      if(side){ r.classList.remove('scrolls','end'); r.style.setProperty('--cols', cols); r.style.removeProperty('--cw'); continue; }
-      const fit = Math.max(1, Math.floor(avail/cell)), lines = kids.length <= fit ? 1 : (+r.dataset.wrap || 1), per = Math.ceil(n/lines);
-      let cw = Math.min(96, Math.floor(avail/per)); const scrolls = cw < cell;
-      if(scrolls) cw = Math.floor(avail/(Math.max(1, Math.floor(avail/cell-0.5))+0.5)*10)/10;
-      r.classList.toggle('scrolls', scrolls); if(!scrolls) r.classList.remove('end');
-      r.style.setProperty('--cols', per); r.style.setProperty('--cw', cw+'px');
-    }
-  };
-  const hb = head.getBoundingClientRect(), top = (sideBtn ? 0 : hb.height) + 10;
-  if(low && (w - (8+4*cell+24) - (w-hb.left) - 12)/2 - 6 < h/2 - 8) cols = 3;   // a short phone: three columns, so the tray does not take the width the disc needs to reach its full height
-  tray.style.setProperty('--trayTop', (wide ? 14 : low ? 8 : Math.round(hb.height)+8)+'px');
-  lay(false);
-  const bottomH = tray.offsetHeight, rBottom = Math.min(w/2 - 12, (h - top - bottomH - 10)/2 - 6);
-  const left = 8 + cols*cell + 12 + 12, right = sideBtn ? (w - hb.left) + 12 : 12;
-  const rSide = sideBtn ? Math.min((w-left-right)/2 - 6, h/2 - 14) : Math.min((w-left-right)/2, (h-top-10)/2 - 6);
-  if(sideBtn || (w > h && rSide > rBottom + 2)) lay(true);
-  /* Trying the tray along the bottom takes a side tray's shelf back to its top, and this runs every time the page changes how many pixels it draws (slow frames),
-     not only when the window changes: a shelf she had slid down to its last row jumped up under her finger, and her tap took the block one row above. */
-  if(sh && TRAY.side && slid) sh.scrollTop = slid;
-  document.documentElement.style.setProperty('--trayClear', (TRAY.side ? 14 : Math.round(bottomH)+8)+'px');   // the camera's small picture and the sync panel stand clear of a tray along the bottom
+  const hb = head.getBoundingClientRect(), top = (sideBtn ? 0 : hb.height) + 10, right = sideBtn ? (w - hb.left) + 12 : 12, edge = wide ? 14 : 8;
+  const trayTop = wide ? 14 : low ? 8 : Math.round(hb.height)+8, safe = parseFloat(getComputedStyle(tray).getPropertyValue('--safeB')) || 0;
+  tray.style.setProperty('--trayTop', trayTop+'px');
+  /* how big the disc comes out beside a tray this wide, and above one of the height it always had: the same sums as resize() */
+  const beside = (wd, x0) => { const left = x0+wd+12; return sideBtn ? Math.min((w-left-right)/2 - 6, h/2 - edge) : Math.min((w-left-right)/2, (h-top-10)/2 - 6); };
+  const above = Math.min(w/2 - 12, (h - top - (phone ? TRAY.foot.phone : TRAY.foot.tablet) - safe - 10)/2 - 6);
+  const cols0 = h >= 560 || (low && (w - (8+4*TRAY.cell+24) - (w-hb.left) - 12)/2 - 6 < h/2 - 8) ? 3 : 4, w0 = cols0*TRAY.cell + 12;
+  const side = sideBtn || (w > h && beside(w0, 8) > above + 2);   // the side is taken whenever it leaves the table bigger
+  document.body.classList.toggle('tray-side', side); TRAY.side = side;
+  const shelves = [...sh.querySelectorAll('.shelf')], name = phone || low ? 12 : 13, nameH = Math.ceil(name*1.2);
+  tray.style.setProperty('--nm', name+'px');
+  const dress = (el, rh, pic) => { const s = el.style; s.setProperty('--rh', rh+'px'); s.setProperty('--pic', pic+'px'); s.setProperty('--pt', Math.max(0, Math.round((rh-pic-2-nameH)/2))+'px'); };
+  if(side){
+    const x0 = tray.getBoundingClientRect().left, r0 = beside(w0, x0), room = h - trayTop - 8 - sw.offsetHeight - 6; let spare = w0; while(spare < w/2 && beside(spare+1, x0) >= r0-0.01) spare++;
+    const small = low ? 78 : 82, big = low ? 98 : 102, tileOf = c => Math.min(!low ? 96 : c < 4 ? 92 : 78, Math.floor((spare-12)/c)), fits = c => shelves.slice(0, TOUCH.matches ? 2 : 3).every(el=>!sidePlan(el, c, room, small, big, low).slides);
+    let cols = 2; while(!fits(cols) && cols < 4 && tileOf(cols+1) >= (low ? 78 : 84)) cols++;
+    tray.style.setProperty('--trayW', (cols*tileOf(cols)+12)+'px'); sh.style.removeProperty('height');
+    for(const el of shelves){ const p = sidePlan(el, cols, room, small, big, low); dress(el, p.rh, Math.max(44, Math.min(low ? 60 : 64, Math.floor(p.rh-nameH-10))));
+      for(const { row, lines, lone } of p.rows){ row.classList.remove('scrolls','end'); row.classList.toggle('lone', lone); row.style.setProperty('--cols', cols); row.style.removeProperty('--cw');
+        for(const l of lines) for(const b of l.tiles){ b.classList.toggle('airT', !!l.airT); b.classList.toggle('airB', !!l.airB); } } }
+  } else {
+    const pad = phone ? 9 : 12, room = h - top - 10 - 2*(above+6) - safe - (phone ? sw.offsetHeight : 6) - pad;   // all of the height the disc has no use for; at the least, what the tray always had
+    const lines = phone && (room-8)/3 < 78 ? 2 : 3, tall = Math.min(lines*(phone ? 88 : 94), Math.floor(phone && lines===3 ? room-8 : room)); sh.style.height = (tall+pad)+'px';   // (8 px of a phone's spare height stay with the table, for the words under its lowest blocks)
+    for(const el of shelves){ const rows = [...el.querySelectorAll('.srow')], n = !phone && rows.length===1 ? 2 : lines, rh = Math.min(phone ? 88 : 112, Math.floor(tall/n*2)/2); let least = 150;
+      rows.forEach((row, i)=>{ const kids = kidsOf(row), avail = row.clientWidth, cell = +row.dataset.cell || TRAY.cell, per = Math.ceil(kids.length/(rows.length===1 || !phone ? n : i===0 ? lines-1 : 1)); let cw = Math.min(150, Math.floor(avail/per*10)/10); const scrolls = cw < cell;
+        if(scrolls) cw = Math.floor(avail/(Math.max(1, Math.floor(avail/cell-0.5))+0.5)*10)/10; least = Math.min(least, cw);
+        row.classList.remove('lone'); row.classList.toggle('scrolls', scrolls); if(!scrolls) row.classList.remove('end'); for(const b of kids) b.classList.remove('airT','airB');
+        row.style.setProperty('--cols', per); row.style.setProperty('--cw', cw+'px'); });
+      dress(el, rh, Math.max(44, Math.floor(Math.min(phone ? 60 : 72, rh-nameH-(phone || rh < 84 ? 6 : 10), least-12)))); }
+  }
+  document.documentElement.style.setProperty('--trayClear', (side ? 14 : Math.round(tray.offsetHeight)+8)+'px');   // the camera's small picture and the sync panel stand clear of a tray along the bottom
   trayScrollLook(); handsFit();
+}
+/* One shelf down the side, in `cols` columns with `room` px of height. Where a new kind of block begins on a new row (data-g) there is a little more air, given half
+   to the row above and half to the row below, so that the tiles still meet. The hands switch is a switch and not a block: it has a row to itself. */
+function sidePlan(el, cols, room, small, big, low){
+  const AIR = 5, HANDS = 60, HEAD = low ? 0 : 18; let y = 12, n = 0; const heads = el.querySelectorAll('.lbl').length;
+  const rows = [...el.querySelectorAll('.srow')].map(row=>{ const kids = kidsOf(row), at = kids.findIndex(b=>b.id==='handsBtn'), lone = at >= 0, lines = [];
+    kids.forEach((b, i)=>{ if(lone && i===at){ lines.push({ tiles:[b], hands:true }); return; } if((lone && i > at ? i-at-1 : i)%cols===0) lines.push({ tiles:[] }); lines[lines.length-1].tiles.push(b); });
+    lines.forEach((l, i)=>{ if(i && !l.hands && l.tiles[0].hasAttribute('data-g')) l.airT = lines[i-1].airB = AIR; });
+    for(const l of lines){ if(l.hands) y += HANDS; else n++; y += (l.airT||0)+(l.airB||0); } return { row, lines, lone }; });
+  y += heads*HEAD; const most = (room-y)/n; if(most >= small) return { rows, rh:Math.floor(Math.min(big, most)*2)/2, slides:false };
+  const cut = rh => { let t = 6; for(const { lines } of rows){ if(heads) t += HEAD; for(const l of lines){ const tall = (l.hands ? HANDS : rh)+(l.airT||0)+(l.airB||0); if(t+tall > room) return (room-t)/rh; t += tall; } } return 1; };   // how much of a row shows at the foot
+  let rh = small; while(rh < big+6 && !(cut(rh) >= 0.48 && cut(rh) <= 0.62)) rh += 0.5;
+  return { rows, rh:rh < big+6 ? rh : small+4, slides:true };
 }
 function trayScrollLook(top){   // down the side, a shelf taller than the screen slides up and down, and a block is carried out of it sideways. top: a shelf newly shown starts at its top
   const tray = document.getElementById('tray'), sh = document.getElementById('shelves'); if(!tray || !sh) return;
@@ -5323,7 +5358,7 @@ function flyStart(o, btn){
   const ic = (btn.querySelector('.chipico') || btn).getBoundingClientRect(), el = document.createElement('div');
   el.className = 'flyer chipico '+FAMILY[o.type]; el.innerHTML = blockIcon(o.type); document.body.appendChild(el);
   const late = ()=>{ if(!o.fly || !objects.includes(o)) return; if(performance.now()-o.fly.t0 >= MOTION.fly) flyLand(o); else o.fly.timer = setTimeout(late, 120); };
-  o.fly = { el, t0:performance.now(), x0:ic.left+ic.width/2, y0:ic.top+ic.height/2, timer:setTimeout(late, MOTION.fly+260) };   // the timer: a page that is not drawing (another tab) still gets its block
+  o.fly = { el, t0:performance.now(), x0:ic.left+ic.width/2, y0:ic.top+ic.height/2, d0:ic.width||44, timer:setTimeout(late, MOTION.fly+260) };   // the timer: a page that is not drawing (another tab) still gets its block
   flights.add(o); flyPose(o, o.fly.t0);
 }
 function flyCarry(o){   // carried out of the tray by a finger: the same picture, wherever the block is, until it is over the disc
@@ -5335,7 +5370,7 @@ function flyPose(o, nowMs){
   const f = o.fly; if(!f) return; const k0 = OFF; OFF = 0; const full = 2.02*R_BODY(); OFF = k0;
   let x = o.x, y = o.y, d = full;
   if(f.t0!=null){ const p = clamp01((nowMs-f.t0)/MOTION.fly), s = springTo(p), far = Math.hypot(o.x-f.x0, o.y-f.y0);
-    x = f.x0+(o.x-f.x0)*s; y = f.y0+(o.y-f.y0)*s - Math.sin(Math.PI*p)*Math.min(44, far*0.1); d = 44+(full-44)*s; }
+    x = f.x0+(o.x-f.x0)*s; y = f.y0+(o.y-f.y0)*s - Math.sin(Math.PI*p)*Math.min(44, far*0.1); d = f.d0+(full-f.d0)*s; }
   f.el.style.width = f.el.style.height = d.toFixed(1)+'px'; f.el.style.transform = `translate(${(x-d/2).toFixed(1)}px,${(y-d/2).toFixed(1)}px)`;
 }
 function flyEnd(o){ const f = o.fly; if(!f) return; clearTimeout(f.timer); f.el.remove(); o.fly = null; flights.delete(o); }
@@ -6339,49 +6374,58 @@ function trayTap(btn, snap){
   if(flies) flyStart(o, btn); else { o.bornAt = performance.now(); arrive(o, true); }
   return o;
 }
+/* The tiles meet, so a finger between two pictures is on the nearer of them already. What is left of a shelf (its edge, a heading, the end of a short row) gives
+   way too: a finger that comes down there within a fingertip's reach of a tile is on that tile. */
+const TILE_REACH = 36;
+function tileNear(x, y){
+  let near = null, dist = TILE_REACH;
+  for(const b of $(SHELVES[SHELF]).querySelectorAll('.spawn')){ if(b.hidden) continue; const r = b.getBoundingClientRect(), d = Math.hypot(Math.max(r.left-x, 0, x-r.right), Math.max(r.top-y, 0, y-r.bottom)); if(d < dist){ dist = d; near = b; } }
+  return near;
+}
 for(const btn of document.querySelectorAll('.spawn[data-type]')){
   btn.addEventListener('animationend', ()=>btn.classList.remove('shake'));
   btn.addEventListener('click', e=>{ if(e.detail===0) trayTap(btn); });   // a keyboard's Enter, or a pinch in the air: there was no pointer to follow
-  btn.addEventListener('pointerdown', e=>{
-    e.preventDefault();
-    try{ btn.setPointerCapture(e.pointerId); }catch(err){}
-    /* The picture for Undo is taken when the finger goes down, and is good for as long as nothing else has been recorded since. With two fingers at the tray
-       at once it is not: both pictures showed the table before either block, so one Undo took both blocks back and the next did nothing. A picture gone stale
-       is taken again at the moment the block is added. */
-    const sx=e.clientX, sy=e.clientY, snap0=JSON.stringify(sceneJSON()), seq0=undoSeq, fresh=()=>undoSeq===seq0 ? snap0 : null;
-    let o = null, far = 0;
-    /* a row that slides sideways gives up a block only to a finger going up or down, and a shelf that slides up and down only to one going sideways: along the
-       way it slides, the movement is the browser's and it will take the touch away (pointercancel) */
-    const row = btn.closest('.srow'), slides = row && row.classList.contains('scrolls') ? 'x' : $('tray').classList.contains('vscroll') ? 'y' : '';
-    const move = ev=>{
-      if(o && !objects.includes(o)) return;   // the table was laid out again by another hand while this one was carrying: there is nothing in it now
-      const dx = Math.abs(ev.clientX-sx), dy = Math.abs(ev.clientY-sy); far = Math.max(far, Math.hypot(dx, dy));
-      if(!o){ if(far <= TAP_PX || (slides==='x' && dx > dy) || (slides==='y' && dy > dx)) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70, true); trayDress(o); carried.add(o); }
-      o.x=ev.clientX; o.y=ev.clientY-70; carryLook(o); computePatch();
-    };
-    const up = ev=>{
-      btn.removeEventListener('pointermove', move);
-      btn.removeEventListener('pointerup', up);
-      btn.removeEventListener('pointercancel', up);
-      const tray = (btn.closest('#tray') || btn.parentElement).getBoundingClientRect(), cancel = ev.type==='pointercancel';
-      const inTray = ev.clientX>=tray.left && ev.clientX<=tray.right && ev.clientY>=tray.top && ev.clientY<=tray.bottom;
-      far = Math.max(far, Math.hypot(ev.clientX-sx, ev.clientY-sy));
-      if(o && !objects.includes(o)) return;
-      if(o) carried.delete(o);
-      /* What the lift means. Inside the tray: a tap, however much the finger wobbled. A flick that left the tray but carried the block nowhere it can stand
-         (short of the disc, or on its edge with its words under the tray): still a tap, which is how a child often taps. It used to leave the block on the
-         bottom rim, or nothing at all. A real carry ends where the finger lets go: on the disc it stays there, beyond it the block is put away. */
-      const off = o && distC(o) > TABLE_R-8, hidden = o && !off && (offTable(o) || seatHidden(o)), flick = far < TRAY_FLICK;   // let go with its body across the rim: not put on the table, and not thrown away either
-      if(o && (inTray || cancel || off || hidden)){ destroyObject(o); o = null; if(cancel || (!inTray && !hidden && !flick)){ if(fresh()) undoKeep(snap0); return; } }
-      if(!o){ if(!cancel) trayTap(btn, fresh()); return; }
-      if(o.away){ flyEnd(o); setAway(o, false); }
-      if(parkIn(o)) computePatch();
-      o.touchT = performance.now(); undoPush(fresh() || sceneWithout(o)); saveSoon(); arrive(o);
-    };
-    btn.addEventListener('pointermove', move);
-    btn.addEventListener('pointerup', up);
-    btn.addEventListener('pointercancel', up);
-  });
+  btn.addEventListener('pointerdown', e=>trayDown(btn, e));
+}
+function trayDown(btn, e){   // a finger on a block in the tray: a tap puts it on the table, and carried out it goes where the finger does
+  e.preventDefault();
+  try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+  /* The picture for Undo is taken when the finger goes down, and is good for as long as nothing else has been recorded since. With two fingers at the tray
+     at once it is not: both pictures showed the table before either block, so one Undo took both blocks back and the next did nothing. A picture gone stale
+     is taken again at the moment the block is added. */
+  const sx=e.clientX, sy=e.clientY, snap0=JSON.stringify(sceneJSON()), seq0=undoSeq, fresh=()=>undoSeq===seq0 ? snap0 : null;
+  let o = null, far = 0;
+  /* a row that slides sideways gives up a block only to a finger going up or down, and a shelf that slides up and down only to one going sideways: along the
+     way it slides, the movement is the browser's and it will take the touch away (pointercancel) */
+  const row = btn.closest('.srow'), slides = row && row.classList.contains('scrolls') ? 'x' : $('tray').classList.contains('vscroll') ? 'y' : '';
+  const move = ev=>{
+    if(o && !objects.includes(o)) return;   // the table was laid out again by another hand while this one was carrying: there is nothing in it now
+    const dx = Math.abs(ev.clientX-sx), dy = Math.abs(ev.clientY-sy); far = Math.max(far, Math.hypot(dx, dy));
+    if(!o){ if(far <= TAP_PX || (slides==='x' && dx > dy) || (slides==='y' && dy > dx)) return; o = traySpawn(btn.dataset.type, ev.clientX, ev.clientY-70, true); trayDress(o); carried.add(o); }
+    o.x=ev.clientX; o.y=ev.clientY-70; carryLook(o); computePatch();
+  };
+  const up = ev=>{
+    btn.removeEventListener('pointermove', move);
+    btn.removeEventListener('pointerup', up);
+    btn.removeEventListener('pointercancel', up);
+    const tray = (btn.closest('#tray') || btn.parentElement).getBoundingClientRect(), cancel = ev.type==='pointercancel';
+    const inTray = ev.clientX>=tray.left && ev.clientX<=tray.right && ev.clientY>=tray.top && ev.clientY<=tray.bottom;
+    far = Math.max(far, Math.hypot(ev.clientX-sx, ev.clientY-sy));
+    if(o && !objects.includes(o)) return;
+    if(o) carried.delete(o);
+    /* What the lift means. Inside the tray: a tap, however much the finger wobbled. A flick that left the tray but carried the block nowhere it can stand
+       (short of the disc, or on its edge with its words under the tray): still a tap, which is how a child often taps. It used to leave the block on the
+       bottom rim, or nothing at all. A real carry ends where the finger lets go: on the disc it stays there, beyond it the block is put away. */
+    const off = o && distC(o) > TABLE_R-8, hidden = o && !off && (offTable(o) || seatHidden(o)), flick = far < TRAY_FLICK;   // let go with its body across the rim: not put on the table, and not thrown away either
+    if(o && (inTray || cancel || off || hidden)){ destroyObject(o); o = null; if(cancel || (!inTray && !hidden && !flick)){ if(fresh()) undoKeep(snap0); return; } }
+    if(!o){ if(!cancel) trayTap(btn, fresh()); return; }
+    if(o.away){ flyEnd(o); setAway(o, false); }
+    if(parkIn(o)) computePatch();
+    o.touchT = performance.now(); undoPush(fresh() || sceneWithout(o)); saveSoon(); arrive(o);
+  };
+  btn.addEventListener('pointermove', move);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointercancel', up);
 }
 
 /* what a fresh placement means: recorders arm, a scene keeps what it hears */
@@ -8124,7 +8168,7 @@ try{ const mo = new MutationObserver(list=>{ for(const m of list){ const el = m.
 /* Every button gives under a finger (see `press` in the style sheet): put on at finger-down, and kept for a tenth of a second at least so that a quick tap is
    seen to land. */
 { const held = new Map();
-  document.addEventListener('pointerdown', e=>{ stir(); const b = e.target && e.target.closest ? e.target.closest('button') : null; if(!b || b.disabled) return; b.classList.add('press'); b.pressAt = performance.now(); held.set(e.pointerId, b); }, true);
+  document.addEventListener('pointerdown', e=>{ stir(); const t = e.target && e.target.closest ? e.target : null, b = t && (t.closest('button') || (t.closest('#shelves') ? tileNear(e.clientX, e.clientY) : null)); if(!b || b.disabled) return; b.classList.add('press'); b.pressAt = performance.now(); held.set(e.pointerId, b); }, true);
   for(const ev of ['pointerup','pointercancel']) document.addEventListener(ev, e=>{ stir(); const b = held.get(e.pointerId); if(!b) return; held.delete(e.pointerId);
     const left = 100-(performance.now()-(b.pressAt||0)); if(left > 0) setTimeout(()=>{ if(![...held.values()].includes(b)) b.classList.remove('press'); }, left); else b.classList.remove('press'); }, true);
   document.addEventListener('pointermove', e=>{ if(e.buttons || e.pointerType!=='mouse') stir(); }, true);
@@ -8379,6 +8423,9 @@ $('handsNo').addEventListener('click', ()=>{ $('handsCard').hidden = true; });
 for(const k in SHELF_BTN) onTap($(SHELF_BTN[k]), ()=>setShelf(k));
 { let first = 'play'; try{ const v = localStorage.getItem('lumatable-shelf'); if(SHELVES[v]) first = v; }catch(e){} setShelf(first, false); }
 for(const r of document.querySelectorAll('#tray .srow')) r.addEventListener('scroll', ()=>r.classList.toggle('end', r.scrollLeft + r.clientWidth >= r.scrollWidth - 2), { passive:true });
+/* a finger on what is left of a shelf between and beside its tiles: see tileNear() */
+$('shelves').addEventListener('pointerdown', e=>{ const b = e.target.closest('.spawn') ? null : tileNear(e.clientX, e.clientY); if(b && b.dataset.type) trayDown(b, e); });
+$('shelves').addEventListener('click', e=>{ const b = e.target.closest('.spawn') ? null : tileNear(e.clientX, e.clientY); if(b && !b.dataset.type) b.click(); });   // the hands switch and import answer a click, not a press
 $('shelves').addEventListener('scroll', ()=>$('tray').classList.toggle('vend', $('shelves').scrollTop + $('shelves').clientHeight >= $('shelves').scrollHeight - 2), { passive:true });
 
 /* computer-keyboard playing: the home row plays the current scale into every
@@ -9714,6 +9761,30 @@ function reachOf(o, side){
     return near(pianoAng(o), up ? 0.8 : 0.42) ? R_ARC1()+27*S : base; }
   return base;
 }
+/* the room bw by bh for a block's label on one side of it, or at a place between the sides: '@45' is down and to the right, '@45+30' the same 30 px further out */
+const LAB_ROUND = [45,135,315,225,67.5,112.5,22.5,157.5,292.5,247.5,337.5,202.5].map(a=>'@'+a);
+function labBox(o, side, bw, bh, gap){
+  if(side[0]==='@'){ const at = side.slice(1).split('+'), a = +at[0]*Math.PI/180, ux = Math.cos(a), uy = Math.sin(a);
+    const r = Math.max(reachOf(o, uy>0 ? 'below' : 'above'), reachOf(o, ux>0 ? 'right' : 'left'))+gap+Math.abs(ux)*bw/2+Math.abs(uy)*bh/2+(+at[1]||0);
+    return { x:o.x+ux*r-bw/2, y:o.y+uy*r-bh/2, al:Math.abs(ux)<0.39 ? 'center' : ux>0 ? 'left' : 'right', v:Math.abs(uy)<0.39 ? 0 : uy>0 ? 1 : -1 }; }
+  const r = reachOf(o, side)+gap;
+  return side==='below' ? { x:o.x-bw/2, y:o.y+r, al:'center', v:1 } : side==='above' ? { x:o.x-bw/2, y:o.y-r-bh, al:'center', v:-1 }
+       : side==='right' ? { x:o.x+r+2, y:o.y-bh/2, al:'left' } : { x:o.x-r-2-bw, y:o.y-bh/2, al:'right' };
+}
+/* How many blocks would have no clear place for their name with the table as it stands: on the glass, off the header and the tray, off the other blocks and what is
+   played round them, off the middle and off the other names, and nearer its own block than any other. It asks what labelsPass will ask, before there is a picture:
+   the names with the fewest places are placed first, and a block not yet on the table is given a name as long as the longest of them ("Loops · beat"). What a my
+   voice block with nothing in it has to say ("Hold my middle and sing") is counted with its name. On a table of more than seven the names that find no place
+   wait for a touch wherever things stand, and nothing is counted. */
+function namesLost(list, rects){
+  if(list.length > 7) return 0;
+  const px = labPx1(), two = SMALLTABLE() ? 2 : 1, gap = Math.max(4, 4*S), hit = (B,x,y,R)=>Math.hypot(x-Math.max(B.x-3, Math.min(B.x+B.w+3, x)), y-Math.max(B.y-3, Math.min(B.y+B.h+3, y))) < R;
+  const J = list.map(o=>{ const sings = o.type==='vox' && !o.vox, h = px+2+(sings ? two*(labPx2()+2) : 0), w = 0.48*px*(sings ? 24/two+1 : o.lab && o.lab.l1 ? o.lab.l1.length : 12);
+    return LAB_SIDES.concat(LAB_ROUND).map(sd=>Object.assign(labBox(o, sd, w, h, gap), { w, h })).filter(B=>{ const mx = B.x+w/2, my = B.y+h/2, own = Math.hypot(mx-o.x, my-o.y)-ringsR(o);
+      return B.x > 5 && B.x+w < W-5 && B.y > 5 && B.y+h < H-5 && !hit(B, CX, CY, centreR()+5) && !rects.some(q=>B.x-3 < q.right && q.left < B.x+w+3 && B.y-3 < q.bottom && q.top < B.y+h+3)
+        && !list.some(q=>q!==o && (hit(B, q.x, q.y, Math.max(ringsR(q), zoneR(q.type))) || Math.hypot(mx-q.x, my-q.y)-ringsR(q) < own-8)); }); }).sort((p,q)=>p.length-q.length), put = [];
+  let n = 0; for(const free of J){ const B = free.find(B=>!put.some(q=>B.x-3 < q.x+q.w+3 && q.x-3 < B.x+B.w+3 && B.y-3 < q.y+q.h+3 && q.y-3 < B.y+B.h+3)); if(B) put.push(B); else n++; } return n;
+}
 /* the lines of a label. say: line two is a sentence in the block's own colour (it is asking, or hinting), not numbers */
 const FACE_ROT = { S:0, N:Math.PI, E:-Math.PI/2, W:Math.PI/2 }, FACE_SIDE = { S:'below', N:'above', E:'right', W:'left' };   // the real table: which edge a label is read from
 function faceSay(o){ if(o.type==='vox') return capital(faceName(o).toLowerCase()); const t = readout0(o)[0], i = t.indexOf(' · '); return capital(i<0 ? t : t.slice(i+3)); }   // the face's own name: "Saw", "Echo", "Me"
@@ -9832,19 +9903,12 @@ function labelsPass(nowMs, dt){
     /* what each label says and the room it asks for. The room is the room it takes with its numbers showing, so it does not change places when a finger lands on
        its block and the numbers come up */
     const tags = []; for(const q of list) for(const b of [q.bub, q.said]) if(b && b.pass===TAG.pass) tags.push(b);   // the cards that stood there in the last picture
-    const jobs = list.map(o=>{ OFF = offOf(o);
-      const L = labelLines(o); g.font = labFont(600, px1); let w = g.measureText(L.l1).width;
+    const job = (o, L)=>{ OFF = offOf(o); g.font = labFont(600, px1); let w = g.measureText(L.l1).width;
       const spare = !fixed && WORDS==='simple' && !L.say && L.l2.length > 1; g.font = labFont(L.say ? 600 : 500, px2); for(const t of spare ? [L.l2[0]] : L.l2) w = Math.max(w, g.measureText(t).width);
       const w2 = spare ? Math.max(w, g.measureText(L.l2[1]).width) : w, h = px1 + (spare ? 1 : L.l2.length)*(px2+lead); let bw = w, bh = h;
       if(!fixed && !L.l2.length && !SMALLTABLE()){ const rows = numRows(readout0(o)[1]); g.font = labFont(500, px2); for(const t of WORDS==='simple' ? rows.slice(0,1) : rows) bw = Math.max(bw, g.measureText(t).width); bh = px1+Math.max(1, WORDS==='simple' ? 1 : rows.length)*(px2+lead); }
-      return { o, L, w, w2, h, bw, bh, spare, r:ringsR(o), asks:L.say && mustSay(o) }; });
-    const boxAt = (J, side)=>{ const o = J.o, bw = J.bw, bh = J.bh; OFF = offOf(o);
-      if(side[0]==='@'){ const at = side.slice(1).split('+'), a = +at[0]*Math.PI/180, ux = Math.cos(a), uy = Math.sin(a);   // somewhere else round the block: '@45' is down and to the right, '@45+30' the same 30 px further out
-        const r = Math.max(reachOf(o, uy>0 ? 'below' : 'above'), reachOf(o, ux>0 ? 'right' : 'left'))+gap+Math.abs(ux)*bw/2+Math.abs(uy)*bh/2+(+at[1]||0);
-        return { x:o.x+ux*r-bw/2, y:o.y+uy*r-bh/2, al:Math.abs(ux)<0.39 ? 'center' : ux>0 ? 'left' : 'right', v:Math.abs(uy)<0.39 ? 0 : uy>0 ? 1 : -1 }; }
-      const r = reachOf(o, side)+gap;
-      return side==='below' ? { x:o.x-bw/2, y:o.y+r, al:'center', v:1 } : side==='above' ? { x:o.x-bw/2, y:o.y-r-bh, al:'center', v:-1 }
-           : side==='right' ? { x:o.x+r+2, y:o.y-bh/2, al:'left' } : { x:o.x-r-2-bw, y:o.y-bh/2, al:'right' }; };
+      return { o, L, w, w2, h, bw, bh, spare, r:ringsR(o), asks:L.say && mustSay(o) }; }, jobs = list.map(o=>job(o, labelLines(o)));
+    const boxAt = (J, side)=>{ OFF = offOf(J.o); return labBox(J.o, side, J.bw, J.bh, gap); };
     let why = '';   // what the place last judged is in the way of: g the glass's edge or the header or the tray, b a block, l a label, m the middle, n nearer a neighbour than its own block, r the rim
     const bad = (J, B, labels)=>{ const l = B.x-pad, r = B.x+J.bw+pad, t = B.y-pad, b = B.y+J.bh+pad; let n = 0; why = '';
       if(l<2 || r>W-2 || t<2 || b>H-2){ n += J.asks ? 12 : 8; why += 'g'; }   // (what a block asks for is never off the glass or under a button: that costs it more than lying on a neighbour does)
@@ -9861,7 +9925,7 @@ function labelsPass(nowMs, dt){
     for(const J of jobs) J.free = fixed ? 4 : LAB_SIDES.filter(sd=>!bad(J, boxAt(J, sd), [])).length;
     jobs.sort((p,q)=>(p.free-q.free) || (p.o.id-q.o.id));
     for(const J of jobs){
-      const { o, L, bw, bh } = J, col = FCOLOR[FAMILY[o.type]]; let h = J.h, w = J.w;
+      const o = J.o, col = FCOLOR[FAMILY[o.type]]; let { L, bw, bh, h, w } = J;
       const lab = o.lab || (o.lab = { side:null, dx:0, dy:0, want:null, wantT:0, fresh:true });
       let side = lab.side, B;
       if(fixed){
@@ -9891,8 +9955,11 @@ function labelsPass(nowMs, dt){
         continue;
       }
       else {
-        let c = LAB_SIDES.map((sd,i)=>({ sd, w:bad(J, boxAt(J, sd), placed), r:reachOf(o, sd), i })).sort((p,q)=>(p.w-q.w) || (p.r-q.r) || (p.i-q.i));
-        if(c[0].w > 0) c = c.concat([45,135,315,225,67.5,112.5,22.5,157.5,292.5,247.5,337.5,202.5].map((a,i)=>({ sd:'@'+a, w:bad(J, boxAt(J, '@'+a), placed), r:1e6, i:4+i }))).sort((p,q)=>(p.w-q.w) || (p.i-q.i));   // nothing free on the four sides: the places between them, the corners first, before settling for the least bad
+        const places = ()=>{ let c = LAB_SIDES.map((sd,i)=>({ sd, w:bad(J, boxAt(J, sd), placed), r:reachOf(o, sd), i })).sort((p,q)=>(p.w-q.w) || (p.r-q.r) || (p.i-q.i));
+          if(c[0].w > 0) c = c.concat(LAB_ROUND.map((sd,i)=>({ sd, w:bad(J, boxAt(J, sd), placed), r:1e6, i:4+i }))).sort((p,q)=>(p.w-q.w) || (p.i-q.i));   // nothing free on the four sides: the places between them, the corners first, before settling for the least bad
+          return c; };
+        let c = places();
+        if(c[0].w > 1 && L.say && !J.asks && (bad(J, boxAt(J, c[0].sd), placed), /[bl]/.test(why))){ L = { l1:L.l1, l2:[], say:false }; Object.assign(J, job(o, L)); ({ bw, bh, h, w } = J); c = places(); }   // a hint ("Draw a wiggly line beside me") that would lie on a block or on another name gives way, and the name stands alone: three lines on a full phone used to take the name with them
         /* A block that is asking for something ("Put me next to a sound") is the one label that may not go unread: with no free place beside its block it looks
            a little further out, but no further than it can still be seen to be this block's (it looked up to three lines' height away, found clear glass
            beside somebody else, and on a full sideways phone went off the top of the screen): then it settles for the least bad place against its own

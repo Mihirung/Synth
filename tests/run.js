@@ -20,7 +20,8 @@ if(!list) for(const d of ['prototype', 'tests', 'hardware', 'docs', 'README.md']
 /* the ux suite's blocks, by the heading over each: [name, a piece of the heading] */
 const BLOCKS = [['first', '  // ---- 1. a tray tap always lands on a free seat'], ['touch', '  // Step 1b: '], ['header', '  // Step 2: '], ['shelves', '  // Step 3a: '], ['pictures', '  // ================= step 3b:'],
   ['rings', '  // ================= step 4:'], ['motion', '  // ================= step 5a:'], ['teach', '  // ================= step 5b:'], ['song', '  // ================= step 6a:'], ['voice', '  // ================= step 6b:'],
-  ['repair', '  // ================= the repair step:'], ['wave', '  // ================= the wave step:'], ['says', '  // ================= the readouts step:']];
+  ['repair', '  // ================= the repair step:'], ['wave', '  // ================= the wave step:'], ['says', '  // ================= the readouts step:'],
+  ['trays', '  // ================= the trays step:']];
 const INNER = [['finish', '  // ================= the finishing step'], ['seal', '  // ================= the sealing step']];
 function uxParts(){
   const s = fs.readFileSync(path.join(tmp, 'tests/ux.test.js'), 'utf8'), must = (t, from) => { const i = s.indexOf(t, from||0); if(i < 0) throw new Error('tests/ux.test.js has no "'+t.trim()+'": put the new heading in tests/run.js'); return i; };

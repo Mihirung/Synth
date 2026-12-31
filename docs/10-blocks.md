@@ -82,24 +82,41 @@ opens on the shelf it was left on.
 - **Play**: drums, harp, marbles, planets, waterphone, theremin, hum, my voice, then the
   **Hands in the air** switch. While hands are on, the conductor and the air knob stand after it
   ([08-play.md](08-play.md)).
-- **Blocks**: loops, tone, voice, record, tune, song, filter, echo, room, growl, wobble,
-  speed.
+- **Blocks**: loops, tone, voice, record, which make sound; filter, echo, room, growl, which
+  change it; tune, song, wobble, speed, which boss it.
 - **More**, in two named rows. *Sound*: shimmer, robot, ring, key, tuning, envelope,
   express, warp, send, space, master. *Pattern*: steps, euclid, chance, chain, scene, motion,
   stems, and import, which brings in a sound file of your own as a loop.
 
-Every button is at least 64 px wide, with a 44 px picture and its name under it in 11 px
-type at full brightness. A row that cannot give each of its buttons that much slides
-sideways instead of squeezing them, with part of a button showing at its end to say so: on
-a phone 360 px wide the twelve blocks are two rows of five and a half. The tray lies along the bottom of an upright screen (a phone, a
-tablet held upright), the switch under the shelf. On a screen that is wider than it is tall
-the tray stands down the left side, the switch on top, because that leaves the table bigger:
-on a tablet on its side the disc is 362 px in radius where a tray along the bottom left it
-329. **Changing shelf never moves or resizes the table**: along the bottom the tray keeps
-the room of its tallest shelf whichever one is open. On a phone the two rows of More are one
-line each and slide sideways; a block is carried out of a sliding row upwards, across the way
-it slides. Down the side of a phone held sideways a shelf taller than the screen slides up and
-down, and it stays where it was slid when the page draws fewer pixels to keep up.
+**The tray uses the glass the table cannot.** The disc is as big as the screen lets it be, and
+the tray takes what is left over beside it or under it, so each block has a tile of its own
+with clear glass round its picture:
+
+| screen | where the tray is | a shelf | picture | name |
+|---|---|---|---|---|
+| tablet on its side | down the left, the switch on top | two across, 96 px a tile | 56 to 64 px | 13 px |
+| desktop | down the left, the switch on top | two or three across, whichever shows all of it | 56 to 64 px | 13 px |
+| tablet held upright | along the bottom, the switch at its left end | two rows; three for More, its two groups side by side | 56 to 72 px | 13 px |
+| phone held upright | along the bottom, the switch under it | three rows; two on a short screen | 52 to 60 px | 12 px |
+| phone held sideways | down the left, the switch on top | four across, 78 px a tile | 58 to 60 px | 12 px |
+
+Pictures are never nearer than 12 px to each other, and every name is on one line. **The tiles
+meet**, so a finger that lands between two of them is on the nearer one, and one that lands on
+the edge of the shelf or on a heading takes the block beside it. The tile lights the moment it
+is touched. On the Blocks shelf the three kinds stand in rows of their own (on a screen with
+room for four across, or two), with a little more air where a new kind begins.
+
+A shelf that is still too long slides rather than squeeze, and the next row, or the next block
+of a sideways row, stands half in view to say so. That is More on a tablet on its side and on a
+phone, and Blocks on a short phone. A block is carried out of a sliding shelf across the way it
+slides: upwards on a phone, sideways where the tray stands at the side. The shelf stays where it
+was slid when the page draws fewer pixels to keep up. In a phone's browser, with its bars
+showing, there is less height, and the pictures are 46 px or so: the disc is kept whole first.
+
+On a screen that is wider than it is tall the tray stands at the side because that leaves the
+table bigger: on a tablet on its side the disc is 362 px in radius where a tray along the bottom
+left it 329. **Changing shelf never moves or resizes the table**: the tray's room is worked out
+from the size of the screen, whichever shelf is open.
 
 **One picture per block.** Every block has a pictogram, drawn as strokes on a 24-unit grid,
 and one table in the code (`PICTO`) holds all of them. The tray draws its buttons from it,
@@ -344,8 +361,8 @@ level, so six taps build a chord. Blocks laid by a kept table or the demo are wh
 that carries a line on goes only a little nearer the middle than the last, to whichever side
 has room, so the line winds in and there is a place for the next. A line is laid out for
 three green blocks; when a fourth comes the table is laid out again with the line planned for
-four (not on a phone, where the search described above finds the fourth its place): filter, echo, room and growl are a row in
-the tray, and tapped left to right after a tone they make one line, every one of them
+four (not on a phone, where the search described above finds the fourth its place): filter, echo, room and growl stand
+together in the tray, and tapped left to right after a tone they make one line, every one of them
 working. When the places a block
 ought to go are taken, every place on the disc is tried against the rules of the patch
 itself, and the block lands wherever it has something to do and nothing that was heard is

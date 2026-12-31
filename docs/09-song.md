@@ -6,7 +6,7 @@ child would lay out a story.
 
 ## The idea
 
-Place the **song** block (it is on the Blocks shelf, between *tune* and *filter*). The rim of the
+Place the **song** block (it is on the Blocks shelf, after *tune*). The rim of the
 disc becomes a timeline of a pop song, clockwise from the top:
 
 | part | bars | at 120 BPM |
