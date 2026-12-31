@@ -293,6 +293,16 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   check('with nothing on the table to play, the landing marble goes to the rim beside its block on the slant: the first tick comes within half a second, and the marble then crosses the table instead of going to and fro between the rim and its own block (it was spent in five seconds, having played the rim seven times and its own block six)',
     lone && lone2.slant > 0.8 && lone2.slant < 1.2 && lone2.firstTick!=null && lone2.firstTick < 0.5 && lone2.ticksIn5s <= 4 && lone2.ownIn5s <= 1 && lone2.near < 0.6 && lone2.secs > 15, JSON.stringify(lone2));
 
+  // a hand aims AT the harp or the waterphone: a dead straight flick must play them, and any other flick goes where it was sent
+  const straight = await page.evaluate(async()=>{ const out = { n:0, silent:0, least:99, most:0 }; const lines = [];
+    for(const [t, x, y] of [['harp',0.42,0.0],['harp',-0.1,0.5],['water',0.45,0.1],['water',0.0,0.55]]){ LAY([['marbles',-0.35,-0.45],[t,x,y]]); const m = OFM('marbles'), q = OFM(t); for(let i=0;i<60 && t==='water' && !q.ana;i++) await SLEEP(100);
+      const a0 = Math.atan2(q.y-m.y, q.x-m.x), a = ballBend(m, Math.cos(a0), Math.sin(a0)); out.most = Math.max(out.most, Math.abs(a-a0)*180/Math.PI); DRY = true; balls.length = 0; const b = launchBall(m, Math.cos(a), Math.sin(a), TABLE_R*1.3); balls.length = 0; const L = LIFE(b, 3); DRY = false;
+      const k = L.ev.filter(e=>e.k==='string' || e.k==='rod').length; out.n++; if(!k) out.silent++; out.least = Math.min(out.least, k); lines.push(k); }
+    LAY([['marbles',-0.35,-0.45],['harp',0.42,0.0],['filter',-0.35,0.45]]); const m = OFM('marbles'); out.free = [Math.PI/2, Math.PI, -Math.PI/2].every(a=>ballBend(m, Math.cos(a), Math.sin(a))===Math.atan2(Math.sin(a), Math.cos(a)));
+    FLICKED.length = 0; const P=(type,x,y)=>canvas.dispatchEvent(new PointerEvent(type,{clientX:x,clientY:y,pointerId:18,pointerType:'touch',pressure:0.5,bubbles:true})), rr=(R_PAD0()+R_PAD1())/2; P('pointerdown', m.x-rr*0.9, m.y); await SLEEP(700); P('pointermove', m.x-rr*0.9-TAP_PX-4, m.y); P('pointerup', m.x-rr*0.9-TAP_PX-4, m.y); const f = FLICKED[0]; out.gentle = f ? +(Math.hypot(f.vx, f.vy)/TABLE_R).toFixed(2) : 0; balls.length = 0; out.lines = lines.join(); return out; });
+  check('a flick aimed dead straight at the harp or the waterphone plays its strings or rods within three seconds (it ran between two of them and met the block: one string, or only the bowl); the hand is turned by ten degrees at most, a flick at anything else goes exactly where it was sent, and the gentlest flick is at the speed the marbles\' ring asks for (it took ten seconds to cross the table)',
+    straight.n===4 && straight.silent===0 && straight.least>=2 && straight.most<=10.01 && straight.free && straight.gentle>=0.75, JSON.stringify(straight));
+
   // the rim: a quiet tick, nothing like the harp, and it costs a marble nothing
   const rimL = await page.evaluate(async()=>{ LAY([['marbles',-0.3,-0.3]]); const m = OFM('marbles'); await SLEEP(200); DRY = true; HEARD.length = 0; RIMHIT(m, 1.0, 0.8); const what = HEARD.map(e=>e.fn).join(); DRY = false;
     balls.length = 0; const b = launchBall(m, Math.cos(0.7), Math.sin(0.7), TABLE_R*1.5); balls.length = 0; const L = LIFE(b, 45);

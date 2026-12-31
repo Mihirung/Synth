@@ -141,7 +141,7 @@ most of Phase 2 of the plan:
   air knob, a **waterphone**: a modal model of the bowl, the brass rods and the sloshing
   water, bowed by holding a rod, struck by tapping one, bent by moving the block or tilting
   the cube, and **planets**: the disc becomes an orrery with real periods and real moon
-  counts, every world playable in the manner of Holst, with a God mode of real gravity,
+  counts, every world playing its own theme from Holst's *The Planets*, with a God mode of real gravity,
   collisions that merge or shatter worlds, rockets, starships and visitors. All work by
   touch, and nothing asks for a camera or a microphone until it is asked for: the **hands in
   the air** switch at the end of the play shelf (or the table camera) turns on MediaPipe hand

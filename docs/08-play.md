@@ -46,10 +46,11 @@ landing with its pads under them. The first time a block is ever put on the tabl
 ghost of a fingertip shows the three things every block does (turn the ring, slide the
 curve, tap the middle); **Help** shows them again.
 
-What a hand plays sits level with what plays itself. Each of harp, drums, theremin,
-waterphone and planets, alone at its default level, has its loudest 400 ms at the
-speakers within 2 dB of -18 dBFS (`tests/ux.test.js` holds them there). A strummed
-harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp. The
+What a hand plays sits level with what plays itself. Each of harp, drums, theremin
+and waterphone, alone at its default level, has its loudest 400 ms at the speakers
+within 2 dB of -18 dBFS (`tests/ux.test.js` holds them there). A strummed harp used to
+sit 17 dB under the demo. The planets are an orchestra by themselves, with every other
+block silent, and keep an orchestra's distances instead (see below). The
 marbles have no instrument of their own to level: what a marble plays is the instrument
 it rolls over, at that instrument's level (a hard flick across six harp strings comes to
 about -21 dBFS beside a finger's -18 across all eleven). The rim's tick is 10 dB and more
@@ -131,6 +132,11 @@ and it costs the marble nothing. It goes out through the marbles block, so the b
 slider and any echo or room on its line are heard on it. Marbles bounce off each other,
 lose speed slowly and stop after a number of bounces off blocks set by the turn; a marble
 flicked by hand crosses the table four or five times.
+
+A hand aims *at* the harp or the waterphone, whose strings and rods stand out like spokes,
+and a marble sent dead straight used to run between two of them. So a flick on its way to
+the body of either, with fewer than three of its strings or rods in the way, is turned by
+ten degrees at most to roll across them. Every other flick goes exactly where it was sent.
 
 The auto faces flick marbles on the bar or on every beat, and the block flicks one as it
 lands. The table aims these: each goes to something that can be played (a place on a
@@ -246,41 +252,87 @@ with its 5. Sizes and distances are compressed to fit (orbits by a log law, radi
 square-root law), otherwise Jupiter would be a pixel and Neptune off the table. Turning
 the block sets how long a year takes. While the planets are out every other block is
 hidden and silent, and the planets play straight to the centre whatever stands beside
-their block. The sky says what to do ("Touch a world to hear it"), and a **Back to my
+their block. The sky says what to do ("Touch a world to hear it", and while the first theme
+plays "Touch it again for more"), and a **Back to my
 blocks** pill at the bottom of the circle puts the planets away and brings the table back
 (so does Escape, or pulling the block off the circle; with a printed block, lift it). No
 world begins under the pill, the worlds are drawn over it, and a touch on a world that is
-passing over it plays the world. A block tapped from the tray while the planets are out
+passing over it plays the world. On a phone, where a planet and its
+moons lie under one fingertip, the planet has the touch. A block tapped from the tray while the planets are out
 sends them back to the tray first. Either way they are seen to go: the sky draws in toward
 the Planets button and fades over the table coming back, and the button flashes as it
 arrives.
 
-Everything is playable, in the manner of Holst. Mars gives the 5/4 ostinato on kettle
-drums with col legno beneath and a brass stab; Venus a soft rising horn under celesta
-sparkle; Mercury a flitting run; Jupiter a timpani roll into a fanfare; Saturn a tolling
-bell over the slow tick-tock of two alternating chords; Uranus the Magician's four notes,
-G, E flat, A, B, in the low brass; Neptune a wordless choir and a harp glissando; Earth a
-warm choir chord; Pluto an icy shimmer. Moons tinkle in the current key, larger moons
-lower, so sweeping a finger across Jupiter's Galileans or Saturn's swarm is an arpeggio;
-Saturn's rings have five bands, each a note, so a finger drawn across them is a
-glissando. Asteroids click like wood. The Sun is the whole band: a low drum, a bell and
-soft brass.
+**What each world plays.** Holst died in 1934 and *The Planets* was published in 1921, so
+the themes are quoted note for note, cut by a program from two transcriptions of the 1921
+score that were reconciled with each other. Each world has several pages. A touch plays
+one, about ten seconds that begin at once and land; another touch while it plays carries
+on into the next page without a break; a finger held down lets the music unfold; a finger
+that only brushes past gets the first few notes. Touched again after a while, a world
+begins its next passage from the start, not from the middle of a tune.
+
+| World | Its pages, in order | Loudest |
+|---|---|---|
+| **Mars** | the five-in-a-bar, on drums, harps and the wood of the bow, with the first theme over it · the climb to the D flat chord · the sliding brass chords · the tenor tuba's call and the trumpets' answer · the hammered ending | -13 dBFS |
+| **Venus** | the horn call and the flutes' answer · the rocking chords and falling bells · the solo violin's tune · the same for all the violins | -20 |
+| **Mercury** | the darting figure in two keys at once, then the celesta · the little tune on violin and oboe · on flute and celesta | -20 |
+| **Jupiter** | the rushing strings and the horns' tune · the big tune (*Thaxted*), all forty bars in ten phrases, to its unfinished end · the striding tune · the round dance | -13 |
+| **Saturn** | the two ticking chords and the basses' theme · the slow procession · the bells | -13 |
+| **Uranus** | the four-note spell, on brass, tubas and drums · the bassoons' dance · the tubas' tune and the horns' · the march | -13 |
+| **Neptune** | the women's two last chords, fading to nothing · the wavering flutes · the celesta's runs · the voices in canon | -24 |
+| **Sun, Earth, Ceres, Pluto** | Holst wrote nothing for them: two pages each, new, in his manner. (*Pluto, the Renewer* is by Colin Matthews and in copyright: it is not quoted.) | Sun -13, Earth -18, Ceres -24, Pluto -29 |
+
+Moons sing pieces of their planet's movement: each big one a few notes of the tune in its
+own rhythm, the little ones a note each, the next one every time, so a finger drawn
+through Saturn's swarm picks out his theme. The rings are Saturn's two chords, a note to a
+band. The asteroids are the figure Jupiter's strings rush in with, a note to a rock, on
+wood.
+
+Two worlds at once are not a muddle: the newest theme stands in front, and the one before
+falls back into the hall, without its chords, and finishes its phrase from there. If the
+new one ends first the old one comes forward again. A third sends the oldest home.
+
+**Left alone**, the sky breathes: long, quiet chords of muted strings and far voices. The
+harmony is the suite's own, and it comes from the sky: the two worlds standing nearest in
+line, seen from the Sun, lend it their chords. A world that passes the top of the circle
+lets fall one note. A theme stills the air until it has ended. After two and a half
+minutes without a touch the sky comes to rest, and a touch wakes it. Hush, leaving the
+sky, and putting the page out of sight stop everything.
+
+**Key and tempo.** In C, the table's key when it is new, the suite is in Holst's own keys.
+Turn the key and all of it moves together, the short way (never more than half an octave).
+A tuning block retunes it like everything else. The tempi are his, not the table's: the
+rest of the table is silent while the sky is out, and Saturn at a dance tempo is not
+Saturn.
+
+**On the real table**, where the glass cannot be touched, a printed block set down on a
+world is the finger: it plays the world and holds it for as long as it stays, and in God
+mode it stands in a world's way. The blocks already lying on the glass when the sky opens
+wait until they are moved. (With hands in the air on, a pinch is a touch, as everywhere.)
+
+**The orchestra** is made in the page, not recorded: 23 sections, from ten violins that do
+not quite agree with one another to a tam-tam, each bounced once into a few short pieces
+of sound away from the page's own thread, when the Play shelf is open. No more than 48
+notes sound at once, however many worlds are touched and whatever falls on them; whoever
+would be missed least makes room. `tests/spheres.test.js`
+holds every note to the score (`tests/planets-score.json`) and every world to its level.
 
 **God mode** (the second face) hands the sky to real gravity: every world gets its
 circular velocity and the Sun's mass is chosen so Earth keeps its year, then an n-body
 integration takes over (four substeps a frame, symplectic Euler). A finger resting in a
 planet's path is a wall it bounces off; dragging through a planet grabs it and a flick
 throws it. Worlds that meet slowly **merge** (mass and momentum conserved, radius by the
-cube root, the moons come along) with a choir swell; worlds that meet fast **shatter**,
+cube root, the moons come along), and Mercury's two keys melt into Venus's chord; worlds that meet fast **shatter**,
 the larger keeping just over half the mass and the rest flying off as three to five new
-blobs with the collision's energy, with a boom and a shower of sparks; anything that
-falls into the Sun is consumed and the Sun grows. Moons of a destroyed world are set
+blobs with the collision's energy, a shower of sparks and as much of the chord Mars ends
+on as the blow is worth; anything that falls into the Sun is consumed and the Sun grows,
+with the organ's slide from Uranus. A world lost at the rim goes with Neptune's last chords. Moons of a destroyed world are set
 loose as little worlds of their own. The rim is soft, so the mayhem stays on the table.
 Flipping back to ORRERY rebuilds the solar system as it was.
 
 Now and then a **rocket** leaves Earth for the Moon and plants a flag; a **starship**
 leaves for Mars and lands seven times in ten, otherwise it makes a small crater; and
-every minute or two a **visitor** from outside drops in, warbles at a couple of planets
+every minute or two a **visitor** from outside drops in, calls at a couple of planets
 and leaves. In God mode ships can be grabbed and thrown too, and become tiny bodies
 under gravity until they hit something.
 

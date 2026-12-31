@@ -671,7 +671,7 @@ When the finger lifts, the line is the tone's wave.
 - **While it is drawn** the line is the block's own colour, bright and thick, over a dashed
   line from where it began to where the finger is, and tied to the block by a row of dots.
   The block's own picture shows the wave the line has come to so far. Such a line cuts
-  nothing and plucks no string, wherever it wanders. A tap inside the band is still a tap:
+  nothing and plucks no string while it is being drawn. A tap inside the band is still a tap:
   on a line it cuts or mends it, on bare glass it pokes.
 - **How it is read.** Along its own direction of travel, from where it began to where it
   ended, with the side to the left of that travel as up. So the same squiggle is the same
@@ -683,6 +683,9 @@ When the finger lifts, the line is the tone's wave.
   px at the least) that rises at least 7 x S px (8 px on a tablet, 6 at the least) from its
   own middle. Anything flatter or shorter fades where it lies and changes nothing. How many
   places the finger reported does not matter: six will do.
+- **What is not.** A finger that slides round the block a hair outside its ring, or misses
+  it and drags away in the slight bow every arm makes, has drawn no wave and changes
+  nothing. A straight swipe across a line cuts that line, wherever it begins.
 - **What it sounds like.** Sixty-four samples are taken along the line and the tone plays
   their first 24 harmonics, at the loudness of its other faces: the wave's RMS is levelled,
   not its height, so a gentle hump and a spiky line are equally loud (the tip of a single

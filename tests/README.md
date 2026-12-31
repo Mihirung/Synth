@@ -16,7 +16,7 @@ node tests/faces.test.js             # the detector reads a painted d12 face wit
 node tests/plane.test.js             # the plane check: a side-on camera, a flat marker at the rim reads, a face leaning 50 degrees is rejected, a 20 degree tip reads with its tilt, a 55 degree camera decodes through the calibration
 node tests/help.test.js              # the ? panel's tabs, desktop and phone
 node tests/lines.test.js             # cutting and mending lines by touch, purple reach
-node tests/spheres.test.js           # the orrery: moon counts, Kepler ratios, Holst touches, God-mode physics and collisions, ships
+node tests/spheres.test.js           # the orrery: moon counts, Kepler ratios, God-mode physics and collisions, ships; then the music: what the conductor gives the players against tests/planets-score.json (Holst's score as [note, start, length], cut from the 1921 edition), how loud each world and each event comes to the speakers (rendered offline through a copy of the page's way out), a second touch that carries on, two worlds at once, never more than 48 players, the air when nobody touches, and everything that must stop it (about four minutes)
 node tests/song.test.js              # the song: a real take becomes a blob, blobs onto the rim by mouse, play/pause/stop, bus isolation, render and save, reload
 node tests/micwarp-dsp.test.js       # the live voice processor (blocks beside a mic block), numerically: the shifter, the seq's gates, envelope words, express vibrato/bright/tremolo (no browser)
 node tests/micwarp.test.js           # blocks beside a mic block: a fake microphone's 220 Hz comes out at 440 under warp, a seq gates it, envelope and express bind, unbinding and rebuilds
