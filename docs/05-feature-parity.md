@@ -39,7 +39,7 @@ excluded, with reason.
 | Arc fader for secondary | **done** | Every object that has a second thing to set: the tempo block has one on its click face, stems has none |
 | Live waveform on connections | **done** | Real per-connection AnalyserNode |
 | Cut a connection | **done** | Swipe across the line (robust crossing test) |
-| Finger-drawn waveform absorbed by oscillator | **done** | Draw a shape near an osc; becomes its tone |
+| Finger-drawn waveform absorbed by oscillator | **done** | Draw a line beside a tone block and it becomes its wave, read along the way it was drawn and kept as one more face; a wobble block takes a drawn shape the same way ([10-blocks.md](10-blocks.md)) |
 | Cube-face flipping for presets/sounds | **done** | A single tap flips to the next face on screen; every object's modes are faces; sequencers keep a six-pattern bank, scenes six snapshots; the printed bodies carry six faces (a cube), eight (a truncated octahedron) or two (a block) |
 | Multi-touch, many hands | **partial** | Multi-touch works on one screen; several people around one table is the physical build (**hardware**), which is how the original did it too |
 | **Hardlinks** | **done** | Bump two blocks together to secure their connection: drawn red, immune to distance, undone by bumping again, gone when either leaves the table. Purely about objects, so it works the same on the screen and under the camera |

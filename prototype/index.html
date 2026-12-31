@@ -469,7 +469,7 @@
   /* On a table that has never had a block put on it, the first button of the open shelf breathes: "start here". It stops for good at the first block. */
   @keyframes breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 currentColor)}50%{transform:scale(1.09);filter:drop-shadow(0 0 9px currentColor)}}
   .spawn.breathe .chipico{animation:breathe 2.4s ease-in-out infinite}
-  #teachChip{margin-top:8px;min-height:44px;padding:6px 16px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--ground);background:var(--line);border-color:var(--line)}
+  #teachChip,#waveChip{margin-top:8px;min-height:44px;padding:6px 16px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--ground);background:var(--line);border-color:var(--line)}
   /* asked for less motion: things still answer (they press, they fade in and out), and nothing slides, swells or breathes */
   @media (prefers-reduced-motion:reduce){
     .sheet:not([hidden]),.pop:not([hidden]),#handsCard:not([hidden]),#toast:not([hidden]),.shelf:not([hidden]){animation-name:fadeIn}
@@ -595,6 +595,10 @@
       <svg class="pic" viewBox="0 0 116 84" aria-hidden="true"><path d="M30 50 16 36l14-14" stroke="#7fd8e8" stroke-width="3"/><path d="M16 36h28a14 14 0 0 1 0 28H34" stroke="#7fd8e8" stroke-width="3"/><circle cx="88" cy="44" r="16" stroke="#ffb84d" stroke-width="2" opacity=".4"/><rect x="78" y="34" width="20" height="20" rx="5" fill="#0f1a2c" stroke="#ffb84d" stroke-width="2.4"/><path d="M88 15v6M73 21l3.5 4.5M103 21l-3.5 4.5" stroke="#fff" stroke-width="1.6"/></svg>
       <div><h3>Undo</h3><p>Went too far? <b>Undo</b> takes back your last tap, turn or slide, one at a time. It brings back a block you pulled off, too.</p></div>
     </article>
+    <article class="hcard">
+      <svg class="pic" viewBox="0 0 116 84" aria-hidden="true"><circle cx="30" cy="42" r="21" stroke="#ffb84d" stroke-width="1.6" opacity=".4"/><rect x="18" y="30" width="24" height="24" rx="6" fill="#0f1a2c" stroke="#ffb84d" stroke-width="2.2"/><path d="M23 42q3.5-9 7 0t7 0" stroke="#ffb84d" stroke-width="1.6"/><path d="M53 42h4" stroke="#ffb84d" stroke-width="1.5" stroke-dasharray="1 3" opacity=".7"/><path d="M60 42H104" stroke="#ffb84d" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/><path d="M60 42q7.3-26 14.6 0t14.7 0 14.7 0" stroke="#ffb84d" stroke-width="2.6"/><circle cx="104" cy="42" r="6.5" fill="#fff" fill-opacity=".3" stroke="#fff" stroke-width="1.5"/></svg>
+      <div><h3>Draw a sound</h3><p>Put your finger right beside <span data-art="osc">a</span> <span class="cg" data-n="osc">tone</span> block and <b>draw a wiggly line</b>. The wiggle becomes its sound. <span data-art="lfo" data-cap>A</span> <span class="cc" data-n="lfo">wobble</span> block takes one too.</p><button class="chip" id="waveChip">Show me</button></div>
+    </article>
   </section>
   <section class="page" data-page="tricks" hidden>
     <h3>The five buttons</h3>
@@ -622,7 +626,8 @@
     <p>Poke the empty glass. It answers with a ring and a little tick.</p>
     <p>Tap the pads around <span data-art="seq">a</span> <span class="cc" data-n="seq">tune</span> block to make a tune. Pull a pad out for a higher note: you hear each note as you pull. Touch the block and its pads <b>open wide</b>: a long pad is a high note, and a light goes round with the tune.</p>
     <p>Push two <span class="cg" data-n="osc">tone</span> blocks together. They tickle each other.</p>
-    <p>Put your finger right beside <span data-art="osc">a</span> <span class="cg" data-n="osc">tone</span> block and draw a wiggly line. The wiggle becomes its sound.</p>
+    <p><b>Your wiggly line</b> (it is on the Start page) can go any way you like: across, down, or towards you from the far side of the table. While you draw, the line is the block's own colour and the block shows the wave you are making. Tap the block and it goes on to its other faces. Your wave is <b>the last dot</b> in its row, so it is never lost.</p>
+    <p>Draw beside <span data-art="lfo">a</span> <span class="cc" data-n="lfo">wobble</span> block and it wobbles in the shape you drew: up, down, in jumps, however you like.</p>
     <p>Tap the little keys button beside <span data-art="osc">a</span> <span class="cg" data-n="osc">tone</span> block. Big keys open in a ring round it, and every one is a note that fits. Slide your finger along them to play a tune. Tap the button again to put them away. If the block is at the edge, the button slides round to where you can reach it. Or play the <span class="kbd">A</span> to <span class="kbd">L</span> keys.</p>
     <p><span data-art="rec" data-cap>A</span> <span class="cg" data-n="rec">record</span> block listens for a few bars, then plays it back, round and round. Before it starts, its red ring <b>counts you in</b>: one piece goes out on every beat. What it recorded stays on it: it is still there tomorrow. <span data-art="mic" data-cap>A</span> <span class="cg" data-n="mic">voice</span> block hears you: tap it once to let it listen. Then <b>turn its ring</b>: one way for a chipmunk, the other way for a monster.</p>
     <p>Put <span data-art="warp">a</span> <span class="cc" data-n="warp">warp</span> block (it is under <b>More</b>) next to the <span class="cg" data-n="mic">voice</span> block. Turn it up for a chipmunk, down for a monster, tap it round to REVERSE for backwards talking, STUTTER for a stammer, FREEZE to hold a note for ever. It works while you sing.</p>
@@ -677,13 +682,14 @@
     <p><b>Build a scale by ear.</b> The <b>key</b> block has <b>twelve fields</b> around it, one per semitone, the root ringed. Tap them in and out and the whole table follows. A face loads a preset into them; from there it is yours.</p>
     <h3>Every block's faces</h3>
     <p>A <b>face</b> is a mode: tap the middle to flip to the next one, or tap the row of dots under the block (right for the next, left for the one before). The <b>ring</b> is the one continuous control, the <b>slider</b> is the level. Only the <span class="cg" data-n="rec">record</span> and <b>stems</b> blocks differ: they arm on a <b>double tap</b>, because putting a real block down is what arms it.</p>
-    <p><span class="cg" data-n="osc">tone</span> sine, saw, square, triangle, <b>pulse</b>, <b>noise</b> (noise is tuned by the ring, so you can play a tune with it) · <span class="cg" data-n="sampler">loops</span> six loops, and the ring is the loop's pitch: bass, chord and arp go up and down the scale, kick, beat and hats are tuned higher or lower · <span class="cg" data-n="rec">record</span> 1, 2, 4, 8 or 16 bars, and the ring pitches the take an octave down to an octave up · <span class="cg" data-n="mic">voice</span> live, or <b>tuned</b> to the key, and the ring shifts the voice an octave down to an octave up · <span class="cc" data-n="seq">tune</span> six patterns, A to F; with an <b>express</b> block on the table a pad has three states, off, on and <b>accent</b> (brighter) · <span class="cc" data-n="song">song</span> six shapes of song: pop song, little song, blues, AABA, build, free.</p>
+    <p><span class="cg" data-n="osc">tone</span> sine, saw, square, triangle, <b>pulse</b>, <b>noise</b> (noise is tuned by the ring, so you can play a tune with it), and then the <b>wave drawn beside it</b>, if there is one · <span class="cg" data-n="sampler">loops</span> six loops, and the ring is the loop's pitch: bass, chord and arp go up and down the scale, kick, beat and hats are tuned higher or lower · <span class="cg" data-n="rec">record</span> 1, 2, 4, 8 or 16 bars, and the ring pitches the take an octave down to an octave up · <span class="cg" data-n="mic">voice</span> live, or <b>tuned</b> to the key, and the ring shifts the voice an octave down to an octave up · <span class="cc" data-n="seq">tune</span> six patterns, A to F; with an <b>express</b> block on the table a pad has three states, off, on and <b>accent</b> (brighter) · <span class="cc" data-n="song">song</span> six shapes of song: pop song, little song, blues, AABA, build, free.</p>
     <p><span class="cf" data-n="filter">filter</span> low, high, band, <b>notch</b>, <b>peak</b>, <b>vowel</b> (the ring sings a, e, i, o, u) · <span class="cf" data-n="delay">echo</span> 1/16 up to a whole bar, with feedback on the ring · <span class="cf" data-n="reverb">room</span> <b>room, hall, plate, spring, cathedral, gated</b> · <span class="cf" data-n="dist">growl</span> drive, <b>warm</b>, <b>fuzz</b>, <b>fold</b> · <span class="cf" data-n="crush">robot</span> crush, <b>lo-fi</b>.</p>
-    <p><span class="cf" data-n="mod">ring</span> ring, <b>tremolo</b> · <span class="cf" data-n="chorus">shimmer</span> chorus, <b>flanger</b>, <b>phaser</b>, <b>vibrato</b> · <span class="cc" data-n="lfo">wobble</span> four shapes free-running, then the same four locked to the beat · <span class="cc" data-n="tempo">speed</span> tempo, <b>swing</b> (any amount, baked into the loops) and a <b>click</b> that the recorder cannot hear.</p>
+    <p><span class="cf" data-n="mod">ring</span> ring, <b>tremolo</b> · <span class="cf" data-n="chorus">shimmer</span> chorus, <b>flanger</b>, <b>phaser</b>, <b>vibrato</b> · <span class="cc" data-n="lfo">wobble</span> four shapes free-running, then the same four locked to the beat, and then the <b>shape drawn beside it</b>, if there is one · <span class="cc" data-n="tempo">speed</span> tempo, <b>swing</b> (any amount, baked into the loops) and a <b>click</b> that the recorder cannot hear.</p>
     <p>Under <b>More</b>: six envelope shapes, six places for pressure to go (including <b>pan</b> and <b>growl</b>), six ways for <span data-art="seq">a</span> <span data-n="seq">tune</span> block to walk, six chances (<b>ghost</b> notes, <b>dropped</b> bars), six scenes, and warp's <b>stutter</b> and <b>freeze</b>, which work on a loop or on your live voice.</p>
     <h3>Rings, faces, undo</h3>
     <p>A touch goes to the block whose <b>centre is nearest</b> (for its size), and the block you touch comes to the front. A tap may wobble up to 10 px, on any screen, and still be a tap; a tray tap is a tap as long as the finger lifts inside the tray. The level, like the ring, moves from where it was: touching the curve only shows its handle, and a tap on the ring only rocks its handle. Ring and curve share the space between them with no gap, and on a touch screen the curve answers 12 px beyond its line.</p>
     <p>A block tapped from the tray <b>lands where it works</b>. A green one goes between the yellow block you touched last and the centre, after any green ones that block already plays through. A purple one goes beside a block it can boss, one with no boss yet first. A yellow one takes a free seat, beside a green or purple block that is waiting for a sound if there is one, and never so near a purple block that it takes it away from the block it is working on. Where there is no room for it to work, the blocks the table seated itself <b>shuffle</b> to make it; one you placed by hand stays where you put it. A block let go at the very edge of the glass <b>slides in</b> until all of it can be reached.</p>
+    <p><b>A line drawn beside <span data-art="osc">a</span> <span data-n="osc">tone</span> or <span data-art="lfo">a</span> <span data-n="lfo">wobble</span> block</b> is a wave for that block. It may begin anywhere from the edge of the block's own touch zone out to a block and a quarter further (never less than 76 px: 20 mm on a tablet, 12 mm on a phone), wherever that block is the nearest; a line begun on a tone's keys button counts too. It is drawn in the block's colour, cuts nothing on its way, and is read <b>along the way it was drawn</b>, with the side to the left of that way as up: the same squiggle is the same wave from any side of the table. It is at the loudness of the other faces, it is <b>one more face</b> of the block (the last dot of its row), one undo step, and kept with the table. A line drawn beside a wobble that keeps time keeps time. A stroke that begins anywhere else is a swipe: it cuts the lines it crosses and never changes a sound.</p>
     <p>A ring <b>stops at its ends</b>: a filter turned past fully open stays open, and the ring says so with a tick and a small give of its handle. Rings that set something circular (the shift of <span data-art="seq">a</span> <span data-n="seq">tune</span> block's pattern, the key) go round. <b>Shift-tap</b> or right-click the middle for the face before. A press held still for longer than about two thirds of a second is a hold, not a tap, and flips nothing. <b>Undo</b> takes back one gesture at a time, a change of key, scale, sound, swing or tempo included. Full screen is <span class="kbd">Shift</span>+<span class="kbd">F</span>.</p>
     <p><b>What moves, and what does not.</b> Moving, turning and sliding follow the finger exactly. Everything else is shown happening: a tapped block flies from its tray button and is wired and heard when it lands; a line grows to where it goes and draws back from where it was; a block held past the rim is already out of the patch and silent; after an Undo the block that changed flashes, and a table that is changed whole (the demo, a surprise, an empty table) goes and comes a few blocks at a time. The picture on a line stands still for a steady note, so a sine looks round and a saw looks like a ramp. With <b>reduced motion</b> set on the device, things fade in place instead of moving, and the flashes stay.</p>
     <h3>Playing on the real table</h3>
@@ -1003,7 +1009,14 @@ const OSC_WAVES = ['sine','sawtooth','square','triangle','pulse','noise'];
 /* Turning a body to another face should change its colour, not its volume. Measured at one setting (K-weighted): the pulse sat 5 dB under the
    sine and the noise 15 dB under; a band-pass 15 dB under the low-pass; drive 7.6 dB over the clean sound. These trims level them. */
 const OSC_TRIM = [0.88, 1.17, 0.69, 1.06, 1.66, 4.9], FILT_TRIM = [1, 1.6, 2.5, 1, 0.9, 2.2];   // the six faces of the oscillator; a drawn wave is OSC_DRAWN
-const OSC_DRAWN = 6;
+const OSC_DRAWN = 6, LFO_DRAWN = 8;
+/* The blocks that can hold a wave drawn beside them on the glass, and the face that wave is: one more than the faces they come with. A tone plays it as its
+   sound; a wobble goes round it as its shape. The wave stays with the block (customWave) when another face is turned up, so its face is there to come back to:
+   it is the last dot of the row. (A tap used to leave a drawn wave behind for good.) */
+const DRAWN = { osc:OSC_DRAWN, lfo:LFO_DRAWN };
+const drawable = o => DRAWN[o.type]!=null;
+const drawnUp = o => DRAWN[o.type]!=null && o.option===DRAWN[o.type] && !!o.customWave;
+const nFaces = o => nOptions(o.type) + (DRAWN[o.type]!=null && o.customWave ? 1 : 0);
 const FILTER_MODES = ['lowpass','highpass','bandpass','notch','peaking','formant'];
 const FILTER_TAGS = { lowpass:'LP', highpass:'HP', bandpass:'BP', notch:'NT', peaking:'PK', formant:'AH' };
 const VOWELS = [ ['A',730,1090,2440], ['E',530,1840,2480], ['I',270,2290,3010], ['O',570,840,2410], ['U',440,1020,2240] ];   // Peterson–Barney formants
@@ -1806,7 +1819,7 @@ function delayDiv(o){ return DIVS[o.option % DIVS.length]; }                    
 function delayTime(o){ return Math.min(3.8, delayDiv(o).b * 60/state.bpm); }
 function delayFb(o){ return (o.angle/TAU)*0.85; }                                   // the ring is the feedback; the slider the mix
 function modFreq(o){ return o.option%2 ? 0.3*Math.pow(50, o.angle/TAU) : 20*Math.pow(100, o.angle/TAU); }   // RING 20..2000 Hz; TREMOLO 0.3..15 Hz
-function lfoSynced(o){ return o.option >= 4; }
+function lfoSynced(o){ return o.option===LFO_DRAWN ? !!o.waveSync : o.option >= 4; }   // a drawn wobble keeps time if the face it was drawn beside kept time
 function lfoDiv(o){ return LFO_DIVS[Math.floor((o.angle/TAU)*LFO_DIVS.length) % LFO_DIVS.length]; }
 function lfoRate(o){
   if(lfoSynced(o)) return 1/(lfoDiv(o).b * 60/state.bpm);
@@ -1882,7 +1895,7 @@ function nOptions(type){
   if(type==='song') return SONG_FORMS.length;
   const lg = legendOf(type); return lg ? lg.faces.length : 1;
 }
-function faceOf(o){ return o.type==='osc' && o.option===OSC_DRAWN ? 0 : o.option % nOptions(o.type); }
+function faceOf(o){ return DRAWN[o.type]!=null && o.option===DRAWN[o.type] ? 0 : o.option % nOptions(o.type); }
 function faceName(o){ const lg = legendOf(o.type); return lg ? (lg.faces[faceOf(o)] || '') : ''; }
 function vowelName(o){ const p = Math.max(0, Math.min(3.999, (o.angle/TAU)*4)); return VOWELS[Math.round(p)][0]; }
 function stemBars(o){ return STEM_BARS[seg(o,6)]; }
@@ -1937,6 +1950,7 @@ function hintOf(o){
   if(o.type==='stems') return o.stemState && o.stemState!=='idle' ? '' : o.body ? 'Lift me and put me back to start' : 'Double-tap to start';
   if(o.type==='air') return hands.mode==='off' ? 'Switch on hands in the air' : '';
   if(o.type==='vox') return o.vox || newsOf(o) ? '' : 'Hold my middle and sing';   // until it has a sound of hers
+  if(drawable(o)) return waveAsker()===o && !numsShown(o) ? WAVE_SAY : '';   // one block on the table asks for a wave, until she has drawn one (ever). Its numbers come first while it is being touched
   if(o.used || (hands.mode!=='off' && HANDY.has(o.type))) return '';
   return HINTS[o.type] || '';
 }
@@ -1967,7 +1981,7 @@ function readout0(o){
     case 'reverb': return [titleOf(o, fn), reverbDecay(o).toFixed(1)+' s · mix '+Math.round(o.arc*100)+'%'];
     case 'chorus': return [titleOf(o, fn), chorusRate(o).toFixed(1)+' Hz · mix '+Math.round(o.arc*100)+'%'];
     case 'crush': return [titleOf(o, fn), crushBits(o)+'-bit · mix '+Math.round(o.arc*100)+'%'];
-    case 'lfo': return [titleOf(o, WORDS==='simple' ? BASIC_LEGEND.osc.faces[o.option%4]+(lfoSynced(o) ? ' · IN TIME' : '') : OSC_WAVES[o.option%4].slice(0,3).toUpperCase()+(lfoSynced(o) ? ' · SYNC' : '')),
+    case 'lfo': return [titleOf(o, WORDS==='simple' ? (o.option===LFO_DRAWN ? 'DRAWN' : BASIC_LEGEND.osc.faces[o.option%4])+(lfoSynced(o) ? ' · IN TIME' : '') : (o.option===LFO_DRAWN ? 'DRAWN' : OSC_WAVES[o.option%4].slice(0,3).toUpperCase())+(lfoSynced(o) ? ' · SYNC' : '')),
                         (lfoSynced(o) ? lfoDiv(o).n : lfoRate(o).toFixed(2)+' Hz')+' · '+Math.round(o.arc*100)+'%'];
     case 'seq': return [titleOf(o, 'ABCDEF'[o.option%SEQ_PATTERNS.length]), 'shift '+seqOffset(o)+' · gate '+Math.round((0.1+o.arc*0.85)*100)+'%'];
     case 'rec': return [titleOf(o, recBars(o)+' BAR'+(recBars(o)>1?'S':'')),
@@ -2546,11 +2560,15 @@ function makeAnalog(kind){
   return { node, send:m=>core.handle(m), param:()=>null, core };
 }
 let voiceSeq=0;
-function drawnHarm(o){
-  const y=o.customWave, N=y.length, H=24, re=[], im=[];
+/* The wave she drew, as its first 24 harmonics, at one loudness whatever its shape: their sum is brought to an RMS of lvl (a spike so thin that this would lift
+   its tip past four times that is held there). Left at the height it was drawn, a gentle hump came out 6 dB under a square-shouldered line of the same size. */
+function drawnHarm(o, lvl){
+  const y=o.customWave, N=y.length, H=24, re=[], im=[]; let e=0, pk=0;
   for(let h=1;h<=H;h++){ let a=0,b=0; for(let i=0;i<N;i++){ const ph=TAU*h*i/N; a+=y[i]*Math.cos(ph); b+=y[i]*Math.sin(ph); }
-    re.push(a*2/N); im.push(b*2/N); }
-  return {re,im};
+    re.push(a*2/N); im.push(b*2/N); e+=(a*a+b*b)*2/(N*N); }
+  for(let i=0;i<N*4;i++){ const t=TAU*i/(N*4); let v=0; for(let h=0;h<H;h++) v+=re[h]*Math.cos((h+1)*t)+im[h]*Math.sin((h+1)*t); pk=Math.max(pk,Math.abs(v)); }
+  const k=(lvl||1)*Math.min(1/(Math.sqrt(e)||1), 4/(pk||1));
+  return { re:re.map(v=>v*k), im:im.map(v=>v*k) };
 }
 /* "When rotating the object the envelope is triggered and the frequency of the oscillator is
    changed... The oscillator has a built-in envelope, which is deactivated when it is flat."
@@ -2690,7 +2708,7 @@ function noiseBuffer(){
   return audio.noiseBuf;
 }
 function anaWave(o){ return o.option===OSC_DRAWN || o.option===4 ? 4 : o.option; }
-function anaCustom(o){ return o.option===OSC_DRAWN && o.customWave ? drawnHarm(o) : o.option===4 ? pulseHarm() : null; }
+function anaCustom(o){ return o.option===OSC_DRAWN && o.customWave ? drawnHarm(o, 0.6) : o.option===4 ? pulseHarm() : null; }   // (0.6: beside the engines' own saw, which swings between -1 and 1)
 /* the filter body's VOWEL face: the ring morphs a, e, i, o, u; the slider is how narrow the formants are */
 function setFormants(o){
   if(!audio || !o.fmt) return;
@@ -2925,7 +2943,7 @@ function lfoKey(o){ return lfoSynced(o) && transport.timer ? lfoDiv(o).b+'|'+sta
 function lfoBegin(o){
   const ctx = audio.ctx, now = ctx.currentTime, key = lfoKey(o), old = o.src; let t0 = now;
   if(key){ const q = Math.min(lfoDiv(o).b, 4)*60/state.bpm; t0 = transport.anchor + Math.ceil((now+0.02-transport.anchor)/q)*q; if(!(t0 > now)) t0 = now; }
-  const src = ctx.createOscillator(); src.type = OSC_WAVES[o.option%4]; src.frequency.value = lfoRate(o); src.connect(o.depthG); src.start(t0);
+  const src = ctx.createOscillator(); lfoShape(src, o); src.frequency.value = lfoRate(o); src.connect(o.depthG); src.start(t0);
   if(old){ try{ old.stop(o.lfoT0 > now ? 0 : t0); }catch(e){} setTimeout(()=>{ try{ old.disconnect(); }catch(e){} }, Math.max(60, (t0-now)*1000+200)); }
   o.src = src; o.lfoKey = key; o.lfoT0 = t0;
 }
@@ -3368,12 +3386,9 @@ function rebuildNodes(o){
 }
 function oscKind(opt){ return opt===5 ? 'noise' : 'tone'; }
 function filterKind(opt){ opt = opt%FILTER_MODES.length; return opt===5 ? 'formant' : (ANALOG() && analogState.mode && opt<3) ? 'ana' : 'biq'; }
-function nextOption(o){
-  if(o.type==='osc') return o.option>=OSC_WAVES.length-1 ? 0 : o.option+1;   // leaves a drawn wave too
-  return (o.option+1) % nOptions(o.type);
-}
+function nextOption(o){ return (o.option+1) % nFaces(o); }   // (a block that holds a drawn wave has that face after its own: see DRAWN)
 /* a tap on the screen: the next face. The record bodies arm on a double tap (a placed physical block arms itself) */
-function prevOption(o){ const n = o.type==='osc' ? OSC_WAVES.length : nOptions(o.type); return o.option>=n ? n-1 : (o.option-1+n)%n; }
+function prevOption(o){ const n = nFaces(o); return o.option>=n ? n-1 : (o.option-1+n)%n; }
 function stepFace(o, dir){ if(stepsLoop(o) && o.type==='steps'){ o.pulseAt = performance.now(); return; }   // (a steps block beside a loop has no faces to turn: they are the ways it walks a tune's pattern)
   const was = o.option; setOption(o, dir<0 ? prevOption(o) : nextOption(o)); flipShow(o, was); }   // the face before or after, and nothing else
 function cycleOption(o, dir){
@@ -3393,7 +3408,7 @@ function cycleOption(o, dir){
 function flipShow(o, was){
   const now = performance.now(); o.pulseAt = now;
   if(nOptions(o.type) < 2 || was===o.option) return;
-  o.flip = { at:now, from:was, pip:o.type==='osc' && was===OSC_DRAWN ? 0 : was % nOptions(o.type) }; o.faceAt = now;
+  o.flip = { at:now, from:was, pip:was % nFaces(o) }; o.faceAt = now;
 }
 /* a face: the physical body turned over, or a tap on the screen */
 function setOption(o, i){
@@ -3405,10 +3420,11 @@ function setOption(o, i){
       if(o.src && o.option!==5) setOscWave(o.src, o);
       if(o.src2) setOscWave(o.src2, o);
     }
+    if(audio && o.amp) o.amp.gain.setTargetAtTime(oscAmp(o), audio.ctx.currentTime, 0.02);   // each face at its own trim as it turns up (it kept the level it was built with, or the trim of the face before, until the ring or the curve was next touched: a wave up to 4 dB out, the noise 14 dB under)
   } else if(o.type==='sampler'){
     if(audio && was!==i) loopNow(o);
   } else if(o.type==='lfo'){
-    if(o.src) o.src.type = OSC_WAVES[o.option%4];
+    if(o.src) lfoShape(o.src, o);
     applyParams(o);
   } else if(o.type==='filter'){
     if(audio && filterKind(was)!==filterKind(i)) rebuildNodes(o);
@@ -3467,24 +3483,28 @@ function updateOutGain(o){
   if(audio && o.out)
     o.out.gain.setTargetAtTime((o.muted || o.away || o.fmTo || (spheres.on && o!==spheres.puck)) ? 0 : 1, audio.ctx.currentTime, 0.015);
 }
-/* a finger-drawn waveform becomes the oscillator's tone (64 samples -> harmonics) */
-function applyDrawnWave(o){
-  if(!audio || !o.customWave) return;
-  if(o.ana){ o.ana.send({type:'wave', wave:4, custom:drawnHarm(o)}); return; }
-  if(!o.src) return;
-  const y = o.customWave, N = y.length, H = 24;
-  const real = new Float32Array(H+1), imag = new Float32Array(H+1);
-  for(let h=1; h<=H; h++){
-    let re=0, im=0;
-    for(let i=0;i<N;i++){ const ph = TAU*h*i/N; re += y[i]*Math.cos(ph); im += y[i]*Math.sin(ph); }
-    real[h] = re*2/N; imag[h] = im*2/N;
+/* A finger-drawn wave becomes the tone's sound, or the wobble's shape (64 samples -> harmonics). Only while its face is up: the wave stays with the block when
+   another face is turned to, and a tone that shows a saw must not be playing the drawn wave under it (after an Undo it did). */
+const DRAWN_RMS = 0.66;   // a drawn tone beside the six waves as they are trimmed (OSC_TRIM): a saw swings between -1 and 1, an RMS of 0.58, times 1.17
+function drawnPeriodic(o){   // made once for each wave, and shared by every voice of the block
+  if(!o._periodic || o._periodicOf!==o.customWave){
+    const h = drawnHarm(o, o.type==='osc' ? DRAWN_RMS : 1), n = h.re.length, real = new Float32Array(n+1), imag = new Float32Array(n+1);
+    for(let i=0;i<n;i++){ real[i+1] = h.re[i]; imag[i+1] = h.im[i]; }
+    o._periodic = audio.ctx.createPeriodicWave(real, imag, { disableNormalization:o.type==='osc' });   // a tone at the loudness worked out above; a wobble swings as far as its other shapes do (the browser brings its tip to 1)
+    o._periodicOf = o.customWave;
   }
-  const wave = audio.ctx.createPeriodicWave(real, imag);
-  o._periodic = wave;                       // cached so polyphonic voices share the tone
-  if(o.src.setPeriodicWave) o.src.setPeriodicWave(wave); if(o.src2) o.src2.setPeriodicWave(wave);
+  return o._periodic;
 }
+function applyDrawnWave(o){
+  if(!audio || !drawnUp(o)) return;
+  if(o.type==='lfo'){ if(o.src) o.src.setPeriodicWave(drawnPeriodic(o)); return; }
+  if(o.ana){ o.ana.send({type:'wave', wave:4, custom:anaCustom(o)}); return; }
+  if(!o.src || !o.src.setPeriodicWave) return;
+  const wave = drawnPeriodic(o); o.src.setPeriodicWave(wave); if(o.src2) o.src2.setPeriodicWave(wave);
+}
+function lfoShape(node, o){ if(drawnUp(o)) node.setPeriodicWave(drawnPeriodic(o)); else node.type = OSC_WAVES[o.option%4]; }
 function setOscWave(node, o){
-  if(o.option===OSC_DRAWN && o._periodic) node.setPeriodicWave(o._periodic);
+  if(drawnUp(o)) node.setPeriodicWave(drawnPeriodic(o));
   else if(o.option===4) node.setPeriodicWave(pulseWave());
   else node.type = OSC_WAVES[o.option] || 'sine';
 }
@@ -5118,6 +5138,7 @@ function sceneSnapshot(){
   for(const q of objects){
     if(q.type==='scene') continue;
     snap[q.id] = { angle:q.angle, arc:q.arc, option:q.option, muted:!!q.muted, held: q.heldN ? [q.heldN, q.heldV] : undefined,
+                   wave: drawnUp(q) ? q.customWave : undefined, ws: drawnUp(q) && q.waveSync ? 1 : undefined,   // the wave that was up, itself: she may have drawn another by the time the picture is turned to again
                    steps: q.steps ? q.steps.map(s=>({on:s.on,deg:s.deg,acc:!!s.acc})) : undefined };
   }
   return snap;
@@ -5156,11 +5177,15 @@ function sceneApply(snap, m, ease, o){   // m: how far toward snap; ease: how mu
     if(q.type==='seq' && disc.steps && q.steps){
       if(disc.option!==q.option) seqSelect(q, disc.option);
       q.steps.forEach((s,i)=>{ const d=disc.steps[i]; if(d && (s.on!==d.on || s.deg!==d.deg)){ s.on=d.on; s.deg=d.deg; s.acc=!!d.acc; } });
-    } else if(disc.option!==q.option && q.type!=='rec' && q.type!=='stems'){
-      q.option = disc.option;
-      if(q.type==='osc'){ if(q.ana) q.ana.send({type:'wave', wave:q.option, custom:null}); if(q.src){ setOscWave(q.src,q); setOscWave(q.src2,q); } }
+    } else if((disc.option!==q.option || (disc.wave && disc.option===DRAWN[q.type] && disc.wave!==q.customWave && String(disc.wave)!==String(q.customWave))) && q.type!=='rec' && q.type!=='stems'
+              && !(DRAWN[q.type]!=null && disc.option===DRAWN[q.type] && !disc.wave && !q.customWave)){   // (a picture of a drawn face with no wave in it, on a block that holds none: nothing to turn to)
+      const was = q.option; q.option = disc.option;
+      if(disc.wave && disc.option===DRAWN[q.type]){ q.customWave = disc.wave; q.waveSync = !!disc.ws; }   // the wave as it was drawn when the picture was taken
+      if(q.type==='osc'){
+        if(audio && oscKind(was)!==oscKind(q.option)) rebuildNodes(q);
+        else { if(q.ana) q.ana.send({type:'wave', wave:anaWave(q), custom:anaCustom(q)}); if(q.src && q.option!==5){ setOscWave(q.src,q); setOscWave(q.src2,q); } } }
       if(q.type==='filter'){ if(q.biq) q.biq.type = FILTER_MODES[q.option%3]; if(q.ana) q.ana.send({type:'cfg', cfg:{type:q.option%3}}); }
-      if(q.type==='lfo' && q.src) q.src.type = OSC_WAVES[q.option%4];
+      if(q.type==='lfo' && q.src) lfoShape(q.src, q);
       changed = true;
     }
     if(!!disc.muted !== !!q.muted) setMuted(q, !!disc.muted);
@@ -5324,11 +5349,13 @@ function trayDress(o){
 const TEACH = { o:0, i:0, t0:0, done:[false,false,false] }, TEACH_SAY = ['Turn the ring', 'Slide the curve', 'Tap the middle'], TEACH_MS = 2400;
 let taught = false, placedEver = false; try{ taught = localStorage.getItem('lumatable-taught')==='1'; placedEver = localStorage.getItem('lumatable-placed')==='1'; }catch(e){}
 const teachable = o => !!o && !o.body && !o.away && o.type!=='spheres' && o.type!=='song' && !(o.type==='vox' && !o.vox) && !TABLE.on && !spheres.on;   // (not a voice block with no sound yet: none of the three tricks would make a sound on it, and the ghost's words stood where "Hold my middle and sing" belongs. It is shown them when it has her sound: see voxEnd)
-function teachStart(o, again){ TEACH.o = o.id; TEACH.i = 0; TEACH.done = [false,false,false]; TEACH.t0 = performance.now()+(again ? 300 : 750); stir(); }   // a moment after it lands: its own arrival is seen first
-function teachEnd(seen){ TEACH.o = 0; if(seen && !taught){ taught = true; try{ localStorage.setItem('lumatable-taught', '1'); }catch(e){} } stir(); }
-function teachNext(nowMs){ do{ TEACH.i++; }while(TEACH.i < 6 && TEACH.done[TEACH.i%3]); if(TEACH.i >= 6) teachEnd(true); else TEACH.t0 = nowMs; }   // twice round, leaving out what she has done
+function teachStart(o, again){ TEACH.o = o.id; TEACH.wave = false; TEACH.i = 0; TEACH.done = [false,false,false]; TEACH.t0 = performance.now()+(again ? 300 : 750); stir(); }   // a moment after it lands: its own arrival is seen first
+function teachEnd(seen){ TEACH.o = 0; if(TEACH.wave){ TEACH.wave = false; stir(); return; } if(seen && !taught){ taught = true; try{ localStorage.setItem('lumatable-taught', '1'); }catch(e){} } stir(); }
+function teachNext(nowMs){ if(TEACH.wave){ if(++TEACH.i >= 2) teachEnd(false); else TEACH.t0 = nowMs; return; }   // the wiggly line is drawn twice
+  do{ TEACH.i++; }while(TEACH.i < 6 && TEACH.done[TEACH.i%3]); if(TEACH.i >= 6) teachEnd(true); else TEACH.t0 = nowMs; }   // twice round, leaving out what she has done
 function teachDid(k){   // she has done one of the three: its loop stops for good
-  if(!TEACH.o || TEACH.done[k]) return; TEACH.done[k] = true;
+  if(TEACH.wave){ if(k===3 && TEACH.o) teachEnd(false); return; }   // (the ghost was drawing a wave: it stops when she draws one)
+  if(k > 2 || !TEACH.o || TEACH.done[k]) return; TEACH.done[k] = true;
   const o = objects.find(q=>q.id===TEACH.o); if(o) o.pulseAt = performance.now();
   if(TEACH.done.every(Boolean)) teachEnd(true); else if(TEACH.i%3===k) teachNext(performance.now());
 }
@@ -5340,14 +5367,14 @@ function teachPose(nowMs){   // which trick the ghost is showing, on which block
   if(!wait && teachUnder(o)) wait = TEACH.hid = true;   // nor under the help or a card: it waits until the whole of the block can be seen. A lesson waiting unseen is not something moving: the picture may rest (restful)
   if(wait){ TEACH.t0 = Math.max(TEACH.t0, nowMs+200); return null; }
   const p = (nowMs-TEACH.t0)/TEACH_MS; if(p < 0) return null; if(p >= 1){ teachNext(nowMs); return null; }
-  return { o, k:TEACH.i%3, p };
+  return { o, k:TEACH.wave ? 3 : TEACH.i%3, p };
 }
-function teachSay(o){ return TEACH.o===o.id && performance.now() >= TEACH.t0 ? TEACH_SAY[TEACH.i%3] : ''; }   // said under the block while the ghost shows it
+function teachSay(o){ return TEACH.o===o.id && performance.now() >= TEACH.t0 ? (TEACH.wave ? WAVE_SAY : TEACH_SAY[TEACH.i%3]) : ''; }   // said under the block while the ghost shows it
 /* Is any of what the ghost draws on this block under the open sheet or card? Its rings, and the fingertip that rides on the outer one. (The test used to be the
    block's middle, with one margin for choosing a block and another for showing it: a block whose middle stood up to 24 px clear of the help was chosen and then
    never shown, for as long as the help stayed open; one a little further off was shown with its fingertip running under the sheet.) */
 function teachUnder(o){
-  if(!pops.open) return false; const r = $(pops.open).getBoundingClientRect(), k0 = OFF; OFF = offOf(o); const m = R_ARC1()+22; OFF = k0;
+  if(!pops.open) return false; const r = $(pops.open).getBoundingClientRect(), k0 = OFF; OFF = offOf(o); const m = TEACH.wave ? waveBand(o).r1 : R_ARC1()+22; OFF = k0;
   return o.x > r.left-m && o.x < r.right+m && o.y > r.top-m && o.y < r.bottom+m;
 }
 function teachAgain(asked){   // Help: the three tricks once more, on the block touched last (one that the help is not lying over, if there is one). asked: by "Show me"
@@ -5357,12 +5384,42 @@ function teachAgain(asked){   // Help: the three tricks once more, on the block 
   if(!c.length){ if(asked){ taught = false; placedEver = false; breatheLook(); } return false; }   // nothing on the table to show them on. Asked for, the tray says where to start and the next block is shown them; merely opening the help changes nothing
   teachStart(c[0], true); return true;
 }
+/* The fourth thing a finger can do, on the blocks that can use it. It is shown when the help is asked to ("Show me", on the card Draw a sound): the ghost of a
+   fingertip draws a wiggly line beside a tone, twice, in the colour hers will be. Like the other three it is a picture and nothing more. With no such block on
+   the table the tone's button in the tray breathes, and the first one she puts down is shown it. */
+let waveNext = false;
+function teachWave(o){ if(!o || !drawable(o) || !teachable(o)) return false; TEACH.o = o.id; TEACH.wave = true; TEACH.i = 0; TEACH.at = null; TEACH.t0 = performance.now()+300; stir(); return true; }
+function teachWaveAgain(){
+  if(TABLE.on) return false;
+  const under = o => teachUnder(o) ? 1 : 0, c = objects.filter(o=>drawable(o) && teachable(o)).sort((a,b)=>(under(a)-under(b)) || (a.type==='osc' ? 0 : 1)-(b.type==='osc' ? 0 : 1) || (b.z||0)-(a.z||0));
+  if(c.length) return teachWave(c[0]);
+  waveNext = true; setShelf('blocks'); breatheLook(); return false;
+}
+/* where the ghost draws: across the first side of the block that has clear glass for it, the side away from the block's own line for choice */
+function teachWaveAt(o){
+  if(TEACH.at && TEACH.at.id===o.id && TEACH.at.ox===o.x && TEACH.at.oy===o.y) return TEACH.at;
+  const B = waveBand(o), K = OFF; OFF = offOf(o); const R = R_ARC1(); OFF = K;
+  const t = (o.hop!=='C' && objects.find(z=>z.id===o.hop)) || { x:CX, y:CY }, away = Math.atan2(o.y-t.y, o.x-t.x);
+  let best = null;
+  for(const len of [Math.max(70, 1.5*R), Math.max(56, R)]){ const amp = len*0.2, d = B.r0+amp+Math.max(10, 0.12*R);
+    for(const da of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, Math.PI]){ const a = away+da, ux = Math.cos(a), uy = Math.sin(a); let tx = -uy, ty = ux; if(tx < 0){ tx = -tx; ty = -ty; }   // drawn across, left to right as she looks at it
+      const x = o.x+ux*d-tx*len/2, y = o.y+uy*d-ty*len/2; let n = 0;
+      for(let i=0;i<=8;i++){ const px = x+tx*len*i/8, py = y+ty*len*i/8;
+        if(Math.hypot(px-CX, py-CY) <= TABLE_R-amp-6 && waveBlockAt(px, py)===o && !(o.lab && px > o.lab.x-6 && px < o.lab.x+o.lab.w+6 && py > o.lab.y-amp && py < o.lab.y+o.lab.h+amp)) n++; }
+      if(!best || n > best.n) best = { x, y, tx, ty, n, len, amp }; }
+    if(best.n===9) break; }
+  return TEACH.at = Object.assign(best, { id:o.id, ox:o.x, oy:o.y });
+}
 function teachDraw(nowMs){
   const T = teachPose(nowMs); if(!T) return; const { o, k, p } = T, K = OFF; OFF = offOf(o);
   const col = FCOLOR[FAMILY[o.type]], rf = Math.max(13, Math.min(20, 14*S)), fade = Math.max(0, Math.min(1, p/0.1, (1-p)/0.12)), e = 0.5-0.5*Math.cos(TAU*p);
   let x = o.x, y = o.y, press = 1;
   g.save(); g.lineCap = 'round';
-  if(k < 2){ const r = k ? (R_ARC0()+R_ARC1())/2 : (R_RING0()+R_RING1())/2, t = (o.hop!=='C' && objects.find(z=>z.id===o.hop)) || { x:CX, y:CY };
+  if(k===3){ const W = teachWaveAt(o), q = REDUCED ? 1 : clamp01((p-0.08)/0.72), N = 30, upto = Math.max(1, Math.round(N*q));
+    g.strokeStyle = col; g.globalAlpha = 0.9*fade; g.lineWidth = Math.max(3, 3*S); g.lineJoin = 'round'; g.beginPath();
+    for(let i=0;i<=upto;i++){ const f = i/N, v = Math.sin(TAU*1.5*f); x = W.x+W.tx*W.len*f+W.ty*W.amp*v; y = W.y+W.ty*W.len*f-W.tx*W.amp*v; g[i ? 'lineTo' : 'moveTo'](x, y); }
+    g.stroke(); press = q > 0 && q < 1 ? 0.85 : 1; }
+  else if(k < 2){ const r = k ? (R_ARC0()+R_ARC1())/2 : (R_RING0()+R_RING1())/2, t = (o.hop!=='C' && objects.find(z=>z.id===o.hop)) || { x:CX, y:CY };
     let mid = Math.atan2(o.y-t.y, o.x-t.x);   // on the side away from its line, where the block's own drawing is quietest
     if(k){ let u = (((mid-ARC_START)%TAU)+TAU)%TAU; if(u > ARC_SPAN) u = u-ARC_SPAN < (TAU-ARC_SPAN)/2 ? ARC_SPAN : 0; mid = ARC_START+Math.max(0.55, Math.min(ARC_SPAN-0.55, u)); }   // and on the curve, which is open at the bottom
     const a0 = mid-0.45, a = a0+(REDUCED ? 0.45 : e*0.9);
@@ -5378,12 +5435,15 @@ function teachDraw(nowMs){
    here". Nothing plays by itself. */
 function breatheLook(){
   for(const b of document.querySelectorAll('.spawn.breathe')) b.classList.remove('breathe');
-  if(placedEver || TABLE.on) return;
+  if(TABLE.on) return;
+  if(waveNext){ const b = document.querySelector('.spawn[data-type="osc"]'); if(b) b.classList.add('breathe'); return; }   // she has asked to be shown a wave being drawn and there is no block to show it on: the tone's button says where to begin
+  if(placedEver) return;
   const b = [...$(SHELVES[SHELF]).querySelectorAll('.spawn[data-type]')].find(q=>!q.hidden); if(b) b.classList.add('breathe');
 }
 function firstBlock(o){
   if(!placedEver){ placedEver = true; try{ localStorage.setItem('lumatable-placed', '1'); }catch(e){} breatheLook(); }
-  if(!taught && !TEACH.o && teachable(o)) teachStart(o);
+  if(waveNext && !TEACH.o && drawable(o) && teachable(o)){ waveNext = false; breatheLook(); teachWave(o); }   // she asked to be shown a wave being drawn while there was no block to show it on: this one will do
+  else if(!taught && !TEACH.o && teachable(o)) teachStart(o);
 }
 /* a block a finger is carrying out of the tray: a tray picture while it is off the disc, a block (wired, heard) from the moment it is over it */
 function carryLook(o){
@@ -5691,6 +5751,9 @@ canvas.addEventListener('pointerdown', e=>{
   }
   for(const o of objects) if(!sky && pianoHas(o) && !o.away){   // the little-piano toggle: a key button above the osc
     const k=OFF; OFF=offOf(o); const b=pianoBtn(o), on=onBtn(b,x,y,o); OFF=k;
+    if(on && drawable(o)){   // a tone's keys button stands in the band where a wave is drawn: a tap on it opens the keys (when the finger lifts), a line begun on it is a wave like any other
+      try{ canvas.setPointerCapture(e.pointerId); }catch(err){} undoArm(e.pointerId); touched(o);
+      drags.set(e.pointerId, { mode:'stroke', pts:[{x,y}], cuts:new Set(), far:0, wave:o.id, keys:o.id }); return; }
     if(on){ o.piano=!o.piano; o.pbase=null; touched(o); addRipple(b.x,b.y,0.3); saveSoon(); return; }
   }
   if(song.puck && !sky){   // the song's transport at the origin, and its blobs, sit on top of everything
@@ -5773,7 +5836,8 @@ canvas.addEventListener('pointerdown', e=>{
   // empty table: begin a stroke — a swipe cuts lines, a doodle can become a waveform. Whatever it ends up doing is one undo step
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
   undoArm(e.pointerId);
-  const st = { mode:'stroke', pts:[{x,y}], cuts:new Set(), far:0, centre }; drags.set(e.pointerId, st);
+  const wv = centre ? null : waveBlockAt(x, y);   // beside a block that can use a wave: from this moment the line is being drawn for it (see waveBlockAt)
+  const st = { mode:'stroke', pts:[{x,y}], cuts:new Set(), far:0, centre, wave:wv ? wv.id : 0 }; drags.set(e.pointerId, st);
   if(centre){ pokes.push({ x:CX, y:CY, t:performance.now() }); if(pokes.length>8) pokes.shift();   // nothing changes at finger-down: the ring says the touch was felt, the tap hushes when it lifts
     st.diveT = setTimeout(()=>{ if(drags.get(e.pointerId)===st && st.far <= TAP_PX && !hush.on && !volDown()){ st.dive = true; diveSet(true); } }, DIVE_MS); }   // still there, and still: the table dives
   else if(!connAt(x,y)) poke(x,y);   // bare glass answers every touch; a touch on a line waits to see whether it is a tap (mend or cut)
@@ -5815,39 +5879,74 @@ function segIntersect(a,b,c,d){
   if(o4===0 && on(c,b,d)) return true;
   return false;
 }
+/* ---- a wave drawn on the glass ----
+   Put a finger down beside a block that can use a wave (a tone, a wobble: DRAWN) and draw: the line is that block's from the moment it starts. It is drawn in
+   the block's colour with the line it is measured from under it, the block shows what the wave has come to so far, and when the finger lifts the line flies in
+   and is the block's sound. Where it may start: outside the block's own touch zone, out to a band that grows with the block (waveBand), wherever that block is
+   the nearest thing on the table. A stroke that starts anywhere else is a swipe, as it always was: it cuts the lines it crosses and never touches a sound.
+   (For three months a stroke counted when its middle lay within 179 px of a tone; then, because a missed swipe kept rewriting sounds, only when it began within
+   1.6 radii of one: a ring 7 mm wide on a tablet and 2 mm on a phone, read left to right across the screen. It was still there and nobody could find it.) */
+const WAVE_N = 64;
+function waveBand(o){ const k = OFF; OFF = offOf(o); const r0 = hitR(o), r1 = r0 + Math.max(1.25*R_ARC1(), 76); OFF = k; return { r0, r1 }; }   // from where the block stops taking the touch itself, a block and a quarter further out; never less than 76 px wide (a phone's blocks are small, its fingers are not)
+function waveBlockAt(x, y){
+  if(spheres.on) return null;
+  let best = null, bk = 1e9;   // the block whose touch zone ends nearest: a stroke begun right beside the filter is not the tone's, however near the tone stands
+  for(const o of objects){ if(o.away) continue; const k = Math.hypot(x-o.x, y-o.y)-hitR(o); if(k < bk){ bk = k; best = o; } }
+  return best && drawable(best) && Math.hypot(x-best.x, y-best.y) <= waveBand(best).r1 ? best : null;
+}
+/* The line as a wave. It is read along its own direction of travel, from where she started to where she ended, with the side to the left of that travel as up:
+   so the same squiggle is the same wave whichever way across the table it is drawn, from any side of a round table. (It was read left to right across the
+   screen: drawn downwards it came out as nothing or as noise.) A line that ends where it began has no direction of travel: it is read along its own length
+   instead. Where the line doubles back, the first time it passes a place is the one that counts. It is a wave when it is long enough and has some height. */
+const waveMin = () => ({ len:Math.max(36, 44*PATCH_S()), high:Math.max(6, 7*PATCH_S()) });
+function waveFrom(pts){
+  const n = pts.length; if(n < 3) return null;
+  const a = pts[0], b = pts[n-1]; let ux = b.x-a.x, uy = b.y-a.y, L = Math.hypot(ux, uy), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, mx = 0, my = 0;
+  for(const p of pts){ x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); mx += p.x/n; my += p.y/n; }
+  if(L < 0.35*Math.hypot(x1-x0, y1-y0)){
+    let sxx = 0, syy = 0, sxy = 0; for(const p of pts){ sxx += (p.x-mx)*(p.x-mx); syy += (p.y-my)*(p.y-my); sxy += (p.x-mx)*(p.y-my); }
+    const th = 0.5*Math.atan2(2*sxy, sxx-syy); ux = Math.cos(th); uy = Math.sin(th);
+    let d = 0; for(let i=0;i<n;i++) d += ((pts[i].x-mx)*ux+(pts[i].y-my)*uy)*(i-(n-1)/2); if(d < 0){ ux = -ux; uy = -uy; }   // and along that length, the way she went: later points further on
+  } else { ux /= L; uy /= L; }
+  const T = new Array(n), Hh = new Array(n); let t0 = 1e9, t1 = -1e9;
+  for(let i=0;i<n;i++){ const dx = pts[i].x-a.x, dy = pts[i].y-a.y; T[i] = dx*ux+dy*uy; Hh[i] = dx*uy-dy*ux; t0 = Math.min(t0, T[i]); t1 = Math.max(t1, T[i]); }   // on a screen y grows downwards: left of travel is (uy, -ux)
+  const len = t1-t0; if(!(len > 1)) return null;
+  const y = new Array(WAVE_N); let mean = 0, peak = 0;
+  for(let i=0;i<WAVE_N;i++){ const tx = t0+(i+0.5)/WAVE_N*len; let j = -1;
+    for(let k=0;k<n-1;k++) if(T[k] <= tx && tx < T[k+1]){ j = k; break; }                        // going forwards past this place, for the first time
+    if(j < 0) for(let k=0;k<n-1;k++) if(Math.min(T[k],T[k+1]) <= tx && tx <= Math.max(T[k],T[k+1])){ j = k; break; }
+    if(j < 0){ y[i] = i ? y[i-1] : 0; } else { const f = T[j+1]!==T[j] ? (tx-T[j])/(T[j+1]-T[j]) : 0; y[i] = Hh[j]+(Hh[j+1]-Hh[j])*f; }
+    mean += y[i]/WAVE_N; }
+  for(let i=0;i<WAVE_N;i++){ y[i] -= mean; peak = Math.max(peak, Math.abs(y[i])); }
+  const min = waveMin(), ok = len >= min.len && peak >= min.high;
+  return { y:y.map(v=>Math.round(v/(peak||1)*1000)/1000), len, peak, ok, ux, uy };
+}
+const wavePen = o => { for(const d of drags.values()) if(d.wave===o.id && d.pen) return d.pen; return null; };   // the wave a finger is drawing beside this block just now
 let doodleFx = null;
-function tryAbsorbWave(pts){
-  /* a doodle is a wave only for the oscillator it starts beside: within 1.6 of its outer radius. A swipe that merely passes near one used to rewrite its sound. */
-  let osc=null, bd=1.6*R_ARC1();
-  for(const o of objects) if(o.type==='osc'){
-    const d = Math.hypot(o.x-pts[0].x, o.y-pts[0].y);
-    if(d<bd){ bd=d; osc=o; }
-  }
-  if(!osc) return;
-  const xs = pts.map(p=>p.x);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs);
-  if(x1-x0 < 50*S) return;
-  const sorted = [...pts].sort((a,b)=>a.x-b.x);
-  const N = 64, y = new Array(N);
-  for(let i=0;i<N;i++){
-    const tx = x0 + (i+0.5)/N*(x1-x0);
-    let j = 0;
-    while(j < sorted.length-1 && sorted[j+1].x < tx) j++;
-    const a = sorted[j], b = sorted[Math.min(j+1, sorted.length-1)];
-    const f = b.x>a.x ? (tx-a.x)/(b.x-a.x) : 0;
-    y[i] = a.y + (b.y-a.y)*Math.max(0,Math.min(1,f));
-  }
-  const mean = y.reduce((s,v)=>s+v,0)/N;
-  let peak = 0;
-  for(let i=0;i<N;i++){ y[i] = mean - y[i]; peak = Math.max(peak, Math.abs(y[i])); }
-  if(peak < 8*S) return;
-  for(let i=0;i<N;i++) y[i] /= peak;
-  osc.customWave = y.map(v=>Math.round(v*1000)/1000);
-  const wasNoise = osc.option===5; osc.option = OSC_DRAWN;
-  if(wasNoise && audio) rebuildNodes(osc); else applyDrawnWave(osc);
-  { const cx = (x0+x1)/2, ys = pts.map(p=>p.y), cy = (Math.min(...ys)+Math.max(...ys))/2, id = osc.id;   // shown: the line she drew flies into the block, and the block flashes as it arrives
-    doodleFx = { pts:pts.slice(), cx, cy, id, t:performance.now() };
-    setTimeout(()=>{ const q = objects.find(z=>z.id===id); if(q) q.flashAt = visNow(); }, 300); }
+let drawnEver = false; try{ drawnEver = localStorage.getItem('lumatable-drawn')==='1'; }catch(e){}
+/* Nothing on the table said that a line could be drawn. One block says so now, under its name, as the play blocks say what to do with them: the tone touched
+   last (a wobble, if there is no tone), until she has drawn a wave once. Not on the real table, where the numbers stay under every block. */
+const WAVE_SAY = 'Draw a wiggly line beside me';
+function waveAsker(){
+  if(drawnEver || TABLE.on || spheres.on) return null;
+  let best = null; for(const o of objects){ if(!drawable(o) || o.away || o.body || wants(o)) continue;
+    if(!best || (o.type==='osc' ? 1 : 0) > (best.type==='osc' ? 1 : 0) || (o.type===best.type && (o.z||0) > (best.z||0))) best = o; }
+  return best;
+}
+function waveLetGo(dr){
+  const o = objects.find(q=>q.id===dr.wave && !q.away), w = o ? waveFrom(dr.pts) : null, now = performance.now();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for(const p of dr.pts){ x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const fx = { pts:dr.pts.slice(), cx:(x0+x1)/2, cy:(y0+y1)/2, id:o ? o.id : 0, t:now, col:o ? FCOLOR[FAMILY[o.type]] : COL.line };
+  if(!o || !w || !w.ok){ fx.lost = true; doodleFx = fx; return; }   // not a wave: the line lets go and fades where it is, and nothing has changed
+  const was = o.option, wasNoise = o.type==='osc' && was===5, id = o.id;
+  if(was!==DRAWN[o.type]){ o.waveSync = o.type==='lfo' && lfoSynced(o); o.waveOn = was % nOptions(o.type); }   // a wobble that kept time goes on keeping it; and the face it was drawn over (a printed block is turned back to that face to find its wave again)
+  o.customWave = w.y; o.option = DRAWN[o.type];
+  if(wasNoise && audio) rebuildNodes(o); else applyDrawnWave(o);
+  if(audio && o.type==='osc' && o.amp) o.amp.gain.setTargetAtTime(oscAmp(o), audio.ctx.currentTime, 0.02);
+  doodleFx = fx; stir();   // shown: the line she drew flies into the block, the picture turns over to it, and the block flashes as it arrives
+  flipShow(o, was); setTimeout(()=>{ const q = objects.find(z=>z.id===id); if(q) q.flashAt = visNow(); }, 300);
+  if(!drawnEver){ drawnEver = true; try{ localStorage.setItem('lumatable-drawn', '1'); }catch(e){} }
+  teachDid(3);
   saveSoon();
 }
 canvas.addEventListener('pointermove', e=>{
@@ -5931,6 +6030,7 @@ canvas.addEventListener('pointermove', e=>{
     const prev = dr.pts[dr.pts.length-1];
     if(dr.pts.length < 500) dr.pts.push({x,y});
     dr.far = Math.max(dr.far||0, Math.hypot(x-dr.pts[0].x, y-dr.pts[0].y));
+    if(dr.wave){ const w = waveFrom(dr.pts); dr.pen = w && w.ok ? w.y : null; return; }   // a line being drawn for a block is only ever that: it cuts no line and plucks no string on its way. What it has come to so far shows in the block (drawGlyph)
     for(const o of objects) if(o.type==='harp' && harpSweep(o, prev, {x,y}, 0.85)) dr.plucked = true;
     if(dr.harp) return;
     for(const o of objects){
@@ -6093,15 +6193,14 @@ function endDrag0(e){
     clearTimeout(dr.diveT);
     if(dr.dive){ dr.dive = false; diveSet(false); return; }   // the hold is over and the table comes up. It was not a tap: nothing is hushed
     const p0 = dr.pts[0], p = dr.pts[dr.pts.length-1];
-    if((dr.far||0) <= TAP_PX && dr.cuts.size===0){   // a tap (a wobbly finger still counts) on a line cuts or mends it
+    if((dr.far||0) <= TAP_PX && dr.keys){ const o = objects.find(q=>q.id===dr.keys); if(o && e.type!=='pointercancel'){ const b = pianoBtn(o); o.piano = !o.piano; o.pbase = null; addRipple(b.x, b.y, 0.3); saveSoon(); } }
+    else if((dr.far||0) <= TAP_PX && dr.cuts.size===0){   // a tap (a wobbly finger still counts) on a line cuts or mends it
       const c = dr.centre ? null : connAt(p0.x, p0.y) || connAt(p.x, p.y);
       /* every line ends at the middle: there a tap is Hush, not a cut. Not in the first moments after Switch on: the big Play button stands exactly on the dot,
          and a child who tapped it twice hushed the table she had just switched on. Then the dot only answers with its ripple. */
       if(dr.centre){ if(e.type!=='pointercancel'){ if(volDown()) volUp(); else if(performance.now()-wokeAt < WAKE_MS) addRipple(CX, CY, 0.6); else { hushSet(!hush.on); addRipple(CX, CY, 0.6); } } }   // (a volume left at nothing is turned up by the dot at once: the table has just said so, and that is no Hush)
       else if(c){ setMuted(c, !c.muted); snip(c); addRipple(p.x, p.y, 0.3); }
-    } else if(dr.cuts.size===0 && !dr.plucked && dr.pts.length >= 12){
-      tryAbsorbWave(dr.pts);
-    }
+    } else if(dr.wave && e.type!=='pointercancel') waveLetGo(dr);   // a line drawn beside a block that can use one becomes that block's wave, or (too short, too flat) nothing at all. A swipe that began anywhere else never rewrites a sound
   }
 }
 canvas.addEventListener('pointerup', endDrag);
@@ -6669,7 +6768,7 @@ function objectState(o){
   return { angle:o.angle, arc:o.arc, option:o.option, muted:!!o.muted,
            bank: o.bank ? o.bank.map(p=>p.map(s=>({on:s.on,deg:s.deg,acc:!!s.acc}))) : undefined,
            slots: o.slots ? o.slots.map(s=>s && JSON.parse(JSON.stringify(s))) : undefined,
-           wave: o.customWave || undefined, ownLoop: o.ownLoop || undefined, loopId: o.loopId || undefined,   // the take, and its name in the kept table: a record cube picked up and put down elsewhere played on, but the kept table no longer named its take, and after a reload it was gone
+           wave: o.customWave || undefined, waveSync: o.waveSync || undefined, waveOn: o.waveOn, ownLoop: o.ownLoop || undefined, loopId: o.loopId || undefined,   // the take, and its name in the kept table: a record cube picked up and put down elsewhere played on, but the kept table no longer named its take, and after a reload it was gone
            held: o.heldN ? [o.heldN, o.heldV] : undefined,   // and the place a ring is resting on between two (see ringHeld)
            notes: o.notes ? o.notes.slice() : undefined };
 }
@@ -6680,7 +6779,10 @@ function restoreObjectState(o, s){
   if(audio && ((o.type==='osc' && oscKind(was)!==oscKind(o.option)) || (o.type==='filter' && filterKind(was)!==filterKind(o.option)))) rebuildNodes(o);
   if(s.bank && o.bank){ o.bank = s.bank.map(p=>p.map(x=>({on:!!x.on,deg:x.deg|0,acc:!!x.acc}))); padBank(o); o.steps = o.bank[o.option%o.bank.length]; }
   if(s.slots && o.slots){ o.slots = s.slots; while(o.slots.length<SCENE_SLOTS) o.slots.push(null); }
-  if(s.wave) o.customWave = s.wave;
+  if(s.wave){ o.customWave = s.wave; o.waveSync = !!s.waveSync; o.waveOn = s.waveOn; }
+  if(DRAWN[o.type]!=null && o.option===DRAWN[o.type] && !o.customWave) o.option = 0;
+  if(audio && o.type==='osc'){ if(o.ana) o.ana.send({type:'wave', wave:anaWave(o), custom:anaCustom(o)}); if(o.src && o.option!==5){ setOscWave(o.src, o); if(o.src2) setOscWave(o.src2, o); } }   // and it sounds as it is set: the wave of its face, its drawn wave included (a block lifted and put back said saw, or drawn, and played the sine it was born with)
+  if(audio && o.type==='lfo' && o.src) lfoShape(o.src, o);
   if(s.notes) o.notes = s.notes.slice();
   if(s.ownLoop && o.type==='rec'){ o.ownLoop = s.ownLoop; o.recState = 'play'; o.loopId = s.loopId || null;
     if(o.loopId && !LOOP_BANK.has(o.loopId)) LOOP_BANK.set(o.loopId, { id:o.loopId, sr:s.ownLoop.buffer.sampleRate, beats:s.ownLoop.beats, ph:s.ownLoop.ph||0, entry:s.ownLoop }); }   // (while the cube was in the air nothing on the table named its take, and the bank may have let it go)
@@ -7003,7 +7105,7 @@ function camFrame(meta){
       const {type,variant}=s.mt, lost=cam.lost.get(m.id), back = !!lost && tnow-lost.t<4000, kin = back ? null : camKin(m.id, tnow, s);   // the same body, turned to another face: it keeps its state
       const o=spawn(type,s.x,s.y); o.body=true; o.bornAt=tnow; o.pops=true; if(audio && earWaits(o)) micListen(o);   // its rings open out from it over a quarter of a second (they used to be there, whole, between two frames)   // a printed voice block: putting it down is the asking
       if(back){ restoreObjectState(o, lost.state); cam.lost.delete(m.id); }
-      else if(kin){ restoreObjectState(o, kin); setOption(o, variant % nOptions(type)); }
+      else if(kin){ restoreObjectState(o, kin); const f = variant % nOptions(type); setOption(o, drawable(o) && o.customWave && o.waveOn===f ? DRAWN[type] : f); }   // (a wave drawn beside this body stays with the face it was drawn over: turned to another face it plays that face, turned back it has its wave again)
       else setOption(o, variant % nOptions(type));
       if(audio){ rewireAudio(o); rewireCtl(o); applyParams(o);
         if(!back) onPlace(o);
@@ -7410,12 +7512,12 @@ function cardsHTML(){
 }
 /* ({osc} is that block's name in the words in use, {a osc} the same with its article: a card names its neighbours as the page does) */
 const CARD_TEXT = {
-  osc:'A tone in the current key; the six faces are its six waves, PULSE thin and NOISE tuned by the ring. Push two together for FM. Tap the small key button for a piano; draw a shape beside it to become its waveform.',
+  osc:'A tone in the current key; the six faces are its six waves, PULSE thin and NOISE tuned by the ring. Push two together for FM. Tap the small key button for a piano; draw a line beside it and that line is its wave, kept as one more face.',
   sampler:'A loop locked to the beat: the face is the loop, the ring its pitch (a bass, chord or arp moves up and down the scale, a drum loop is tuned). A steps block beside it sets where its bar starts. Imports appear as extra faces on screen.',
   seq:'Sixteen pads around the ring; tap for a note, pull outward for a higher one. Six patterns, one a face. Sits by {a osc} block to play it, by a loop to slice it.',
   filter:'Cutoff by turning, resonance by sliding; the face is the shape, from low-pass to a vowel that the ring sings through. Sits between a sound and the centre.',
   delay:'Repeats in time with the beat: the face is the time, the ring the feedback, the slider the mix.', mod:'Ring modulation (metallic, bell-like) or a tremolo, then the chorus family: chorus, flanger, phaser, vibrato. One body, six ways to move a sound.',
-  lfo:'Wobbles the nearest {osc}, {filter} or {delay} block. Eight faces: four shapes free-running, the same four locked to the beat.',
+  lfo:'Wobbles the nearest {osc}, {filter} or {delay} block. Eight faces: four shapes free-running, the same four locked to the beat. Draw a line beside it for a shape of your own.',
   dist:'Four kinds of drive (drive, warm, fuzz, fold), then crush and lo-fi. One body, six ways to break a sound.', reverb:'Six rooms: room, hall, plate, spring, cathedral, gated. The ring is the size.', rec:'Records the whole table for one, two, four, eight or sixteen bars (the face), then loops it; the ring is the take\'s pitch. Place it (or lift and replace it) to record again; the sixth face records every block as stems.',
   mic:'Live input, as soon as it is on the table. The TUNED face pulls your voice to the nearest note of the key.', tempo:'TEMPO (the ring is the BPM), SWING (a continuous amount) and CLICK (a metronome on every beat), then the conductor\'s two faces.', chorus:'Thickens and widens.', crush:'Lo-fi bit reduction.',
   key:'The key and scale as a block: the ring is the key, the eight faces are the scales, the slider the octave.',
@@ -7559,7 +7661,7 @@ function sceneJSON(){
       steps: o.steps ? o.steps.map(s=>({on:s.on,deg:s.deg,acc:s.acc||undefined})) : undefined,
       bank: o.bank ? o.bank.map(p=>p.map(s=>({on:s.on,deg:s.deg,acc:s.acc||undefined}))) : undefined,
       slots: o.slots ? o.slots.map(s=>s && Object.fromEntries(Object.entries(s).map(([id,v])=>[objects.findIndex(x=>x.id===+id), v]).filter(([i])=>i>=0))) : undefined,
-      wave: o.customWave || undefined,
+      wave: o.customWave || undefined, ws: o.customWave && o.waveSync ? 1 : undefined, wo: o.customWave && o.body && o.waveOn!=null ? o.waveOn : undefined,   // the wave drawn beside it (kept while another face is up), whether a drawn wobble keeps time, and the face a printed block's wave was drawn over
       notes: o.notes || undefined,
       hard: o.hard!=null ? (objects.findIndex(x=>x.id===o.hard) >= 0 ? objects.findIndex(x=>x.id===o.hard) : undefined) : undefined,
       sk: o.seated ? (o.pin || 9) : undefined,   // the table seated it, and no hand has moved it since; under 9, the size it holds the table at (see growFor)
@@ -7643,7 +7745,8 @@ function loadSceneFrom(sc, bodies){
       o.steps = o.bank[o.option];
     }
     if(o.slots && Array.isArray(so.slots)) o._slotsRaw = so.slots;
-    if(Array.isArray(so.wave) && so.wave.length===64) o.customWave = so.wave.map(Number);
+    if(Array.isArray(so.wave) && so.wave.length===WAVE_N && drawable(o)){ o.customWave = so.wave.map(Number); o.waveSync = !!so.ws; o.waveOn = so.wo!=null ? +so.wo : undefined; }
+    if(DRAWN[o.type]!=null && o.option===DRAWN[o.type] && !o.customWave) o.option = 0;   // a drawn face with no wave to show
     if(Array.isArray(so.notes) && so.notes.length===12) o.notes = so.notes.map(Boolean);
     if(so.hard!=null) o._hardRaw = so.hard;
     if(so.hp!=null) o._hopRaw = so.hp;
@@ -7910,7 +8013,7 @@ function popOpen(id, from){
   if(id!=='sheet' && TABLE.on) return;   // the real table has no help and no start again: what it needs stands in its column
   const el = $(id); el.hidden = false; pops.open = id; pops.from = from || null;
   if(take && player.take===take) takeStop(); takeLook();   // one card at a time: the take's card steps aside for this one and is back when it shuts (it used to lie on top, over Empty table, The demo and Surprise me)
-  if(id==='hint'){ hintTab('start', true); teachAgain(); }      // Help always opens on its six picture cards, whichever page was read last; and the three tricks are shown on the table again
+  if(id==='hint'){ hintTab('start', true); teachAgain(); }      // Help always opens on its picture cards, whichever page was read last; and the three tricks are shown on the table again
   $('scrim').hidden = TABLE.on;          // nothing dims the real table: the camera is reading it
   if(from) from.setAttribute('aria-expanded', 'true');
   if(id==='againCard'){ slotForget(); $('slotNote').textContent = tables.some(Boolean) ? 'Tap a table to open it. Press and hold to keep this table there.' : 'Tap a place to keep this table there.'; slotsDraw(); }
@@ -7930,6 +8033,7 @@ function hintTab(page, cut){   // cut: no cross-fade (the sheet itself is only n
   $('hint').querySelector('.sheetBody').scrollTop = 0; scrollCue($('hint'));
 }
 $('hint').addEventListener('click', e=>{ const tab = e.target.closest('.tab'); if(tab) hintTab(tab.dataset.page); });
+$('waveChip').addEventListener('click', ()=>{ popClose(); teachWaveAgain(); });   // "Show me", on the card Draw a sound: the ghost of a finger draws a wiggly line beside a tone
 $('teachChip').addEventListener('click', ()=>{ popClose(); teachAgain(true); });   // "Show me": the help steps aside and the ghost of a finger shows the three tricks on a block
 /* What has just been shut is seen going: for the length of its leaving it is `out`, shown by the style sheet and hidden to everything else (see the keyframes).
    The help, the door's sheet, the cards, the scrim, the toast and the shelves are watched, so whatever hides one of them shows it leaving. */
@@ -9911,8 +10015,8 @@ function drawObject0(o){
     g.beginPath(); g.arc(hx, hy, Math.max(3, (arcHot ? 4.4 : 3.3+1.2*tapF)*S), 0, TAU); g.fill();
   }
   /* which face is up, of how many: a row of dots in the gap at the bottom of the curve, the one that is up lit. (A block gave no sign of how many faces it had.) */
-  { const n = o.type==='steps' && stepsLoop(o) ? 1 : nOptions(o.type);
-    if(n>1){ const cur = o.type==='osc' && o.option===OSC_DRAWN ? -1 : faceOf(o), rp = (R_ARC0()+R_ARC1())/2, da = Math.min(0.2, 1.1/(n-1));
+  { const n = o.type==='steps' && stepsLoop(o) ? 1 : nFaces(o);
+    if(n>1){ const cur = o.option % n, rp = (R_ARC0()+R_ARC1())/2, da = Math.min(0.2, 1.1/(n-1));
       /* a face just turned: the lit dot goes along the row to its new place while the picture turns over (round the end of the row it jumps: last to first is not a slide back across them all) */
       const fk = o.flip && !REDUCED && cur>=0 ? clamp01((nowMs-o.flip.at)/MOTION.flip) : 1, slide = fk<1 && Math.abs(cur-o.flip.pip)===1, at = slide ? o.flip.pip+(cur-o.flip.pip)*easeOut3(fk) : cur;
       for(let i=0;i<n;i++){ const a = Math.PI/2 - (i-(n-1)/2)*da, lit = !slide && i===cur; g.globalAlpha = Ar*(lit ? 1 : 0.42); g.fillStyle = lit ? '#ffffff' : col;
@@ -10203,17 +10307,19 @@ function drawGlyph(o, col, rb, alpha){
     drawPicto(t, x, y-gs*0.2, gs*0.6, col);
     g.fillStyle = col; g.font = `600 ${(px||13)*S}px "Chakra Petch", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x, y+gs*0.3); };
   switch(t){
-    case 'osc':
-      if(o.option===OSC_DRAWN && o.customWave){   // the wave she drew
-        const w = rb*1.05, h = rb*0.4, cw = o.customWave; g.beginPath();
+    case 'osc': {
+      const cw = wavePen(o) || (drawnUp(o) ? o.customWave : null);   // the wave she is drawing beside it just now, or the one she drew
+      if(cw){ const w = rb*1.05, h = rb*0.4; g.beginPath();
         for(let i=0;i<cw.length;i++) g[i ? 'lineTo' : 'moveTo'](x-w/2+(i/(cw.length-1))*w, y-cw[i]*h);
         g.stroke();
-      } else drawWaveGlyph(x, y, rb*1.05, OSC_WAVES[o.option], col);
-      break;
+      } else drawWaveGlyph(x, y, rb*1.05, OSC_WAVES[o.option] || 'sine', col);
+      break; }
     case 'lfo': {   // its wave, and a light riding it at its own speed
-      const kind = OSC_WAVES[o.option%4], w = rb*1.05, h = w*0.34*0.8; drawWaveGlyph(x, y+rb*0.1, w, kind, col, 0.8);
+      const cw = wavePen(o) || (drawnUp(o) ? o.customWave : null), kind = OSC_WAVES[o.option%4], w = rb*1.05, h = w*0.34*0.8;
+      if(cw){ g.beginPath(); for(let i=0;i<cw.length;i++) g[i ? 'lineTo' : 'moveTo'](x-w/2+(i/(cw.length-1))*w, y+rb*0.1-cw[i]*h); g.stroke(); }
+      else drawWaveGlyph(x, y+rb*0.1, w, kind, col, 0.8);
       const ph = REDUCED ? 0.25 : ((audio && o.lfoT0!=null ? Math.max(0, visNow()-o.lfoT0) : nowMs/1000)*lfoRate(o)) % 1;   // where the wobble really is: on its timed faces the dot crosses the picture with the bar
-      const v = kind==='sine' ? Math.sin(ph*TAU) : kind==='sawtooth' ? ((ph*2)%1)*2-1 : kind==='square' ? (ph<0.5 ? 1 : -1) : ph<0.25 ? ph*8-1 : ph<0.75 ? 1-(ph-0.25)*4 : (ph-0.75)*8-1;
+      const v = cw ? cw[Math.min(cw.length-1, Math.floor(ph*cw.length))] : kind==='sine' ? Math.sin(ph*TAU) : kind==='sawtooth' ? ((ph*2)%1)*2-1 : kind==='square' ? (ph<0.5 ? 1 : -1) : ph<0.25 ? ph*8-1 : ph<0.75 ? 1-(ph-0.25)*4 : (ph-0.75)*8-1;
       g.fillStyle = hot; g.beginPath(); g.arc(x-w/2+ph*w, y+rb*0.1-v*h, 2.6*S, 0, TAU); g.fill();
       break; }
     case 'sampler': {   // round and round: the light goes round once a bar, while the loop is sounding
@@ -10540,11 +10646,22 @@ function frameDraw(nowMs, dt){
 
   // live gesture strokes
   for(const dr of drags.values()) if(dr.mode==='stroke' && dr.pts.length>1){
+    const wo = dr.wave && (dr.far||0) > TAP_PX ? objects.find(q=>q.id===dr.wave) : null;
     g.save();
-    g.strokeStyle=COL.line; g.globalAlpha=0.45; g.lineWidth=2; g.lineJoin='round';
-    g.beginPath();
-    dr.pts.forEach((p,i)=> g[i?'lineTo':'moveTo'](p.x,p.y));
-    g.stroke(); g.restore();
+    if(wo){   // a wave being made, for that block: its colour, bright and thick, over the line it is measured from, and tied to the block by a row of dots
+      const col = FCOLOR[FAMILY[wo.type]], p0 = dr.pts[0], p1 = dr.pts[dr.pts.length-1], d = Math.hypot(p0.x-wo.x, p0.y-wo.y)||1, K = OFF; OFF = offOf(wo); const r = R_ARC1()+5*S; OFF = K;
+      g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.globalAlpha = 0.5; g.lineWidth = 1.5; g.setLineDash([2, 7]); g.beginPath(); g.moveTo(wo.x+(p0.x-wo.x)*r/d, wo.y+(p0.y-wo.y)*r/d); g.lineTo(p0.x, p0.y); g.stroke();
+      g.globalAlpha = 0.38; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke(); g.setLineDash([]);
+      g.globalAlpha = 0.95; g.lineWidth = Math.max(3, 3*S); glow(col, 10); g.beginPath(); dr.pts.forEach((p,i)=> g[i?'lineTo':'moveTo'](p.x,p.y)); g.stroke(); noGlow();
+      g.beginPath(); g.arc(p0.x, p0.y, Math.max(3.5, 3.5*S), 0, TAU); g.fill();
+    } else {
+      g.strokeStyle=COL.line; g.globalAlpha=0.45; g.lineWidth=2; g.lineJoin='round';
+      g.beginPath();
+      dr.pts.forEach((p,i)=> g[i?'lineTo':'moveTo'](p.x,p.y));
+      g.stroke();
+    }
+    g.restore();
   }
 
   for(const p of pokes){   // a poke on bare glass: a ring opens where the finger landed
@@ -10553,11 +10670,12 @@ function frameDraw(nowMs, dt){
     g.beginPath(); g.arc(p.x,p.y,(REDUCED ? 16 : 7+24*(1-Math.pow(1-f,2)))*S,0,TAU); g.stroke();
     g.fillStyle=COL.line; g.globalAlpha=0.6*(1-f); g.beginPath(); g.arc(p.x,p.y,3*S,0,TAU); g.fill(); g.restore();
   }
-  if(doodleFx){   // a doodle that has become a wave: the drawn line flies into its oscillator
+  if(doodleFx){   // a line that has become a wave flies into its block; one that was not a wave fades where it lies
     const f = (nowMs-doodleFx.t)/300, t = objects.find(q=>q.id===doodleFx.id);
-    if(f>=1 || !t) doodleFx = null;
+    if(f>=1 || (!t && !doodleFx.lost)) doodleFx = null;
+    else if(doodleFx.lost){ g.save(); g.strokeStyle=doodleFx.col; g.globalAlpha=0.6*(1-f); g.lineWidth=2; g.lineJoin='round'; g.beginPath(); doodleFx.pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](p.x,p.y)); g.stroke(); g.restore(); }
     else { const e = REDUCED ? 0 : f*f*(3-2*f), k = 1-e*0.85;
-      g.save(); g.strokeStyle=COL.gen; g.globalAlpha=0.8*(1-f*0.5); g.lineWidth=2; g.lineJoin='round'; g.beginPath();
+      g.save(); g.strokeStyle=doodleFx.col||COL.gen; g.globalAlpha=0.8*(1-f*0.5); g.lineWidth=2; g.lineJoin='round'; g.beginPath();
       doodleFx.pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](t.x+(p.x-doodleFx.cx)*k+(doodleFx.cx-t.x)*(1-e), t.y+(p.y-doodleFx.cy)*k+(doodleFx.cy-t.y)*(1-e)));
       g.stroke(); g.restore(); }
   }

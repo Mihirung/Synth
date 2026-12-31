@@ -188,7 +188,8 @@ the per cent on a level.
 **A hint, until it has been done once.** A block that is played by hand says what to do
 under its name, in its own colour: *Tap the pads*, *Sweep the strings*, *Flick a marble from
 the ring*, *Slide a finger in the glow*, *Tap a rod, or hold it*. The hint goes after the
-first time. A recorder that is not recording says *Double-tap to record*.
+first time. A recorder that is not recording says *Double-tap to record*. One tone says *Draw
+a wiggly line beside me* until a wave has been drawn once, on any table (see the tone).
 
 **Where a label stands.** Under its block. If something is in the way there (another block,
 another label, the rim, the header, the tray, the dot in the middle, the song's clock) it
@@ -411,6 +412,13 @@ waits, and the picture rests while it does (and **Show me** on
 its Three tricks card shuts the help first). Until that first block, the first button of the
 open shelf breathes.
 
+**A fourth, shown when it is asked for.** The help's card **Draw a sound** has a **Show me**
+of its own: the help shuts and the ghost draws a wiggly line beside a tone (a wobble if there
+is no tone), twice, in the block's colour, inside the band where a line of hers would count,
+with *Draw a wiggly line beside me* under the block. It stops the moment she draws one. With
+no such block on the table the tone's button in the tray breathes and the tone she puts down
+is shown it. It is never shown unasked: the sentence under the tone does the asking.
+
 ## Turning, undoing, two fingers
 
 - **A ring stops at its ends.** Turn a filter past fully open and it stays open (it used to
@@ -468,8 +476,10 @@ open shelf breathes.
   has to land on empty glass (or on the same block), no further from the held block than
   about its own width: a finger that lands on another block plays that block, so two people
   can turn two neighbours at once.
-- **Faces sit at one loudness.** The six waves, the drive faces and the sound engines are
-  levelled, so turning to another face changes the colour and not the volume. Band-pass and
+- **Faces sit at one loudness.** The six waves, a drawn wave, the drive faces and the sound
+  engines are levelled, so turning to another face changes the colour and not the volume. A
+  tone takes each face's own trim as the face turns up (it used to keep the trim of the face
+  before until its ring or its curve was next touched). Band-pass and
   high-pass are still quieter than low-pass on a low note, because they remove most of it.
 - **Loops keep their pitch at any tempo**, and a loop put down mid-bar joins at once, in step.
   When the tempo changes, every loop and take that is sounding takes the new tempo at once,
@@ -525,7 +535,7 @@ already had an equivalent we kept ours.
 
 | Block | Faces | Turn | Slide |
 |---|---|---|---|
-| **osc** (tone) | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE | pitch, in key (turning plays it, with an envelope beside it) | level |
+| **osc** (tone) | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE, then the wave drawn beside it, if there is one | pitch, in key (turning plays it, with an envelope beside it) | level |
 | **loops** | KICK · BEAT · HATS · BASS · CHORD · ARP | pitch: up and down the scale (bass, chord, arp), or the drums' tuning (kick, beat, hats) | level |
 | **rec** (record) | 1 · 2 · 4 · 8 · 16 bars | the pitch of the take, an octave either way | level |
 | **mic** (voice) | LIVE · TUNED | the pitch of the voice, an octave either way | level |
@@ -537,7 +547,7 @@ already had an equivalent we kept ours.
 | **reverb** (room) | ROOM · HALL · PLATE · SPRING · CATHEDRAL · GATED | size | mix |
 | **mod** (ring) | RING · TREMOLO | frequency, or rate | mix |
 | **chorus** (shimmer) | CHORUS · FLANGER · PHASER · VIBRATO | rate | mix |
-| **lfo** (wobble) | SINE · SAW · SQUARE · TRIANGLE, then the same four marked SYNC | rate | depth |
+| **lfo** (wobble) | SINE · SAW · SQUARE · TRIANGLE, then the same four marked SYNC, then the shape drawn beside it, if there is one | rate | depth |
 | **tempo** (speed) | TEMPO · SWING · CLICK | BPM, swing amount, or click pitch | click level |
 | **song** | POP SONG · LITTLE SONG · BLUES · AABA · BUILD · FREE | which part to loop | song level |
 | **my voice** (sample) | ME · CHIPMUNK · MONSTER · BACKWARDS · ROBOT | its note, in the key, an octave either side of the one it was made on | level |
@@ -594,10 +604,48 @@ Six waves, one per face:
   hi-hat at the top, and something like a flute when the resonance is up. Each sequenced note
   gets its own filter, so it is polyphonic like the other waves.
 
-A seventh wave has no face because you draw it: start right beside an oscillator (within
-1.6 times its outer radius) and trace a shape, and it becomes the tone, synthesised from 24
-harmonics. A stroke that starts further away never touches the wave. Flipping the block
-leaves the drawn wave behind; draw again, or undo, to get it back.
+**A seventh wave is the one you draw.** Put a finger down beside the tone and draw a line.
+When the finger lifts, the line is the tone's wave.
+
+- **Where it may begin.** Anywhere from the edge of the block's own touch zone outwards for
+  a block and a quarter, and never less than 76 px: a band 20 mm wide round a tone on a
+  tablet, 12 mm on a phone, 81 px under a mouse, and about 100 mm round a printed cube on a
+  55 in table. A line belongs to the block whose touch zone ends nearest to where the line
+  begins. If that block can use a wave (a tone, a wobble) and the start is inside its band,
+  the line is a wave for that block from its first moment; if not, it is a swipe as it
+  always was, which cuts the lines it crosses and never changes a sound. A line begun on
+  the tone's keys button draws too; a tap there still opens the keys, when the finger lifts.
+- **While it is drawn** the line is the block's own colour, bright and thick, over a dashed
+  line from where it began to where the finger is, and tied to the block by a row of dots.
+  The block's own picture shows the wave the line has come to so far. Such a line cuts
+  nothing and plucks no string, wherever it wanders. A tap inside the band is still a tap:
+  on a line it cuts or mends it, on bare glass it pokes.
+- **How it is read.** Along its own direction of travel, from where it began to where it
+  ended, with the side to the left of that travel as up. So the same squiggle is the same
+  wave whether it is drawn left to right, right to left, downwards or on a slant, and from
+  any side of a round table. Drawn from its other end, a picture gives the same wave
+  backwards and upside down, which sounds the same. A line that ends where it began is read
+  along its own length; where a line doubles back, the first pass counts.
+- **What is a wave.** A line at least 44 x S px long along its travel (49 px on a tablet, 36
+  px at the least) that rises at least 7 x S px (8 px on a tablet, 6 at the least) from its
+  own middle. Anything flatter or shorter fades where it lies and changes nothing. How many
+  places the finger reported does not matter: six will do.
+- **What it sounds like.** Sixty-four samples are taken along the line and the tone plays
+  their first 24 harmonics, at the loudness of its other faces: the wave's RMS is levelled,
+  not its height, so a gentle hump and a spiky line are equally loud (the tip of a single
+  thin spike is held to four times the RMS).
+- **When the finger lifts** the line flies into the block, the picture turns over to the
+  wave, the label says *Tone · drawn* and the sound has changed. It is one undo step.
+- **It is kept as one more face.** A tone that holds a drawn wave has seven dots under it
+  and the wave is the last. A tap goes on to the sine and comes round to the wave again; a
+  tap on the dots to the left of the sine goes straight back to it. Draw another and it
+  takes the first one's place. The wave is kept with the table through a reload, an Undo,
+  My tables and the share link, and a scene block's picture keeps the very wave that was up
+  when it was taken.
+- **It is asked for.** Until a wave has been drawn once, one block says *Draw a wiggly line
+  beside me* under its name: the tone touched last (a wobble if there is no tone). While
+  that block is touched its numbers stand there instead. The help's Start page has a
+  seventh card, **Draw a sound**, after the six it opens on.
 
 Push two oscillators together and the outer one modulates the inner one's frequency.
 
@@ -843,6 +891,14 @@ bar line (on its own beat, when it goes round faster than a bar), and takes the 
 after the tempo, the face or the length is changed, so the sound opens where the music does;
 the dot on its picture crosses with the bar. (It used to start wherever in the bar the block
 happened to be put down.)
+
+**A ninth face is the shape you draw.** A line drawn beside a wobble, begun in its band and
+read exactly as a tone's is (see the tone, above), becomes the shape the wobble goes round,
+once a turn: up on the line is up for whatever it is wobbling, and it swings as far as the
+four stock shapes do. The line is drawn in the wobble's purple and the label says *Wobble ·
+drawn*. Drawn beside a face that keeps time it goes on keeping time, at the length the ring
+says (*Wobble · drawn · in time*); beside a free-running face it runs free. Like the tone's
+it is one more dot in the row, one undo step, and kept with the table.
 
 ### tempo (speed)
 

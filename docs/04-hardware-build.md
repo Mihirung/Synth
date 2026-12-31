@@ -98,7 +98,11 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
 - **Pinch to touch.** On-device hand tracking (Google's MediaPipe Hands, loaded on demand)
   finds your hands in the camera image; bring thumb and forefinger together over the table
   and that point becomes a touch, exactly as a finger on a touchscreen would: drag a ring,
-  slide an arc, tap a sequencer pad, swipe to cut a line, draw a waveform. A ring follows
+  slide an arc, tap a sequencer pad, swipe to cut a line, draw a waveform (begin the pinch
+  beside a tone or a wobble cube, within about 100 mm of it on a 55 in table, and draw: the
+  line is the cube's colour while it is a wave, and a slow pinch of six places is enough).
+  A wave drawn beside a cube stays with the face it was drawn over: turn the cube to
+  another face for that face's wave, and back for the drawn one. A ring follows
   each hand at the point between thumb and forefinger, which is where the pinch will land
   (about 14 mm across on the TV); it closes to a dot as the fingers meet, and it shows over
   the buttons as well as over the disc. Hysteresis stops it fluttering.

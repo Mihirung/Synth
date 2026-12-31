@@ -35,6 +35,9 @@
 // push, a tune block that slides straight in, a tap refused rather than a sound taken, a first bar as whole as the fifth with every loop on a sample, Play tapped
 // twice, a first table that is not kept until it is hers, a table laid without a sound of its own, sentences beside their blocks, an old table as it was written,
 // planets that are seen to go, and cards in the page's words.
+// The wave step: a line drawn beside a tone or a wobble is that block's wave: twenty squiggles on a tablet and a phone, a band with real width on three screens, one
+// wave whichever way it is drawn, swipes that still cut and drawn lines that never do, the flight, the label and the sound at once, one Undo, one more face that is
+// never lost, a reload, a link, a scene block and My tables, one loudness, a drawn wobble, a tone that asks for it, a card in the help, the ghost that shows it, a pinch.
 //   node tests/ux.test.js
 let pw; try{ pw = require('playwright'); }catch(e){ pw = require('/opt/node22/lib/node_modules/playwright'); }
 const { chromium } = pw; const fs=require('fs'), path=require('path'); const ROOT=path.resolve(__dirname,'..');
@@ -110,7 +113,7 @@ const HELP = ()=>{
     await page.addInitScript(MEDIA);
     /* the checks play a table that has been played before: a block has been put on it and the three tricks have been shown (step 5b). Nothing breathes in the tray
        and no ghost of a finger is on the first block: what the older checks measure is the table itself. opts.fresh: a table nobody has ever touched */
-    if(!opts.fresh) await page.addInitScript(()=>{ try{ localStorage.setItem('lumatable-taught', '1'); localStorage.setItem('lumatable-placed', '1'); }catch(e){} });
+    if(!opts.fresh) await page.addInitScript(()=>{ try{ localStorage.setItem('lumatable-taught', '1'); localStorage.setItem('lumatable-placed', '1'); localStorage.setItem('lumatable-drawn', '1'); }catch(e){} });   // (and a wave has been drawn beside a tone before: no tone is saying "Draw a wiggly line beside me" under its name)
     if(opts.seed) await page.addInitScript(sc=>{ try{ if(!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded', '1'); localStorage.setItem('lumatable-scene', sc); } }catch(e){} }, opts.seed);   // opts.seed: a table this browser kept on an earlier visit
     await page.goto('http://localhost/prototype/index.html'); if(opts.before) await opts.before(page);
     if(opts.asleep){ await page.evaluate(HELP); return page; }   // opts.asleep: Switch on is left to the check
@@ -206,13 +209,14 @@ const HELP = ()=>{
   // ---- 4. doodles, strokes and undo ----------------------------------------------------------------------------------------------------
   const dood = await page.evaluate(async()=>{ CLR(); const o=spawn('osc',CX-TABLE_R*0.3,CY-TABLE_R*0.3); setOption(o,3); computePatch(); await WT(60); undoStack.length=0; undoLook();
     const R=R_ARC1(), wig=(x0,y0)=>{ const p=[]; for(let i=0;i<=24;i++) p.push([x0+i*4, y0+Math.sin(i/24*TAU*2)*16]); return p; }, out={ start:{ empty:$('undoChip').classList.contains('empty'), aria:$('undoChip').getAttribute('aria-disabled'), colour:getComputedStyle($('undoChip')).color } };
-    await DRAG(21, wig(o.x-48, o.y+R*1.75)); await WT(450);                              // a swipe that passes under the oscillator: it starts 1.75 radii from it
+    { const B=waveBand(o), x0=o.x-(B.r1+20), y0=o.y-(B.r0+30), p=[]; for(let i=0;i<=24;i++) p.push([x0+i*(B.r1+20)/12, y0+Math.sin(i/24*TAU*2)*16]); out.passFrom=Math.round(Math.hypot(x0-o.x, y0-o.y)); out.passNear=Math.round(B.r0+30-16); out.reach=Math.round(B.r1);
+      await DRAG(21, p); await WT(450); }                                              // a wiggly swipe that begins out on the glass, beyond the tone's band, and passes right over the top of the block, inside the band
     out.passing={ face:o.option, stack:undoStack.length };
     await DRAG(21, wig(o.x+R*1.3, o.y)); await WT(450);                                 // a doodle that starts beside it
     out.beside={ face:o.option, drawn:o.option===OSC_DRAWN && !!o.customWave, stack:undoStack.length, label:readout(o)[0] };
     out.lit={ empty:$('undoChip').classList.contains('empty'), aria:$('undoChip').getAttribute('aria-disabled'), colour:getComputedStyle($('undoChip')).color };
     doUndo(); await WT(60); const b=objects.find(q=>q.type==='osc'); out.undone={ face:b.option, stack:undoStack.length, empty:$('undoChip').classList.contains('empty') }; return out; });
-  check('a swipe that only passes an oscillator leaves its sound alone (a missed drag anywhere within 179 px used to rewrite the wave)', dood.passing.face===3 && dood.passing.stack===0, dood.passing);
+  check('a swipe that only passes an oscillator leaves its sound alone: begun beyond the band where a wave may start, it passes over the block well inside that band and changes nothing (a missed drag anywhere within 179 px used to rewrite the wave)', dood.passing.face===3 && dood.passing.stack===0 && dood.passFrom>dood.reach && dood.passNear<dood.reach, { passing:dood.passing, from:dood.passFrom, near:dood.passNear, bandEnds:dood.reach });
   check('a doodle that starts beside an oscillator becomes its wave, as one undo step, and undo gives the old wave back', dood.beside.drawn && dood.beside.stack===1 && dood.undone.face===3 && dood.undone.stack===0, { beside:dood.beside, undone:dood.undone });
   check('the undo button looks switched off only while there is nothing to take back', dood.start.empty && dood.start.aria==='true' && !dood.lit.empty && dood.lit.aria==='false' && dood.lit.colour!==dood.start.colour && dood.undone.empty, { empty:dood.start.colour, full:dood.lit.colour });
 
@@ -703,10 +707,10 @@ const HELP = ()=>{
     const words=el=>{ const c=el.cloneNode(true); for(const s of c.querySelectorAll('svg')) s.remove(); return c.textContent.trim().split(/\s+/).length; };
     return { open:!h.hidden, docked:Math.round(r.right)===innerWidth && Math.round(r.top)===0 && Math.round(r.height)===innerHeight && r.left>innerWidth/2, scrim:!$('scrim').hidden, tabs:[...h.querySelectorAll('.tab')].map(t=>t.dataset.page+':'+t.textContent).join(' '),
       tabH:Math.min(...[...h.querySelectorAll('.tab')].map(t=>t.getBoundingClientRect().height)), tabRows:new Set([...h.querySelectorAll('.tab')].map(t=>Math.round(t.getBoundingClientRect().top))).size, close:[$('hintClose').getBoundingClientRect().width, $('hintClose').getBoundingClientRect().height],
-      cards:cards.map(c=>c.querySelector('h3').textContent+':'+words(c)+':'+c.querySelector('svg.pic').children.length), pics:cards.every(c=>{ const p=c.querySelector('svg.pic').getBoundingClientRect(); return p.width>=100 && p.height>=70; }), allSeen:cards.length && cards[cards.length-1].getBoundingClientRect().bottom<=innerHeight,
+      cards:cards.map(c=>c.querySelector('h3').textContent+':'+words(c)+':'+c.querySelector('svg.pic').children.length), pics:cards.every(c=>{ const p=c.querySelector('svg.pic').getBoundingClientRect(); return p.width>=100 && p.height>=70; }), allSeen:cards.length>=6 && cards[5].getBoundingClientRect().bottom<=innerHeight, more:cards.length>6 && cards[6].getBoundingClientRect().top<innerHeight && $('hint').querySelector('.sheetBody').scrollHeight>$('hint').querySelector('.sheetBody').clientHeight,
       lost:OLD.filter(s=>!txt.includes(s)), heads:[...h.querySelectorAll('.page')].map(p=>p.dataset.page+':'+[...p.querySelectorAll('h3')].map(x=>x.textContent).slice(0,3).join('/')), startOn:!h.querySelector('.page[data-page="start"]').hidden, under:/under the tray/.test(txt) }; }, OLD_START);
-  const cardOK = hp.cards.length===6 && hp.cards.every(c=>{ const [, n, shapes]=c.split(':'); return +n<40 && +shapes>=5; }) && hp.cards.map(c=>c.split(':')[0]).join('|')==='Make a sound|Colours|Three tricks|Lines|Put away|Undo';
-  check('Help opens as a sheet docked at the side of the table with a scrim behind it, on six picture cards: make a sound, colours, three tricks, lines, put away, undo. Each has a drawn picture and under 40 words, and on a tablet all six are on the screen at once (Start was 611 words with no picture, in a box over the table)', hp.open && hp.docked && hp.scrim && hp.startOn && cardOK && hp.pics && hp.allSeen, { cards:hp.cards, docked:hp.docked, allSeen:hp.allSeen });
+  const cardOK = hp.cards.length===7 && hp.cards.every(c=>{ const [, n, shapes]=c.split(':'); return +n<40 && +shapes>=5; }) && hp.cards.map(c=>c.split(':')[0]).join('|')==='Make a sound|Colours|Three tricks|Lines|Put away|Undo|Draw a sound';
+  check('Help opens as a sheet docked at the side of the table with a scrim behind it, on six picture cards: make a sound, colours, three tricks, lines, put away, undo. Each has a drawn picture and under 40 words, and on a tablet all six are on the screen at once (Start was 611 words with no picture, in a box over the table); a seventh, draw a sound, follows them, its top showing at the foot of the sheet, which scrolls', hp.open && hp.docked && hp.scrim && hp.startOn && cardOK && hp.pics && hp.allSeen && hp.more, { cards:hp.cards, docked:hp.docked, allSeen:hp.allSeen, more:hp.more });
   check('every one of the '+OLD_START.length+' sentences of the old Start page is still in the help, each block now called by the one name the tray gives it (tone, tune, record, voice); Little tricks and Make a real song have tabs of their own, and Grown-ups stays', OLD_START.length===71 && !hp.lost.length && hp.tabs==='start:Start tricks:Tricks song:Song play:Play grown:Grown-ups' && /tricks:.*Little tricks/.test(hp.heads.join(' ')) && /song:Make a real song/.test(hp.heads.join(' ')) && !hp.under, { lost:hp.lost, heads:hp.heads });
   check('the help\'s tabs and its close button are finger-sized: tabs 44 px tall in one row, the cross 44 by 44 (they were 28 px and 29 by 30)', hp.tabH>=44 && hp.tabRows===1 && hp.close[0]>=44 && hp.close[1]>=44, { tabH:hp.tabH, rows:hp.tabRows, close:hp.close });
   await page.tap('#hint .tab[data-page="grown"]'); await still(page, '#hint');
@@ -959,8 +963,8 @@ const HELP = ()=>{
   await page.tap('#helpChip'); await still(page, '#hint'); const h2nd = await page.evaluate(helpOn);
   await page.tap('#hint .tab[data-page="song"]'); await still(page, '#hint'); await page.touchscreen.tap(300, 420); await page.waitForTimeout(150);   // shut by a tap outside
   await page.tap('#helpChip'); await still(page, '#hint'); const h3rd = await page.evaluate(helpOn); await shut(page);
-  check('Help opens on its six picture cards every time: after Grown-ups was read and the sheet shut with its cross, and after the song page was read and the sheet shut by a tap outside, the Help button opens on Start again (it used to reopen on 1,340 words of text)',
-    hg.tab==='grown' && h2nd.tab==='start' && h2nd.shown==='start' && h2nd.cards===6 && h3rd.tab==='start' && h3rd.shown==='start', { hg, h2nd, h3rd });
+  check('Help opens on its picture cards every time: after Grown-ups was read and the sheet shut with its cross, and after the song page was read and the sheet shut by a tap outside, the Help button opens on Start again (it used to reopen on 1,340 words of text)',
+    hg.tab==='grown' && h2nd.tab==='start' && h2nd.shown==='start' && h2nd.cards===7 && h3rd.tab==='start' && h3rd.shown==='start', { hg, h2nd, h3rd });
 
   // Empty table, twice
   await page.evaluate(()=>{ CLR(); demoScene(); computePatch(); undoStack.length=0; undoLook(); }); await page.waitForTimeout(100);
@@ -3083,6 +3087,260 @@ const HELP = ()=>{
     sSlid.slid>20 && sSlid.top===sSlid.slid && sSlid.top2===sSlid.slid && sSlid.was==='scene' && sSlid.now==='scene' && sSlid.got==='scene', sSlid);
   for(const p of [fone9, land9, desk9]) await p.context().close();
   await page.evaluate(async()=>{ await EMPTY9(); setShelf('blocks'); });
+  }
+
+  // ================= the wave step: a wave drawn on the glass beside a block that can use one =================
+  // (The owner: "Have we lost the ability to draw waveforms on the surface next to a module that can use one? That was brilliant! Don't lose that." It was still
+  // there, in a ring 7 mm wide round a tone on a tablet and 2 mm wide on a phone, read left to right across the screen. These checks hold what replaced that.)
+  {
+  const HW = ()=>{
+    const tri=p=>{ const t=(p*0.5)%1; return t<0.25 ? t*4 : t<0.75 ? 2-t*4 : t*4-4; };
+    /* a squiggle: from (x,y) along the unit direction (ux,uy) for len px, `humps` half-waves of height amp, the first of them to the left of the way it travels; 'sine' or 'zig' (spiky) */
+    window.SQ=(x,y,ux,uy,len,amp,humps,kind,n)=>{ const pts=[], N=n||36; for(let i=0;i<=N;i++){ const f=i/N, v=kind==='zig' ? tri(f*humps) : Math.sin(Math.PI*f*humps); pts.push([x+ux*len*f+uy*amp*v, y+uy*len*f-ux*amp*v]); } return pts; };
+    /* the wave that squiggle is: 64 samples along it, about their mean, the tallest 1 */
+    window.SHAPE=(humps,kind)=>{ const y=[]; for(let i=0;i<64;i++){ const f=(i+0.5)/64; y.push(kind==='zig' ? tri(f*humps) : Math.sin(Math.PI*f*humps)); } const m=y.reduce((a,b)=>a+b,0)/64; let pk=0; for(let i=0;i<64;i++){ y[i]-=m; pk=Math.max(pk,Math.abs(y[i])); } return y.map(v=>v/pk); };
+    window.CORR=(a,b)=>{ const ma=a.reduce((s,v)=>s+v,0)/a.length, mb=b.reduce((s,v)=>s+v,0)/b.length; let ab=0, aa=0, bb=0; for(let i=0;i<a.length;i++){ ab+=(a[i]-ma)*(b[i]-mb); aa+=(a[i]-ma)**2; bb+=(b[i]-mb)**2; } return ab/Math.sqrt(aa*bb||1); };
+    /* a finger draws a line: down, along every point, up */
+    window.GO=(id,pts)=>{ FINGER('pointerdown',id,pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++) FINGER('pointermove',id,pts[i][0],pts[i][1]); FINGER('pointerup',id,pts[pts.length-1][0],pts[pts.length-1][1]); };
+    /* twenty squiggles a child might draw beside a block: from each of its four sides, straight away from it with one hump and with two, along that side one way with two humps and the other way with one, and
+       slanting away, spiky. Between them they run left to right, right to left, downwards, upwards and on four slants. gap: how far outside the curve drawn round the block they begin */
+    window.TWENTY=(o,gap,L,A)=>{ const k=OFF; OFF=offOf(o); const R=R_ARC1(); OFF=k; const out=[];
+      for(const [side,ux,uy] of [['right',1,0],['left',-1,0],['above',0,-1],['below',0,1]]){ const tx=-uy, ty=ux, d=R+gap;
+        out.push({ side, name:'away, one hump', humps:1, kind:'sine', pts:SQ(o.x+ux*d, o.y+uy*d, ux, uy, L, A, 1, 'sine') });
+        out.push({ side, name:'away, two humps', humps:2, kind:'sine', pts:SQ(o.x+ux*d, o.y+uy*d, ux, uy, L, A, 2, 'sine') });
+        out.push({ side, name:'along, two humps', humps:2, kind:'sine', pts:SQ(o.x+ux*(d+A)-tx*L/2, o.y+uy*(d+A)-ty*L/2, tx, ty, L, A, 2, 'sine') });
+        out.push({ side, name:'along the other way, one hump', humps:1, kind:'sine', pts:SQ(o.x+ux*(d+A)+tx*L/2, o.y+uy*(d+A)+ty*L/2, -tx, -ty, L, A, 1, 'sine') });
+        out.push({ side, name:'slanting away, spiky', humps:4, kind:'zig', pts:SQ(o.x+ux*d, o.y+uy*d, (ux+tx)*Math.SQRT1_2, (uy+ty)*Math.SQRT1_2, L, A, 4, 'zig') }); }
+      return out; };
+    /* the table as it stands, what a stroke changed on it, and the table put back */
+    window.KEEPW=()=>objects.map(o=>({ o, option:o.option, wave:o.customWave, sync:o.waveSync, muted:!!o.muted, x:o.x, y:o.y, angle:o.angle, arc:o.arc, piano:!!o.piano }));
+    window.WHATW=sn=>{ const out={ wave:null, cuts:0, other:[] }; for(const s of sn){ const o=s.o; if(o.customWave!==s.wave && o.customWave) out.wave={ id:o.id, y:o.customWave.slice(), face:o.option }; else if(o.option!==s.option) out.other.push(o.type+' face');
+        if(!!o.muted!==s.muted) out.cuts++; if(o.x!==s.x || o.y!==s.y) out.other.push(o.type+' moved'); if(o.angle!==s.angle) out.other.push(o.type+' ring'); if(o.arc!==s.arc) out.other.push(o.type+' level'); if(!!o.piano!==s.piano) out.other.push(o.type+' keys'); } return out; };
+    window.BACKW=sn=>{ for(const s of sn){ const o=s.o; o.option=s.option; o.customWave=s.wave; o.waveSync=s.sync; if(!!o.muted!==s.muted) setMuted(o,s.muted); o.x=s.x; o.y=s.y; o.angle=s.angle; o.arc=s.arc; o.piano=s.piano; } undoStack.length=0; undoLook(); doodleFx=null; };
+    /* how much of the block's colour is drawn in a box on the glass (the tone's yellow, the wobble's purple) */
+    window.INKW=(x,y,r,test)=>{ const d=scene.getContext('2d').getImageData(Math.round((x-r)*DPR), Math.round((y-r)*DPR), Math.max(1,Math.round(2*r*DPR)), Math.max(1,Math.round(2*r*DPR))).data; let n=0; for(let i=0;i<d.length;i+=4) if(test(d[i],d[i+1],d[i+2])) n++; return n; };
+    window.YELLOW=(r,g,b)=>r>190 && g>120 && b<150 && r-b>70;
+    /* what a tone is sounding: the strength of its first six harmonics at the speakers, over the quarter of a second of sound that begins now (or at `from`), by the sound's own
+       clock and sample for sample: a page that is late in asking, or in being answered, hears the same stretch */
+    window.HARM=async(o, ms, from)=>{ const blocks=[], sr=audio.ctx.sampleRate, t0=from==null ? audio.ctx.currentTime : from, t1=t0+(ms||250)/1000; const tap=pcmTap(audio.outEnd,(t,d)=>blocks.push({ t, d:new Float32Array(d) }));
+      while(audio.ctx.currentTime < t1+0.04) await WT(8); await WT(40); tap.stop(); const a=[]; for(const b of blocks) for(let i=0;i<b.d.length;i++){ const t=b.t+i/sr; if(t>=t0 && t<t1) a.push(b.d[i]); }
+      const f0=oscFreq(o), mag=h=>{ let re=0, im=0; for(let i=0;i<a.length;i++){ const ph=TAU*f0*h*i/sr; re+=a[i]*Math.cos(ph); im+=a[i]*Math.sin(ph); } return Math.hypot(re,im)/Math.max(1,a.length); }, out=[1,2,3,4,5,6].map(mag); out.heard=+(a.length/sr).toFixed(3); return out; };
+  };
+  const PHONE_W=IPAD_UA.replace('iPad','iPhone'), DESK_W='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+  const padW = await open({ width:1180, height:820 }); await padW.evaluate(HW);
+  const foneW = await open({ width:390, height:844 }, PHONE_W); await foneW.evaluate(HW);
+  const deskW = await open({ width:1440, height:900 }, DESK_W, { desktop:true }); await deskW.evaluate(HW);
+  const oneTone = async p=>{ await p.evaluate(()=>{ CLR(); AUD.length=0; }); await p.waitForTimeout(300); await p.evaluate(()=>setShelf('blocks')); await p.waitForTimeout(200);
+    if(p===deskW){ await p.click('#dock .spawn[data-type="osc"]'); await p.waitForFunction(()=>objects.length===1 && !objects.some(o=>o.fly), null, { timeout:4000 }); } else await tapType(p, 'osc');
+    await p.waitForTimeout(900); await p.evaluate(()=>{ AUD.length=0; growSet(); undoStack.length=0; }); };
+
+  const r3=h=>+(h[2]/Math.max(1e-9,h[0])).toFixed(2);   // how much of a tone is on its third harmonic, against its first
+  // ---- W1 twenty squiggles beside one tone, on a tablet and on a phone ----------------------------------------------------------------------------------------------
+  const twenty = async (p, L, A, gaps, pxmm)=>{ await oneTone(p);
+    return p.evaluate(({ L, A, gaps, pxmm })=>{ const o=objects[0], B=waveBand(o), k=OFF; OFF=offOf(o); const R=R_ARC1(); OFF=k;
+      const out={ S:+S.toFixed(3), far:+(Math.hypot(o.x-CX,o.y-CY)/TABLE_R).toFixed(2), drawn:+R.toFixed(1), zone:+B.r0.toFixed(1), reach:+B.r1.toFixed(1), wide:+(B.r1-B.r0).toFixed(1), wideMm:+((B.r1-B.r0)/pxmm).toFixed(1), rows:[] };
+      for(const gap of gaps){ const row={ gap, mm:+(gap/pxmm).toFixed(1), glass:0, hers:0, bad:[] };
+        for(const q of TWENTY(o, gap, L, A)){ if(document.elementFromPoint(q.pts[0][0], q.pts[0][1])!==canvas) continue; row.glass++;   // (a line cannot begin under the header or the tray)
+          const sn=KEEPW(), n0=undoStack.length; GO(40, q.pts); const d=WHATW(sn), like=d.wave ? CORR(d.wave.y, SHAPE(q.humps, q.kind)) : 0;
+          const ok=!!d.wave && d.wave.id===o.id && like>=0.9 && !d.cuts && !d.other.length && o.option===OSC_DRAWN && undoStack.length===n0+1 && readout(o)[0]==='Tone · drawn';
+          if(ok) row.hers++; else row.bad.push(q.side+', '+q.name+': '+(d.wave ? 'like '+like.toFixed(2) : 'no wave')+(d.cuts ? ', cut '+d.cuts : '')+(d.other.length ? ', '+d.other.join() : ''));
+          BACKW(sn); }
+        out.rows.push(row); }
+      return out; }, { L, A, gaps, pxmm }); };
+  const t20pad = await twenty(padW, 135, 31, [21, 42, 73], 132/25.4), t20fone = await twenty(foneW, 95, 25, [26, 51], 163/25.4);
+  check('twenty squiggles a child might draw beside a tone block on a tablet all become its wave, the wave that was drawn, the right way up: one hump and two, spiky and smooth, from each side of the block, drawn left to right, right to left, downwards, upwards and on the slant, begun 4, 8 and 14 mm outside the curve drawn round the block. Each is one undo step, cuts no line (the tone\'s own line to the middle lies across several of them) and changes nothing else (in the build of 30 December 7, 8 and none of the twenty did; in September 14, 16 and 4, only 8 of them the wave that was drawn)',
+    t20pad.rows.length===3 && t20pad.rows.every(r=>r.glass===20 && r.hers===20), { S:t20pad.S, rows:t20pad.rows.map(r=>r.mm+' mm: '+r.hers+' of '+r.glass+(r.bad.length ? ' ('+r.bad.join('; ')+')' : '')) });
+  check('and on a phone: begun 4 and 8 mm outside the curve, every one of the twenty that can begin on the glass becomes the wave that was drawn (two of the forty would begin under the header or the tray), where on 30 December 8 and none did',
+    t20fone.rows.length===2 && t20fone.rows.every(r=>r.glass>=18 && r.hers===r.glass), { S:t20fone.S, rows:t20fone.rows.map(r=>r.mm+' mm: '+r.hers+' of '+r.glass+(r.bad.length ? ' ('+r.bad.join('; ')+')' : '')) });
+
+  // ---- W2 the band has real width on every screen -------------------------------------------------------------------------------------------------------------------
+  const bandMap = (p, L, A)=>p.evaluate(({ L, A })=>{ const o=objects[0], B=waveBand(o), out={ inside:0, hers:0, beyond:0, beyondWaves:0, bad:[] };
+    const tryAt=(x,y)=>{ let n=0, any=0; for(const [ux,uy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const sn=KEEPW(); GO(41, SQ(x,y,ux,uy,L,A,2,'sine')); const d=WHATW(sn); if(d.wave) any++; if(d.wave && d.wave.id===o.id && CORR(d.wave.y, SHAPE(2,'sine'))>=0.9 && !d.cuts && !d.other.length) n++; BACKW(sn); } return { n, any }; };
+    for(let a=0;a<360;a+=15){ const ca=Math.cos(a*Math.PI/180), sa=Math.sin(a*Math.PI/180);
+      for(let r=B.r0+2; r<=B.r1-2; r+=6){ const x=o.x+ca*r, y=o.y+sa*r; if(document.elementFromPoint(x,y)!==canvas || Math.hypot(x-CX,y-CY)<=centreR()+2) continue;   // (the dot in the middle is Hush, whatever stands near it)
+        out.inside++; const t=tryAt(x,y); if(t.n===4) out.hers++; else if(out.bad.length<4) out.bad.push(a+' deg, '+Math.round(r)+' px: '+t.n+' of 4'); }
+      { const r=B.r1+6, x=o.x+ca*r, y=o.y+sa*r; if(document.elementFromPoint(x,y)===canvas && Math.hypot(x-CX,y-CY)>centreR()+2){ out.beyond++; out.beyondWaves+=tryAt(x,y).any; } } }
+    return Object.assign(out, { zone:+B.r0.toFixed(1), reach:+B.r1.toFixed(1), wide:+(B.r1-B.r0).toFixed(1) }); }, { L, A });
+  const bandPad = await bandMap(padW, 135, 31), bandFone = await bandMap(foneW, 95, 25); await oneTone(deskW); const bandDesk = await bandMap(deskW, 135, 31);
+  check('round a tone a line may begin anywhere from the edge of the block\'s own touch zone out to a block and a quarter further, and never less than 76 px: a band 105 px (20 mm) wide on a tablet, 76 px (12 mm) on a phone and 81 px under a mouse, where it was 39, 15 and 33 px. From every place in it (every 15 degrees round the block, every 6 px outwards) a squiggle drawn to the right, to the left, downwards and upwards becomes the wave that was drawn; begun 6 px beyond it, none does',
+    [bandPad, bandFone, bandDesk].every(b=>b.inside>=150 && b.hers===b.inside && b.beyond>=12 && b.beyondWaves===0) && bandPad.wide>=100 && bandFone.wide>=76 && bandDesk.wide>=78, { tablet:bandPad, phone:bandFone, desktop:bandDesk });
+
+  // ---- W3 the same line is the same wave whichever way across the table it is drawn -----------------------------------------------------------------------------------
+  const turns = await padW.evaluate(()=>{ const o=objects[0], B=waveBand(o), base=[], sx=o.x+(CX-o.x)/Math.hypot(CX-o.x,CY-o.y)*(B.r0+B.r1)/2, sy=o.y+(CY-o.y)/Math.hypot(CX-o.x,CY-o.y)*(B.r0+B.r1)/2;
+    for(let i=0;i<=44;i++){ const f=i/44; base.push([f*132, 26*Math.sin(Math.PI*f*3)*(0.45+0.7*f)+9*Math.sin(TAU*f*2.5)]); }   // a lopsided line, so that no way of misreading it gives the same wave: x along the way it goes, y to the left of that
+    const want=(()=>{ const y=[]; for(let i=0;i<64;i++){ const f=(i+0.5)/64; y.push(26*Math.sin(Math.PI*f*3)*(0.45+0.7*f)+9*Math.sin(TAU*f*2.5)); } const m=y.reduce((a,b)=>a+b,0)/64; return y.map(v=>v-m); })();
+    const draw=(deg, back)=>{ const a=deg*Math.PI/180, c=Math.cos(a), s=Math.sin(a), pts=base.map(([u,v])=>[sx+u*c+v*s, sy+u*s-v*c]); if(back){ const e=pts[pts.length-1], dx=sx-e[0], dy=sy-e[1]; pts.reverse(); for(const p of pts){ p[0]+=dx; p[1]+=dy; } }
+      const sn=KEEPW(); GO(42, pts); const d=WHATW(sn), w=d.wave && d.wave.y; BACKW(sn); return w; };
+    const names={ 0:'left to right', 90:'top to bottom', 180:'right to left', 270:'bottom to top', 45:'down to the right', 135:'down to the left', 225:'up to the left', 315:'up to the right' }, first=draw(0), rows=[];
+    for(const deg of [0,90,180,270,45,135,225,315]){ const w=draw(deg); rows.push({ way:names[deg], made:!!w, off:w && first ? +Math.max(...w.map((v,i)=>Math.abs(v-first[i]))).toFixed(3) : null }); }
+    const back=draw(0, true);
+    return { rows, like:first ? +CORR(first, want).toFixed(3) : 0, backwards:back && first ? +CORR(back, first.slice().reverse().map(v=>-v)).toFixed(3) : 0 }; });
+  check('a line is read along the way it was drawn, from where she started to where she ended, with the side to the left of that way as up: the same lopsided squiggle drawn left to right, top to bottom, right to left, bottom to top and on the four slants is the same wave each time, sample for sample (it was read left to right across the screen: drawn downwards it was no wave, or not the one drawn). The same picture drawn from its other end is that wave backwards and upside down, which sounds the same',
+    turns.rows.length===8 && turns.rows.every(r=>r.made && r.off<=0.02) && turns.like>=0.98 && turns.backwards>=0.98, turns);
+
+  // ---- W4 a stroke that starts outside every band still cuts and never rewrites a sound; a stroke in the band never cuts ---------------------------------------------
+  const cutW = await padW.evaluate(async()=>{ CLR(); await WT(250); const T=spawn('osc', CX-TABLE_R*0.5, CY), Lp=spawn('sampler', CX+TABLE_R*0.55, CY+TABLE_R*0.45); setOption(T, 1); computePatch(); growSet(); await WT(500); undoStack.length=0;
+    const B=waveBand(T), out={ reach:Math.round(B.r1) }, wavy=(x0,y0,x1,y1,amp)=>{ const L=Math.hypot(x1-x0,y1-y0); return SQ(x0,y0,(x1-x0)/L,(y1-y0)/L,L,amp,4,'sine',40); }, state=()=>({ face:T.option, wave:!!T.customWave, tone:!!T.muted, loop:!!Lp.muted, undo:undoStack.length });
+    /* a swipe begun out on the glass, beyond the tone's band and nearer the loops block: it crosses the loop's line, and runs on into the tone's band */
+    { const p=wavy(CX+190, CY-40, CX-30, CY+110, 14); out.swipeFrom={ px:Math.round(Math.hypot(p[0][0]-T.x, p[0][1]-T.y)), claimed:!!waveBlockAt(p[0][0], p[0][1]), endsIn:Math.round(Math.hypot(p[p.length-1][0]-T.x, p[p.length-1][1]-T.y)) };
+      FINGER('pointerdown',43,p[0][0],p[0][1]); for(let i=1;i<24;i++) FINGER('pointermove',43,p[i][0],p[i][1]); await WT(350);
+      out.swipeInk=INKW(p[12][0], p[12][1], 10, YELLOW); for(let i=24;i<p.length;i++) FINGER('pointermove',43,p[i][0],p[i][1]); FINGER('pointerup',43,p[p.length-1][0],p[p.length-1][1]); await WT(60); out.swipe=state(); }
+    doUndo(); await WT(350); const T2=objects.find(q=>q.type==='osc'), L2=objects.find(q=>q.type==='sampler'); out.swipeUndone={ loop:!!L2.muted, undo:undoStack.length };
+    return out; });
+  const drawW = await padW.evaluate(async()=>{ const T=objects.find(q=>q.type==='osc'), Lp=objects.find(q=>q.type==='sampler'), out={}, state=()=>({ face:T.option, wave:!!T.customWave, tone:!!T.muted, loop:!!Lp.muted, undo:undoStack.length });
+    const wavy=(x0,y0,x1,y1,amp,humps)=>{ const L=Math.hypot(x1-x0,y1-y0); return SQ(x0,y0,(x1-x0)/L,(y1-y0)/L,L,amp,humps||4,'sine',40); }; undoStack.length=0;
+    const crosses=(p,o)=>{ const k=OFF; OFF=offOf(o); const s=connEnds(o); OFF=k; let n=0; for(let i=1;i<p.length;i++) if(segIntersect({ x:p[i-1][0], y:p[i-1][1] }, { x:p[i][0], y:p[i][1] }, { x:s.x1, y:s.y1 }, { x:s.x2, y:s.y2 })) n++; return n; };
+    /* begun in the band and drawn straight across the tone's own line: seen while the finger is still down */
+    { const p=wavy(T.x+130, T.y-60, T.x+130, T.y+60, 16); out.crossesOwn=crosses(p, T); FINGER('pointerdown',44,p[0][0],p[0][1]); for(let i=1;i<30;i++) FINGER('pointermove',44,p[i][0],p[i][1]); await WT(350);
+      const dr=drags.get(44); out.held={ forTone:!!dr && dr.wave===T.id, ink:INKW(p[14][0], p[14][1], 10, YELLOW), inBlock:!!wavePen(T), cutsSoFar:!!T.muted, faceSoFar:T.option };
+      for(let i=30;i<p.length;i++) FINGER('pointermove',44,p[i][0],p[i][1]); FINGER('pointerup',44,p[p.length-1][0],p[p.length-1][1]); await WT(60); out.across=state(); }
+    doUndo(); await WT(350);
+    return out; });
+  const drawW2 = await padW.evaluate(async()=>{ const T=objects.find(q=>q.type==='osc'), Lp=objects.find(q=>q.type==='sampler'), out={}, state=()=>({ face:T.option, wave:!!T.customWave, tone:!!T.muted, loop:!!Lp.muted, undo:undoStack.length }); undoStack.length=0;
+    const wavy=(x0,y0,x1,y1,amp,humps)=>{ const L=Math.hypot(x1-x0,y1-y0); return SQ(x0,y0,(x1-x0)/L,(y1-y0)/L,L,amp,humps||4,'sine',40); };
+    const crosses=(p,o)=>{ const k=OFF; OFF=offOf(o); const s=connEnds(o); OFF=k; let n=0; for(let i=1;i<p.length;i++) if(segIntersect({ x:p[i-1][0], y:p[i-1][1] }, { x:p[i][0], y:p[i][1] }, { x:s.x1, y:s.y1 }, { x:s.x2, y:s.y2 })) n++; return n; };
+    /* begun in the band, a straight swipe across the tone's line: not a wave, and not a cut */
+    { const p=wavy(T.x+130, T.y-45, T.x+130, T.y+45, 0); out.straightCrosses=crosses(p, T); GO(45, p); await WT(60); out.straight=state(); }
+    /* begun in the band and drawn on across the loop's line, far outside the band */
+    { const p=wavy(T.x+150, T.y-70, CX+120, CY+160, 18, 6); out.longCrosses=crosses(p, Lp); out.longEnds=Math.round(Math.hypot(p[p.length-1][0]-T.x, p[p.length-1][1]-T.y)); GO(45, p); await WT(60); out.long=state(); }
+    doUndo(); await WT(350); const T3=objects.find(q=>q.type==='osc'); undoStack.length=0;
+    /* a tap on the tone's line, inside the band, is still a tap on a line: it cuts, and mends */
+    { const x=T3.x+110, y=T3.y; FINGER('pointerdown',46,x,y); FINGER('pointerup',46,x,y); await WT(60); out.tapCut=!!T3.muted; FINGER('pointerdown',46,x,y); FINGER('pointerup',46,x,y); await WT(60); out.tapMend=!T3.muted; out.tapFace=T3.option; }
+    return out; });
+  check('a swipe that begins out on the glass, beyond every band, is still a swipe: begun '+cutW.swipeFrom.px+' px from the tone (its band ends at '+cutW.reach+') it cuts the loop\'s line it crosses, is drawn in the pale colour of a swipe and not the tone\'s, and leaves the tone\'s sound alone although it runs on to within '+cutW.swipeFrom.endsIn+' px of it; Undo mends the line',
+    !cutW.swipeFrom.claimed && cutW.swipeFrom.px>cutW.reach && cutW.swipeFrom.endsIn<cutW.reach && cutW.swipe.loop && !cutW.swipe.wave && cutW.swipe.face===1 && !cutW.swipe.tone && cutW.swipe.undo===1 && cutW.swipeInk===0 && !cutW.swipeUndone.loop, cutW);
+  check('a line begun in a tone\'s band is that tone\'s wave from the moment it starts and never a cut: while the finger is still down it is drawn in the tone\'s own colour and the tone shows the wave it has come to, though nothing has changed yet; drawn straight across the tone\'s own line it becomes the wave and the line is not cut; a straight swipe from there is neither a wave nor a cut and is no undo step; and one drawn on across another block\'s line, '+drawW2.longEnds+' px away, becomes the wave and cuts nothing. A tap on a line inside the band still cuts it, and mends it',
+    drawW.crossesOwn>=1 && drawW2.straightCrosses>=1 && drawW2.longCrosses>=1 && drawW.held.forTone && drawW.held.ink>=12 && drawW.held.inBlock && !drawW.held.cutsSoFar && drawW.held.faceSoFar===1 && drawW.across.face===6 && drawW.across.wave && !drawW.across.tone && !drawW.across.loop && drawW.across.undo===1
+    && drawW2.straight.face===1 && !drawW2.straight.tone && !drawW2.straight.loop && drawW2.straight.undo===0 && drawW2.long.face===6 && !drawW2.long.loop && !drawW2.long.tone && drawW2.long.undo===1 && drawW2.tapCut && drawW2.tapMend && drawW2.tapFace===1, { crossesOwnLine:drawW.crossesOwn, held:drawW.held, across:drawW.across, more:drawW2 });
+
+  // ---- W5 let go: it flies in, the label says so, the sound changes at once; one Undo; a tap goes on and the wave is kept ------------------------------------------------
+  const letGo = await padW.evaluate(async()=>{ CLR(); await WT(250); const o=spawn('osc', CX-TABLE_R*0.35, CY-TABLE_R*0.3); computePatch(); growSet(); await WT(600); undoStack.length=0; const out={};
+    out.before={ label:readout(o)[0], faces:nFaces(o), h:await HARM(o) };
+    const p=SQ(o.x+waveBand(o).r0+30, o.y-20, 1, 0, 150, 30, 6, 'sine', 48); GO(47, p); const up=audio.ctx.currentTime;
+    out.flying=!!doodleFx && doodleFx.id===o.id && !doodleFx.lost; out.after={ label:readout(o)[0], face:o.option, faces:nFaces(o), undo:undoStack.length, h:await HARM(o, 250, up) }; out.heardS=out.after.h.heard;   // the quarter of a second of sound that begins as the finger lifts
+    await WT(500); out.landed=!doodleFx; out.flashed=visNow()-o.flashAt<1.2; const wave=o.customWave.slice();
+    /* a tap on the middle goes on to the next face, and on round; the wave is kept and is the last face of the row */
+    const tap=()=>{ FINGER('pointerdown',48,o.x,o.y); FINGER('pointerup',48,o.x,o.y); }; out.taps=[]; for(let i=0;i<7;i++){ tap(); await WT(40); out.taps.push(o.option); if(i===0) out.afterTap={ label:readout(o)[0], kept:!!o.customWave && String(o.customWave)===String(wave), faces:nFaces(o), h:await HARM(o) }; }
+    out.backAtWave={ label:readout(o)[0], same:String(o.customWave)===String(wave), h:await HARM(o) };
+    tap(); await WT(40); const k=OFF; OFF=offOf(o); const rp=(R_ARC0()+R_ARC1())/2; OFF=k; FINGER('pointerdown',48,o.x-8,o.y+rp); FINGER('pointerup',48,o.x-8,o.y+rp); await WT(40); out.dotsBack={ from:0, to:o.option };   // on the sine, a tap on the dots left of the middle: the face before, which is the wave
+    return out; });
+  const undoneW = await padW.evaluate(async()=>{ CLR(); await WT(250); const o=spawn('osc', CX-TABLE_R*0.35, CY-TABLE_R*0.3); setOption(o, 3); computePatch(); growSet(); await WT(500); undoStack.length=0; const out={};
+    GO(47, SQ(o.x+waveBand(o).r0+30, o.y-20, 1, 0, 150, 30, 6, 'sine', 48)); await WT(60); out.drawn={ face:o.option, undo:undoStack.length }; doUndo(); await WT(400); const b=objects.find(q=>q.type==='osc'); out.undone={ face:b.option, wave:!!b.customWave, undo:undoStack.length, label:readout(b)[0], h:await HARM(b) }; return out; });
+  check('when she lets go the line flies into the block, the block flashes and its label says "Tone · drawn", and the sound has changed at once: a sine (all of it on its first harmonic) with three whole waves drawn beside it sounds its third harmonic in the quarter of a second of sound that begins as the finger lifts (by the clock of the sound itself). It is one undo step, and Undo gives back the face and the sound there were',
+    letGo.flying && letGo.landed && letGo.flashed && letGo.before.label==='Tone · sine' && r3(letGo.before.h)<0.1 && letGo.after.label==='Tone · drawn' && letGo.after.face===6 && r3(letGo.after.h)>3 && letGo.heardS>=0.2 && letGo.heardS<=0.25 && letGo.after.undo===1
+    && undoneW.drawn.face===6 && undoneW.drawn.undo===1 && undoneW.undone.face===3 && !undoneW.undone.wave && undoneW.undone.undo===0 && undoneW.undone.label==='Tone · triangle' && r3(undoneW.undone.h)<1, { before:r3(letGo.before.h), after:r3(letGo.after.h), secondsHeard:letGo.heardS, label:letGo.after.label, undone:undoneW.undone.label, undoneThird:r3(undoneW.undone.h) });
+  check('a tap on the block still goes on to its next face, and the wave she drew is kept as one more face, the last dot of the row: the tone has six faces before and seven after; one tap gives the sine again (and sounds it), six more come round to "Tone · drawn" with the very wave she drew, sounding as it did; and from the sine a tap on the dots to the left goes straight back to it (a tap used to leave a drawn wave behind for good)',
+    letGo.before.faces===6 && letGo.after.faces===7 && letGo.taps.join()==='0,1,2,3,4,5,6' && letGo.afterTap.label==='Tone · sine' && letGo.afterTap.kept && letGo.afterTap.faces===7 && r3(letGo.afterTap.h)<0.1 && letGo.backAtWave.label==='Tone · drawn' && letGo.backAtWave.same && r3(letGo.backAtWave.h)>3 && letGo.dotsBack.to===6, { taps:letGo.taps, afterTap:letGo.afterTap.label, third:[r3(letGo.afterTap.h), r3(letGo.backAtWave.h)], dots:letGo.dotsBack });
+
+  // ---- W6 it survives a reload, a scene block, a link, My tables, Empty table and Undo ----------------------------------------------------------------------------------
+  const againW = async p=>{ await p.reload(); await p.tap('#begin'); await p.waitForTimeout(600); await p.evaluate(HELP); await p.evaluate(HW); };
+  const keptW = await padW.evaluate(async()=>{ CLR(); await WT(250); const o=spawn('osc', CX-TABLE_R*0.35, CY-TABLE_R*0.3); computePatch(); growSet(); await WT(500);
+    GO(49, SQ(o.x+waveBand(o).r0+30, o.y-20, 1, 0, 150, 30, 6, 'sine', 48)); await WT(1000); return { wave:String(o.customWave), face:o.option, json:JSON.stringify(sceneJSON()) }; });
+  await againW(padW);
+  const reloadW = await padW.evaluate(async()=>{ await WT(400); const o=objects.find(q=>q.type==='osc'); return o ? { n:objects.length, face:o.option, wave:String(o.customWave), label:readout(o)[0], h:await HARM(o) } : null; });
+  /* the link: the table as the share button writes it, opened in a browser that has never seen this table */
+  const linkW = await (async()=>{ const enc = await padW.evaluate(()=>btoa(unescape(encodeURIComponent(JSON.stringify(sceneJSON())))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));
+    const ctx = await browser.newContext({ viewport:{ width:1180, height:820 }, hasTouch:true, isMobile:true, userAgent:IPAD_UA }), pg = await ctx.newPage(); pg.on('pageerror', e=>errors.push('pageerror: '+e.message));
+    await pg.route('**/*', r=>{ const u=new URL(r.request().url()); if(u.hostname!=='localhost') return r.abort(); const f=path.join(ROOT,u.pathname); if(!fs.existsSync(f)) return r.fulfill({status:404,body:''}); r.fulfill({status:200,contentType:'text/html',body:fs.readFileSync(f)}); });
+    await pg.addInitScript(MEDIA); await pg.goto('http://localhost/prototype/index.html#jam='+enc); await pg.tap('#begin'); await pg.waitForTimeout(600);
+    const out = await pg.evaluate(()=>{ const o=objects.find(q=>q.type==='osc'); return o ? { n:objects.length, face:o.option, wave:String(o.customWave), label:readout(o)[0] } : null; }); await ctx.close(); return out; })();
+  const sceneW = await padW.evaluate(async()=>{ const o=objects.find(q=>q.type==='osc'), first=String(o.customWave), out={}; const sc=spawn('scene', CX+TABLE_R*0.4, CY+TABLE_R*0.3); sc.arc=0; computePatch(); growSet(); await WT(300);
+    sceneCapture(sc);                                                                                   // the scene block keeps a picture of the table: the tone with its drawn wave up
+    GO(50, SQ(o.x+waveBand(o).r0+30, o.y-20, 1, 0, 150, 30, 4, 'zig', 48)); await WT(100); out.second={ differs:String(o.customWave)!==first, face:o.option };   // then she draws another
+    sc.angle=TAU*0.9; sceneMorph(sc); await WT(500); out.turned={ face:o.option, first:String(o.customWave)===first, h:await HARM(o) };                              // the scene block turned to its picture: the wave of the picture
+    sc.angle=TAU*0.1; sceneMorph(sc); await WT(500); out.back={ face:o.option, second:String(o.customWave)!==first };                                               // and turned back: the one she drew since
+    sc.angle=0; sceneMorph(sc); await WT(300); setOption(o, 1); await WT(100); out.saw={ face:o.option, keeps:String(o.customWave)!==first && !!o.customWave };                                 // the scene block turned right down, and the tone tapped on to its saw
+    sc.angle=TAU*0.9; sceneMorph(sc); await WT(500); out.fromSaw={ face:o.option, first:String(o.customWave)===first, label:readout(o)[0], h:await HARM(o) };          // from another face altogether
+    sc.angle=0; sceneMorph(sc); await WT(300); out.home={ face:o.option, label:readout(o)[0] }; destroyObject(sc); computePatch(); await WT(200); return out; });
+  const tablesW = await padW.evaluate(async()=>{ const o=objects.find(q=>q.type==='osc'), out={}; GO(50, SQ(o.x+waveBand(o).r0+30, o.y-20, 1, 0, 150, 30, 6, 'sine', 48)); await WT(300); const wave=String(o.customWave); out.face=o.option; undoStack.length=0;
+    slotKeep(0); await WT(100); clearTable(); await WT(700); out.empty=objects.length; slotOpen(0); await WT(900); let b=objects.find(q=>q.type==='osc'); out.opened=b ? { face:b.option, same:String(b.customWave)===wave, label:readout(b)[0], h:await HARM(b) } : null;
+    clearTable(); await WT(700); out.empty2=objects.length; doUndo(); await WT(900); b=objects.find(q=>q.type==='osc'); out.undone=b ? { face:b.option, same:String(b.customWave)===wave, label:readout(b)[0], h:await HARM(b) } : null;
+    tables[0]=null; slotsStore(); slotsDraw(); return out; });
+  check('a drawn wave is kept with its table: after a reload the tone still says "Tone · drawn" and plays the very wave she drew (its third harmonic, as before); the link the share button writes, opened in a browser that has never seen the table, brings the same wave; a scene block that took a picture of the table while the wave was up brings that wave back when it is turned to the picture, though she has drawn another since or tapped the tone on to its saw, and gives the later one back when it is turned away; a table kept under My tables, emptied with Empty table and opened again has it; and so has a table emptied and then brought back with Undo',
+    !!reloadW && reloadW.n===1 && reloadW.face===6 && reloadW.wave===keptW.wave && reloadW.label==='Tone · drawn' && r3(reloadW.h)>3 && !!linkW && linkW.face===6 && linkW.wave===keptW.wave && linkW.label==='Tone · drawn'
+    && sceneW.second.differs && sceneW.turned.face===6 && sceneW.turned.first && r3(sceneW.turned.h)>3 && sceneW.back.face===6 && sceneW.back.second && sceneW.saw.face===1 && sceneW.saw.keeps && sceneW.fromSaw.face===6 && sceneW.fromSaw.first && sceneW.fromSaw.label==='Tone · drawn' && r3(sceneW.fromSaw.h)>3 && sceneW.home.face===1
+    && tablesW.face===6 && tablesW.empty===0 && !!tablesW.opened && tablesW.opened.face===6 && tablesW.opened.same && r3(tablesW.opened.h)>3 && tablesW.empty2===0 && !!tablesW.undone && tablesW.undone.face===6 && tablesW.undone.same && r3(tablesW.undone.h)>3, { reload:reloadW && { face:reloadW.face, label:reloadW.label, third:r3(reloadW.h) }, link:linkW && { face:linkW.face, same:linkW.wave===keptW.wave }, scene:{ second:sceneW.second, turned:{ face:sceneW.turned.face, first:sceneW.turned.first, third:r3(sceneW.turned.h) }, back:sceneW.back, saw:sceneW.saw, fromSaw:{ face:sceneW.fromSaw.face, first:sceneW.fromSaw.first, third:r3(sceneW.fromSaw.h) }, home:sceneW.home },
+      tables:{ opened:tablesW.opened && { face:tablesW.opened.face, same:tablesW.opened.same, third:r3(tablesW.opened.h) }, undone:tablesW.undone && { face:tablesW.undone.face, same:tablesW.undone.same, third:r3(tablesW.undone.h) } } });
+
+  // ---- W7 neither too loud nor too quiet ----------------------------------------------------------------------------------------------------------------------------
+  const loudW = await padW.evaluate(async()=>{ const out={}; for(const mode of ['original','moog']){ await setSoundMode(mode); await WT(500); CLR(); await WT(300); const o=spawn('osc', CX-TABLE_R*0.35, CY-TABLE_R*0.3); computePatch(); growSet(); await WT(700);
+      const loud=async()=>{ await WT(250); const c=CAP(); await WT(1700); return c.stop().loud; }, row={}; const x=o.x+waveBand(o).r0+30, y=o.y-20;
+      FINGER('pointerdown',51,o.x,o.y); FINGER('pointerup',51,o.x,o.y); await WT(60); row.face=readout(o)[0]; row.saw=await loud();                              // tapped on to its saw
+      GO(51, SQ(x, y, 1, 0, 150, 30, 8, 'zig', 60)); row.spiky=await loud();                                                                                       // a spiky squiggle: four sharp teeth
+      GO(51, SQ(x, y, 1, 0, 150, 22, 1, 'sine', 40)); row.hump=await loud();                                                                                       // one gentle hump
+      GO(51, [[x,y],[x+20,y-2],[x+60,y-3],[x+70,y-40],[x+78,y-3],[x+150,y]]); row.spike=await loud();                                                              // one thin spike on a flat line
+      out[mode]=row; }
+    await setSoundMode('original'); await WT(300); CLR(); return out; });
+  const within=(r,k)=>Math.abs(r[k]-r.saw)<=3;
+  check('a drawn wave is as loud as the faces beside it: a tone tapped on to its saw, then a spiky squiggle of four teeth and one gentle hump drawn beside it, each within 3 dB of the saw at the speakers (the loudest 400 ms), with the Clean sound and with Warm; a single thin spike on a flat line is within 3 dB too. (Each wave used to be played at the height it was drawn: the hump came out 6 dB under a square-shouldered line)',
+    ['original','moog'].every(m=>loudW[m].face==='Tone · saw' && within(loudW[m],'spiky') && within(loudW[m],'hump') && within(loudW[m],'spike')), loudW);
+
+  // ---- W8 the wobble takes a drawn shape too --------------------------------------------------------------------------------------------------------------------------
+  const wobW = await padW.evaluate(async()=>{ CLR(); await WT(250); const t=spawn('osc', CX-TABLE_R*0.45, CY-TABLE_R*0.1), f=spawn('filter', CX-TABLE_R*0.1, CY-TABLE_R*0.05), w=spawn('lfo', CX+TABLE_R*0.2, CY-TABLE_R*0.42); setOption(t, 1);
+    w.angle=TAU*0.88; setOption(w, 2); computePatch(); growSet(); await WT(700); undoStack.length=0; const out={ on:(objects.find(q=>q.id===w.hop)||{}).type, rate:+lfoRate(w).toFixed(2), before:{ label:readout(w)[0], faces:nFaces(w) } };
+    /* what the wobble puts out over a second, folded onto one turn of it, against a shape: 1 is that shape exactly */
+    const shapeOf=async want=>{ const blocks=[]; const tap=pcmTap(w.depthG,(t0,d)=>blocks.push({ t0, d:new Float32Array(d) })); await WT(900); tap.stop(); const sr=audio.ctx.sampleRate, per=1/lfoRate(w), N=64, acc=new Float64Array(N), cnt=new Float64Array(N);
+      for(const b of blocks) for(let i=0;i<b.d.length;i+=8){ const ph=(((b.t0+i/sr-w.lfoT0)/per)%1+1)%1, k=Math.min(N-1, Math.floor(ph*N)); acc[k]+=b.d[i]; cnt[k]++; }
+      const y=Array.from(acc, (v,i)=>cnt[i] ? v/cnt[i] : 0); let best=-1; for(let s=0;s<N;s++){ const r=CORR(y, want.map((_,i)=>want[(i+s)%N])); if(r>best) best=r; } return +best.toFixed(3); };
+    const square=[]; for(let i=0;i<64;i++) square.push(i<32 ? 1 : -1); out.before.square=await shapeOf(square);
+    /* a line drawn beside the wobble: up in three steps and down at once, a staircase */
+    const x=w.x+waveBand(w).r0+26, y=w.y+10, stair=[[x,y],[x+6,y],[x+40,y],[x+42,y-26],[x+82,y-26],[x+84,y-52],[x+124,y-52],[x+126,y],[x+132,y]]; const pts=[]; for(let i=0;i<stair.length-1;i++) for(let k=0;k<6;k++) pts.push([stair[i][0]+(stair[i+1][0]-stair[i][0])*k/6, stair[i][1]+(stair[i+1][1]-stair[i][1])*k/6]); pts.push(stair[stair.length-1]);
+    FINGER('pointerdown',52,pts[0][0],pts[0][1]); for(let i=1;i<pts.length-6;i++) FINGER('pointermove',52,pts[i][0],pts[i][1]); await WT(350); const dr=drags.get(52), purple=(r,g,b)=>b>190 && r>120 && r<235 && g<190 && b-g>40;
+    out.held={ forWobble:!!dr && dr.wave===w.id, ink:INKW(pts[20][0], pts[20][1], 10, purple), yellow:INKW(pts[20][0], pts[20][1], 10, YELLOW) }; for(let i=pts.length-6;i<pts.length;i++) FINGER('pointermove',52,pts[i][0],pts[i][1]); FINGER('pointerup',52,pts[pts.length-1][0],pts[pts.length-1][1]); await WT(300);
+    out.after={ label:readout(w)[0], face:w.option, faces:nFaces(w), undo:undoStack.length, tone:t.option, toneWave:!!t.customWave, stair:await shapeOf(w.customWave), square:await shapeOf(square), still:(objects.find(q=>q.id===w.hop)||{}).type };
+    FINGER('pointerdown',52,w.x,w.y); FINGER('pointerup',52,w.x,w.y); await WT(300); out.tapped={ label:readout(w)[0], face:w.option, kept:!!w.customWave, faces:nFaces(w) };
+    for(let i=0;i<8;i++){ FINGER('pointerdown',52,w.x,w.y); FINGER('pointerup',52,w.x,w.y); await WT(40); } await WT(300); out.round={ label:readout(w)[0], face:w.option, stair:await shapeOf(w.customWave) };
+    /* and beside a face that keeps time, it goes on keeping time */
+    setOption(w, 5); await WT(100); GO(52, pts); await WT(100); out.timed={ label:readout(w)[0], face:w.option, synced:lfoSynced(w), rate:+lfoRate(w).toFixed(3), bar:+(1/(lfoDiv(w).b*60/state.bpm)).toFixed(3) };
+    doUndo(); await WT(400); const w2=objects.find(q=>q.type==='lfo'); out.undone={ label:readout(w2)[0], face:w2.option }; return out; });
+  await padW.evaluate(()=>{ const w=objects.find(q=>q.type==='lfo'); GO(52, SQ(w.x+waveBand(w).r0+26, w.y+10, 1, 0, 130, 26, 3, 'sine', 40)); }); await padW.waitForTimeout(1000); const wobKept = await padW.evaluate(()=>{ const w=objects.find(q=>q.type==='lfo'); return { face:w.option, wave:String(w.customWave), synced:lfoSynced(w) }; });
+  await againW(padW); const wobBack = await padW.evaluate(()=>{ const w=objects.find(q=>q.type==='lfo'); return w ? { face:w.option, wave:String(w.customWave), synced:lfoSynced(w), label:readout(w)[0] } : null; });
+  check('the wobble block takes a drawn shape as the tone takes a drawn sound: a line begun beside a wobble that is working a filter is drawn in the wobble\'s purple, and when the finger lifts the label says "Wobble · drawn" and what the wobble sends the filter is the staircase that was drawn, turn after turn, where it was a square before. The tone beside it is untouched. It is one more face, the ninth: a tap goes on to the sine and eight more come round to the drawn shape again. Drawn beside a face that keeps time it goes on keeping time ("Wobble · drawn · in time", at the length its ring says, as before); Undo takes it back; and it is still there after a reload',
+    wobW.on==='filter' && wobW.before.label==='Wobble · square' && wobW.before.faces===8 && wobW.before.square>=0.9 && wobW.held.forWobble && wobW.held.ink>=10 && wobW.held.yellow===0 && wobW.after.label==='Wobble · drawn' && wobW.after.face===8 && wobW.after.faces===9 && wobW.after.undo===1 && wobW.after.tone===1 && !wobW.after.toneWave
+    && wobW.after.stair>=0.9 && wobW.after.stair>wobW.after.square+0.05 && wobW.after.still==='filter' && wobW.tapped.face===0 && wobW.tapped.kept && wobW.tapped.faces===9 && wobW.round.face===8 && wobW.round.stair>=0.9 && wobW.timed.label==='Wobble · drawn · in time' && wobW.timed.synced && wobW.timed.rate===wobW.timed.bar
+    && wobW.undone.face===5 && !!wobBack && wobBack.face===8 && wobBack.wave===wobKept.wave && wobBack.synced===wobKept.synced && wobKept.synced && wobBack.label==='Wobble · drawn · in time', { before:wobW.before, held:wobW.held, after:wobW.after, tapped:wobW.tapped, round:wobW.round, timed:wobW.timed, undone:wobW.undone, reload:wobBack && { face:wobBack.face, label:wobBack.label } });
+
+  // ---- W9 it is taught: the tone asks, the help has it where a child reads, and the ghost of a finger shows it when asked -----------------------------------------------
+  const newW = await open({ width:1180, height:820 }, undefined, { fresh:true }); await newW.evaluate(HW); await newW.waitForTimeout(1200);
+  const askW = await newW.evaluate(async()=>{ const said=()=>objects.filter(drawable).map(o=>({ t:o.type, says:o.lab ? (o.lab.l2||[]).join(' ') : null, shown:!!(o.lab && o.lab.say && !o.lab.hid), onGlass:!!o.lab && o.lab.x>=0 && o.lab.y>=0 && o.lab.x+o.lab.w<=innerWidth && o.lab.y+o.lab.h<=innerHeight }));
+    const out={ flag0:localStorage.getItem('lumatable-drawn'), first:said() }, o=objects.find(q=>q.type==='osc'), k=OFF; OFF=offOf(o); const rr=(R_RING0()+R_RING1())/2; OFF=k;
+    FINGER('pointerdown',53,o.x+rr,o.y); await WT(350); out.touched=said().find(s=>s.t==='osc').says; FINGER('pointerup',53,o.x+rr,o.y); await WT(2600); out.later=said().find(s=>s.t==='osc').says;   // while it is touched, and for two seconds after, its numbers
+    const p=SQ(o.x+waveBand(o).r0+14, o.y-12, 1, 0, 110, 24, 3, 'sine', 40); out.claimed=waveBlockAt(p[0][0], p[0][1])===o; GO(53, p); await WT(2700); out.drawn={ face:o.option, says:said().map(s=>s.says).join('|'), flag:localStorage.getItem('lumatable-drawn') }; return out; });
+  await newW.reload(); await newW.tap('#begin'); await newW.waitForTimeout(1500); await newW.evaluate(HELP); await newW.evaluate(HW); const askAgain = await newW.evaluate(()=>objects.filter(drawable).map(o=>o.lab ? (o.lab.l2||[]).join(' ') : null).join('|'));
+  check('the tone asks for it, as the play blocks say what to do with them: on a first table nobody has drawn on, the tone says "Draw a wiggly line beside me" under its name, on the glass and in its own colour, and the wobble (which could take one too) does not say it as well; while the tone is being touched its numbers stand there instead and the sentence comes back two seconds after; once she has drawn a wave it is gone for good, here and after a reload',
+    askW.flag0===null && askW.first.find(s=>s.t==='osc').says==='Draw a wiggly line beside me' && askW.first.find(s=>s.t==='osc').shown && askW.first.find(s=>s.t==='osc').onGlass && askW.first.filter(s=>s.t==='lfo').every(s=>s.says==='')
+    && /Hz/.test(askW.touched) && askW.later==='Draw a wiggly line beside me' && askW.claimed && askW.drawn.face===6 && !/wiggly/.test(askW.drawn.says) && askW.drawn.flag==='1' && !/wiggly/.test(askAgain), { first:askW.first, touched:askW.touched, later:askW.later, drawn:askW.drawn, reload:askAgain });
+  await newW.evaluate(()=>{ try{ localStorage.removeItem('lumatable-drawn'); }catch(e){} drawnEver=false; CLR(); demoScene(); computePatch(); growSet(); }); await newW.waitForTimeout(900);
+  await newW.tap('#helpChip'); await still(newW, '#hint');
+  const helpW = await newW.evaluate(()=>{ const cards=[...$('hint').querySelectorAll('.page[data-page="start"] .hcard')], c=cards.find(q=>q.querySelector('h3').textContent==='Draw a sound'), words=el=>{ const k=el.cloneNode(true); for(const s of k.querySelectorAll('svg')) s.remove(); return k.textContent.trim().split(/\s+/).length; };
+    const tricks=$('hint').querySelector('.page[data-page="tricks"]').textContent.replace(/\s+/g,' '); teachEnd(false);
+    return c ? { n:cards.length, at:cards.indexOf(c), text:c.querySelector('p').textContent.replace(/\s+/g,' '), words:words(c), shapes:c.querySelector('svg.pic').children.length, btn:$('waveChip').textContent, btnH:Math.round($('waveChip').getBoundingClientRect().height), tricks:/the last dot/.test(tricks) && /wobbles in the shape you drew/.test(tricks) } : null; });
+  await newW.evaluate(()=>$('waveChip').scrollIntoView({ block:'nearest' })); await newW.waitForTimeout(150); await newW.tap('#waveChip'); await newW.waitForTimeout(1300);
+  const ghostW = await newW.evaluate(async()=>{ const o=objects.find(q=>q.id===TEACH.o), was=o && { face:o.option, wave:o.customWave, angle:o.angle, arc:o.arc }, out={ open:pops.open, on:!!o, type:o && o.type, wave:TEACH.wave }; if(!o) return out;
+    const pose=teachPose(performance.now()); out.k=pose && pose.k; await WT(900); const W=teachWaveAt(o), mx=W.x+W.tx*W.len*0.3, my=W.y+W.ty*W.len*0.3; out.says=(o.lab.l2||[]).join(' '); out.ink=INKW(mx, my, W.amp+6, YELLOW); out.beside=Math.round(Math.hypot(mx-o.x, my-o.y)); out.zone=Math.round(waveBand(o).r0); out.reach=Math.round(waveBand(o).r1);
+    await WT(5200); out.over=!TEACH.o; out.unchanged=o.option===was.face && o.customWave===was.wave && o.angle===was.angle && o.arc===was.arc; out.inkAfter=INKW(mx, my, W.amp+6, YELLOW);
+    /* shown again, it stops the moment she draws one herself */
+    teachWaveAgain(); await WT(700); out.again=!!TEACH.o && TEACH.wave; const p=SQ(o.x+waveBand(o).r0+14, o.y-12, 1, 0, 110, 24, 3, 'sine', 40); GO(54, p); await WT(80); out.stopped=!TEACH.o; out.face=o.option;
+    /* with no block on the table that could take one, the tone's button says where to begin, and the tone she puts down is shown it */
+    CLR(); await WT(300); teachWaveAgain(); await WT(200); out.none={ on:!!TEACH.o, shelf:SHELF, breathing:[...document.querySelectorAll('.spawn.breathe')].map(b=>b.dataset.type).join() }; return out; });
+  await tapType(newW, 'osc'); await newW.waitForTimeout(900); const ghostNext = await newW.evaluate(()=>{ const o=objects[0], out={ on:TEACH.o===o.id && TEACH.wave, breathing:document.querySelectorAll('.spawn.breathe').length }; teachEnd(false); return out; });
+  check('the help has it on the page a child reads: a seventh picture card on Start, "Draw a sound", after the six it opens on, with a drawn picture and under 40 words ("Put your finger right beside a tone block and draw a wiggly line. The wiggle becomes its sound. A wobble block takes one too."), and a Show me button 44 px tall; the Tricks page says the rest (any way round, the last dot, the wobble)',
+    !!helpW && helpW.n===7 && helpW.at===6 && helpW.text==='Put your finger right beside a tone block and draw a wiggly line. The wiggle becomes its sound. A wobble block takes one too.' && helpW.words<40 && helpW.shapes>=5 && helpW.btn==='Show me' && helpW.btnH>=44 && helpW.tricks, helpW);
+  check('Show me on that card shuts the help and the ghost of a finger draws a wiggly line beside the tone, in the tone\'s colour, inside the band where hers would count, twice, with "Draw a wiggly line beside me" under the block; it is a picture and changes nothing; it stops the moment she draws one herself. With no tone or wobble on the table the tone\'s button in the tray breathes, and the tone she puts down is shown it',
+    ghostW.open===null && ghostW.on && ghostW.type==='osc' && ghostW.wave && ghostW.k===3 && ghostW.says==='Draw a wiggly line beside me' && ghostW.ink>=10 && ghostW.beside>ghostW.zone && ghostW.beside<ghostW.reach && ghostW.over && ghostW.unchanged && ghostW.inkAfter===0
+    && ghostW.again && ghostW.stopped && ghostW.face===6 && !ghostW.none.on && ghostW.none.shelf==='blocks' && ghostW.none.breathing==="osc" && ghostNext.on && ghostNext.breathing===0, { ghost:ghostW, next:ghostNext });
+  await newW.context().close();
+
+  // ---- W10 hands in the air: a pinch that draws, at the rate the tracker gives ------------------------------------------------------------------------------------------
+  const handW = await padW.evaluate(async()=>{ CLR(); await WT(250); const o=spawn('osc', CX-TABLE_R*0.3, CY-TABLE_R*0.25); computePatch(); growSet(); await WT(500); undoStack.length=0; const was={ mode:hands.mode, w:cam.w, h:cam.h }; hands.mode='mirror'; cam.w=640; cam.h=480; const rows=[];
+    /* the tracker hands over one picture of the hand, waits a twentieth of a second and asks for the next: ten to fourteen a second on a phone. A pinch drawn across in 0.9 s is eleven of them at twelve a second, six at eight a second in 0.75 s */
+    for(const [every, n] of [[83, 11], [125, 6]]){ setOption(o, 0); o.customWave=null; undoStack.length=0; const p=SQ(o.x+waveBand(o).r0+34, o.y-16, 1, 0, 170, 34, 2, 'sine', n-1);
+      onHands(HAND(p[0][0], p[0][1], 0.07)); await WT(every); for(const q of p){ onHands(HAND(q[0], q[1], 0.01)); await WT(every); } const held=[...drags.values()].filter(d=>d.mode==='stroke' && d.wave===o.id).length; onHands(HAND(p[p.length-1][0], p[p.length-1][1], 0.07)); await WT(60);
+      rows.push({ every, points:n, held, face:o.option, like:o.customWave ? +CORR(o.customWave, SHAPE(2,'sine')).toFixed(2) : 0, undo:undoStack.length }); }
+    onHands({ multiHandLandmarks:[] }); hands.mode=was.mode; cam.w=was.w; cam.h=was.h; CLR(); return rows; });
+  check('with hands in the air a pinch draws a wave as a finger does, at the rate the hand tracker really gives: a two-humped line pinched across beside a tone in 0.9 s is eleven places at twelve a second, and in 0.75 s six places at eight a second, and both become the wave that was drawn, as one undo step (a line used to need twelve places before it could be a wave: at these rates a pinch never was one)',
+    handW.length===2 && handW.every(r=>r.held===1 && r.face===6 && r.like>=0.9 && r.undo===1), handW);
+  for(const p of [padW, foneW, deskW]) await p.context().close();
   }
 
   console.log(res.join('\n')); if(errors.length) console.log('page errors:', errors.slice(0,5));

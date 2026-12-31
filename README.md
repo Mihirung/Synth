@@ -68,7 +68,9 @@ most of Phase 2 of the plan:
   oscillator-to-oscillator FM by proximity, a live-input mic object, a loop recorder that
   captures the table's own output and loops it, a tempo block, a sequencer that
   also slices samplers, tempo-synced LFOs, swipe-to-cut connections, and finger-drawn
-  oscillator waveforms.
+  waveforms: a line drawn beside a tone is its sound, beside a wobble its shape, read along
+  the way it was drawn so that it works from any side of the table, and kept as one more
+  face of the block.
 - **Modern I/O**: **Record** the performance, play the take back on the table, keep the last ten on the
   device and share the file; and Web MIDI clock + note output to
   drive external gear or a DAW. See [docs/05-feature-parity.md](docs/05-feature-parity.md)

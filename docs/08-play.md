@@ -303,8 +303,10 @@ of wrist and knuckles), the index fingertip, a pinch (thumb tip to index tip, wi
 hysteresis, which is also the touch gesture for dragging blocks), an openness measure, and
 a **height**. The ring that follows a hand is drawn at the pinch point, midway between
 thumb tip and index tip, where the press will land; it closes to a dot as they come
-together, and a button under it is outlined before the pinch closes. The palm keeps only a
-faint ring, which grows with the hand's height:
+together, and a button under it is outlined before the pinch closes. A pinch dragged beside
+a tone or a wobble draws its wave, as a finger does: the tracker reports a hand ten to
+fourteen times a second, and a line is a wave by its length and height, however few places it
+has. The palm keeps only a faint ring, which grows with the hand's height:
 
 - with the table camera, height is the hand's apparent size relative to its resting size
   (a hand rising toward the camera grows; the resting size is learned per hand and drifts

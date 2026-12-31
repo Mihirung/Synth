@@ -28,6 +28,6 @@ const fs=require('fs'), path=require('path'); const ROOT=path.resolve(__dirname,
   await m.screenshot({ path:path.join(ROOT,'tests/shots/help-phone.png') });
   console.log(JSON.stringify({a,b,closed:c,shutAtOnce,outside,esc,phone:ph,errors}));
   await browser.close();
-  process.exit(a.shown && a.side && a.cards===6 && /^start:on tricks:off song:off play:off grown:off$/.test(a.pages) && /^start:off tricks:off song:off play:on grown:off$/.test(b) && c==='none' && shutAtOnce && outside && esc
+  process.exit(a.shown && a.side && a.cards===7 && /^start:on tricks:off song:off play:off grown:off$/.test(a.pages) && /^start:off tricks:off song:off play:on grown:off$/.test(b) && c==='none' && shutAtOnce && outside && esc
     && ph.bottom && ph.full && ph.top>40 && !errors.length ? 0 : 1);
 })();

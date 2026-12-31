@@ -166,6 +166,49 @@ no `wav`, so there the block says so.
 Imported audio now persists too: each import lands in IndexedDB and comes back as a
 `MINE` loop after a reload, up to six of them, all warpable.
 
+## A wave drawn on the glass
+
+Not a block but a gesture, and the one thing on the table that is drawn rather than turned.
+Two blocks take it: a **tone** plays the line as its waveform, a **wobble** goes round it as
+its shape. [10-blocks.md](10-blocks.md) has it from the child's side; this is the mechanism.
+
+- **Whose line it is** is settled when the finger goes down, by `waveBlockAt(x, y)`: the block
+  whose touch zone (`hitR`) ends nearest that point, if it is a tone or a wobble and the
+  point is inside its band. The band (`waveBand`) runs from the touch zone outwards for
+  1.25 x the block's outer radius, with a floor of 76 px. Blocks that cannot use a wave
+  still count as nearest: a line begun right beside a filter is a swipe, however near a
+  tone stands. The dot in the middle, a play block's pads or strings and an open piano's
+  keys take their own touches first, as before.
+- **A line that is a wave is never anything else.** It cuts no connection and plucks no harp
+  string on its way; a swipe that begins outside every band never becomes a wave. A tap
+  (travel of 10 px or less) is still a tap.
+- **Reading it** (`waveFrom`). The axis is the chord from the first point to the last; the
+  height is the distance to the left of it. A line whose ends lie closer together than 35 %
+  of its own extent is read along its principal axis instead, in the direction it was
+  drawn. Sixty-four samples are taken at even steps along the axis, each from the first
+  stretch of the line that passes that place going forwards; the mean is removed and the
+  tallest sample is 1. Because the frame is the line's own, turning the gesture through any
+  angle gives the same 64 numbers.
+- **Playing it.** The 64 samples go to 24 harmonics (`drawnHarm`), scaled to a fixed RMS. The
+  Clean engine plays them as a `PeriodicWave` with the browser's own normalising switched
+  off; the analogue engines sum the same harmonics in their oscillator cores. A wobble uses
+  the browser's normalising instead, so a drawn shape swings between the same limits as a
+  sine.
+- **Where it lives.** `customWave` on the block, with the block's face set to one past its
+  own faces (the seventh of a tone, the ninth of a wobble). The wave stays on the block
+  when another face is turned up, so the face count (`nFaces`) is one more for as long as
+  the block holds one. A table kept in the browser, under My tables, in an undo step or in
+  a share link carries the 64 numbers; a **scene** block's picture carries them too, so
+  turning to a picture brings back the wave that was up when it was taken, not whichever
+  was drawn last.
+- **On a printed block** there are only the printed faces. The wave is remembered with the
+  face it was drawn over: the block plays it for as long as that face stays up, plays the
+  other faces when it is turned to them, and has the wave again when it is turned back. A
+  block lifted and put straight back comes back with it.
+- **By pinch.** The hand tracker reports a hand ten to fourteen times a second, so a pinch
+  drawn across in under a second is six to twelve places. That is enough: a line is judged
+  by its length and height, not by how many places it has.
+
 ## What is new about this combination
 
 These are the ideas that only exist because a **camera**, a **screen** and a
