@@ -656,7 +656,9 @@
     <p><b><span data-n="vox" data-cap>My voice</span>.</b> Hold its middle and sing, clap or say a word. A red ring fills while it listens. Let go and it says it back. Now your sound is an instrument: <b>turn its ring</b> for high and low, and tap it for a chipmunk, a monster, backwards or a robot. Put <span data-art="seq">a</span> <span class="cc" data-n="seq">tune</span> block next to it and it sings the tune. It keeps your sound, even tomorrow. Hold it again for a new one. If you start to slide it while it listens, it just moves, and your sound is safe.</p>
     <p>Each one tells you what to do, under its name, until you have done it once.</p>
     <p><b>Tap any of them</b> to change it. The drums have six kits (try <b>WOOD</b>: a woodblock, a bongo, a shaker and a cowbell). The harp has six strings (<b>GLASS</b> rings for ages). The waterphone has six moods (<b>RAIN</b> patters all by itself).</p>
-    <p><b>Planets.</b> The whole circle turns into space. Touch the Sun, a planet or a moon to hear it. Run a finger across Saturn's rings. Tap the block for <b>God mode</b>: flick the planets, block them with a finger, and watch them crash and join up. Tap <b>Back to my blocks</b> to come home.</p>
+    <p><b>Planets.</b> The whole circle turns into space. Touch a planet and an orchestra plays its own music, from <i>The Planets</i> by Gustav Holst. <b>Touch it again</b> and the tune goes on. Hold your finger there and it keeps going.</p>
+    <p>Mars marches, five beats at a time. Venus is calm. Mercury darts about. Jupiter laughs, then sings his big tune: keep touching to hear all of it. Saturn ticks like an old clock. Uranus is a magician with a four-note spell. Neptune has far-away voices that fade to nothing. Moons sing bits of their planet's tune. Run a finger across Saturn's rings, or along the rocks.</p>
+    <p>Tap the planets block for <b>God mode</b>: flick the planets, block them with a finger, and watch them crash and join up. Tap <b>Back to my blocks</b> to come home.</p>
     <h3>Hands in the air</h3>
     <p>Every one of these plays with a finger on the glass. To play in the air, tap <b>Hands in the air</b> at the end of the Play shelf (on a narrow phone the button says Hands). The camera watches your hands. The picture stays on this device. Tap it again to switch the camera off.</p>
     <p>Then wave your hands in the air instead of touching. Bring thumb and finger together to press: a little ring shows where.</p>
@@ -1717,6 +1719,7 @@ function spawn(type, x, y, away){
 }
 function teardownNodes(o){
   if(!audio) return;
+  if(o.type==='spheres') bandLeave(o);
   {
     try{ if(o.src) o.src.stop(); }catch(e){}
     try{ if(o.src2) o.src2.stop(); }catch(e){}
@@ -3143,12 +3146,14 @@ function voxEvery(o){   // left to itself: how many sixteenths between one sayin
 }
 /* What a finger plays sits level with what plays itself. Each of these, alone on the table at its default level and played as a hand plays
    it, has its loudest 400 ms at the speakers within 2 dB of -18 dBFS: tests/ux.test.js measures them and holds them there. (A strummed
-   harp used to sit 17 dB under the demo, and a touched planet 22 dB over the harp.) The marbles are not one of them: a marbles block has no instrument
+   harp used to sit 17 dB under the demo.) The planets are not one of them: the sky is an orchestra by itself, every other block silent while it is out, and it keeps
+   an orchestra's distances, from Mars at -13 to Neptune at -25. (They were levelled with the harp once, at 0.46, and Mars came out no louder than a table of blocks.)
+   Each page of music carries its own level (HOLST). The marbles are not one of them either: a marbles block has no instrument
    of its own, and what a marble plays is the instrument it rolls over, at that instrument's level. Its own voice is the rim's tick and the plucked note it
    knocks out of a block that has no sound of its own: the trim puts that note level with a harp string plucked by the same marble, and the tick (MARBLE.rim)
    well under both. (The trim was 7.6, to bring one bounce off the rim to -18 dBFS like a whole strummed harp: the rim was then 7 dB over the harp string a
    marble plucked, where it had been 5 dB under, and as loud as a waterphone's rod, where it had been 11 dB under.) */
-const PLAY_TRIM = { harp:2.8, marbles:3.0, drums:1.6, theremin:1.85, water:1.4, spheres:0.46, vox:2.5 };
+const PLAY_TRIM = { harp:2.8, marbles:3.0, drums:1.6, theremin:1.85, water:1.4, spheres:1, vox:2.5 };
 const playLevel = o => o.arc*(PLAY_TRIM[o.type]||1);
 let softCurve = null;
 function softCeil(){   // straight up to 0.6, then leaning over to 1
@@ -3216,7 +3221,7 @@ function updateSpace(){
   const t = audio.ctx.currentTime;
   for(const o of objects){
     if(!o.pan) continue;
-    let p = 0.35*Math.max(-1, Math.min(1, (o.x-CX)/TABLE_R*1.3));   // with no space puck the table is still a stereo field, gently: left of the centre sounds a little to the left
+    let p = o.type==='spheres' ? 0 : 0.35*Math.max(-1, Math.min(1, (o.x-CX)/TABLE_R*1.3));   // (an orchestra has its own left and right, and is not leant over by where its block stands) with no space puck the table is still a stereo field, gently: left of the centre sounds a little to the left
     if(sp){
       const w = spaceWidth(sp), nx = (o.x-CX)/TABLE_R, ny = (o.y-CY)/TABLE_R;
       const f = sp.option%6;
@@ -4197,10 +4202,11 @@ function startTransport(){
   transport.step = 0;
   transport.anchor = transport.nextTime;
   transport.timer = setInterval(schedulerTick, 25);
+  setTimeout(()=>{ if(SHELF==='play') orchMake(); }, 3000);   // the planets are on the shelf in front of her: their orchestra is made ready while nothing else is happening
 }
 function schedulerTick(){
   const now = audio.ctx.currentTime;
-  auditionsTick(now);
+  auditionsTick(now); if(spheres.on) bandTick();
   for(const o of objects) if((o.type==='sampler' || o.type==='rec') && !o.playing && !o.gated && o.amp) loopNow(o);   // a loop with nothing sounding joins now
   /* A page that is busy ticks late, and then looks further ahead: the next steps are cued before their time and not after it. (The look-ahead was a fixed 0.12 s:
      on a slow tablet waking its table the first tick came after the first bar line, and the downbeat came in late and without its front.) */
@@ -6337,7 +6343,7 @@ function setShelf(which, keep){
   SHELF = SHELVES[which] ? which : 'play';
   for(const k in SHELVES){ $(SHELVES[k]).hidden = k!==SHELF; const b = $(SHELF_BTN[k]); b.classList.toggle('on', k===SHELF); b.setAttribute('aria-selected', k===SHELF ? 'true' : 'false'); }
   if(keep!==false) try{ localStorage.setItem('lumatable-shelf', SHELF); }catch(e){}
-  trayScrollLook(true); breatheLook();
+  trayScrollLook(true); breatheLook(); if(SHELF==='play' && audio) orchMake();
 }
 const advDrawer = { get open(){ return SHELF==='more'; }, get play(){ return SHELF==='play'; } };   // the names the shelves had when they were drawers: scripts and tests still ask by them
 function setAdvDrawer(on){ setShelf(on ? 'more' : 'blocks'); }
@@ -7544,7 +7550,7 @@ const CARD_TEXT = {
   air:'Sits by any block. Raise or lower a hand to turn that block\'s ring without touching it; faces choose the ring, the slider, or both.',
   water:'A waterphone: a bowl of water with brass rods around it. Hold a rod to bow it, tap one to strike it, and move or turn the block (or tilt the cube) to slosh the water, which bends every note. Faces: whale, storm (it plays itself), gong, ghost. Put {a reverb} block behind it.',
   song:'The rim becomes a song: a pop song, a little song, a twelve-bar blues, an AABA standard, a dance-floor build, or free bars (the faces). The takes of {a rec} block become blobs; drag them onto the rim, before, after or on top of each other. Play, pause and stop at the centre; the arrow saves the song as an MP3. Turn to loop one part.',
-  spheres:'The disc becomes the solar system: the Sun in the middle, every planet on its real orbit, with its real number of moons. Touch a planet or a moon to hear it, in the manner of Holst. Turn to speed the years up. Flip to God mode: flick worlds, block their orbits with a finger, and watch them merge or shatter.',
+  spheres:'The disc becomes the solar system: the Sun in the middle, every planet on its real orbit, with its real number of moons. Touch a planet, or put a block on it, and an orchestra plays its own theme from Holst\'s The Planets; touch it again and the music goes on. Turn to speed the years up. Flip to God mode: flick worlds, block their orbits with a finger or a block, and watch them merge or shatter.',
 };
 async function markerSheet(cards){   // the sheet of markers, or the cards that go with the blocks
   const html=cards ? cardsHTML() : markerSheetHTML(), filename=cards ? 'lumatable-cards.html' : 'lumatable-markers.html', chip=$(cards ? 'cardChip' : 'markChip'), says=cards ? 'Get the cards' : 'Get the sheet';
@@ -8550,8 +8556,8 @@ $('importFile').addEventListener('change', async e=>{
    A "planets" puck turns the disc into an orrery: the Sun at the centre, every
    planet on an orbit whose period is the real one (Kepler's ratios kept, sizes
    and distances compressed to fit), with the real count of moons for each, the
-   asteroid belt, Pluto and Ceres. Touching anything plays a sound in the manner
-   of Holst's Planets. The second face is God mode: real gravity takes over, a
+   asteroid belt, Pluto and Ceres. Touching a world plays its movement of
+   Holst's Planets, page by page. The second face is God mode: real gravity takes over, a
    finger in an orbit's way deflects a planet, a flick throws it, and collisions
    merge worlds or blow them apart into new ones. Rockets go to the Moon,
    starships try for Mars, and now and then something from outside drops by.  */
@@ -8582,10 +8588,11 @@ function spheresEnter(o){
   spheresBuild(); GROW.stale = true;
   spheres.stars = Array.from({length:220}, ()=>{ const a=sphRand()*TAU, r=Math.sqrt(sphRand()); return { a, r, s:0.6+sphRand()*1.4, ph:sphRand()*TAU }; });
   for(const q of objects) updateOutGain(q);
+  for(const q of objects) if(q.body && q!==o) q.sky0 = { x:q.x, y:q.y };   // printed blocks already on the glass: they play the sky once they are moved (skyBlocks)
   if(audio) holstCue('enter');
 }
 function spheresExit(){
-  spheres.on = false; spheres.god = false; spheres.puck = null; spheres.bodies = []; spheres.ships = []; spheres.sparks = []; GROW.stale = true;
+  spheres.on = false; spheres.god = false; spheres.puck = null; spheres.bodies = []; spheres.ships = []; spheres.sparks = []; spheres.fingers.clear(); band.cue = null; GROW.stale = true;
   for(const q of objects) updateOutGain(q);
 }
 function spheresBuild(){   // the real solar system, in the disc's scale
@@ -8663,7 +8670,7 @@ function spheresPhysics(dt){
       // fingers in the way: a resting or moving finger is a wall the planet bounces off
       for(const f of spheres.fingers.values()){
         if(f.hold===b) continue;
-        const dx=b.x-f.x, dy=b.y-f.y, d=Math.hypot(dx,dy), rr=b.r+18*S;
+        const dx=b.x-f.x, dy=b.y-f.y, d=Math.hypot(dx,dy), rr=b.r+(f.r||18*S);
         if(d<rr && d>0){ const nx=dx/d, ny=dy/d, rel=(b.vx-f.vx)*nx+(b.vy-f.vy)*ny;
           if(rel<0){ b.vx -= 1.9*rel*nx; b.vy -= 1.9*rel*ny; sphSpark(b.x-nx*b.r, b.y-ny*b.r, 4, b.col); if(audio) holstBody(b, 0.5, true); }
           b.x = f.x+nx*rr; b.y = f.y+ny*rr; }
@@ -8675,7 +8682,7 @@ function spheresPhysics(dt){
         const nx=(b.x-CX)/dc, ny=(b.y-CY)/dc, dot=b.vx*nx+b.vy*ny;
         if(dot>0 && sphRand() < (b.debris ? 0.3 : 0.2)){   // one world in five is lost to interstellar space; rubble goes a little more readily
           b.leaving = true;
-          if(!b.debris){ spheres.note = { txt:(b.n.split("'")[0].split('+')[0]).toUpperCase()+' HAS LEFT THE SOLAR SYSTEM', t:3 }; if(audio) holstLeave(); }
+          if(!b.debris){ spheres.note = { txt:(b.n.split("'")[0].split('+')[0]).toUpperCase()+' HAS LEFT THE SOLAR SYSTEM', t:3 }; if(audio) holstLeave(0.6, sphBig(b)); }
         } else { if(dot>0){ b.vx -= 1.85*dot*nx; b.vy -= 1.85*dot*ny; } b.x=CX+nx*lim; b.y=CY+ny*lim; }
       }
     }
@@ -8699,21 +8706,22 @@ function spheresPhysics(dt){
     spheres.bodies = spheres.bodies.filter(b=>b.alive);
   }
 }
+const sphBig = b => Math.min(1, b.r/sphPlanetR(11.2));   // how big a world is to the ear: 1 is Jupiter
 function sphConsume(sun, b){
   b.alive=false; sun.r = Math.min(sphSunR()*1.6, sun.r + b.r*0.08); sun.m += b.m;
   sphSpark(b.x, b.y, 24, '#fff2c4'); spheres.flash = 0.8;
   if(!b.debris) spheres.note = { txt:(b.n.split("'")[0].split('+')[0]).toUpperCase()+' HAS FALLEN INTO THE SUN', t:3 };
-  if(audio) holstBoom(0.9, b.r/sphPlanetR(11.2), true);
+  if(audio){ const v = Math.hypot(b.vx, b.vy)/Math.sqrt(spheres.GM/(TABLE_R*0.35)||1); if(b.debris) holstHit(0.2, 0.04); else holstSunfall(0.45+0.4*v, sphBig(b)); }
   b.moons.filter(mo=>mo.major).concat(b.moons.filter(mo=>!mo.major).slice(0,6)).forEach(mo=>sphFree(b, mo));
 }
 function sphMerge(a, b){
-  const big = a.m>=b.m ? a : b, small = big===a ? b : a;
+  const big = a.m>=b.m ? a : b, small = big===a ? b : a, close = Math.hypot(a.vx-b.vx, a.vy-b.vy)/Math.sqrt(spheres.GM/(TABLE_R*0.35)||1);
   const m = a.m+b.m;
   big.vx = (a.vx*a.m + b.vx*b.m)/m; big.vy = (a.vy*a.m + b.vy*b.m)/m;
   big.x = (a.x*a.m + b.x*b.m)/m; big.y = (a.y*a.m + b.y*b.m)/m;
   big.r = Math.cbrt(Math.pow(big.r,3)+Math.pow(small.r,3)); big.m = m; big.n = big.n+'+'+small.n.split('+')[0]; big.moons.push(...small.moons);
   small.alive=false; sphSpark(big.x, big.y, 16, small.col); spheres.flash = 0.4;
-  if(audio) holstMerge(big.r/sphPlanetR(11.2));
+  if(audio){ if(a.debris || b.debris) holstHit(0.05+0.2*close, 0.04); else holstMerge(close/0.55, sphBig(big)); }
 }
 function sphShatter(a, b, vrel){
   const big = a.m>=b.m ? a : b, small = big===a ? b : a;
@@ -8729,7 +8737,7 @@ function sphShatter(a, b, vrel){
       m:debM, r:debR, col:sphRand()<0.5?a.col:b.col, hue:'#7a5a4a', moons:[], alive:true, debris:true, born:spheres.t, grace:(spheres.clock||0)+0.7, spin:0 }); }
   big.grace = (spheres.clock||0)+0.7;
   sphSpark(px, py, 40, '#fff3d6'); spheres.flash = 1;
-  if(audio) holstBoom(1, Math.max(a.r,b.r)/sphPlanetR(11.2), false);
+  if(audio) holstHit(a.debris || b.debris ? 0.35 : 0.45+0.4*(vrel/Math.sqrt(spheres.GM/(TABLE_R*0.35)||1)-0.55), Math.max(sphBig(a), sphBig(b)));
 }
 function sphFree(planet, m){   // a moon set loose becomes a little world of its own
   const p = sphMoonPos(planet, m), T = 0.8*Math.pow(m.d,0.6)*(spheres.yearS/16), v = TAU*m.orb/T*0.4;
@@ -8748,14 +8756,14 @@ function sphShipTick(dt){
   if(spheres.nextShip<=0 && earth && mars){ spheres.nextShip = 30+sphRand()*30; sphLaunch('starship', earth, {planet:mars}, 9+sphRand()*3); }
   if(spheres.nextAlien<=0){ spheres.nextAlien = 70+sphRand()*60; const a=sphRand()*TAU;
     spheres.ships.push({ kind:'alien', x:CX+Math.cos(a)*TABLE_R*1.1, y:CY+Math.sin(a)*TABLE_R*1.1, vx:0, vy:0, t:0, life:18+sphRand()*10, ph:sphRand()*TAU, wob:sphRand()*TAU, visit:0 });
-    if(audio) holstAlien(true); }
+    if(audio) holstVisit(0.5, true); }
   for(let i=spheres.ships.length-1;i>=0;i--){
     const s = spheres.ships[i];
     s.t += dt;
     if(s.free){   // thrown by a finger in God mode: a tiny body under gravity
       const dx=CX-s.x, dy=CY-s.y, d2=dx*dx+dy*dy+100, d=Math.sqrt(d2), f=spheres.GM/d2;
       s.vx += f*dx/d*dt; s.vy += f*dy/d*dt; s.x += s.vx*dt; s.y += s.vy*dt;
-      for(const b of spheres.bodies) if(b.alive && Math.hypot(b.x-s.x,b.y-s.y) < b.r+3*S){ sphSpark(s.x,s.y,10,'#ffd27a'); if(audio) holstBoom(0.35, 0.05, false); spheres.ships.splice(i,1); s.dead=true; break; }
+      for(const b of spheres.bodies) if(b.alive && Math.hypot(b.x-s.x,b.y-s.y) < b.r+3*S){ sphSpark(s.x,s.y,10,'#ffd27a'); if(audio && !skyAsleep()) holstHit(0.3, 0.05); spheres.ships.splice(i,1); s.dead=true; break; }
       if(s.dead) continue;
       if(Math.hypot(s.x-CX,s.y-CY) > TABLE_R*1.3) spheres.ships.splice(i,1);
       continue;
@@ -8766,7 +8774,7 @@ function sphShipTick(dt){
       const dx=tgt.x-s.x, dy=tgt.y-s.y, d=Math.hypot(dx,dy)||1, sp=TABLE_R*0.28;
       s.vx += (dx/d*sp - s.vx)*Math.min(1,dt*2.5); s.vy += (dy/d*sp - s.vy)*Math.min(1,dt*2.5);
       s.wob += dt*6; s.x += s.vx*dt + Math.cos(s.wob)*20*S*dt; s.y += s.vy*dt + Math.sin(s.wob*1.3)*20*S*dt;
-      if(d < 22*S && s.life>4){ s.visit++; if(audio) holstAlien(false); }
+      if(d < 22*S && s.life>4){ s.visit++; if(audio) holstVisit(0.35, false); }
       if(s.life<=0 || (s.life<4 && Math.hypot(s.x-CX,s.y-CY)>TABLE_R*1.25)) spheres.ships.splice(i,1);
       continue;
     }
@@ -8780,8 +8788,8 @@ function sphShipTick(dt){
     s.vx = (px-s.x)/Math.max(dt,0.001); s.vy = (py-s.y)/Math.max(dt,0.001); s.x = px; s.y = py;
     if(f>=1){
       const ok = s.kind==='rocket' ? true : sphRand() < 0.7;
-      if(ok){ s.landed = true; if(audio) holstLand(s.kind); to.flags = (to.flags||0)+1; sphSpark(s.x, s.y, 6, '#bfe8ff'); }
-      else { sphSpark(s.x, s.y, 14, '#ffb27a'); if(audio) holstBoom(0.3, 0.04, false); }
+      if(ok){ s.landed = true; if(audio) holstLand(0.5, s.kind==='rocket' ? 0.02 : 0.1); to.flags = (to.flags||0)+1; sphSpark(s.x, s.y, 6, '#bfe8ff'); }
+      else { sphSpark(s.x, s.y, 14, '#ffb27a'); if(audio && !skyAsleep()) holstHit(0.28, 0.05); }
       spheres.ships.splice(i,1);
     }
   }
@@ -8789,7 +8797,7 @@ function sphShipTick(dt){
 function sphLaunch(kind, from, to, dur){
   const s = { kind, from, to, dur, t:0, x:from.x, y:from.y+from.r, x0:from.x, y0:from.y+from.r, vx:0, vy:0 };
   spheres.ships.push(s); sphSpark(s.x, s.y, 5, '#ffd27a');
-  if(audio) holstLaunch(kind);
+  if(audio) holstLaunch(kind==='rocket' ? 0.4 : 0.6, kind==='rocket' ? 0.02 : 0.1);
 }
 /* ---- touch: what a finger does on the sky ---- */
 function sphBodyAt(x,y){
@@ -8812,14 +8820,14 @@ function sphRingBand(b, x, y){   // which of Saturn's ring bands a point is in, 
 function spheresPointerDown(e, x, y){
   const hit = sphBodyAt(x,y);
   const f = { x, y, vx:0, vy:0, lx:x, ly:y, lt:performance.now(), hold:null, band:-1, lastMoonKey:null };
-  spheres.fingers.set(e.pointerId, f);
+  spheres.fingers.set(e.pointerId, f); skyAwake();
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
   drags.set(e.pointerId, { mode:'sky', finger:f });
   if(hit){
-    if(hit.ship){ if(spheres.god){ f.holdShip = hit.ship; } if(audio) holstAlien(false); return; }
+    if(hit.ship){ if(spheres.god){ f.holdShip = hit.ship; } if(audio) holstVisit(0.5, false); return; }
     if(hit.asteroid){ if(audio) holstAsteroid(hit.asteroid); sphSpark(hit.at.x, hit.at.y, 3, '#c9c2b8'); return; }
-    if(hit.moon){ if(audio) holstMoon(hit.body, hit.moon); sphSpark(hit.at.x, hit.at.y, 4, '#eaf6ff'); f.lastMoonKey = hit.moon.n; return; }
-    if(audio) holstBody(hit.body, 1, false);
+    if(hit.moon){ f.over = skyName(hit.body); if(audio) holstMoon(hit.body, hit.moon); sphSpark(hit.at.x, hit.at.y, 4, '#eaf6ff'); f.lastMoonKey = hit.moon.n; return; }
+    f.world = f.over = skyName(hit.body); if(audio) holstBody(hit.body, 1, false);   // (f.world: held, the music goes on from page to page)
     sphSpark(hit.body.x, hit.body.y, 8, hit.body.col);
     if(spheres.god && !hit.body.sun) f.hold = hit.body;
   }
@@ -8834,6 +8842,9 @@ function spheresPointerMove(e, x, y){
   const hit = sphBodyAt(x,y);
   if(hit && hit.moon && hit.moon.n!==f.lastMoonKey){ f.lastMoonKey = hit.moon.n; if(audio) holstMoon(hit.body, hit.moon, 0.6); sphSpark(hit.at.x, hit.at.y, 2, '#eaf6ff'); }
   else if(!hit || !hit.moon) f.lastMoonKey = null;
+  /* a finger drawn across the sky: a world it brushes says its first notes, a rock in the belt is a note */
+  const who = hit && !hit.moon && hit.body ? skyName(hit.body) : null; if(who && who!==f.over && !f.hold && audio) holstBody(hit.body, 0.8, true); if(who || !hit) f.over = who;
+  if(hit && hit.asteroid && hit.asteroid!==f.rock){ f.rock = hit.asteroid; if(audio) holstAsteroid(hit.asteroid); }
   const sat = spheres.bodies.find(b=>b.rings && b.alive);
   if(sat){ const band = sphRingBand(sat, x, y); if(band>=0 && band!==f.band){ if(audio) holstRing(band, Math.min(1, Math.hypot(f.vx,f.vy)/(TABLE_R*2))); sphSpark(x, y, 2, '#fff3d6'); } f.band = band; }
 }
@@ -8843,6 +8854,15 @@ function spheresPointerUp(e, dr){
   if(f.hold){ const sp=Math.hypot(f.vx,f.vy), cap=900*S, k=sp>cap?cap/sp:1; f.hold.vx = f.vx*0.9*k; f.hold.vy = f.vy*0.9*k; f.hold = null; }   // a flick, but not a bullet
   if(f.holdShip){ f.holdShip.free = true; f.holdShip.vx = f.vx*0.9; f.holdShip.vy = f.vy*0.9; f.holdShip = null; }
   spheres.fingers.delete(e.pointerId);
+}
+/* The real table has no touch: a printed block set down on a world is a finger on it. It holds the world's music for as long as it stays, and in God mode it stands in
+   a world's way like a finger does. The blocks that were on the glass when the sky opened are asleep until they are moved. */
+function skyBlocks(){
+  for(const o of objects){ if(!o.body || o===spheres.puck) continue; if(o.sky0){ if(Math.hypot(o.x-o.sky0.x, o.y-o.sky0.y) < R_BODY()*0.8) continue; o.sky0 = null; }
+    const id = 'block'+o.id, f = spheres.fingers.get(id) || { x:o.x, y:o.y, vx:0, vy:0, r:R_BODY() }, new0 = f.px==null || Math.hypot(o.x-f.px, o.y-f.py) > R_BODY()*0.6; f.x = o.x; f.y = o.y; spheres.fingers.set(id, f);
+    if(!new0) continue; skyAwake(); f.px = o.x; f.py = o.y; let best = null, bd = 1e9; for(const b of spheres.bodies){ const d = Math.hypot(b.x-o.x, b.y-o.y)-b.r-R_BODY(); if(b.alive && d < 0 && d < bd){ bd = d; best = b; } }
+    f.world = best ? skyName(best) : null; if(best && audio){ holstBody(best, 1, false); sphSpark(best.x, best.y, 8, best.col); } }
+  for(const id of [...spheres.fingers.keys()]) if(typeof id==='string' && !objects.some(o=>'block'+o.id===id)) spheres.fingers.delete(id);
 }
 /* ---- the clock ---- */
 function spheresTick(dt){
@@ -8855,7 +8875,8 @@ function spheresTick(dt){
   for(let i=spheres.sparks.length-1;i>=0;i--){ const s=spheres.sparks[i]; s.life-=dt; s.x+=s.vx*dt; s.y+=s.vy*dt; s.vx*=0.97; s.vy*=0.97; if(s.life<=0) spheres.sparks.splice(i,1); }
   spheres.flash = Math.max(0, spheres.flash - dt*1.5);
   if(spheres.note){ spheres.note.t -= dt; if(spheres.note.t<=0) spheres.note = null; }
-  sphBedTick(dt);
+  skyBlocks(); for(const id of spheres.fingers.keys()) if(typeof id!=='string') skyAwake();   // (a finger, that is: a block left lying does not keep the sky awake all night)
+  bandCue(); bandTick(); sphBedTick(dt);
 }
 /* ---- the picture ---- */
 function spheresDraw(){
@@ -8917,14 +8938,14 @@ function spheresDraw(){
   }
   for(const s of spheres.sparks){ g.fillStyle=s.col; g.globalAlpha=Math.min(1,s.life); g.beginPath(); g.arc(s.x,s.y,1.4*S,0,TAU); g.fill(); }
   g.globalAlpha=1;
-  for(const f of spheres.fingers.values()){ g.strokeStyle='rgba(255,243,214,0.8)'; g.lineWidth=2; g.beginPath(); g.arc(f.x,f.y,18*S,0,TAU); g.stroke(); }
+  for(const f of spheres.fingers.values()){ g.strokeStyle='rgba(255,243,214,0.8)'; g.lineWidth=2; g.beginPath(); g.arc(f.x,f.y,f.r||18*S,0,TAU); g.stroke(); }
   if(spheres.flash>0){ g.fillStyle='rgba(255,240,210,'+(spheres.flash*(REDUCED ? 0.08 : 0.35)).toFixed(2)+')'; g.fillRect(CX-TABLE_R,CY-TABLE_R,TABLE_R*2,TABLE_R*2); }
   g.restore();
   /* what to do, in words a child can read, at the top of the sky */
   const ty = CY-TABLE_R+Math.max(18, 20*S);
   g.textAlign='center'; g.textBaseline='middle';
   g.fillStyle='rgba(226,234,243,0.92)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
-  g.fillText(spheres.god ? 'Flick a world. Put a finger in its way.' : 'Touch a world to hear it', CX, ty);
+  g.fillText(pill ? (spheres.god ? 'Flick a world. Put a finger in its way.' : 'Touch a world to hear it') : spheres.god ? 'Put a block in a world\'s way' : 'Put a block on a world to hear it', CX, ty);
   if(spheres.note){ g.fillStyle='rgba(255,243,214,'+Math.min(1,spheres.note.t).toFixed(2)+')'; g.font=`600 ${Math.max(11,10*S)}px "Chakra Petch", sans-serif`; g.fillText(spheres.note.txt, CX, ty+fs+8); }
   if(!pill){   // a printed planets block: the way back is to lift it
     g.fillStyle='rgba(226,234,243,0.8)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
@@ -8947,222 +8968,625 @@ function spheresLeave(){   // the planets go back in the tray and her table come
   skyLeave(); destroyObject(p); undoPush(snap); addRipple(CX, CY, 0.6);
 }
 /* ---- the orchestra ----
-   No samples, so the sections are modelled: strings as three detuned sawtooths
-   a voice with a slow vibrato and a swell, brass as a filter that opens with the
-   note, horns softer, a choir as "ah" formants, a harp from the Karplus-Strong
-   string, timpani as a pitch-dropping sine with a thump, tubular bells as
-   inharmonic partials, col legno as a wooden click. Everything plays into a
-   big hall with a section chorus, which is most of what makes an orchestra
-   sound like one. The cues quote each movement's signature: the 5/4 ostinato
-   and the G / D-flat clash of Mars, the four notes of Uranus and their
-   timpani echo, Saturn's tick-tock and tolling bell, Neptune's E minor /
-   G-sharp minor choir, and Jupiter's hymn (reconstructed from memory, in
-   E flat). The Sun is the tutti. */
+   No recordings. Each section is made once from its players: ten violins that do not quite agree on the pitch, the moment or the shake of the hand, six women, four
+   horns, and so on, each a wave with the resonances of the instrument, the bow or the breath, bounced into a few short pieces of sound, one every seven notes or
+   so. A note is then one player's reading of the nearest piece, which is richer than the three sawtooths a note it used to cost, and a tenth of the work. */
+function orchKit(){
+  const TAU = Math.PI*2; let sd = 1;
+  const rnd = () => (sd = (Math.imul(sd, 1664525)+1013904223)>>>0)/4294967296, gs = () => (rnd()+rnd()+rnd()-1.5)*2;
+  const bump = (f, c, w, a) => a*Math.exp(-Math.pow((f-c)/w, 2)), roll = (f, c, n) => 1/Math.sqrt(1+Math.pow(f/c, 2*n));   // a resonance of the body; a slope above c
+  const st = (h, f) => (0.35+bump(f,290,110,1)+bump(f,560,240,0.9)+bump(f,1100,500,0.6)+bump(f,2600,900,0.75))*Math.pow(h,-0.95)*roll(f,3600,1.6);
+  /* the bowed, the blown and the sung. n players; cents: how far apart they tune; vib: rate and depth in cents; up: how fast they speak, on: how raggedly they
+     come in; air: bow or breath, and its band; am: how much the vibrato is heard as loudness; amp(h, f): the strength of harmonic h, which lies at f */
+  const HELD = {
+    ch:{ r:[57,62,67,72,77,82], n:9, cents:9, vib:[5.4,24], up:0.13, on:0.1, len:2.3, air:[0.05,1500,5200], am:0.1, amp:(h,f)=>(bump(f,430,230,0.55)+bump(f,760,190,1)+bump(f,1150,200,0.7)+bump(f,2850,380,0.22)+bump(f,3700,400,0.09)+0.03)*Math.pow(h,-0.75)*roll(f,4200,3) },
+    st:{ r:[28,35,42,49,56,63,70,77,84,91], n:10, cents:7, vib:[5.6,13], up:0.05, on:0.045, len:2.2, air:[0.045,900,5200], bite:2.5, am:0.12, amp:st },
+    hn:{ r:[36,43,50,57,64,71], n:4, cents:4, vib:[4.6,3], up:0.035, on:0.02, len:1.7, air:[0.012,300,1800], am:0.04, scoop:-35, sync:1, amp:(h,f)=>(0.12+bump(f,430,330,1)+bump(f,900,500,0.45))*roll(f,1500,1.5) },
+    bn:{ r:[30,37,44,51,58], n:2, cents:4, vib:[5,5], up:0.022, on:0.01, len:1.6, air:[0.012,400,2500], am:0.05, sync:1, amp:(h,f)=>(0.12+bump(f,470,190,1)+bump(f,1180,330,0.4))*roll(f,2300,1.6) },
+    tb:{ r:[33,40,47,54,61], n:3, cents:4, vib:[5,2.5], up:0.022, on:0.012, len:1.7, air:[0.01,500,3000], am:0.03, scoop:-25, sync:1, amp:(h,f)=>(0.2+bump(f,560,430,1)+bump(f,1500,900,0.55))*roll(f,3400,1.5) },
+    tp:{ r:[53,60,67,74,81], n:3, cents:4, vib:[5.3,4], up:0.016, on:0.01, len:1.7, air:[0.01,900,5000], am:0.04, scoop:-20, sync:1, amp:(h,f)=>(0.25+bump(f,1250,850,1)+bump(f,2700,1300,0.6))*roll(f,5200,1.6) },
+    tu:{ r:[28,37,46,55,64], n:2, cents:4, vib:[4.8,4], up:0.03, on:0.012, len:1.6, air:[0.008,200,1200], am:0.04, scoop:-25, sync:1, amp:(h,f)=>(0.15+bump(f,270,210,1)+bump(f,620,330,0.5))*roll(f,1300,1.5) },
+    fl:{ r:[55,63,71,79,87,95], n:2, cents:5, vib:[5.1,7], up:0.045, on:0.02, len:1.6, air:[0.05,1200,6500], bite:1.5, am:0.2, amp:(h,f)=>[0,1,0.42,0.2,0.07,0.035,0.015][h]||0 },
+    ob:{ r:[57,64,71,78,85], n:2, cents:4, vib:[5.4,8], up:0.025, on:0.012, len:1.6, air:[0.01,1500,6000], am:0.1, sync:1, amp:(h,f)=>(0.16+bump(f,1080,340,1)+bump(f,2900,560,0.55))*roll(f,4300,2) },
+    cl:{ r:[50,57,64,71,78], n:2, cents:3, vib:[4.5,1.5], up:0.035, on:0.012, len:1.6, air:[0.01,900,4000], am:0.02, amp:(h,f)=>(h%2 ? 1 : 0.12+0.5*Math.min(1,f/3200))*Math.pow(h,-1.05)*roll(f,2300,1.6) },
+    sv:{ r:[69,76,83,90], n:1, cents:0, vib:[6,20], up:0.045, on:0, len:2, air:[0.03,1500,6500], bite:2, am:0.22, amp:(h,f)=>st(h,f)*(1+bump(f,3000,900,0.8)) },
+    sp:{ r:[52,64,76,88], n:8, cents:8, vib:[5.5,3], up:0.12, on:0.09, len:1.8, air:[0.1,2500,7000], am:0.05, trem:1, amp:(h,f)=>(0.1+bump(f,2700,1500,1)+bump(f,700,350,0.35))*Math.pow(h,-0.5)*roll(f,5200,1.8) },
+    or:{ r:[24,36], n:1, cents:0, vib:[0.4,1], up:0.09, on:0, len:2, air:[0.006,80,500], am:0.01, amp:h=>[0,1,0.75,0.22,0.4,0,0.12,0,0.1][h]||0 },
+  };
+  /* the struck and the plucked: partials as [ratio, strength, seconds to fall by 60 dB], and the noise of the stroke as [strength, seconds, from Hz, to Hz] */
+  const str = (n, sec, br, stiff) => f => Array.from({ length:n }, (_, i)=>{ const h = i+1; return [h*Math.sqrt(1+stiff*h*h), Math.abs(Math.sin(h*Math.PI*0.23))*Math.pow(h,-br)*roll(h*f,3800,1.5), sec/(1+0.16*h+f*h/2600)]; });
+  const HIT = {
+    hp:{ r:[28,36,44,52,60,68,76,84,92,100], len:2.2, p:str(26,5.5,0.85,0.00004), hit:[0.12,0.025,300,3000] },
+    ti:{ r:[36,41,46,51], len:2.3, p:()=>[[1,1,2.6],[1.504,0.5,1.7],[1.99,0.32,1.2],[2.44,0.2,0.9],[2.9,0.12,0.7],[0.62,0.3,0.16]], hit:[0.7,0.09,60,900], drop:0.035 },
+    le:{ r:[31,43,55,67], len:0.32, p:f=>[[1,1,0.22],[2.01,0.5,0.16],[3.02,0.25,0.11]], hit:[0.8,0.035,900,5200], tight:14 },
+    ce:{ r:[64,71,78,85,92,99,106], len:1.7, p:f=>[[1,1,2.2],[2.005,0.05,1.2],[4.07,0.2,0.5],[6.2,0.05,0.22]], hit:[0.1,0.012,1500,7000] },
+    pz:{ r:[28,36,44,52,60,68,76,84], len:0.95, p:str(18,1.5,1.05,0.0001), hit:[0.3,0.018,200,2600], tight:4 },
+    be:{ r:[60,68], len:4.2, p:()=>[[0.5,0.32,5],[1,1,6.5],[1.187,0.22,3],[1.5,0.5,4.2],[2,0.62,3.4],[2.53,0.35,2.2],[3.02,0.3,1.7],[3.72,0.16,1.1],[4.6,0.1,0.7]], hit:[0.25,0.03,1200,6000] },
+    xy:{ r:[67,79,91], len:0.42, p:()=>[[1,1,0.34],[3.02,0.4,0.16],[6.1,0.16,0.08]], hit:[0.5,0.01,1500,7000] },
+    bd:{ r:[33], len:1.7, p:()=>[[1,1,1.6],[1.53,0.6,0.9],[2.2,0.35,0.5]], hit:[0.8,0.1,40,400], drop:0.09 },
+    tm:{ r:[48], len:6.5, p:()=>Array.from({ length:70 }, (_, i)=>{ const f = 70*Math.pow(38, i/69)*(1+0.05*gs()); return [f/130.81, 0.35+0.65*rnd(), 9*Math.pow(70/f,0.32), 0.02+0.5*Math.min(1,f/1500)]; }), hit:[0.25,0.5,60,900] },
+    cy:{ r:[60], len:2.8, p:()=>Array.from({ length:60 }, ()=>{ const f = 400*Math.pow(24, rnd()); return [f/261.6, 0.5*rnd(), 3.2*Math.pow(600/f,0.3), 0.012]; }), hit:[1.6,1.3,3000,9500] },
+  };
+  const NTAB = 2048;
+  const hz = m => 440*Math.pow(2, (m-69)/12), rate = m => m < 62 ? 24000 : 32000;
+  function table(f, top, amp, sync){ const d = new Float32Array(NTAB+1), H = Math.max(1, Math.floor(top/f));
+    for(let h=1; h<=H; h++){ const a = amp(h, h*f); if(a < 1e-4) continue; let p = sync ? 0 : rnd()*TAU; const c = 2*Math.cos(TAU*h/NTAB); let y1 = a*Math.sin(p-TAU*h/NTAB), y2 = a*Math.sin(p-2*TAU*h/NTAB); for(let i=0; i<=NTAB; i++){ const y = c*y1-y2; d[i] += y; y2 = y1; y1 = y; } }
+    return d; }
+  function level(d, sr, from, to){   // every root is set to the same loudness, the lowest octaves counted less, as the ear and a tablet's speaker count them
+    const k = 1-Math.exp(-TAU*170/sr); let lp = 0, s = 0, best = 0; const W = Math.round(0.12*sr); const q = new Float64Array(d.length+1); for(let i=0; i<d.length; i++){ lp += (d[i]-lp)*k; const y = d[i]-lp*0.8; q[i+1] = q[i]+y*y; }
+    if(to){ best = (q[to]-q[from])/(to-from); } else for(let i=0; i+W<d.length; i+=W>>2) best = Math.max(best, (q[i+W]-q[i])/W);
+    const g = 0.1/Math.sqrt(best+1e-12); for(let i=0; i<d.length; i++) d[i] *= g; }
+  function noise(d, sr, lo, hi, env){ const a = 1-Math.exp(-TAU*hi/sr), b = 1-Math.exp(-TAU*lo/sr); let l1 = 0, l2 = 0, h = 0; for(let i=0; i<d.length; i++){ l1 += (rnd()*2-1-l1)*a; l2 += (l1-l2)*a; h += (l2-h)*b; d[i] += (l2-h)*env(i/sr); } }
+  function held(o, m){
+    const sr = rate(m), f = hz(m), A = Math.round(0.62*sr), X = Math.round(0.42*sr), N = A+Math.round(o.len*sr), d = new Float32Array(N), T = table(f, Math.min(0.4*sr, 12500), o.amp, o.sync);
+    for(let p=0; p<o.n; p++){
+      const det = (p%2 ? 1 : -1)*Math.abs(gs())*o.cents, vr = o.vib[0]*(1+0.07*gs()), vd = o.vib[1]*(0.75+0.5*rnd()), vp = rnd()*TAU, i0 = Math.floor(rnd()*o.on*sr), up = o.up*(0.75+0.5*rnd()), lv = Math.max(0.4, 1+0.18*gs()), tr = 9.5+3*rnd(), tp = rnd();
+      let ph = rnd()*NTAB, g = 0, w1 = 0, w2 = 0;
+      for(let i=i0; i<N; i+=16){ const t = (i-i0)/sr, v = Math.sin(vp+TAU*vr*t)*Math.min(1, t/0.45); w1 += (gs()*4-w1)*0.012; w2 += (gs()*0.3-w2)*0.01;
+        const c = det+vd*v+w1+(o.scoop||0)*Math.exp(-t/0.022), inc = f*NTAB/sr*Math.pow(2, c/1200);
+        let e = lv*(1-Math.exp(-3*t/up))*(1+o.am*v+w2); if(o.trem){ const q = (t*tr+tp)%1; e *= 0.3+0.7*Math.pow(Math.sin(Math.PI*q), 0.6); }
+        const dg = (e-g)/16; for(let k=0; k<16 && i+k<N; k++){ g += dg; const j = ph|0, y = T[j]; d[i+k] += g*(y+(T[j+1]-y)*(ph-j)); ph += inc; if(ph >= NTAB) ph -= NTAB; } } }
+    let s = 0; for(let i=A; i<N; i++) s += d[i]*d[i]; const rms = Math.sqrt(s/(N-A));
+    noise(d, sr, o.air[1], o.air[2], t=>rms*o.air[0]*8*(1-Math.exp(-t/0.02))*(1+(o.bite||0)*Math.exp(-t/0.05)));
+    for(let i=0; i<X; i++){ const x = i/X*Math.PI/2; d[N-X+i] = d[N-X+i]*Math.cos(x)+d[A-X+i]*Math.sin(x); }   // the end melts into what comes before the loop, so the join is not heard
+    level(d, sr, A, N); return { y:d, sr, a:A/sr, b:N/sr };
+  }
+  function hit(o, m){
+    const sr = rate(m), f = hz(m), N = Math.round(o.len*sr), d = new Float32Array(N), P = o.p(f), many = o.tight||1;
+    for(let q=0; q<many; q++){ const at = many>1 ? Math.floor(rnd()*0.022*sr) : 0, dt = many>1 ? 1+0.004*gs() : 1;
+      for(const [r, a, sec, late] of P){ const w = f*r*dt; if(w > 0.42*sr) continue; const k = Math.pow(0.001, 1/(sec*sr)); let c = 1, s = 0, ph = o.drop || many>1 ? 0 : rnd()*TAU, e = a/many;
+        c = Math.cos(ph); s = Math.sin(ph); const up = late ? 1-Math.exp(-1/(late*sr)) : 1-Math.exp(-1/(0.0012*sr)); let env = 0;
+        let co = Math.cos(TAU*w/sr), si = Math.sin(TAU*w/sr);
+        for(let i=at; i<N; i++){ if(o.drop && (i&31)===0){ const ww = w*(1+o.drop*Math.exp(-i/sr/0.045)); co = Math.cos(TAU*ww/sr); si = Math.sin(TAU*ww/sr); } env += (1-env)*up; d[i] += s*e*env; const n = c*co-s*si; s = s*co+c*si; c = n; e *= k; } }
+      const h = o.hit, z = new Float32Array(Math.min(N-at, Math.round(h[1]*7*sr))); noise(z, sr, h[2], h[3], t=>h[0]/many*3*Math.exp(-t/h[1])*(1-Math.exp(-t/0.0006))); for(let i=0; i<z.length; i++) d[at+i] += z[i]; }
+    const F = Math.floor(0.04*sr); for(let i=0; i<F; i++) d[N-1-i] *= i/F;
+    level(d, sr); return { y:d, sr };
+  }
+  /* the hall: a stage with walls near it, then three and a half seconds of a big dark room, the high notes dying first */
+  function hall(sr){ const N = Math.floor(3.6*sr), out = []; for(let ch=0; ch<2; ch++){ const d = new Float32Array(N); sd = 77+ch*991; const a1 = 1-Math.exp(-TAU*420/sr), a2 = 1-Math.exp(-TAU*3000/sr); let l1 = 0, l2 = 0;
+      for(let i=0; i<N; i++){ const t = i/sr, x = rnd()*2-1; l1 += (x-l1)*a1; l2 += (x-l2)*a2; const up = 1-Math.exp(-t/0.018); d[i] = up*(l1*2.6*Math.exp(-6.9*t/3.5)+(l2-l1)*1.25*Math.exp(-6.9*t/2.9)+(x-l2)*0.5*Math.exp(-6.9*t/1.3)); }
+      for(let k=0; k<9; k++){ const at = Math.floor((0.009+0.0075*k+0.006*rnd())*sr); d[at] += (rnd()<0.5 ? -1 : 1)*3.2*Math.pow(0.8, k); }
+      const F = Math.floor(0.25*sr); for(let i=0; i<F; i++) d[N-1-i] *= i/F; out.push(d); } return out; }
+  const ORDER = ['ch','st','hp','ti','le','bd','tm','hn','bn','tp','tb','tu','fl','ce','ob','pz','be','or','cl','sv','cy','xy','sp'];
+  const jobs = []; for(const k of ORDER) for(const m of (HELD[k]||HIT[k]).r) jobs.push([k, m]);
+  const make = ([k, m]) => { sd = 1+m*7919+k.charCodeAt(0)*131+k.charCodeAt(1)*17; const r = HELD[k] ? held(HELD[k], m) : hit(HIT[k], m); return { k, m, y:r.y, sr:r.sr, a:r.a||0, b:r.b||0 }; };
+  return { jobs, make, hall };
+}
+/* ---- the desks: how each section speaks and stops (up, off: seconds), where it sits (left to right), how much of it is the hall, its level. op: a bowed or blown
+   note is as bright as it is loud (the filter's place when it is soft, and what is added at full strength, in Hz). damp: a string or a skin struck again stops ringing first ---- */
+const ORCH = {
+  st:{ up:0.055, off:0.2, pan:-0.25, hall:0.5, g:1, op:[1500,5200] }, sv:{ up:0.05, off:0.18, pan:-0.2, hall:0.55, g:0.9 }, sp:{ up:0.25, off:0.6, pan:-0.35, hall:0.8, g:0.7 },
+  hn:{ up:0.03, off:0.16, pan:-0.4, hall:0.75, g:1.1, op:[420,2600] }, tp:{ up:0.012, off:0.1, pan:0.3, hall:0.55, g:0.95, op:[900,6500] }, tb:{ up:0.018, off:0.12, pan:0.4, hall:0.6, g:1.05, op:[420,4200] }, tu:{ up:0.025, off:0.13, pan:0.45, hall:0.55, g:1.1, op:[300,1900] },
+  fl:{ up:0.03, off:0.12, pan:-0.08, hall:0.55, g:0.75 }, ob:{ up:0.02, off:0.1, pan:0.05, hall:0.5, g:0.65 }, cl:{ up:0.03, off:0.12, pan:-0.02, hall:0.5, g:0.75 }, bn:{ up:0.016, off:0.08, pan:0.12, hall:0.5, g:0.9 },
+  ch:{ up:0.2, off:0.9, pan:0, hall:1.5, dry:0.3, g:0.9 }, or:{ up:0.25, off:0.6, pan:0, hall:0.5, g:0.9 },
+  hp:{ pan:-0.55, hall:0.5, g:0.8, damp:1, ring:1.6 }, ce:{ pan:-0.45, hall:0.6, g:0.55, damp:1, ring:1.4 }, xy:{ pan:0.5, hall:0.4, g:0.6 }, be:{ pan:0.55, hall:0.8, g:1.5, damp:1, ring:4 },
+  ti:{ pan:0.12, hall:0.4, g:0.7, damp:1, ring:1.1 }, le:{ pan:-0.2, hall:0.28, g:0.75 }, pz:{ pan:0.2, hall:0.4, g:0.9 }, bd:{ pan:0.2, hall:0.5, g:0.75, ring:1 }, tm:{ pan:0.35, hall:0.7, g:0.8, ring:5 }, cy:{ pan:0.35, hall:0.5, g:0.45, ring:2 },
+};
+const ROLE = { m:4, b:2.2, o:2, x:1.5, c:1 };   // what is noticed if it goes missing: the tune first, the inside of a chord last
+const orch = { on:false, kit:{}, hall:null, left:-1 };
+/* The players are made off the page's own thread, once, when the planets are about to be wanted (about 26 MB; well under a second on a laptop). The hall and the
+   sections that open the sky come first, and until a section has arrived the nearest one plays for it. */
+function orchMake(){
+  if(orch.on || !audio) return; orch.on = true;
+  const ctx = audio.ctx, sr = ctx.sampleRate, buf = (chs, rate) => { const b = ctx.createBuffer(chs.length, chs[0].length, rate); chs.forEach((c,i)=>b.copyToChannel(c, i)); return b; };
+  let n = 0; const put = r => { if(r.hall){ orch.hall = buf(r.hall, sr); const p = spheres.puck; if(p && p.bus) p.bus.conv.buffer = orch.hall; } else { n++; (orch.kit[r.k] = orch.kit[r.k]||[]).push({ m:r.m, hz:midiToF(r.m), b:buf([r.y], r.sr), a:r.a, z:r.b }); } orch.left = r.left; };
+  const here = () => { const K = orchKit(); let i = n; if(!orch.hall) put({ hall:K.hall(sr), left:K.jobs.length }); const go = () => { const t = performance.now(); while(i < K.jobs.length && performance.now()-t < 8){ const r = K.make(K.jobs[i++]); r.left = K.jobs.length-i; put(r); } if(i < K.jobs.length) setTimeout(go, 24); }; go(); };
+  try{
+    const w = new Worker(URL.createObjectURL(new Blob(['const K=('+orchKit+')(),h=K.hall('+sr+');let n=K.jobs.length;postMessage({hall:h,left:n},h.map(c=>c.buffer));for(const j of K.jobs){const r=K.make(j);r.left=--n;postMessage(r,[r.y.buffer]);}'], { type:'application/javascript' })));
+    w.onmessage = e => { put(e.data); if(!orch.left) w.terminate(); }; w.onerror = () => { w.terminate(); here(); };
+  }catch(e){ here(); }
+}
+const ORCH_NEAR = { sv:'st', sp:'st', tp:'hn', tb:'hn', tu:'hn', bn:'hn', fl:'ch', ob:'ch', cl:'hn', or:'st', ce:'hp', pz:'hp', be:'hp', xy:'hp', bd:'ti', cy:'tm', hn:'st', ch:'st' };
+function orchPick(inst, m){ let k = inst; for(let i=0; i<3 && k && !orch.kit[k]; i++) k = ORCH_NEAR[k]; const l = orch.kit[k]; if(!l) return null; let best = l[0]; for(const r of l) if(Math.abs(r.m-m) < Math.abs(best.m-m)) best = r; return best; }
+/* the hall: what is near goes straight out, what is far goes through it */
 function sphBus(){
-  const p = spheres.puck; if(!audio || !p || !p.amp) return null;
-  if(p.bus) return p.bus.in;
-  const ctx=audio.ctx;
-  const inp=ctx.createGain(); inp.gain.value=1;
-  const tone=ctx.createBiquadFilter(); tone.type='lowpass'; tone.frequency.value=7000; tone.Q.value=0.5;
-  const dry=ctx.createGain(); dry.gain.value=0.5;
-  const pre=ctx.createDelay(0.1); pre.delayTime.value=0.03;
-  const conv=ctx.createConvolver(); conv.buffer=makeImpulse(3.6);
-  const wet=ctx.createGain(); wet.gain.value=0.6;
-  const ch=ctx.createDelay(0.05); ch.delayTime.value=0.018;
-  const chL=ctx.createOscillator(); chL.frequency.value=0.4; const chD=ctx.createGain(); chD.gain.value=0.003; chL.connect(chD); chD.connect(ch.delayTime); chL.start();
-  const chG=ctx.createGain(); chG.gain.value=0.4;
-  inp.connect(tone); tone.connect(dry); dry.connect(p.amp);
-  tone.connect(ch); ch.connect(chG); chG.connect(p.amp);
-  tone.connect(pre); pre.connect(conv); conv.connect(wet); wet.connect(p.amp);
-  p.bus = { in:inp, conv, chL, nodes:[inp,tone,dry,pre,conv,wet,ch,chD,chG] };
-  return inp;
+  const p = spheres.puck; if(!audio || !p || !p.amp) return null; if(p.bus) return p.bus;
+  const ctx = audio.ctx, G = v => { const g = ctx.createGain(); g.gain.value = v; return g; }, near = G(1), far = G(1), wet = G(0.85), end = G(1), pre = ctx.createDelay(0.1), conv = ctx.createConvolver(), hp = ctx.createBiquadFilter();
+  pre.delayTime.value = 0.02; hp.type = 'highpass'; hp.frequency.value = 27; if(orch.hall) conv.buffer = orch.hall;
+  near.connect(hp); far.connect(pre); pre.connect(conv); conv.connect(wet); wet.connect(hp); hp.connect(end); end.connect(p.amp);
+  return p.bus = { near, far, conv, end, nodes:[near, far, pre, conv, wet, hp, end] };
 }
-function orchOut(){ return sphBus() || (audio ? audio.master : null); }
-function orchNoise(){ if(!audio.noiseBuf){ const sr=audio.ctx.sampleRate, b=audio.ctx.createBuffer(1,sr,sr), d=b.getChannelData(0); for(let i=0;i<sr;i++) d[i]=Math.random()*2-1; audio.noiseBuf=b; } return audio.noiseBuf; }
-function orchStrings(midis, t, vel, dur, bright){   // a section: three voices a note, vibrato that arrives late, a swell
-  const ctx=audio.ctx, out=orchOut(); if(!out) return;
-  const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.075*vel,t+Math.min(0.25,dur*0.5)); g.gain.setValueAtTime(0.075*vel,t+dur); g.gain.linearRampToValueAtTime(0.0001,t+dur+0.4);
-  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=bright?4800:2800; lp.Q.value=0.7;
-  const vib=ctx.createOscillator(); vib.frequency.value=5.3; const vg=ctx.createGain(); vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(8,t+0.45);
-  vib.connect(vg); vib.start(t); vib.stop(t+dur+0.5);
-  for(const m of midis) for(const det of [-9,0,8]){ const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=pitchHz(m); o.detune.value=det; vg.connect(o.detune); o.connect(lp); o.start(t); o.stop(t+dur+0.5); }
-  lp.connect(g); g.connect(out);
+/* ---- the pages of music. Each world has some: [begins a passage, beats, beats a minute, level, parts]. A part is who plays it, what it is to the music (m tune, b bass,
+   o ostinato, c chords, x a stroke Holst's score has elsewhere or not at all), how loud (from>to), then *n (goes round every n beats), s.5 (played short), r (rolled),
+   and its notes: a name is a note, names run together a chord, after the slash the length in beats (t thirds, q fifths, kept until the next), x3 three times, - a rest,
+   | a second layer. Notes after the last beat are the landing, played if nobody asks for more. The Holst pages are cut from the 1921 score by a program and
+   tests/spheres.test.js holds them to it. The Sun, Earth, Ceres and Pluto had no movement: theirs are new, in his manner. ---- */
+const HOLST = {
+  Mars:[
+    [1, 25, 160, 2.58, 'ti o .42>.85 *5: G2/1tx3 G2/1x2 G2/.5x2 G2/1',
+      'le o .42>.85 *5: G1G2G3/1tx3 G1G2G3/1x2 G1G2G3/.5x2 G1G2G3/1',
+      'hp o .42>.85 *5: G2/1t G1 G2 G1/1 G2 G1/.5 G2 G1/1',
+      'hn,bn,tb=.45 m .7>1: -/5 G2/8 D3/2 Db3/8',
+      'bn=.8,tu=.7 b .5>.9: -/5 G1/8 D2/2 Db2/8',
+      'tm x .35: C3/25',
+      'ti,le x 1: -/25 G2/1',
+      'tu,tb x .6: -/25 G1G2/1.5'],
+    [1, 40, 160, 1.53, 'ti o .55>.85 *5: G2/1tx3 G2/1x2 G2/.5x2 G2/1',
+      'le o .55>.85 *5: G1G2G3/1tx3 G1G2G3/1x2 G1G2G3/.5x2 G1G2G3/1',
+      'hp o .55>.85 *5: G2/1t G1 G2 G1/1 G2 G1/.5 G2 G1/1',
+      'hn,bn=.8 m .7>1: G2/8 D3/2 Db3/3 Ab3/2 G3/3 D4/2 Db4/3 Ab4/2 G4/3 D5/2 Db5/10',
+      'ob=.8,cl m .55>1: -/13 Ab3/2 G3/3 D4/2 Db4/3 Ab4/2 G4/3 D5/2 Db5/10',
+      'tb=.7,cl=.5 c .4>.7: -/13 Ab2Eb3/2 G2D3/3 D3G3/2 Db3G3/3 Eb3Ab3Eb4/2 D3G3D4/3 G3D4G4/2',
+      'tp=.7,hn=.6,ob=.4 c .8: -/30 F3Ab3Db4F4Ab4F5/10',
+      'tu,bn b .6: G1/8 D2/2 Db2/3',
+      'tm x .6: -/26 C3/14',
+      'ti,le x .8: -/40 G2/1'],
+    [1, 20, 160, 1.87, 'tb,tu=.5 m .92>1: Db3F3Ab3/1.5 C3E3G3/.5 B2Eb3Gb3/1.5 C3E3G3/.5 Db3F3Ab3/1.5 Eb3G3Bb3/.5 F3A3C4/1.5 G3B3D4/.5 Ab3C4Eb4/1.5 G3B3D4/.5',
+      'hn,tp=.9 m 1: -/10 Db4F4Ab4/1.5 C4E4G4/.5 B3Eb4Gb4/1.5 C4E4G4/.5 Db4F4Ab4/1.5 Eb4G4Bb4/.5 F4A4C5/1.5 G4B4D5/.5 Ab4C5Eb5/1.5 G4B4D5/.5',
+      'tp=.55 o .75>.9 *5: C4C5/1tx3 C4C5/1x2 C4C5/.5x2 C4C5/1',
+      'ti,le,st=.8,st-12=.7 o .85>1 *5: C3/1t C3 C3 C3/1 C3 C3/.5 C3 C3/1',
+      'bd x .8: A1/10 A1',
+      'ti,le,tb,tu-12,bd x 1: -/20 C3/1.5'],
+    [1, 15, 160, 1.82, 'ti o .62>.8 *5: G2/1tx3 G2/1x2 G2/.5x2 G2/1',
+      'le o .62>.8 *5: G1G2G3/1tx3 G1G2G3/1x2 G1G2G3/.5x2 G1G2G3/1',
+      'hp o .62>.8 *5: G2/1t G1 G2 G1/1 G2 G1/.5 G2 G1/1',
+      'tu,hn=.6 m 1: D4/1x3 D4/1t Db4 D4x2 Db4 D4 F4/2 D4/.75 D4/.25 F4/1 D4/4.5',
+      'tp m 1: -/10 G4B4/.75 G4B4/.25 G4B4/1t D4Bb4 G4B4 B4D5 G4B4 D4G4 D4/2.5',
+      'st=.6 c .6>.8: D4Bb4/1x5 B3Ab4x2 D4Bb4 B3Ab4x2 D4B4x5',
+      'st=.8,pz=.7 b .7>.9: Gb2/1x5 Ab2x2 Gb2 Ab2x2 G2x5',
+      'ti,le x 1: -/15 G2/1'],
+    [1, 25, [0,132,12,128,19,84,21,70,25,60], 1.23, 'tu,tb m 1 s.85: C2G2C3/1tx3 C2G2C3/1 -/2 C2G2C3/.5x2 C2G2C3/1 - C2G2C3/.5x2 C2G2C3/1 C2G2C3/1tx3 C2G2C3/1 -/2 C2G2C3/1x2 -/2 C2G2C3/1x3',
+      'hn m 1 s.85: Ab3Db4G4/1tx3 Ab3Db4G4/1 -/2 Ab3Db4G4/.5x2 Ab3Db4G4/1 - Ab3Db4G4/.5x2 Ab3Db4G4/1 Ab3Db4G4/1tx3 Ab3Db4G4/1 -/2 Ab3Db4G4/1x2 -/2 Ab3Db4G4/1x3',
+      'tp m 1 s.85: Ab4C5Db5G5/1tx3 Ab4C5Db5G5/1 -/2 Ab4C5Db5G5/.5x2 Ab4C5Db5G5/1 - Ab4C5Db5G5/.5x2 Ab4C5Db5G5/1 Ab4C5Db5G5/1tx3 Ab4C5Db5G5/1 -/2 Ab4C5Db5G5/1x2 -/2 Ab4C5Db5G5/1x3',
+      'ti o 1: G2C3/1tx3 G2C3/1 -/2 G2C3/.5x2 G2C3/1 - G2C3/.5x2 G2C3/1 G2C3/1tx3 G2C3/1 -/2 G2C3/1x2 -/2 G2C3/1x3',
+      'st=.8 c 1 s.85: -/4 C3Ab3Db4G4/.5x2 C3Ab3Db4G4/1 - C3Ab3Db4G4/.5x2 C3Ab3Db4G4/1 C3Ab3Db4G4/1tx3 C3Ab3Db4G4/1 -/2 C3Ab3Db4G4/1x2 -/2 C3Ab3Db4G4/1x3',
+      'tu,tb,hn=.8,st m 1: -/21 C2G2C3G3C4/4',
+      'ti x .7>1: -/20.25 C2/.125x6 C2/4',
+      'tm,bd x 1: -/19 C3/2 C3/4'],
+  ],
+  Venus:[
+    [1, 18, 60, 1.17, 'hn m .62: F4/2 G4/1 Ab4 Bb4/4 F4/2 G4/1 Ab4 Bb4/1.5',
+      'fl c .5>.35: -/9 Ab5C6Eb6G6/1 G5Bb5D6F6 Eb5G5Bb5D6 D5F5Ab5C6/2 C5Eb5G5Bb5 Db5E5Ab5/.5',
+      'ob=.7 c .5>.3: -/9 Ab4C5Eb5/1 Bb4D5F5 C5Eb5G5 Bb4D5/2 C5Eb5 Db5E5Ab5'],
+    [1, 14, 60, 1.62, 'fl=.45 c .36: Db5F5/1 Db5Eb5 Db5F5 Db5Eb5 Db5F5 Db5Eb5 Db5F5 Db5Eb5 Db5F5',
+      'hn=.55 c .36: Db4Eb4/1 Db4F4 Db4Eb4 Db4F4 Db4Eb4 Db4F4 Db4Eb4 Db4F4 Db4Eb4 Db4F4 Db4Eb4 Db4F4',
+      'st=.6,or=.3 b .3: Bb1Bb2/14',
+      'ob m .9: -/1 C6 Bb5 G5 F5/4',
+      'ce-12,ce=.6 m 1: -/9 C7/1 Bb6 G6 F6/2'],
+    [1, 16, 66, 1.53, 'sv m 1: Bb5/.5 Eb6 Bb5 Ab5/1 Bb5/.5 Eb6 Bb5 Ab5 Gb5 Ab5 Bb5/1 F5/2.5 F5/.5 Eb5 Db5 Eb5/.75 Gb5/.25 Ab5/3.5',
+      'ob=.5,cl=.8 c .36: Db4Eb4Gb4B4/1x6 Db4F4Bb4x3 Db4Eb4Gb4B4x6',
+      'hp=.5 c .3: Db4Eb4Gb4B4/1x6 Db4F4Bb4x3 Db4Eb4Gb4B4x6'],
+    [0, 16, 66, 1.4, 'st,st-12=.6 m 1: Bb5/.5 Eb6 Bb5 Ab5/1 Bb5/.5 Eb6 Bb5 Ab5 Gb5 Ab5 Bb5/1 F5/2.5 F5/.5 Eb5 Db5 Eb5/.75 Gb5/.25 Ab5/3.5',
+      'cl=.6,hn=.4 c .36: Db4Eb4Gb4B4/1x6 Db4F4Bb4x3 Db4Eb4Gb4B4x6',
+      'hp c .36: Db4Eb4Gb4B4/1x6 Db4F4Bb4x3 Db4Eb4Gb4B4x6',
+      'ch=.5 x .35: -/6 Bb4F5/3 Gb4B4Eb5/6'],
+  ],
+  Mercury:[
+    [1, 72, 468, 1.16, 'st m .8 s.7: F2/1 Bb2 D3 E3 B2 Ab2 F3 Bb3 D4 E4 B3 Ab3 F4 Bb4 D5 E5 B4 Ab4 A5 E5 Db5 E5 B4 Ab4',
+      'fl=.8 m .7 s.7: -/6 F3/1 Bb3 D4 E4 B3 Ab3 F4 Bb4 D5 E5 B4 Ab4 A5 E5 Db5 E5 B4 Ab4',
+      'pz b .8: Bb1/1 -/2 Ab1/1 -/2 Bb2/1 -/2 Ab2/1',
+      'hp c .55: Bb1D2F2/1 -/2 Ab1B1E2/1 -/2 Bb2D3F3/1 -/2 Ab2B2E3/1 -/2 Bb3D4F4/1 -/2 Ab3B3E4/1 -/2 Db4E4A4/1 -/2 Ab3B3E4/1',
+      'ce,xy=.12 m .8: -/24 Bb6/2 G6 A6 Eb6 G6 F6 E6 Db6 Eb6 A5 Db6 B5 Bb6/1 F6 D6 A6 Eb6 C6 G6 D6 Bb5 F6 C6 A5 E6 B5 Ab5 Eb6 A5 Gb5 Db6 Ab5 E5 B5 Gb5 Eb5',
+      'st=.45 m .6 s.55: -/24 Bb6/2 G6 A6 Eb6 G6 F6 E6 Db6 Eb6 A5 Db6 B5 Bb6/1 F6 D6 A6 Eb6 C6 G6 D6 Bb5 F6 C6 A5 E6 B5 Ab5 Eb6 A5 Gb5 Db6 Ab5 E5 B5 Gb5 Eb5',
+      'fl=.5 c .5 s.7: -/24 Bb6/1 F6 D6 A6 Eb6 C6 G6 D6 Bb5 F6 C6 A5 E6 B5 Ab5 Eb6 A5 Gb5 Db6 Ab5 E5 B5 Gb5 Eb5',
+      'hp,pz=.6 c .55: -/24 Bb2F3D4/1 -/11 Ab2E3B3/1 -/11 Bb2F3D4/1 -/11 Ab2E3B3/1 -/11 Bb2F3D4/1'],
+    [1, 72, 468, 1.8, 'sv m 1: G5/2x2 A5 G5/1 F5 E5 F5 G5 F5 E5/3 D5 G5/2x2 A5 G5/1 F5 E5 F5 G5 F5 E5/2 C5 D5',
+      'ob m 1: -/36 G5/2x2 A5 G5/1 F5 E5 F5 G5 F5 E5/3 D5 G5/2x2 A5 G5/1 F5 E5 F5 G5 F5 E5/2 C5 D5',
+      'hp o .42 *6: G3D4/1.5 Bb3F4 G3D4 Bb3F4',
+      'pz=.6 x .5 *6: G2/3 Bb2'],
+    [0, 72, 468, 2.4, 'fl m 1: G5/2x2 A5 G5/1 F5 E5 F5 G5 F5 E5/3 D5 G5/2x2 A5 G5/1 F5 E5 F5 G5 F5 E5/2 C5 D5',
+      'ce m 1: -/36 G6/2x2 A6 G6/1 F6 E6 F6 G6 F6 E6/3 D6 G6/2x2 A6 G6/1 F6 E6 F6 G6 F6 E6/2 C6 D6',
+      'hp o .42 *6: G3D4/1.5 Bb3F4 G3D4 Bb3F4',
+      'pz=.6 x .5 *6: G2/3 Bb2'],
+  ],
+  Jupiter:[
+    [1, 19, 132, 2.47, 'st o .6>.95 s.8: E4/.25 G4 A4 E4 G4 A4 E4 G4 A4 E4 G4 A4 E4 G4 A4 E4 G4 A4 E4 G4 A4 E4 G4 A4',
+      'st o .75>.95 s.8: -/1 A4/.25 C5 D5 A4',
+      'st o .75>.95 s.8: -/2 C5/.25 D5 A4 C5 D5 A4 C5 D5 A4 C5 D5 A4 C5 D5 A4 C5',
+      'st=.8 o .75>.95 s.8: -/2 E5/.25 G5 A5 E5 G5 A5 E5 G5 A5 E5 G5 A5 E5 G5 A5 E5',
+      'st=.8 o .75>.95 s.8: -/3 A5/.25 C6 D6 A5 C6 D6 A5 C6 D6 A5 C6 D6',
+      'st=.6 o .8 *3 s.8: -/6 G4A4A5C6/.25 A4C5E5D6 E4D5G5A5 G4A4A5C6 A4C5E5D6 E4D5G5A5 G4A4A5C6 A4C5E5D6 E4D5G5A5 G4A4A5C6 A4C5E5D6 E4D5G5A5',
+      'hn,st=.9,tb=.4 m 1: -/6 A3/.5 B3/1 G3 B3/.5 A3/1 B3/.25 C4 A3 B3 C4/.75 G3/1.25 B3/.5 A3 G3/.25 A3 C4 E4 G4/.75 G4/.25 A4/.5 B4/1 G4',
+      'tu-12=.5 m .9: -/6 A3/.5 B3/1 G3 B3/.5 A3/1 B3/.25 C4 A3 B3 C4/.75 G3/1.25 B3/.5 A3 G3/.25 A3 C4 E4 G4/.75 G4/.25 A4/.5 B4/1 G4',
+      'ti x .3>1: -/16.5 G2/.125x8 G2/1.5',
+      'cy=.6,bd x .8: -/17.5 C4/2'],
+    [1, 12, 72, 1.25, 'st,hn=.8,cl=.35 m .6>.68: G3/.5 Bb3 C4/1 C4/.5 Eb4 D4/.75 Bb3/.25 Eb4/.5 F4 Eb4/1 D4 C4/.5 D4 C4/1 Bb3 G3/2',
+      'pz,pz-12=.7 b .6>.68: -/1 Ab2 - Bb2 G2 - G2 Ab2 - Bb2 C3',
+      'hp c .37>.42 r: -/1 Ab1Ab2Eb3Ab3C4 - Bb1Bb2F3Bb3D4 G1G2Eb3Bb3Eb4 - G1G2Eb3Bb3D4 Ab1Ab2Eb3Ab3C4 - Bb1Bb2D3F3Bb3 C2C3Eb3G3',
+      'cl=.6,bn=.6,st=.5 c .25>.29: -/1 Eb3Ab3C4/2 F3Bb3D4/1 Eb3Bb3Eb4/2 Eb3Bb3D4/1 Eb3Ab3C4/2 D3F3Bb3/1 C3Eb3G3/2'],
+    [0, 12, 72, 1.43, 'st,hn=.8,cl=.35 m .64>.72: G3/.5 Bb3 C4/1 C4/.5 Eb4 D4/.75 Bb3/.25 Eb4/.5 F4 G4/1x2 G4/.5 F4 Eb4/1 F4 Eb4/2',
+      'pz,pz-12=.7 b .64>.72: Bb2/1 Ab2 - Bb2 G2 - Eb2/.5 G2 Ab2/1 - C3 - Eb3',
+      'hp c .40>.45 r: Bb1Bb2D3G3/1 Ab1Ab2Eb3Ab3C4 - Bb1Bb2F3Bb3D4 G1G2Eb3Bb3Eb4 - Eb1Eb2Eb3Bb3Eb4 Ab1Ab2Ab3C4G4 - C2C3Ab3C4F4 - Eb2Eb3G3Bb3Eb4 | -/6.5 G1G2/1',
+      'cl=.6,bn=.6,st=.5 c .27>.30: D3G3/1 Eb3Ab3C4/2 F3Bb3D4/1 Eb3Bb3Eb4/2 Eb3Bb3Eb4/.5 - Ab3C4G4/2 C3Ab3C4F4 Eb3G3Bb3Eb4/1'],
+    [0, 12, 72, 1.62, 'st,hn=.8,cl=.35 m .7>.8: Bb4/.5 G4 F4/1x2 Eb4/.5 G4 F4/1 Bb3 Bb4/.5 G4 F4/1x2 G4/.5 Bb4 C5/2',
+      'tp=.5 m .7>.8: -/8 F4/1 G4/.5 Bb4 C5/2',
+      'pz,pz-12=.7 b .7>.8: G3/1 Bb3 - C4 D4 - G2 Bb2 - Eb3 Ab3 G3',
+      'hp c .43>.50 r: G2G3Bb3Eb4Bb4/1 Bb2Bb3D4F4 - C3C4Eb4G4 D3Bb3D4F4 - G1G2Bb3Eb4Bb4 Bb1Bb2Bb3D4F4 - Eb2Eb3Bb3Eb4G4 Ab2Ab3C4Eb4Ab4 G2G3',
+      'cl=.6,bn=.6,st=.5 c .29>.34: G3Bb3Eb4/1 Bb3D4F4/2 C3C4Eb4G4/1 D3Bb3D4F4/2 Bb3Eb4/1 Bb3D4F4/2 Eb3Bb3Eb4G4/1 Ab3C4Eb4 G3'],
+    [0, 12, 72, 1.79, 'st,hn=.8,cl=.35 m .75>.85: C5/.5 D5 Eb5/1 D5 C5 Bb4 Eb5 G4 F4/.5 Eb4 F4/1 G4 Bb4/2',
+      'tp=.5 m .75>.85: C5/.5 D5 Eb5/1 D5 C5 Bb4 Eb5 G4 F4/.5 Eb4 F4/1 G4 Bb4/2',
+      'pz,pz-12=.7 b .75>.85: F3/1 C4 Bb3 Ab3 G3 F3 Eb3 Ab3 F3 Eb3 D3 C3',
+      'hp c .46>.53 r: F2F3F4Ab4C5/1 C3C4Eb4Eb5 Bb2Bb3 Ab2Ab3Eb4Ab4C5 G2G3Eb4Bb4 F2F3Ab4 Eb2Eb3Eb4G4 Ab2Ab3C4F4C5 F2F3 Eb2Eb3C4Eb4C5 D2D3Bb3F4Bb4 C2C3',
+      'cl=.6,bn=.6,st=.5 c .32>.36: F3F4/1 C3C4Eb4 Bb3 Ab3Eb4 G3Eb4 F3 Eb3Eb4G4 Ab3C4F4 F3 Eb3C4Eb4 D3Bb3F4 C3'],
+    [0, 12, 72, 1.61, 'st,ob=.4 m .78>.85: G4/.5 Bb4 C5/1 C5/.5 Eb5 D5/.75 Bb4/.25 Eb5/.5 F5 Eb5/1 D5 C5/.5 D5 C5/1 Bb4 G4/2',
+      'st-12=.8,hn-12=.8 m .78>.85: G4/.5 Bb4 C5/1 C5/.5 Eb5 D5/.75 Bb4/.25 Eb5/.5 F5 Eb5/1 D5 C5/.5 D5 C5/1 Bb4 G4/2',
+      'pz,pz-12=.7 b .78>.85: Bb2/1 Ab2 - Bb2 G2 - G2 Ab2 - Bb2 C3/2',
+      'hp c .48>.53 r: -/1 Ab1Ab2Eb3Ab3C4 - Bb1Bb2F3Bb3D4 G1G2Eb3Bb3Eb4 - G1G2Eb3Bb3D4 Ab1Ab2Eb3Ab3C4 - Bb1Bb2D3F3Bb3 C2C3Eb3G3',
+      'cl=.6,bn=.6,st=.5 c .33>.36: -/1 Eb3Ab3C4/2 F3Bb3D4/1 Eb3Bb3Eb4/2 Eb3Bb3D4/1 Eb3Ab3C4/2 D3F3Bb3/1 C3Eb3G3/2'],
+    [0, 12, 72, 1.63, 'st,ob=.4 m .8>.88: G4/.5 Bb4 C5/1 C5/.5 Eb5 D5/.75 Bb4/.25 Eb5/.5 F5 G5/1x2 G5/.5 F5 Eb5/1 F5 Eb5/2',
+      'st-12=.8,hn-12=.8 m .8>.88: G4/.5 Bb4 C5/1 C5/.5 Eb5 D5/.75 Bb4/.25 Eb5/.5 F5 G5/1x2 G5/.5 F5 Eb5/1 F5 Eb5/2',
+      'pz,pz-12=.7 b .8>.88: Bb2/1 Ab2 - Bb2 G2 - Eb2/.5 G2 Ab2/1 - C3 - Eb3',
+      'hp c .50>.55 r: Bb1Bb2D3G3/1 Ab1Ab2Eb3Ab3C4 - Bb1Bb2F3Bb3D4 G1G2Eb3Bb3Eb4 - Eb1Eb2Eb3Bb3Eb4 Ab1Ab2Ab3C4G4 - C2C3Ab3C4F4 - Eb2Eb3G3Bb3Eb4 | -/6.5 G1G2/1',
+      'cl=.6,bn=.6,st=.5 c .34>.37: D3G3/1 Eb3Ab3C4/2 F3Bb3D4/1 Eb3Bb3Eb4/2 Eb3Bb3Eb4/.5 - Ab3C4G4/2 C3Ab3C4F4 Eb3G3Bb3Eb4/1'],
+    [0, 12, 72, 1.92, 'st,fl=.6,ob=.6 m .85>.92: Bb5/.5 G5 F5/1x2 Eb5/.5 G5 F5/1 Bb4 Bb5/.5 G5 F5/1x2 G5/.5 Bb5 C6/2',
+      'st-12=.8,hn-12,tb-12=.4 m .85>.92: Bb5/.5 G5 F5/1x2 Eb5/.5 G5 F5/1 Bb4 Bb5/.5 G5 F5/1x2 G5/.5 Bb5 C6/2',
+      'pz,pz-12=.7,st-12=.5 b .85>.92: G3/1 Bb3 - C4 D4 - G2 Bb2 - Eb3 Ab3 G3',
+      'hp c .53>.57 r: G2G3Bb3Eb4Bb4/1 Bb2Bb3D4F4 - C3C4Eb4G4 D3Bb3D4F4 - G1G2Bb3Eb4Bb4 Bb1Bb2Bb3D4F4 - Eb2Eb3Bb3Eb4G4 Ab2Ab3C4Eb4Ab4 G2G3',
+      'cl=.6,st=.7,hn=.5 c .36>.39: G3Bb3Eb4/1 Bb3D4F4/2 C3C4Eb4G4/1 D3Bb3D4F4/2 Bb3Eb4/1 Bb3D4F4/2 Eb3Bb3Eb4G4/1 Ab3C4Eb4 G3'],
+    [0, 12, 72, 2.22, 'st,fl=.6,ob=.6 m .88>.95: C6/.5 D6 Eb6/1 D6 C6 Bb5 Eb6 G5 F5/.5 Eb5 F5/1 G5 Bb5/2',
+      'st-12=.8,hn-12,tb-12=.4 m .88>.95: C6/.5 D6 Eb6/1 D6 C6 Bb5 Eb6 G5 F5/.5 Eb5 F5/1 G5 Bb5/2',
+      'pz,pz-12=.7,st-12=.5 b .88>.95: F3/1 C4 Bb3 Ab3 G3 F3 Eb3 Ab3 F3 Eb3 D3 C3',
+      'hp c .55>.59 r: F2F3F4Ab4C5/1 C3C4Eb4Eb5 Bb2Bb3 Ab2Ab3Eb4Ab4C5 G2G3Eb4Bb4 F2F3Ab4 Eb2Eb3Eb4G4 Ab2Ab3C4F4C5 F2F3 Eb2Eb3C4Eb4C5 D2D3Bb3F4Bb4 C2C3',
+      'cl=.6,st=.7,hn=.5 c .37>.40: F3F4/1 C3C4Eb4 Bb3 Ab3Eb4 G3Eb4 F3 Eb3Eb4G4 Ab3C4F4 F3 Eb3C4Eb4 D3Bb3F4 C3'],
+    [0, 12, 72, 1.79, 'st,fl=.6,ob=.6,tp-12=.8 m .95>1: G5/.5 Bb5 C6/1 C6/.5 Eb6 D6/.75 Bb5/.25 Eb6/.5 F6 Eb6/1 D6 C6/.5 D6 C6/1 Bb5 G5/2',
+      'st-12=.8,hn-12,tb-12=.4 m .95>1: G5/.5 Bb5 C6/1 C6/.5 Eb6 D6/.75 Bb5/.25 Eb6/.5 F6 Eb6/1 D6 C6/.5 D6 C6/1 Bb5 G5/2',
+      'pz,pz-12=.7,st-12=.5,tu=.7 b .95>1: -/1 Ab2 - Bb2 G2 - G2 Ab2 - Bb2 C3',
+      'hp c .59>.62 r: -/1 Ab1Ab2Eb3Ab3C4 - Bb1Bb2F3Bb3D4 G1G2Eb3Bb3Eb4 - G1G2Eb3Bb3D4 Ab1Ab2Eb3Ab3C4 - Bb1Bb2D3F3Bb3 C2C3Eb3G3',
+      'hn=.7,st=.7,tb=.7 c .40>.42: -/1 Eb3Ab3C4/2 F3Bb3D4/1 Eb3Bb3Eb4/2 Eb3Bb3D4/1 Eb3Ab3C4/2 D3F3Bb3/1 C3Eb3G3/2',
+      'ti,bd=.8 x .7: -/1 Bb2/3 -/2 Bb2/3',
+      'cy=.5 x .7: -/1 C4/3'],
+    [0, 12, [0,72,8,68,9,56,12,42], 1.76, 'st,fl=.6,ob=.6,tp-12=.8 m 1>1: G5/.5 Bb5 C6/1 C6/.5 Eb6 D6/.75 Bb5/.25 Eb6/.5 F6 G6/1x2 G6/.5 F6 Eb6/1 F6/4',
+      'st-12=.8,hn-12,tb-12=.4 m 1>1: G5/.5 Bb5 C6/1 C6/.5 Eb6 D6/.75 Bb5/.25 Eb6/.5 F6 G6/1x2 G6/.5 F6 Eb6/1 F6/4',
+      'pz,pz-12=.7,st-12=.5,tu=.7 b 1>1: Bb2/1 Ab2 - Bb2 G2 - Eb2/.5 G2 Ab2/1 - C3 - Eb3',
+      'hp c .62>.62 r: Bb1Bb2D3G3/1 Ab1Ab2Eb3Ab3C4 - Bb1Bb2F3Bb3D4 G1G2Eb3Bb3Eb4 - Eb1Eb2Eb3Bb3Eb4 Ab1Ab2Ab3C4G4 - C2C3Ab3C4F4 - Eb2Eb3G3Bb3Eb4 | -/6.5 G1G2/1',
+      'hn=.7,st=.7,tb=.7 c .42>.42: D3G3/1 Eb3Ab3C4/2 F3Bb3D4/1 Eb3Bb3Eb4/2 Eb3Bb3Eb4/.5 - Ab3C4G4/2 C3Ab3C4F4 Eb3G3Bb3Eb4/2.5',
+      'ti,bd=.8 x .7: -/1 Bb2/3 -/4 Bb2/.125x8 Bb2/3',
+      'or x .8: -/9 C2/4.5'],
+    [1, 24, 132, 2.35, 'hn,st m .95: B3/.5 D4 E4/1.5 Gb4/.5 G4 A4 Gb4 D4 D4/2 B3/.5 D4 E4/1.5 Gb4/.5 G4 A4 B4 D5 Db5 A4 Gb4/2 Db5/.5 A4 Gb4/1.5 B4/.5 G4 E4 C4 A3 Gb3 D3 D3/3',
+      'tu,st=.8,st-12=.5 b .9 s.8: E3/1 D3 Db3 A2 D2 Gb2 A2 B2 E3 D3 Db3 B2 A2 Ab2 Gb2 E2 D2 Db2 B1 A1 Ab1 G1 Gb1 F1',
+      'tb=.7,bn=.4 c .75 s.8: -/.5 E3G3B3 - G3B3E4 - G3B3E4 - G3Db4E4 - Gb3A3D4 - Gb3A3D4 - Gb3A3D4 - Gb3A3D4 - G3B3E4 - G3B3E4 - G3B3E4 - G3B3E4 - A3Db4Gb4 - A3Db4Gb4 - A3Db4Gb4 - A3Db4Gb4 - A3D4Gb4 - A3D4Gb4 - G3B3E4 - E3A3C4',
+      'ti x .8: -/21 D3/3'],
+    [1, 24, 132, 1.86, 'hn,st=.4 m 1: G4/1 D4 E4 F4 E4 D4 G4 D4 E4 A3 B3 C4 G4 D4 E4 F4/.5 G4 A4/1 G4/1t A4 G4 F4/1 E4/1t F4 E4 D4/1 A3/1t G3 A3 B3/1 C4',
+      'fl+12=.6,ob+12=.6,st+12 m .8: -/12 G4/1 D4 E4 F4/.5 G4 A4/1 G4/1t A4 G4 F4/1 E4/1t F4 E4 D4/1 A3/1t G3 A3 B3/1 C4',
+      'st=.7,pz c .6: G2D3G3B3D4G4/1 -/2 F2C3F3A3C4F4/1 -/2 G2D3G3B3D4G4/1 -/2 D2A2D3F3A3/1 -/2 G2D3G3B3D4G4/1 -/2 F2C3F3A3C4F4/1 -/2 G2D3G3B3D4G4/1 -/2 D2A2D3F3A3/1',
+      'ti x .8 *12: G2/3 F2 G2 D2',
+      'hn=.7,st=.7,ti-12 x .8: -/24 G2D3G3B3D4G4/1.5'],
+  ],
+  Saturn:[
+    [1, 16, 66, 1.24, 'fl,hp=.6 c .5: G3Eb4A4/1 A3F4B4/2 G3Eb4A4 A3F4B4 G3Eb4A4 A3F4B4 G3Eb4A4 A3F4B4 G3Eb4A4/1',
+      'hp+12=.4 x .4: G3Eb4A4/1 A3F4B4/2 G3Eb4A4 A3F4B4 G3Eb4A4 A3F4B4 G3Eb4A4 A3F4B4 G3Eb4A4/1',
+      'st,st-12=.4 m .8: F1/6 B1/1.5 C2/.5 C2/2 B1/4.5',
+      'st,bn=.5 m .75: F2/6 B2/1.5 C3/.5 C3/2 B2/4.5'],
+    [1, 20, 76, 1.48, 'pz,pz-12 b .8 *4: B2/1 A2 Ab2 E2',
+      'tb,hn=.3 m .62>.75: -/4 D3Gb3/2 D3Gb3B3/1.5 D3Gb3Db4/.5 D3Gb3Db4/2 D3Gb3B3 B3D4Gb4/1 B3D4A4 B3D4Ab4 B3D4E4 B3D4Gb4/4'],
+    [1, 18, 96, 1.86, 'fl,ob=.8,cl=.6,st=.6 c .35>.7: A4F5B5/1 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5',
+      'hp c .5>.8: A4F5B5/1 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5 A4F5B5 G4Eb5A5',
+      'be,be-12=.6 m .75>1: -/.5 G4/1 A4 G4 A4 G4 A4 G4 A4 G4 A4 G4 A4 G4 A4 G4 A4 G4 A4',
+      'tm x .9: -/2 C3/16',
+      'or=.8,tb=.5,tu=.5 x .4>1: -/2 F2/4 G2 F2 G2',
+      'ti x 1: -/18 G2/2',
+      'be x 1: -/18 G4/2'],
+  ],
+  Uranus:[
+    [1, 42, [0,222,24,222,24,240,42,240], 3.11, 'tp m 1 s.97: G4/6 Eb4 A4 B3',
+      'tb,hn=.5 m 1 s.97: G3/6 Eb3 A3 B2',
+      'tu m .95: -/25.5 G3/1.5 Eb3 A3 B2/10',
+      'tu,tb=.4 m .95: -/25.5 G2/1.5 Eb2 A2 B1/10',
+      'ti m 1: -/39 Eb3/.75 B2 F3 G2'],
+    [1, 36, 240, 1.72, 'bn m .7>.9 s.55: E2G2B2/1 - E2G2C3 D2F2F3 - E2G2C3 E2G2B2 - F2Ab2Bb2 Gb2A2 - F2Ab2Bb2 E2G2B2 - E2G2C3 D2F2F3 - E2G2C3 E2G2B2 - F2Ab2Bb2 Gb2A2 - F2Ab2Bb2 E2G2B2 - E2G2C3 D2F2F3 - Gb2A2Db3 F2Ab2D3 - E2G2G3 Ab2B2Eb3 - G2Bb2E3',
+      'bn=.6,cl=.5 m .7>.9 s.55: B2/1 - C3 F3 - C3 B2 - Bb2 A2 - Bb2 B2 - C3 F3 - C3 B2 - Bb2 A2 - Bb2 B2 - C3 F3 - Db3 D3 - G3 Eb3 - E3',
+      'ob+12=.7,cl+12=.4 m .6>.95 s.55: -/12 B2/1 - C3 F3 - C3 B2 - Bb2 A2 - Bb2 B2 - C3 F3 - Db3 D3 - G3 Eb3 - E3',
+      'pz=.8 x .6>.9 *3: E2/3',
+      'pz,ti,bn x .9: -/36 E2/1'],
+    [1, 48, 240, 2.08, 'tu m .95 s.9: A2/1 D3/2 E3/1 D3 A2 D3 E3 Gb3 E3 A2 Gb3 G3 Gb3 A2 Gb3 G3 A3 G3 A2',
+      'tu,hn=.35 m .95 s.9: A3/1 D4/2 E4/1 D4 A3 D4 E4 Gb4 E4 A3 Gb4 G4 Gb4 A3 Gb4 G4 A4 G4 A3',
+      'hn,st,st+12=.6 m 1: -/20 A3/1 B3 Db4 D4 E4 Gb4/3x2 Gb4/2 F4/1 Gb4/2 Ab4/1 Bb4/2 C5/1 Bb4/2 Ab4/1 Gb4/3 Gb4/2',
+      'tb=.7,st=.6 c .9 s.8: -/27 D3A3B3D4F4A4/1 -/2 D3A3B3D4F4A4/1 -/2 Eb3Bb3B3Eb4Gb4B4/1 -/2 Eb3Bb3B3Eb4Gb4B4/1 -/2 Eb3Bb3B3Eb4Gb4B4/1 -/2 Eb3Bb3B3Eb4Gb4B4/1 -/2 D3A3B3D4F4A4/1',
+      'tu,ti b .9 s.8: -/27 D3/1 -/2 D3/1 -/2 Eb3/1 -/2 Eb3/1 -/2 Eb3/1 -/2 Eb3/1 -/2 D3/1',
+      'xy=.35 x .7: -/20 A5/1 B5 Db6 D6 E6 Gb6/3'],
+    [1, 36, 240, 1.68, 'tu m .75: G3/.5 G3/5.5 A3/.5 A3/5 B3/1x2 C4 A3 B3',
+      'tu m .75: G2/.5 G2/5.5 A2/.5 A2/5 B2/1x2 C3 A2 B2',
+      'pz b .7: -/.5 G2/1 -/2 C2/1 -/2 G2/1 -/2 C2/1 -/2 G2/1 -/2 C2/1',
+      'tb,tu m 1: -/18 G3/.5 G3/5.5 A3/.5 A3/5 B3/1x2 C4 A3 B3',
+      'tp+12,hn+12,st+12 m 1: -/18 G3/.5 G3/5.5 A3/.5 A3/5 B3/1x2 C4 A3 B3',
+      'fl+24=.6,ob+24=.6,st+24=.5 m 1: -/18 G3/.5 G3/5.5 A3/.5 A3/5 B3/1x2 C4 A3 B3',
+      'tu,ti,st,bd=.5 b 1: -/18.5 G2/1 -/2 C2/1 -/2 G2/1 -/2 C2/1 -/2 G2/1 -/2 C2/1',
+      'cy=.5 x .9: -/18.5 C4/6 C4',
+      'ti,bd,tb,tu x 1: -/36 C2G2C3/2'],
+  ],
+  Neptune:[
+    [1, 25, [0,76,20,72,25,60], 0.42, 'ch m 1>.04 *5: Eb5G5/3 E5Ab5/2',
+      'ch m 1>.04 *5: C4F4/3 B3E4/2',
+      'ch m 1>.04 *5: C5/3 Db5/2',
+      'ch m 1>.04 *5: Eb4A4/3 Db4Ab4/2',
+      'ce,hp-12 x 1: C6G6/3 Db6Ab6/2'],
+    [1, 17, 66, 1.02, 'fl m .6: G4/1 E4 G4/.5 E4 Eb4 Ab4 B4 Ab4 G4/1 E4 G4/.5 E4 Eb4 Ab4 B4 Db5 Eb5 Ab5 B5',
+      'fl m .6: B3/1 G3 B3/.5 G3 Ab3 B3 Eb4 Db4 B3/1 G3 B3/.5 G3 Ab3 B3 Eb4 Ab4 B4',
+      'fl=.8 m .6: -/10 B4/.5 Eb5 Ab5',
+      'ob=.5,fl=.6 c .5: -/11 Ab5B5Eb6/4 A5C6E6/1 F5A5C6',
+      'tb=.7 c .4: -/13 A2E3C4/4',
+      'ce=.6 c .5 *5: G6B6E7/3 Ab6B6Eb7/2',
+      'hp-12=.35 c .35 *5: -/3 Ab5/.0833 B5 Eb6 B5 Ab5 B5 Eb6 B5 Ab5 B5 Eb6 B5 Ab5 B5 Eb6 B5 Ab5 B5 Eb6 B5 Ab5 B5 Eb6 B5'],
+    [1, 12, 60, 1.52, 'ce m 1: Eb6/1q E6 G6 Ab6 B6 Eb7 E7 G7 Ab7 B7 -/1 B5/1q Eb6 E6 G6 Ab6 B6 Eb7 E7 G7 Ab7 -/1 G5/1q Ab5 B5 Eb6 E6 G6 Ab6 B6 Eb7 E7 -/2 Eb5/1q E5 G5 Ab5 B5 Eb6 E6 G6 Ab6 B6',
+      'sp=.5,or=.4 c .28: Ab1Eb2G2B2E3G3B3E4/12'],
+    [1, 26, [0,80,20,76,26,60], 0.97, 'ch m .9>.5: Gb4/1 Ab4 A4/2.5 -/5.5 A4/1 B4 Db5 Eb5 E5/2 Eb5/1 Db5/.5 Eb5 Db5 B4 Db5/3',
+      'ch m .85>.45: -/2 Gb4/1 Ab4 A4/3 A4/1 B4 Db5/3.5 -/2.5 A4/1 B4 Db5 Eb5 E5/2 Eb5/1 Db5/.5 Eb5 Db5 B4 Db5/2',
+      'ce=.8 x .7: E6Ab6B6/5 E6Ab6B6 E6Ab6B6 E6Ab6B6 E6Ab6B6',
+      'st=.25 x .3: E3B3/25'],
+  ],
+  Sun:[
+    [1, 13, [0,84,8,80,9,70,13,62], 1.63, 'ti x .12>1: Eb2/.125x8 Eb2/8 Eb2/.125x8 Eb2/3',
+      'hp x .6>.9: Eb3/.0833 G3 Bb3 C4 Eb4 G4 Bb4 C5 Eb5 G5 Bb5 Eb6',
+      'tm x .8: C3/8 C3/5',
+      'or b .5>1: Eb1Eb2/13',
+      'tp,hn=.8,ob=.5 m .95>1: -/1 Bb4/2 Db5/1 Eb5 F5/3 Gb5/1 G5/4',
+      'tp=.5,hn=.7 c .55>.75: -/1 Eb4G4/2 Gb4Bb4/1 Ab4C5 Bb4D5/3 B4Eb5/1 Eb4Bb4Eb5/4',
+      'tb,tu=.6 c .6>.8: -/1 Eb3G3Bb3/2 Gb3Bb3Db4/1 Ab3C4Eb4 Bb3D4F4/3 B3Eb4Gb4/1 Eb3Bb3Eb4G4/4',
+      'st+12=.7,st=.6 m .8>1: -/1 Bb4/2 Db5/1 Eb5 F5/3 Gb5/1 G5/4',
+      'be x 1: -/9 Eb4/1 Bb4 G4 Eb4',
+      'ch x .9: -/9 G4Bb4Eb5G5/4',
+      'cy,bd x .9: -/9 C4/4'],
+    [1, 16, 76, 1.4, 'hn m .95: Bb3/2 Db4/1 Eb4 F4/3 Eb4/1 Db4/2 Bb3/1 Ab3 Bb3/4',
+      'st c .3: Eb2Bb2Eb3G3Bb3/4 Db2Ab2F3Ab3Db4 Gb2Db3Gb3Bb3Db4 Eb2Bb2Eb3G3Bb3Eb4',
+      'hp o .5: Eb3/.5 G3 Bb3 Eb4 G4 Eb4 Bb3 G3 Db3 F3 Ab3 Db4 F4 Db4 Ab3 F3 Gb3 Bb3 Db4 Gb4 Bb4 Gb4 Db4 Bb3 Eb3 G3 Bb3 Eb4 G4/2',
+      'ch c .28>.42: -/4 Ab4F5/4 Bb4Gb5 Bb4Eb5G5',
+      'be x .5: -/12 Eb4/4',
+      'or b .4: Eb2/4 Db2 Gb2 Eb2'],
+  ],
+  Earth:[
+    [1, 16, 92, 1.36, 'ob=.8,st m .7: D4/1 A4/1.5 B4/.5 A4/1 G4 Gb4/.5 E4 D4/2 E4/1 G4 C5/1.5 B4/.5 A4/4',
+      'pz,pz-12=.7 b .75: D3/1 C3 B2 A2 G2 A2 B2 C3 C3 B2 A2 G2 D3 A2 D2/2',
+      'st=.6,cl=.5 c .45: A3D4Gb4/2 G3D4E4 B3D4/1 A3D4 G3B3D4/2 G3C4E4 A3C4E4 A3D4Gb4/4',
+      'hp c .45 r: D3A3D4/2 G3B3D4 G3B3D4 G3B3D4 C3G3E4 A3C4E4 D3A3Gb4/4'],
+    [0, 16, 92, 1.34, 'st,fl=.7,hn-12=.7 m .8: A4/1 D5/1.5 E5/.5 D5/1 C5 B4/.5 A4 G4/2 A4/1 B4/.5 C5 B4/1 G4 A4/1.5 G4/.5 Gb4/2',
+      'pz,pz-12=.7,st=.5 b .8: D3/1 C3 B2 A2 A2 G2 E2 G2 C3 B2 G2 E2 A2 A2 D3/2',
+      'st=.6,cl=.5 c .5: A3D4Gb4/2 G3D4 A3C4E4/1 G3D4 B3E4/2 G3C4E4/1 G3D4 D4G4/2 A3C4E4/1.5 A3C4E4/.5 A3D4/2',
+      'hp c .5 r: D3A3D4/2 G3B3D4 A3C4E4 E3B3E4 C3G3E4 G3B3D4 A3C4E4 D3A3Gb4',
+      'ch=.6 x .35>.5: -/8 E4G4C5/2 D4G4B4 E4A4C5 D4Gb4A4'],
+  ],
+  Ceres:[
+    [1, 14, 290, 1.62, 'pz m .8: A3/1 E4 D4 A3 E4 D4 C4 A3 E4 G4 E4 D4 C4 A3',
+      'bn b .6 s.5: A2/3 G2/2 E2 A2/3 C3/2 A2',
+      'xy m .45: E5/3 A5/2 G5 E5/3 D5/2 A5'],
+    [0, 14, 290, 1.58, 'pz m .8: D4/1 A4 G4 D4 A4 G4 F4 D4 A4 C5 A4 G4 F4 D4',
+      'bn b .6 s.5: D3/3 C3/2 A2 D3/3 F2/2 D2',
+      'fl m .6 s.6: A5/3 D6/2 C6 A5/3 G5/2 D6'],
+  ],
+  Pluto:[
+    [1, 10, 58, 0.88, 'fl m .6: B3/3 F4/2 E4/1.5 Bb3/.5 Db4/3',
+      'st=.6 c .3: E3B3Gb4/5 Eb3Bb3F4',
+      'ce=.8 x .45: Gb6/1 - B5 F6 - Bb5 - F6 E6 -'],
+    [0, 10, 58, 1.08, 'ch=.8 m .5>.2: Gb4B4/3 F4B4/2 F4Bb4/3 E4Bb4/2',
+      'st=.6 c .3: E3B3Gb4/5 Eb3Bb3F4',
+      'ce m .5: B5/.5 E6 Gb6 B6/1.5 F6/2 Bb5/.5 Eb6 F6 Bb6/1.5 E6/2'],
+  ],
+  '~enter':[
+    [1, 8, 60, 2.17, 'st c .2>.75: C2/8 | -/.4 G2/7.6 | -/.8 D3/7.2 | -/1.2 A3/6.8 | -/1.6 E4/6.4 | -/2 B4/6 | -/2.5 Gb5/5.5',
+      'or b .35>.7: C1C2/8',
+      'ti x .1>.5: C2/.1x34',
+      'hp x .5>.8: -/.3 C3/.13 G3 D4 A4 E5 B5 Gb6 B6/1 -/1 E6/.13 B5 Gb5 D5 A4 E4/2',
+      'tm x .45: C3/8',
+      'ch m .3>.9: -/2.2 B4E5G5/5.8',
+      'ce x .5: -/4 G6/.4 Gb6 D6 B5/2'],
+  ],
+  '~god':[
+    [1, 15, 240, 2.11, 'tb,tu,tp+12,hn=.6 m 1: G3/1.5 Eb3 A3 B2/4',
+      'tb-12,tu-12 m 1: G3/1.5 Eb3 A3 B2/4',
+      'ti m 1: -/9 Eb3/.75 B2 F3 G2',
+      'ti,bd,tm x 1: -/12 G2/3'],
+  ],
+};
+const SEMI = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+function readNotes(str){
+  const out = [];
+  for(const layer of str.split('|')){ let at = 0, d = 1; for(const tk of layer.trim().split(/\s+/)){ const [, w, l, x] = /^([^\/x]+)(?:\/([^x]+))?(?:x(\d+))?$/.exec(tk);
+    if(l) d = parseFloat(l)/(/t$/.test(l) ? 3 : /q$/.test(l) ? 5 : 1);
+    for(let r=0; r<(+x||1); r++){ if(w!=='-') for(const q of w.matchAll(/([A-G])(b?)(\d)/g)) out.push([SEMI[q[1]]-(q[2] ? 1 : 0)+12*(+q[3]+1), at, d]); at += d; } } }
+  return out;
 }
-function orchTimp(midi, t, vel, len){
-  const ctx=audio.ctx, out=orchOut(); if(!out) return; const f=pitchHz(midi);
-  const o=ctx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(f*1.7,t); o.frequency.exponentialRampToValueAtTime(f,t+0.06);
-  const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.8*vel,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+(len||1.4));
-  const o2=ctx.createOscillator(); o2.type='sine'; o2.frequency.value=f*1.5; const g2=ctx.createGain(); g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(0.18*vel,t+0.005); g2.gain.exponentialRampToValueAtTime(0.0001,t+(len||1.4)*0.35);
-  const n=ctx.createBufferSource(); n.buffer=orchNoise(); const nf=ctx.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value=700; const ng=ctx.createGain(); ng.gain.setValueAtTime(0.5*vel,t); ng.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
-  o.connect(g); g.connect(out); o2.connect(g2); g2.connect(out); n.connect(nf); nf.connect(ng); ng.connect(out);
-  o.start(t); o.stop(t+(len||1.4)+0.1); o2.start(t); o2.stop(t+(len||1.4)); n.start(t); n.stop(t+0.1);
+const beatsToSec = b => { if(!Array.isArray(b)) return x => x*60/b; return x => { let s = 0; for(let i=0; i+2<b.length || i<2; i+=2){ const b0 = b[i], t0 = b[i+1], b1 = b[i+2], t1 = b[i+3]; if(b1==null || x <= b0) break; if(b1===b0) continue; const e = Math.min(x, b1), k = (t1-t0)/(b1-b0), te = t0+k*(e-b0); s += Math.abs(k) < 1e-6 ? (e-b0)*60/t0 : 60/k*Math.log(te/t0); } const lb = b[b.length-2]; return x > lb ? s+(x-lb)*60/b[b.length-1] : s; }; };   // a tempo that changes: beat, tempo, beat, tempo
+function skyPage(who, no){
+  const P = HOLST[who][no]; if(P.ev) return P; const [ch, n, bpm, g, ...parts] = P, ev = [], land = [];
+  parts.forEach((str, pi)=>{ const i = str.indexOf(':'), [ws, role, dyn, ...opt] = str.slice(0, i).split(' '), [v0, v1] = dyn.split('>').map(Number), o = {}; for(const q of opt) o[q[0]] = parseFloat(q.slice(1))||1;
+    const list = readNotes(str.slice(i+1)), rolls = {};
+    ws.split(',').forEach((w, wi)=>{ const [, inst, tr, lv] = /^([a-z]{2})([+-]\d+)?(?:=([\d.]+))?$/.exec(w);
+      for(const [m, t, d] of list) for(let r=0; r===0 || (o['*'] && t+r*o['*'] < n-1e-6); r++){ const b = t+r*(o['*']||0), e = { b, m:m+(+tr||0), d:d*(o.s||1), i:inst, r:role, p:pi, w:wi, v:v0*Math.pow((v1||v0)/v0, Math.min(1, b/n))*(+lv||1), roll:0 };
+        if(o.r){ const k = w+b; e.roll = (rolls[k] = (rolls[k]||0)+1)-1; } (b >= n-1e-6 ? land : ev).push(e); } }); });
+  const by = (a, b)=>a.b-b.b || ROLE[b.r]-ROLE[a.r]; P.ev = ev.sort(by); P.land = land.sort(by); P.sec = beatsToSec(bpm); P.n = n; P.g = g; P.ch = ch; return P;
 }
-function orchRoll(midi, t, dur, vel){ const n=Math.max(2,Math.round(dur/0.055)); for(let i=0;i<n;i++) orchTimp(midi, t+i*0.055, vel*(0.25+0.75*i/n), 0.45); orchTimp(midi, t+dur, vel, 2); }
-function orchBrass(midi, t, vel, dur, soft){   // trumpets and trombones, or horns when soft
-  const ctx=audio.ctx, out=orchOut(); if(!out) return; const f=pitchHz(midi), a=soft?0.1:0.035;
-  const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2*vel,t+a); g.gain.setValueAtTime(0.2*vel,t+dur); g.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.3);
-  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=1.4; lp.frequency.setValueAtTime(f*(soft?2:2.5),t); lp.frequency.linearRampToValueAtTime(f*(soft?4.5:10),t+a*2.2); lp.frequency.setTargetAtTime(f*(soft?3.5:6),t+dur*0.6,0.15);
-  const vib=ctx.createOscillator(); vib.frequency.value=4.8; const vg=ctx.createGain(); vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(soft?5:3,t+0.4); vib.connect(vg); vib.start(t); vib.stop(t+dur+0.4);
-  for(const det of [-5,4]){ const o=ctx.createOscillator(); o.type=soft?'triangle':'sawtooth'; o.frequency.value=f; o.detune.value=det; vg.connect(o.detune); o.connect(lp); o.start(t); o.stop(t+dur+0.4); }
-  if(!soft){ const o=ctx.createOscillator(); o.type='square'; o.frequency.value=f; const sg=ctx.createGain(); sg.gain.value=0.25; o.connect(sg); sg.connect(lp); o.start(t); o.stop(t+dur+0.4); }
-  lp.connect(g); g.connect(out);
+/* ---- the conductor ----
+   Everything the sky plays goes through here: it looks a little way ahead, gives each note a player, and writes down what it gave (band.log), so that a check can
+   read it. One theme stands in front. A touch on another world brings that one forward, and the one before falls back into the hall, without its chords, and
+   finishes its phrase from there; if the new one ends first it comes forward again. A third sends the oldest home. */
+const band = { acts:[], voices:[], log:[], next:{}, MAX:48, most:0, taken:0, left:0, woke:0 };
+const skyKey = () => state.key > 6 ? state.key-12 : state.key;   // in C the suite is in Holst's own keys; another key moves all of it together, the short way
+const skyName = b => b.sun ? 'Sun' : (b.n||'').split("'")[0].split('+')[0];
+function bandAct(who, no, o){
+  const bus = sphBus(); if(!bus) return null; const ctx = audio.ctx, near = ctx.createGain(), far = ctx.createGain(), P = skyPage(who, no); near.connect(bus.near); far.connect(bus.far);
+  const A = Object.assign({ who, no, P, i:0, t0:ctx.currentTime+0.012, near, far, desk:{}, v:1, back:false, more:0, done:false, kind:'theme' }, o); A.from = A.t0; band.acts.push(A);
+  if(no && A.kind==='theme' && !A.join) for(const g of [near.gain, far.gain]){ g.setValueAtTime(0.55, A.t0); g.setTargetAtTime(1, A.t0, 0.2); }   // out of silence into the middle of a movement: the orchestra leans in, it does not pounce
+  return A;
 }
-function orchChoir(midis, t, vel, dur){
-  const ctx=audio.ctx, out=orchOut(); if(!out) return;
-  const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.11*vel,t+0.6); g.gain.setValueAtTime(0.11*vel,t+dur); g.gain.linearRampToValueAtTime(0.0001,t+dur+1.8);
-  const f1=ctx.createBiquadFilter(); f1.type='bandpass'; f1.frequency.value=700; f1.Q.value=5; const f2=ctx.createBiquadFilter(); f2.type='bandpass'; f2.frequency.value=1150; f2.Q.value=6; const f3=ctx.createBiquadFilter(); f3.type='bandpass'; f3.frequency.value=2600; f3.Q.value=8;
-  const mix=ctx.createGain(); mix.gain.value=1; const g3=ctx.createGain(); g3.gain.value=0.35; f1.connect(g); f2.connect(g); f3.connect(g3); g3.connect(g);
-  const vib=ctx.createOscillator(); vib.frequency.value=5; const vg=ctx.createGain(); vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(6,t+0.8); vib.connect(vg); vib.start(t); vib.stop(t+dur+2);
-  for(const m of midis) for(const det of [-8,0,7]){ const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=pitchHz(m); o.detune.value=det; vg.connect(o.detune); o.connect(mix); o.start(t); o.stop(t+dur+2); }
-  mix.connect(f1); mix.connect(f2); mix.connect(f3); g.connect(out);
+function bandDesk(A, inst){
+  if(A.desk[inst]) return A.desk[inst]; const ctx = audio.ctx, I = ORCH[inst], inp = ctx.createGain(), wet = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+  if(pan.pan) pan.pan.value = I.pan; inp.gain.value = I.dry==null ? 1 : I.dry; wet.gain.value = I.hall/(I.dry==null ? 1 : I.dry); inp.connect(pan); pan.connect(A.near); inp.connect(wet); wet.connect(A.far); return A.desk[inst] = inp;
 }
-function orchHarp(midi, t, vel){
-  const ctx=audio.ctx, out=orchOut(); if(!out) return;
-  const src=ctx.createBufferSource(); src.buffer=ksBuffer(pitchHz(midi), 0); const g=ctx.createGain(); g.gain.value=0.3*vel; src.connect(g); g.connect(out); try{ src.start(t); }catch(e){}
+const noticed = (V, t) => V.w*(V.A.back ? 0.12 : 1)*(t > V.rel ? 0.15 : 1);
+function bandHush(V, t, sec){ const g = V.g.gain; try{ if(g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else g.cancelScheduledValues(t); g.setTargetAtTime(0, t, sec/3); V.src.stop(t+sec*1.7); }catch(e){} V.z = Math.min(V.z, t+sec*1.7); V.rel = Math.min(V.rel, t); }
+function bandNote(A, inst, m, t, d, v, role, how){
+  const ctx = audio.ctx, I = ORCH[inst], at = Math.max(t, ctx.currentTime+0.003), key = skyKey(), K = orchPick(inst, m+key), w = v*I.g*A.v*(ROLE[role]||1); if(!(v > 0.004)) return null;
+  /* no more than band.MAX at once: whoever would be missed least makes room, and if that is the newcomer it stays silent */
+  const live = band.voices.filter(V=>V.t <= at+0.02 && V.z > at); if(live.length >= band.MAX){ let low = live[0]; for(const V of live) if(noticed(V, at) < noticed(low, at)) low = V; if(noticed(low, at) >= w*(A.back ? 0.12 : 1)){ band.left++; return null; } bandHush(low, at, 0.03); band.taken++; }
+  band.most = Math.max(band.most, Math.min(live.length+1, band.MAX));
+  if(I.damp) for(const V of live) if(V.inst===inst && V.m===m && V.A===A && V.t < at-0.004) bandHush(V, at, 0.05);
+  const g = ctx.createGain(), p = g.gain, src = K ? ctx.createBufferSource() : ctx.createOscillator(), hz = pitchHz(m+key), amp = v*I.g*A.v*(how && how.g || 1)*(K ? 1 : 0.15); let z, rel;
+  if(K){ src.buffer = K.b; src.playbackRate.value = hz/K.hz; } else { src.type = 'sawtooth'; src.frequency.value = hz; }
+  let out = src; if(I.op){ const f = ctx.createBiquadFilter(), c = I.op[0]+I.op[1]*v*v; f.type = 'lowpass'; f.Q.value = 0.4; if(inst==='st') f.frequency.value = Math.min(16000, Math.max(hz*1.5, c)); else { try{ f.frequency.automationRate = 'k-rate'; }catch(e){} f.frequency.setValueAtTime(Math.min(16000, Math.max(hz*1.2, c*0.45)), at); f.frequency.linearRampToValueAtTime(Math.min(16000, Math.max(hz*1.6, c)), at+I.up*2+0.03); f.frequency.setTargetAtTime(Math.min(16000, Math.max(hz*1.5, c*0.75)), at+0.12, 0.3); } src.connect(f); out = f; }
+  if(I.up){   // held: it speaks, swells a little if it is long, and stops
+    const up = Math.min(how && how.up || I.up*(v < 0.45 ? 1.9 : 1), d*0.5), off = how && how.off || I.off; if(K){ src.loop = true; src.loopStart = K.a; src.loopEnd = K.z; } p.setValueAtTime(0, at);
+    if(d > 1.1){ p.linearRampToValueAtTime(amp*0.82, at+up); p.linearRampToValueAtTime(amp, at+d*0.55); p.linearRampToValueAtTime(amp*0.86, at+d); } else p.linearRampToValueAtTime(amp, at+up);
+    rel = at+d; if(d <= 1.1) p.setValueAtTime(amp, rel); p.setTargetAtTime(0, rel, off/3); z = rel+off*1.8;
+  } else {   // struck or plucked: it rings, no longer than it is wanted
+    p.setValueAtTime(amp, at); const all = K ? K.b.duration*K.hz/hz : 0.6; z = at+all; rel = at+Math.max(0.06, Math.min(all, d))*0.6; const ring = Math.max(d, 0.1)+(I.ring||all); if(ring < all){ p.setTargetAtTime(0, at+ring-0.25, 0.09); z = at+ring+0.2; }
+  }
+  out.connect(g); g.connect(bandDesk(A, inst)); src.start(at); src.stop(z);
+  const V = { t:at, rel, z, src, g, A, w, inst, m }; band.voices.push(V); band.log.push({ t:at, m:m+key, d, i:inst, v:+v.toFixed(3), r:role, who:A.who, no:A.no, p:how ? how.p : -1, w:how ? how.w : 0, b:how ? how.b : 0 }); if(band.log.length > 6000) band.log.splice(0, 2000);
+  return V;
 }
-function orchCelesta(midi, t, vel){
-  const ctx=audio.ctx, out=orchOut(); if(!out) return; const f=pitchHz(midi);
-  for(const [mul,amp,dec] of [[1,0.22,1.1],[4,0.05,0.3],[2.76,0.03,0.5]]){ const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=f*mul; const g=ctx.createGain();
-    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(amp*vel,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+dec); o.connect(g); g.connect(out); o.start(t); o.stop(t+dec+0.05); }
-}
-function orchBell(midi, t, vel, dur){
-  const ctx=audio.ctx, out=orchOut(); if(!out) return; const f=pitchHz(midi);
-  for(const [mul,amp,dec] of [[0.5,0.16,dur],[1,0.2,dur*0.8],[1.19,0.08,dur*0.6],[1.56,0.07,dur*0.5],[2,0.06,dur*0.4],[2.51,0.05,dur*0.3],[2.66,0.03,dur*0.25]]){ const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=f*mul; const g=ctx.createGain();
-    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(amp*vel,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dec); o.connect(g); g.connect(out); o.start(t); o.stop(t+dec+0.05); }
-}
-function orchLegno(t, vel, midi){
-  const ctx=audio.ctx, out=orchOut(); if(!out) return;
-  const n=ctx.createBufferSource(); n.buffer=orchNoise(); const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800+Math.random()*800; bp.Q.value=3;
-  const g=ctx.createGain(); g.gain.setValueAtTime(0.35*vel,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.03); n.connect(bp); bp.connect(g); g.connect(out); n.start(t); n.stop(t+0.05);
-  const o=ctx.createOscillator(); o.type='triangle'; o.frequency.value=pitchHz(midi||55); const og=ctx.createGain(); og.gain.setValueAtTime(0.2*vel,t); og.gain.exponentialRampToValueAtTime(0.0001,t+0.08); o.connect(og); og.connect(out); o.start(t); o.stop(t+0.1);
-}
-function orchWhoosh(t, up, dur, vel){
-  const ctx=audio.ctx, out=orchOut(); if(!out) return;
-  const n=ctx.createBufferSource(); n.buffer=orchNoise(); n.loop=true; const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.5;
-  bp.frequency.setValueAtTime(up?200:2500,t); bp.frequency.exponentialRampToValueAtTime(up?2500:200,t+dur);
-  const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.25*vel,t+dur*0.3); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  n.connect(bp); bp.connect(g); g.connect(out); n.start(t); n.stop(t+dur+0.05);
-}
-function orchWarble(t, dur, vel){
-  const ctx=audio.ctx, out=orchOut(); if(!out) return;
-  const o=ctx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(900,t); o.frequency.linearRampToValueAtTime(1400,t+dur*0.5); o.frequency.linearRampToValueAtTime(700,t+dur);
-  const v=ctx.createOscillator(); v.frequency.value=9; const vg=ctx.createGain(); vg.gain.value=90; v.connect(vg); vg.connect(o.frequency);
-  const r=ctx.createOscillator(); r.frequency.value=37; const rg=ctx.createGain(); rg.gain.value=0; r.connect(rg.gain);
-  const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12*vel,t+0.15); g.gain.linearRampToValueAtTime(0.0001,t+dur);
-  o.connect(rg); rg.connect(g); o.connect(g); g.connect(out); o.start(t); v.start(t); r.start(t); o.stop(t+dur+0.05); v.stop(t+dur+0.05); r.stop(t+dur+0.05);
-}
-/* a very soft bed under the orrery: Neptune's two chords, E minor and G sharp minor, swelling in turn */
-function sphBedTick(dt){
-  if(!audio || !spheres.on || !spheres.puck || !spheres.puck.amp) return;
-  spheres.bedT = (spheres.bedT||0) - dt;
-  if(spheres.bedT > 0) return;
-  spheres.bedT = 9; spheres.bedN = (spheres.bedN||0) + 1;
-  const k = state.key, chord = spheres.bedN%2 ? [40,47,52,55,59] : [44,51,56,59,63];
-  orchStrings(chord.map(m=>m+k), audio.ctx.currentTime+0.02, spheres.god ? 0.22 : 0.32, 8.6);
-}
-/* what each world says */
-function holstBody(b, vel, glancing){
-  const t = audio.ctx.currentTime + 0.01, k = state.key;
-  const nm = (b.n||'').split("'")[0].split('+')[0];
-  b.cue = (b.cue||0) + 1;
-  if(glancing){ orchLegno(t, vel*0.6, 48+Math.round(b.r)); orchTimp(36+k, t, vel*0.4, 0.5); return; }
-  if(b.sun){   // the tutti: a roll into the great E flat chord, bells, choir
-    orchRoll(39+k, t, 0.9, 1); orchTimp(27+k, t+0.9, 1, 3);
-    for(const m of [51,58,63,67,70]) orchBrass(m+k, t+0.9, 0.85, 2.6);
-    orchStrings([63,67,70,75,79].map(m=>m+k), t+0.9, 0.9, 2.8, true); orchBell(63+k, t+0.95, 0.7, 5); orchChoir([63,67,70].map(m=>m+k), t+1.1, 0.6, 2.2);
-    return; }
-  if(b.debris){ orchLegno(t, vel, 60+Math.round(b.r)); orchCelesta(72+k+Math.round(Math.random()*12), t, vel*0.5); return; }
-  switch(nm){
-    case 'Mars': {   // the Bringer of War: two bars of the 5/4 ostinato on G, col legno strings, harp and timpani, then the D flat clash and the stab
-      const beat = 0.58, hits = [[0,1],[1/3,0.55],[2/3,0.55],[1,1],[2,0.9],[3,1],[3.5,0.6],[4,0.9]];
-      for(let bar=0; bar<2; bar++) for(const [bt,v] of hits){ const tt=t+(bar*5+bt)*beat; orchLegno(tt, v*vel, 43); orchHarp(43+k-12, tt, v*vel*0.7); if(v>=0.9) orchTimp(31+k, tt, v*vel*(0.7+bar*0.3), 0.8); }
-      orchStrings([31,43].map(m=>m+k), t, vel*0.8, 10*beat);
-      orchBrass(43+k-12, t, vel*0.5, 10*beat); orchBrass(43+k, t+2*beat, vel*0.55, 8*beat);
-      for(const m of [49,53,56]) orchBrass(m+k, t+5*beat, vel*0.8, 2.6*beat);                 // D flat major over the G
-      for(const m of [43,49,55,58]) orchBrass(m+k, t+9*beat, vel, 1.4*beat); orchTimp(31+k, t+9*beat, vel, 2); orchTimp(31+k, t+9.5*beat, vel, 2);
-      break; }
-    case 'Venus': {   // the Bringer of Peace: a solo horn rising, flutes answering in descending chords, then the violin's tune in the strings
-      [64,68,71].forEach((m,i)=>orchBrass(m+k, t+i*0.55, vel*0.55, 0.9, true));
-      [[76,79,83],[74,78,81],[72,76,79]].forEach((ch,i)=>{ for(const m of ch) orchCelesta(m+k, t+1.9+i*0.55, vel*0.35); });
-      [[71,0.5],[73,0.5],[76,0.9],[74,0.5],[71,1.2]].reduce((tt,[m,d])=>{ orchStrings([m+k], t+3.4+tt, vel*0.55, d); return tt+d; }, 0);
-      orchHarp(52+k, t+3.4, vel*0.5); orchHarp(59+k, t+3.9, vel*0.4); orchHarp(64+k, t+4.4, vel*0.4);
-      break; }
-    case 'Mercury': {   // the Winged Messenger: scurrying in two keys at once, B flat and E, then the solo violin's little tune
-      const run=[70,74,77,64,68,71,74,77,82,71,76,80,77,82,86,76];
-      run.forEach((m,i)=>{ orchCelesta(m+k, t+i*0.075, vel*(0.45+0.4*Math.random())); if(i%2===0) orchHarp(m+k-12, t+i*0.075, vel*0.35); });
-      [[82,0.15],[84,0.15],[86,0.3],[82,0.15],[79,0.15],[81,0.45]].reduce((tt,[m,d])=>{ orchStrings([m+k], t+1.35+tt, vel*0.5, d, true); return tt+d; }, 0);
-      break; }
-    case 'Earth': { orchChoir([48,55,60,64].map(m=>m+k), t, vel*0.9, 1.8); orchBrass(60+k, t+0.3, vel*0.35, 1.2, true); orchStrings([64,67,72].map(m=>m+k), t+0.2, vel*0.5, 2); orchCelesta(84+k, t+0.8, vel*0.3); break; }
-    case 'Ceres': { orchLegno(t, vel, 50); orchLegno(t+0.09, vel*0.7, 53); orchHarp(62+k, t, vel*0.4); break; }
-    case 'Jupiter': {   // the Bringer of Jollity: strings bustle, the horns' call and kettle drums; every other time, the hymn
-      if(b.cue%2===1){
-        for(let i=0;i<10;i++) orchStrings([67+k, 71+k], t+i*0.07, 0.5, 0.06, true);
-        [67,69,72,74,72,69,67,64,67].forEach((m,i)=>orchBrass(m+k, t+0.75+i*0.16, vel*0.85, i===8?0.6:0.15, true));
-        orchRoll(39+k, t+0.75, 0.7, vel); orchTimp(39+k, t+2.2, vel, 1.8);
-        for(const m of [63,67,70,75]) orchBrass(m+k, t+2.2, vel*0.9, 0.9);
-      } else {   // the hymn in E flat: the melody in the brass, the strings beneath, a roll into it
-        const beat = 0.52;
-        const mel = [[58,1],[60,1],[63,2],[65,1],[67,1],[65,2],[63,1],[60,1],[58,3],[63,1],[65,1],[67,2],[68,1],[67,1],[65,2],[63,1],[60,1],[58,3]];
-        const chords = [[51,58,63,67],[44,56,60,63],[46,58,62,65],[51,58,63,67],[51,58,63,67],[44,56,60,63],[46,58,62,65],[51,58,63,67]];
-        let tt = 0; mel.forEach(([m,d],i)=>{ orchBrass(m+k, t+tt*beat, vel*0.8, d*beat*0.95, true); orchStrings([m+k+12], t+tt*beat, vel*0.35, d*beat*0.95); tt += d; });
-        for(let bar=0; bar<8; bar++) orchStrings(chords[bar].map(m=>m+k), t+bar*3*beat, vel*0.45, 3*beat);
-        orchTimp(39+k, t, vel*0.6, 1.5); orchTimp(39+k, t+12*beat, vel*0.6, 1.5); orchHarp(51+k-12, t, vel*0.6);
-      }
-      break; }
-    case 'Saturn': {   // the Bringer of Old Age: the flutes' and harps' tick-tock of two chords, the trombones descending, the bell tolling
-      const A=[59,64,67,71], B=[57,62,66,69];
-      for(let i=0;i<6;i++){ const ch = i%2 ? B : A; for(const m of ch){ orchCelesta(m+k, t+i*0.85, vel*0.3); orchHarp(m+k-12, t+i*0.85, vel*0.3); } }
-      [55,53,52,50].forEach((m,i)=>orchBrass(m+k, t+1.5+i*0.85, vel*0.6, 0.9, true));
-      [3.4,4.3,5.2].forEach((tt,i)=>{ orchBell(52+k, t+tt, vel*(0.7+0.1*i), 4.5); orchTimp(28+k, t+tt, vel*0.8, 2); });
-      orchStrings([40,47,52].map(m=>m+k), t, vel*0.5, 6);
-      break; }
-    case 'Uranus': {   // the Magician: four notes, G, E flat, A, B, in the trumpets and low brass, echoed by the timpani, then the bassoons' galumph
-      [55,51,57,59].forEach((m,i)=>{ orchBrass(m+k, t+i*0.36, vel*0.95, 0.32); orchBrass(m+k-12, t+i*0.36, vel*0.8, 0.32); });
-      [55,51,57,59].forEach((m,i)=>orchTimp(m+k-24, t+1.6+i*0.28, vel*0.9, 0.5));
-      [43,43,46,43,41,43,46,48].forEach((m,i)=>{ orchBrass(m+k, t+2.9+i*0.2, vel*0.5, 0.11, true); orchLegno(t+2.9+i*0.2, vel*0.6, m+k); });
-      break; }
-    case 'Neptune': {   // the Mystic: a wordless choir moving between E minor and G sharp minor, the harp rising and falling, celesta
-      orchChoir([64,67,71,76].map(m=>m+k), t, vel*0.8, 2.6); orchChoir([68,71,75,80].map(m=>m+k), t+2.8, vel*0.7, 2.6);
-      [52,55,59,64,67,71,76,79,76,71,67,64].forEach((m,i)=>orchHarp(m+k, t+0.3+i*0.11, vel*0.3));
-      [88,91,95].forEach((m,i)=>orchCelesta(m+k, t+1.2+i*0.7, vel*0.25));
-      orchStrings([40,47].map(m=>m+k), t, vel*0.35, 5.5);
-      break; }
-    case 'Pluto': { [91,95,98,93,96].forEach((m,i)=>orchCelesta(m+k, t+i*0.13, vel*0.35)); orchChoir([76,79].map(m=>m+k), t+0.2, vel*0.3, 1.2); orchStrings([88].map(m=>m+k), t, vel*0.25, 1.5, true); break; }
-    default: { orchCelesta(72+k, t, vel*0.5); orchHarp(60+k, t, vel*0.4); }
+function bandPlay(A, e, t){ if(A.back && e.r==='c') return; bandNote(A, e.i, e.m, t+e.roll*0.022, A.P.sec(e.b+e.d)-A.P.sec(e.b), A.shape ? A.shape(e) : e.v, e.r, { p:e.p, w:e.w, b:e.b, g:A.P.g }); }
+const skyHeld = who => { for(const f of spheres.fingers.values()) if(f.world===who) return true; return false; };
+function bandTick(until){
+  if(!audio || !spheres.on || !sphBus() || (!until && audio.ctx.state!=='running')) return; const now = audio.ctx.currentTime, look = until || now+0.6;
+  if(hush.on) bandStop(0.3);   // hushed: what was playing is over, and nothing waits behind the silence
+  if(!until) band.voices = band.voices.filter(V=>V.z > now);
+  for(const A of [...band.acts]){
+    while(!A.done){
+      const P = A.P, end = A.t0+P.sec(P.n), stop = A.taste ? A.t0+P.sec(A.taste) : end;
+      for(; A.i < P.ev.length; A.i++){ const e = P.ev[A.i], t = A.t0+P.sec(e.b); if(t >= look || t >= stop-1e-3) break; bandPlay(A, e, t); }
+      if(A.out==null && A.taste && look >= stop){ A.done = true; A.end = stop; break; }
+      if(A.i < P.ev.length || look < end) break;
+      if(A.kind==='theme' && !A.back && (A.more > 0 || (skyHeld(A.who) && !skyAsleep()))){ A.more = Math.max(0, A.more-1); A.no = (A.no+1) % HOLST[A.who].length; A.P = skyPage(A.who, A.no); A.i = 0; A.t0 = end; band.next[A.who] = { no:(A.no+1) % HOLST[A.who].length, t:end }; continue; }   // straight on into the next phrase
+      for(const e of P.land) bandPlay(A, e, A.t0+P.sec(e.b)); A.done = true; A.end = end;
+    }
+    if(A.done && A.kind!=='air' && now > A.end+(A.P.land.length ? 0.3 : 0) && !A.over){ A.over = true; if(A.kind==='theme'){ if(band.next[A.who]) band.next[A.who].t = now; bandFront(); } else if(A.kind!=='bits') bandAir(); }
+    if(A.over && !band.voices.some(V=>V.A===A)) bandAway(A);
   }
 }
+function bandAway(A){ const i = band.acts.indexOf(A); if(i>=0) band.acts.splice(i, 1); for(const n of [A.near, A.far, ...Object.values(A.desk)]) try{ n.disconnect(); }catch(e){} }
+function bandFade(A, sec){ const t = audio.ctx.currentTime; A.done = A.over = true; A.end = t; for(const g of [A.near.gain, A.far.gain]){ g.cancelScheduledValues(t); g.setTargetAtTime(0, t, sec/3); } for(const V of band.voices) if(V.A===A){ if(V.t > t){ try{ V.src.stop(t); }catch(e){} V.z = t; } else bandHush(V, t+sec, 0.05); } }
+function bandFront(){   // the newest theme still playing stands in front, the one before it behind, and no more than that
+  const L = band.acts.filter(A=>A.kind==='theme' && !A.over).sort((a,b)=>b.from-a.from), T = L.filter((A, i)=>!i || A.who!==L[0].who), t = audio.ctx.currentTime;
+  T.forEach((A, i)=>{ if(i > 1){ bandFade(A, 1); return; } const back = i===1; if(back===A.back) return; A.back = back; A.near.gain.cancelScheduledValues(t); A.near.gain.setTargetAtTime(back ? 0.1 : 1, t, back ? 0.16 : 0.5); A.far.gain.setTargetAtTime(back ? 0.3 : 1, t, back ? 0.2 : 0.5); });
+  bandAir();
+}
+function bandStop(sec){ if(audio) for(const A of band.acts) if(!A.over) bandFade(A, sec||0.2); spheres.bedT = 2.5; }
+function bandLeave(o){   // the planets go back in their box: the hall is let go of gently, not cut
+  const b = o.bus; if(!b || !audio) return; bandStop(0.25); const t = audio.ctx.currentTime, g = b.end.gain; o.bus = null;
+  try{ b.end.disconnect(); b.end.connect(audio.master); g.cancelScheduledValues(t); g.setValueAtTime(o.amp ? o.amp.gain.value : 0.5, t); g.linearRampToValueAtTime(0, t+0.3); }catch(e){}
+  const V = band.voices; band.voices = []; band.acts = []; setTimeout(()=>{ for(const v of V) try{ v.src.stop(); }catch(e){} for(const n of b.nodes) try{ n.disconnect(); }catch(e){} }, 420);
+}
+const skyAwake = () => { band.woke = performance.now(); };
+const SKY_SLEEP = 150;   // seconds without a touch until the sky's own sound comes to rest
+/* A touch on a world. Its theme begins at once with the page it had come to; while it plays, another touch asks for the page after it, and the orchestra leans in to
+   say so. Left for a while, it begins its next passage from the start and not from the middle of a tune. */
+function skyPlay(who, vel){
+  if(!HOLST[who] || !audio || hush.on) return null; skyAwake(); const live = band.acts.find(A=>A.kind==='theme' && A.who===who && !A.over);
+  if(live && !live.done){ live.more = 1; const t = audio.ctx.currentTime; live.from = t; bandFront(); live.near.gain.setTargetAtTime(1.28, t, 0.05); live.near.gain.setTargetAtTime(1, t+0.5, 0.4);
+    const mine = band.voices.filter(V=>V.A===live && V.t <= t), held = mine.filter(V=>V.rel > t && ORCH[V.inst].up), now = [...new Set((held.length ? held : mine.slice(-1)).map(V=>V.m))].slice(0, 3); now.forEach((m, i)=>bandNote(live, 'hp', m < 60 ? m+12 : m, t+0.01+i*0.03, 0.6, 0.55, 'x', { p:-2, w:0, b:0, g:live.P.g })); return live; }
+  const L = HOLST[who], B = band.next[who], t = audio.ctx.currentTime; let no = B ? B.no : 0; if(B && t-B.t > 15) while(!L[no][0]) no = (no+1) % L.length;
+  const A = bandAct(who, no, { v:vel||1, join:!!live, t0:live ? Math.max(t+0.012, live.end) : t+0.012 }); /* (asked for as the last one was ending: it follows on the beat) */ if(!A) return null; band.next[who] = { no:(no+1) % L.length, t }; bandFront(); bandTick(); return A;
+}
+/* a finger that only brushes a world: its first few notes, from a distance */
+const TASTE = { Mars:5, Venus:4, Mercury:14, Jupiter:3, Saturn:4, Uranus:12, Neptune:3, Sun:3, Earth:4, Ceres:7, Pluto:3 };
+function skyTaste(who, vel){
+  if(!HOLST[who] || !audio || hush.on || band.acts.some(A=>A.who===who && !A.over)) return; skyAwake(); if(band.acts.filter(A=>A.kind==='taste').length > 2) return;
+  if(bandAct(who, 0, { kind:'taste', taste:TASTE[who]||4, v:0.55*(vel||1) })) bandTick(); bandAir();
+}
+function holstBody(b, vel, glancing){
+  b.cue = (b.cue||0)+1; const who = skyName(b);
+  if(b.debris) return skyBit(b.n, [['xy', skyRock(), 0, 0.1, 0.5*vel], ['le', 55+Math.round(b.r), 0, 0.1, 0.45*vel]], 1.8);
+  if(glancing){ skyTaste(who, vel); return skyBit(who, [['le', 43, 0, 0.1, 0.5*vel], ['ti', 43, 0, 0.3, 0.3*vel]]); }
+  return skyPlay(who, vel);
+}
+/* one small thing after another, outside the themes: who, note, when, how long, how hard */
+function skyBit(who, notes, g){ if(!audio || hush.on) return; skyAwake(); let A = band.acts.find(q=>q.kind==='bits' && !q.over); if(!A){ A = bandAct('Ceres', 0, { kind:'bits', done:true, end:0 }); if(!A) return; } A.who = who; A.end = audio.ctx.currentTime+1; const t = audio.ctx.currentTime+0.004; for(const [i, m, at, d, v] of notes) bandNote(A, i, m, t+at, d, v, 'x', { p:-1, w:0, b:0, g:g||1 }); }
+/* The moons sing their planet's tune: a big one a few notes of it in its own rhythm, each its own few; the little ones a note each, the next one every time, so a
+   finger drawn through Saturn's hundred and forty-six picks it out. */
+const skyTunes = {};
+function skyTune(who){
+  if(skyTunes[who]) return skyTunes[who]; const L = HOLST[who] || HOLST.Earth, out = [];
+  for(let no=0; no<L.length && out.length<48; no++){ if(who==='Jupiter' && !no) continue; const P = skyPage(HOLST[who] ? who : 'Earth', no), top = new Map(); for(const e of P.ev) if(e.r==='m' && (!top.has(e.b) || top.get(e.b).m < e.m)) top.set(e.b, e); const l = [...top.values()].sort((a,b)=>a.b-b.b); l.forEach((e, i)=>out.push([e.m, i+1<l.length ? P.sec(l[i+1].b)-P.sec(e.b) : 0.8])); }
+  return skyTunes[who] = out;
+}
+const skyHigh = (m, lo) => { while(m < lo) m += 12; while(m >= lo+12) m -= 12; return m; };
 function holstMoon(b, m, vel){
-  const t = audio.ctx.currentTime + 0.005, st = scaleSteps();
-  const deg = (Math.abs(Math.round(m.orb*7+m.d*3)) % (st.length*2)), base = m.major ? 79 : 86;
-  const midi = quantMidi(base + state.key + degSemis(deg));
-  orchCelesta(midi, t, (vel==null?0.8:vel)*(m.major?0.7:0.45)); if(m.major) orchHarp(midi-12, t, (vel==null?0.8:vel)*0.4);
+  const T = skyTune(skyName(b)), v = vel==null ? 0.8 : vel;
+  if(!m.major){ const n = T[(b.sing = (b.sing||0)+1) % T.length][0]; return skyBit(m.n, [['ce', skyHigh(n, 83), 0, 0.3, 0.75*v]], 3); }
+  const i = b.moons.filter(q=>q.major).indexOf(m), five = Array.from({ length:5 }, (_, k)=>T[(Math.max(0, i)*5+k) % T.length]), k = 1.15/five.slice(0, 4).reduce((s, n)=>s+Math.min(1, n[1]), 0.001); let at = 0; const out = [], lift = skyHigh(five[0][0], 72)-five[0][0];
+  for(const [n, d] of five){ out.push(['ce', n+lift+12, at, 0.5, 0.65*v], ['hp', n+lift, at, 0.5, 0.6*v]); at += Math.min(1, d)*Math.min(1, k); } skyBit(m.n, out, 1.5);
 }
-function holstRing(band, speed){
-  const t = audio.ctx.currentTime + 0.005, st = scaleSteps();
-  orchCelesta(quantMidi(84 + state.key + degSemis((band*2) % (st.length*2))), t, 0.35+0.4*speed);
-  orchHarp(quantMidi(72 + state.key + degSemis((band*2) % (st.length*2))), t, 0.3+0.3*speed);
-  if(speed>0.5) orchCelesta(quantMidi(91 + state.key + degSemis((band*2+1) % (st.length*2))), t+0.03, 0.3);
+/* Saturn's rings are his two chords, a note to a band, and a quick finger rings the bell over them */
+const RING_NOTES = [57, 65, 71, 67, 75];
+function holstRing(band5, speed){ const m = RING_NOTES[band5] || 69, out = [['hp', m+12, 0, 0.6, 0.55+0.35*speed], ['ce', m+24, 0.01, 0.4, 0.3+0.3*speed]]; if(speed > 0.5) out.push(['be', band5%2 ? 69 : 67, 0.02, 1, 0.3*speed]); skyBit('rings', out); }
+/* the belt lies at Jupiter's door: each rock is the next note of the figure his strings rush in with */
+const ROCKS = [76,79,81,76,79,81,84,86,81,84,86,81]; let rockN = 0; const skyRock = () => ROCKS[rockN++ % ROCKS.length];
+function holstAsteroid(a){ skyBit('belt', [['xy', skyRock(), 0, 0.12, 0.75], ['le', 60, 0, 0.05, 0.3]], 1.6); }
+/* ---- what happens in the sky ----
+   One call for each kind of event, made at the moment it is seen. k is how hard, 0 to 1: at 0.05 a graze whispers, at 1 the room shakes. size is how big what is hit
+   is, 0 a rock, 1 Jupiter. Each has its gesture from the suite, and all of them can fall on top of one another: the conductor's ceiling holds.
+     holstHit(k, size)      two worlds, or a meteorite: the grinding chord Mars ends on, as much of it as the blow is worth, and his rhythm after a great one
+     holstMerge(k, size)    two become one: Mercury's two keys at once melt into Venus's chord
+     holstSunfall(k, size)  into the Sun: the organ's slide from Uranus, the Sun's chord, and then hardly anything
+     holstLeave(k, size)    a world is lost: Neptune's last two chords, going away
+     holstLaunch(k, size)   Mercury's figure running up;  holstLand(k, size) the same coming down to rest
+     holstVisit(k, arrive)  visitors: Uranus's four notes on high tremolo strings and celesta; when one calls on a world, only the run
+   notes: [who, note, seconds from now, how long, how hard] ---- */
+const unit = x => Math.max(0, Math.min(1, x==null || x!==x ? 0.5 : +x)), skyAsleep = () => performance.now()-band.woke > SKY_SLEEP*1000;
+function skyEvent(who, notes, g, dip){
+  if(!audio || hush.on || !spheres.on) return []; const A = bandAct('~god', 0, { who, kind:'cue', done:true, P:{ land:[], g:1 } }); if(!A) return []; const t = audio.ctx.currentTime+0.006; let end = t;
+  if(dip > 0.05) for(const Q of band.acts) if(Q.kind==='theme' && !Q.over && !Q.back){ Q.near.gain.setTargetAtTime(1-0.8*dip, t, 0.02); Q.near.gain.setTargetAtTime(1, t+0.5+dip, 0.6); }   // a great blow is heard over whatever was playing
+  const out = notes.map(([i, m, at, d, v, how])=>{ end = Math.max(end, t+at+d); return bandNote(A, i, m, t+at, d, v, 'x', Object.assign({ p:-1, w:0, b:0, g }, how)); }); A.end = end; return out;
 }
-function holstAsteroid(a){ const t = audio.ctx.currentTime + 0.005; orchLegno(t, 0.7, 60 + Math.round(a.r*4)); }
-function holstBoom(vel, size, sun){
-  const t = audio.ctx.currentTime + 0.005, ctx = audio.ctx, out = orchOut(); if(!out) return;
-  orchTimp(29+state.key, t, vel, 2.5*(0.5+size)); orchTimp(24+state.key, t+0.05, vel*0.8, 3);
-  const n=ctx.createBufferSource(); n.buffer=orchNoise(); n.loop=true; const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(4000,t); lp.frequency.exponentialRampToValueAtTime(120,t+1.2+size);
-  const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.5*vel,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+1.4+size);
-  n.connect(lp); lp.connect(g); g.connect(out); n.start(t); n.stop(t+1.6+size);
-  for(const m of [43,49,55,58]) orchBrass(m+state.key, t+0.02, vel*0.8, 0.5);   // the Mars chord, for a catastrophe
-  for(let i=0;i<8;i++) orchCelesta(84+state.key+Math.floor(Math.random()*14), t+0.15+Math.random()*0.9, 0.25);
-  if(sun) orchBrass(36+state.key, t+0.1, vel*0.7, 1.4);
+function bandGlide(V, m, t, sec){ if(V && V.src.playbackRate){ const p = V.src.playbackRate, k = Math.pow(2, (m-V.m)/12), v = p.value; p.setValueAtTime(v, V.t+t); p.exponentialRampToValueAtTime(v*k, V.t+t+sec); } }
+const GRIND = [['tu',36],['tb',43],['tb',48],['hn',56],['hn',61],['hn',67],['tp',68],['tp',72],['tp',73],['tp',79]];   // C G, and A flat and D flat ground against them
+function holstHit(k, size){
+  k = unit(k); size = unit(size); if(k < 0.3){ const now = performance.now(); if(now-(band.tap||0) < 90) return; band.tap = now; }   // rubble knocks, it does not rattle
+  const v = 0.1+0.9*k, d = 0.22+0.5*k+0.6*size*k, n = [['le', Math.round(67-24*size), 0, 0.1, 0.35+0.6*k], ['ti', size > 0.4 ? 36 : 43, 0, 0.5+size, 0.15+0.85*k]], up = Math.max(0, (k-0.12)/0.88);
+  GRIND.slice(size < 0.2 ? 2 : 0, Math.round(10*up)+(up > 0 ? 2 : 0)).forEach(([i, m])=>n.push([i, m, 0.004, d, v]));
+  if(up <= 0) n.push(['sp', 84, 0, 0.35, 0.3], ['sp', 85, 0.03, 0.35, 0.3]);
+  if(k > 0.3) for(let i=0, at=0.02; i<Math.round(3+9*k*size); i++){ n.push(['bd', 33-5*size, at, 0.4, v*(0.35+0.65*size)*Math.pow(0.8, i)]); at += 0.09+0.07*i*(0.4+0.6*skyRnd()); }   // the ground shakes, and settles
+  if(k > 0.45) n.push(['tm', 48, 0, 2+3*size, 0.9*k*k], ['cy', 60, 0, 1.2, 0.7*k]);
+  if(k > 0.7 && size > 0.3) n.push(['or', 24, 0, 1.2+1.5*size, k]);
+  for(let i=0; i<Math.round(8*k*(1.15-size)); i++) n.push([i%2 ? 'xy' : 'ce', [79,80,84,85,91,92,96,97][Math.floor(skyRnd()*8)], 0.1+skyRnd()*(0.4+0.9*k), 0.2, 0.25+0.35*k*skyRnd()]);   // the pieces
+  if(k > 0.7){ const b = 0.4545, at = 1.05+0.35*size, w = 0.62*v; [0, 1/3, 2/3, 1].forEach((x, i)=>{ const L = i===3 ? 0.7 : 0.11; for(const [who, m] of GRIND.slice(0, size > 0.3 ? 6 : 4)) n.push([who, m, at+x*b, L, w*(i===3 ? 1 : 0.8)]); n.push(['ti', 36, at+x*b, L, w]); }); }   // da-da-da DUM
+  skyEvent('hit', n, 1.05+0.5*k*k*k, k);
 }
-function holstMerge(size){ const t = audio.ctx.currentTime + 0.005; orchTimp(31+state.key, t, 0.8, 2.2); orchChoir([48,55,60,64].map(m=>m+state.key), t+0.05, 0.8, 1.6+size); orchStrings([55,60,64,67].map(m=>m+state.key), t+0.1, 0.5, 2+size); orchBell(60+state.key, t+0.3, 0.5, 3); }
-function holstLeave(){ const t = audio.ctx.currentTime + 0.005; orchWhoosh(t, false, 1.6, 0.5); orchChoir([64,67,71].map(m=>m+state.key), t, 0.5, 1.2); orchStrings([52,59].map(m=>m+state.key), t, 0.35, 2.4); }
-function holstLaunch(kind){ const t = audio.ctx.currentTime + 0.005; orchWhoosh(t, true, kind==='rocket'?1.2:1.8, 0.8); orchTimp(36+state.key, t, 0.5, 0.8); }
-function holstLand(kind){ const t = audio.ctx.currentTime + 0.005; orchWhoosh(t, false, 0.5, 0.5); orchTimp(43+state.key, t+0.45, 0.6, 0.6); if(kind==='starship') [72,76,79].forEach((m,i)=>orchCelesta(m+state.key, t+0.6+i*0.12, 0.5)); else orchCelesta(88+state.key, t+0.6, 0.5); }
-function holstAlien(arrive){ const t = audio.ctx.currentTime + 0.005; orchWarble(t, arrive?2.2:0.9, arrive?0.9:0.6); }
-function holstCue(what){
-  const t = audio.ctx.currentTime + 0.02, k = state.key;
-  if(what==='enter'){ orchTimp(36+k, t, 0.7, 2); orchChoir([48,55,60,64,67].map(m=>m+k), t+0.05, 0.7, 2.4); orchStrings([40,47,52,55].map(m=>m+k), t, 0.4, 3); [72,76,79,84].forEach((m,i)=>orchHarp(m+k, t+0.3+i*0.15, 0.5)); spheres.bedT = 3; }
-  else { orchTimp(31+k, t, 1, 2.5); orchTimp(31+k, t+0.35, 1, 2.5); [55,51,57,59].forEach((m,i)=>{ orchBrass(m+k, t+0.5+i*0.3, 0.95, 0.28); orchBrass(m+k-12, t+0.5+i*0.3, 0.8, 0.28); }); }
+let skyRnd = Math.random;
+function holstMerge(k, size){
+  k = unit(k); size = unit(size); const low = size > 0.45 ? 0 : 12, sec = 1.6+1.4*size, v = 0.45+0.3*k, from = [46,53,58,62,64,68,71], to = [39,51,58,63,67,70,74], lead = 0.28;   // B flat and E together, melting into E flat with a ninth
+  const V = skyEvent('merge', from.map((m, i)=>['st', m+(i<2 ? low : 0), 0, sec, v*(i>4 ? 0.7 : 1), { up:0.09, off:0.9 }]).concat(to.slice(3).map(m=>['ch', m, 0.35, sec-0.1, v*0.9]), [['hp', 51, lead, 1, v], ['hp', 58, lead+0.08, 1, v], ['hp', 63, lead+0.16, 1, v], ['hp', 70, lead+0.24, 1, v], ['ti', 39, lead, 1.4, 0.3+0.5*k], ['be', 63, lead+0.1, 2, 0.3+0.3*size], ['hn', 51+low, lead, sec-0.3, v*0.8]]), 0.75+0.55*k, 0.4*k);
+  from.forEach((m, i)=>bandGlide(V[i], to[i]+(i<2 ? low : 0), lead, 0.42));
+}
+function holstSunfall(k, size){
+  k = unit(k); size = unit(size); const f = 0.7+0.5*size, v = 0.4+0.6*k, n = [['or', 48, 0, f+0.1, v], ['st', 72, 0, f, v*0.7], ['st', 60, 0, f, v*0.8], ['tb', 60, 0, f, v*0.6]];
+  for(const [i, m] of [['tu',27],['tb',39],['tb',46],['hn',51],['hn',55],['hn',58]].concat(k > 0.4 ? [['tp',63],['tp',67],['tp',70]] : [])) n.push([i, m, f, 0.8+1.2*size, v]);
+  n.push(['ti', 39, f, 1.5, v], ['bd', 30, f, 1.5, v*(0.5+0.5*size)], ['tm', 48, f, 3+2*size, v*0.8], ['be', 63, f, 3, v*0.7], ['ch', 67, f+0.1, 1.2+size, v*0.7], ['ch', 70, f+0.1, 1.2+size, v*0.7], ['ch', 75, f+0.1, 1.2+size, v*0.7], ['sp', 88, f+2+size, 2.4, 0.16], ['sp', 95, f+2+size, 2.4, 0.13]);
+  const V = skyEvent('sunfall', n, 0.75+0.8*k, k); for(let i=0; i<4; i++) bandGlide(V[i], V[i] ? V[i].m-24 : 0, 0.05, f-0.05);
+}
+function holstLeave(k, size){
+  k = unit(k); size = unit(size); const A = [60,63,65,69,72,75,79], B = [59,61,64,68,73,76,80], n = []; [[A,0,1],[B,1.5,0.75],[A,2.7,0.42],[B,4.2,0.2]].forEach(([c, at, v])=>c.forEach(m=>n.push(['ch', m, at, 1.35, v*(0.5+0.3*k)])));
+  [84,80,77,72,68].forEach((m, i)=>n.push(['hp', m, i*0.13, 0.6, (0.5-0.07*i)*(0.5+0.5*k)])); if(size > 0.4) n.push(['st', 41, 0, 2.6, 0.4, { up:0.5, off:1.2 }], ['st', 40, 2.6, 2.4, 0.2, { up:0.4, off:1.6 }]); skyEvent('leave', n, 0.68, 0);
+}
+const DART = [53,58,62,64,59,56,65,70,74,76,71,68,77,82,86];   // Mercury's first bars: up a chord of B flat, down one of E, an octave higher each time
+function holstLaunch(k, size){
+  if(skyAsleep()) return; k = unit(k); size = unit(size); const n = [], v = 0.45+0.4*k; let at = 0; DART.forEach((m, i)=>{ const u = v*(0.5+0.5*i/14); n.push(['pz', m, at, 0.2, u], [i > 8 ? 'ce' : 'st', m, at, 0.09, u*0.8]); at += 0.095-0.003*i; });
+  n.push(['ti', 41, 0, 0.8, v*0.6]); if(size > 0.05) for(const [m, x] of [[65,0.55],[70,0.75],[74,0.95]]) n.push(['hn', m, x, m===74 ? 0.7 : 0.22, v*0.7]); skyEvent('launch', n, 0.95, 0);
+}
+function holstLand(k, size){
+  if(skyAsleep()) return; k = unit(k); size = unit(size); const n = [], v = 0.45+0.35*k; let at = 0; DART.slice(3, 13).reverse().forEach((m, i)=>{ n.push(['ce', m+12, at, 0.15, v*(0.9-0.05*i)]); at += 0.06+0.007*i; });
+  n.push(['ti', 41, at, 0.8, v*0.8], ['pz', 41, at, 0.5, v]); for(const m of [58,62,65,70]) n.push(['hp', m+12, at+(m-58)*0.006, 1, v*0.8]); if(size > 0.05) for(const m of [58,65,70]) n.push(['hn', m, at, 0.9, v*0.55]); skyEvent('land', n, 0.95, 0);
+}
+function holstVisit(k, arrive){
+  if(skyAsleep()) return; k = unit(k); const v = 0.35+0.4*k, n = [];
+  if(arrive) [67,63,69,59].forEach((m, i)=>{ const L = i===3 ? 1.5 : 0.34; n.push(['sp', m+12, i*0.36, L, v], ['sp', m+24, i*0.36, L, v*0.6], ['ce', m+24, i*0.36, L, v]); });
+  const at = arrive ? 1.35 : 0; [75,76,79,80,83,87,88,91,92,95].forEach((m, i)=>n.push(['ce', m, at+i*0.075, 0.2, v*(0.9-0.05*i)])); const s = n.length; n.push(['sv', 79, at, arrive ? 1.5 : 0.8, v*0.5]); const V = skyEvent('visit', n, 1.3, 0); bandGlide(V[s], 88, 0.05, 0.35); }
+/* the way in, and God mode's sign. The players may still be on their way when the sky opens: it waits for the ones it needs, a second at most */
+function holstCue(what){ band.cue = { what, t:performance.now() }; skyAwake(); spheres.bedT = what==='enter' ? 6.5 : 7; orchMake(); }
+function bandCue(){
+  const C = band.cue; if(!C || !audio || !sphBus() || hush.on) return; if(!(orch.hall && orch.kit.st && orch.kit.ch && orch.kit.hp && orch.kit.ti && (C.what==='enter' || orch.kit.tp)) && performance.now()-C.t < 1200) return;
+  band.cue = null; if(C.what==='god') for(const A of [...band.acts]) if(A.kind==='theme' || A.kind==='taste') bandFade(A, 0.5); if(bandAct('~'+C.what, 0, { kind:'cue' })) bandTick(); bandAir();
+}
+/* ---- the air between the worlds ----
+   What the sky sounds like when nobody touches it: long, quiet breaths of muted strings and far voices. The harmony is the suite's own and it comes from the sky: the
+   two worlds standing nearest in line, seen from the Sun, lend it their chords, one and then the other. When a world passes the top of the circle it lets fall one
+   note. A theme stills the air until it has ended. Left alone for two and a half minutes the sky falls asleep, and wakes at a touch. ---- */
+const AIR = { Sun:'Eb2Bb2Eb3G3Bb3', Mercury:'Bb2F3D4E4Ab4', Venus:'Eb2Bb2G3D4F4', Earth:'D2A2Gb3B3E4', Mars:'G2D3G3Ab3Db4', Ceres:'A2E3B3D4E4', Jupiter:'C3G3A3D4E4', Saturn:'F2A3Eb4F4B4', Uranus:'G2Eb3A3B3Eb4', Neptune:'E2B2G3B3E4', Pluto:'Ab2Eb3Ab3B3Eb4' };
+const airNotes = who => (AIR[who]||AIR.Neptune).match(/[A-G]b?\d/g).map(q=>readNotes(q)[0][0]);
+const skyBusy = () => band.acts.some(A=>(A.kind==='theme' || (A.kind==='cue' && !A.done)) && !A.over);
+function bandAir(){ const A = band.air; if(!A || A.over) return; const t = audio.ctx.currentTime, b = skyBusy(); A.near.gain.setTargetAtTime(b ? 0 : 1, t, b ? 0.3 : 1.5); A.far.gain.setTargetAtTime(b ? 0.06 : 1, t, b ? 0.4 : 1.5); }
+function sphLine(){   // the two worlds nearest in line, seen from the middle, that were not so the last time
+  const W = spheres.bodies.filter(b=>!b.sun && !b.debris && b.alive).map(b=>({ n:skyName(b), a:Math.atan2(b.y-CY, b.x-CX) })); let best = null;
+  for(let i=0; i<W.length; i++) for(let j=i+1; j<W.length; j++){ const d = Math.abs(Math.atan2(Math.sin(W[i].a-W[j].a), Math.cos(W[i].a-W[j].a))), k = W[i].n+'|'+W[j].n; if(k!==band.line && (!best || d < best.d)) best = { d, k, two:[W[j].n, W[i].n] }; }
+  return best || { d:3, k:'', two:['Neptune', 'Pluto'] };
+}
+function sphBedTick(dt){
+  if(!audio || !spheres.on || hush.on || !sphBus()) return; if(skyAsleep()){ spheres.bedT = 0; return; }
+  let A = band.air; if(!A || A.over){ A = band.air = bandAct('~god', 0, { who:'air', kind:'air', done:true, P:{ land:[], g:1 } }); if(!A) return; }
+  const now = audio.ctx.currentTime, busy = skyBusy();
+  for(const b of spheres.bodies){ if(b.sun || b.debris) continue; const side = b.x < CX, top = b.y < CY; if(top && b.side!=null && side!==b.side && !busy && now > (band.fell||0)+2.4 && spheres.bedT < 1e6){ band.fell = now; const N = airNotes(skyName(b)); b.fall = (b.fall||0)+1; bandNote(A, b.fall%2 ? 'hp' : 'ce', skyHigh(N[1+b.fall%4], 76), now+0.02, 1, 0.3, 'x', { p:-1, w:0, b:0, g:0.45 }); } b.side = side; }
+  spheres.bedT = (spheres.bedT||0)-dt; if(spheres.bedT > 0) return; if(busy){ spheres.bedT = 1.5; return; }
+  const L = sphLine(), v = (0.5+0.3*Math.max(0, 1-L.d))*(spheres.god ? 0.75 : 1); band.line = L.k; band.breath = (band.breath||0)+1; spheres.bedT = 13.5;
+  L.two.forEach((who, i)=>{ const N = airNotes(who), t = now+0.05+i*6.6, H = { p:-1, w:0, b:0, g:0.38, up:2.6, off:3.2 }; N.forEach((m, j)=>bandNote(A, 'st', m, t+j*0.25, 5.6, v*(j<2 ? 0.62 : 0.5), 'c', H)); (band.breath%2 ? N.slice(2) : N.slice(3)).forEach((m, j)=>bandNote(A, 'ch', m+12, t+1.2+j*0.4, 4.2, v*0.5, 'c', Object.assign({}, H, { up:2, off:2.8 }))); if(i===band.breath%2) bandNote(A, 'or', N[0] > 40 ? N[0]-12 : N[0], t, 5.6, v*0.45, 'c', H); });
 }
 
 /* ================= the song: a three-minute timeline around the rim =================

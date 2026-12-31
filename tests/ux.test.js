@@ -256,10 +256,10 @@ const HELP = ()=>{
   await page.evaluate(()=>{ window.CAPP=CAP(); });
   for(const w of ['Jupiter','Saturn','Mars','Sun']){ const b = await page.evaluate(w=>{ const b=spheres.bodies.find(q=>q.n===w), p=spheres.puck, d=objects.find(o=>o.type==='delay');
       if(Math.hypot(b.x-p.x,b.y-p.y) < hitR(p)+10){ p.x=d.x-(p.x-d.x); computePatch(); }   // the world about to be touched is under the planets block itself (the demo's delay now stands on Mars's orbit): the block steps to the delay's other side
-      return { x:b.x, y:b.y }; }, w); await page.touchscreen.tap(b.x, b.y); await page.waitForTimeout(w==='Sun' ? 4200 : 1700); }
+      return { x:b.x, y:b.y }; }, w); await page.touchscreen.tap(b.x, b.y); await page.waitForTimeout(w==='Sun' ? 8200 : w==='Mars' ? 9500 : 1700); }
   const plL = await page.evaluate(()=>CAPP.stop());
   check('planets opened from the demo and standing right beside its delay play straight to the centre', pl0.on && pl0.hop==='C' && pl0.beside<pl0.link, pl0);
-  check('planets: Jupiter, Saturn, Mars and the Sun touched from the demo are heard, their loudest 400 ms within 2 dB of -18 dBFS (from the demo it was digital silence; on an empty table 22 dB over the harp)', Math.abs(plL.loud+18)<=2, plL);
+  check('planets: Jupiter, Saturn, Mars and the Sun touched from the demo are heard, and tower over a table of blocks: their loudest 400 ms between -14.5 and -11 dBFS (from the demo it was digital silence; then it was levelled with the harp at -18, and Mars was no louder than the demo. tests/spheres.test.js holds each world to its own level)', plL.loud>=-14.5 && plL.loud<=-11, plL);
   check('planets has a way back on the table: a pill at least 48 px tall inside the circle', pl0.btn && pl0.btn.h>=48 && Math.hypot(pl0.btn.x+pl0.btn.w/2-await page.evaluate(()=>CX), pl0.btn.y+pl0.btn.h-await page.evaluate(()=>CY)) < await page.evaluate(()=>TABLE_R), pl0.btn);
   await page.touchscreen.tap(pl0.btn.x+pl0.btn.w/2, pl0.btn.y+pl0.btn.h/2); await page.waitForTimeout(200);
   const pl1 = await page.evaluate(async()=>{ const out={ on:spheres.on, n:objects.length, planets:objects.some(o=>o.type==='spheres'), gains:objects.filter(o=>o.out).every(o=>o.out.gain.value>0.5 || o.fmTo || o.muted), stack:undoStack.length };
