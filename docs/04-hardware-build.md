@@ -82,6 +82,12 @@ Total: typically **£30 to £100** on top of a TV and phone you already have.
   they open out from a block that has just been put down. Each label is turned to be read
   from the nearest edge of the table and stands on that side of its block, so everyone
   standing round the table can read the blocks in front of them.
+- **A turned block says what is being set.** While a block turns, and for a second after, a
+  card beside it says what is changing, what it is at and what that means: *Brightness /
+  544 Hz / mellow*. It is turned to the nearest edge like the label, stands on the far side
+  of the block from the hand, and its number is about 15 mm high on the TV, its small lines
+  about 8. A block that is only slid along says nothing. This has been run against the 3D
+  model: under a real camera, see that a block at rest never raises its card by itself.
 - **A block's place is corrected for its height.** A marker rides on top of its body, nearer
   the lens than the screen is, so through the calibration it would read 20 mm too far out for
   a cube at the rim and 29 mm for a truncated octahedron. The table works out where the lens

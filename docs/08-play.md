@@ -60,10 +60,10 @@ under any of it.
 | Instrument | By touch | By hands | Turn | Slide | Faces |
 |---|---|---|---|---|---|
 | **theremin** | drag a finger in its field: nearer the block is higher | on the table, the block is the antenna: a hand closer to it is higher, a second hand's height is the volume; at a webcam, pitch runs left to right | range, 1–4 octaves | level | FREE · IN KEY · GLIDE |
-| **air drums** | tap the four pads around it; slide onto another pad for a roll | strike downward over a pad; the depth of the strike is the velocity | kit pitch | level | FREE · ON THE GRID · BIG KIT · TOMS · ELECTRO · WOOD |
-| **harp** | sweep across the strings that fan out from it, or tap one string to pluck it | sweep a fingertip across them in the air | root note (C3–C5) | level | HARP · NYLON · STEEL · BELL · GLASS · KOTO |
-| **marbles** | flick from the ring around it to launch a marble; it plays whatever it rolls over | pinch on the ring and flick | energy: speed, and how many blocks it can bounce off | level of its own voice (the rim's tick) | FLICK · ONE A BAR · TWO A BAR · EVERY BEAT |
-| **hum** | hum or sing into the microphone | — | octave, −2 to +2 | level | FOLLOW · NOTES · HARMONY · OCTAVES |
+| **air drums** | tap the four pads around it; slide onto another pad for a roll | strike downward over a pad; the depth of the strike is the velocity | drum pitch, 6 semitones down to 6 up | level | FREE · ON THE GRID · BIG KIT · TOMS · ELECTRO · WOOD |
+| **harp** | sweep across the strings that fan out from it, or tap one string to pluck it | sweep a fingertip across them in the air | its lowest string, the root (C2–C4 in C) | level | HARP · NYLON · STEEL · BELL · GLASS · KOTO |
+| **marbles** | flick from the ring around it to launch a marble; it plays whatever it rolls over | pinch on the ring and flick | marble speed, and how many blocks one can bounce off | level of its own voice (the rim's tick) | FLICK · ONE A BAR · TWO A BAR · EVERY BEAT |
+| **hum** | hum or sing into the microphone | — | pitch, 2 octaves down to 2 up | level | FOLLOW · NOTES · HARMONY · OCTAVES |
 | **my voice** | hold its middle and make a sound (two seconds at most); let go and it is an instrument | — | its note, in the key, an octave either side of the one it was made on | level | ME · CHIPMUNK · MONSTER · BACKWARDS · ROBOT |
 | **conductor** | tap its ring in time | beat time in the air; strikes are beats | — | how quickly the tempo follows | TEMPO · TEMPO + DYNAMICS |
 | **air knob** | — | sits by any block; raise a hand to turn that block's ring | — | — | TURN · SLIDE · BOTH |

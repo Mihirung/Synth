@@ -25,7 +25,7 @@ two-sided puck for two.
 | **express** | an oscillator, a filter, a mic (live), or anywhere | velocity depth | velocity curve soft–hard | where aftertouch goes: VIBRATO · BRIGHT · TREMOLO · BEND · PAN · GROWL |
 | **steps** | a sequencer, or a loop | pattern length 1–16 (beside a loop: the sixteenth its bar starts on) | rate 1/32 · 1/16 · 1/8 · 1/4 | FORWARD · REVERSE · PING-PONG · RANDOM · DRUNK · SKIP |
 | **euclid** | a sequencer | hits 1–16 | rotate the pattern | pitches: ROOT · ALTERNATE · RISING · RANDOM · FALLING · UP AND DOWN |
-| **chance** | a sequencer | probability 100 → 5 % | humanise | DICE · RATCHET · FILL · SKIP · GHOST · DROP |
+| **chance** | a sequencer | how often: 100 → 5 % of the notes play (DICE); on the other faces 0 → 95 % of them stutter, skip or echo, or of the bars drop out (FILL: up to 38 % of the gaps are filled) | humanise | DICE · RATCHET · FILL · SKIP · GHOST · DROP |
 | **chain** | a sequencer | every 1 · 2 · 4 · 8 bars | how many patterns, 2–6 | LOOP · PING-PONG · RANDOM · SONG · ONCE · SHUFFLE |
 | **scene** | anywhere | morph live → snapshot | crossfade 0–4 bars | snapshot A · B · C · D · E · F |
 | **motion** | any object | loop 1 · 2 · 4 · 8 bars | smoothing | what it loops: TURN · SLIDE · MOVE · ALL |

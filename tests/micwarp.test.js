@@ -54,7 +54,7 @@ const WAV = path.join(os.tmpdir(), 'lumatable-mic-220.wav');
     const t = await tone(mic, 1600);
     return { bound, voice: !!mic.voice, ro: readout(wp)[1], mro: readout(mic)[1], ...t };
   });
-  check('warp beside the mic binds, wires in the live shifter, and +12 st turns 220 into 440 Hz', s2.bound && s2.voice && /live on the mic/.test(s2.ro) && /warp/.test(s2.mro) && s2.f===440 && s2.acc[440] > s2.acc[220]*2, JSON.stringify(s2));
+  check('warp beside the mic binds, wires in the live shifter, and twelve semitones up turns 220 into 440 Hz', s2.bound && s2.voice && /12 semitones up/.test(s2.ro) && /live on the voice/.test(s2.ro) && /warp/.test(s2.mro) && s2.f===440 && s2.acc[440] > s2.acc[220]*2, JSON.stringify(s2));
 
   // 3. the ring changes the shift live; the faces give an octave down and backwards
   const s3 = await page.evaluate(async()=>{
@@ -100,7 +100,7 @@ const WAV = path.join(os.tmpdir(), 'lumatable-mic-220.wav');
     const stillNames = readout(mic)[1], stillVoice = !!mic.voice;
     return { bound, hi, lo, names, more, evRo, xpRo, stillNames, stillVoice };
   });
-  check('a seq beside the mic binds and gates the voice (loud steps, silence between); envelope and express bind and say so; removing them unwires the processor', s45.bound && s45.hi>0.01 && s45.lo<s45.hi*0.15 && /seq/.test(s45.names) && /seq · envelope · express/.test(s45.more) && /live on the mic/.test(s45.evRo) && /live on the mic/.test(s45.xpRo) && !/seq|envelope|express/.test(s45.stillNames) && !s45.stillVoice, JSON.stringify(s45));
+  check('a seq beside the mic binds and gates the voice (loud steps, silence between); envelope and express bind and say so; removing them unwires the processor', s45.bound && s45.hi>0.01 && s45.lo<s45.hi*0.15 && / · tune$/.test(s45.names) && / · tune · envelope · express$/.test(s45.more) && /live on the voice/.test(s45.evRo) && /live on the voice/.test(s45.xpRo) && !/tune|envelope|express/.test(s45.stillNames) && !s45.stillVoice, JSON.stringify(s45));
 
   // 6. a sound-mode switch rebuilds the mic with its shifter; removing the mic tears it down
   const s5 = await page.evaluate(async()=>{

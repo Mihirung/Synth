@@ -198,6 +198,23 @@ const SETUP = ()=>{
   check('a printed cube that shows a face keeps the wave drawn beside it: twelve more camera frames of its saw face and it still plays the drawn wave; turned to its square face it is a square, the wave kept with the cube; turned back to the face the wave was drawn over it says "Tone · drawn" again with the same wave; lifted away and put down again it comes back as it was',
     !!wv.stays && wv.stays.alive && wv.stays.face===6 && wv.stays.same && !!wv.turned && wv.turned.n===1 && wv.turned.face===2 && wv.turned.kept && !!wv.turnedBack && wv.turnedBack.n===1 && wv.turnedBack.face===6 && wv.turnedBack.same && wv.turnedBack.label==='Tone · drawn' && wv.lifted && !!wv.putBack && wv.putBack.face===6 && wv.putBack.same, { stays:wv.stays, turned:wv.turned, turnedBack:wv.turnedBack, lifted:wv.lifted, putBack:wv.putBack });
 
+  // 8f. the card beside a printed block that is being turned: what is changing, what it is at, what that means, turned to the nearest edge, on the side away from the hand
+  const rd = await page.evaluate(()=>{ RIG(55,[1920,1080]); const D=R.Rmm*0.66, B=[MK('cube','osc',0,-D,0.4,1), MK('cube','delay',-D,0,0.6,1), MK('cube','reverb',0,D,2.2,1), MK('cube','filter',D,0,1,0)], out={ cards:{} };   // (across and up, in millimetres: the tone at the near edge, the echo at the left, the room at the far edge, the filter at the right)
+    const lp=()=>{ const k=OFF; labelsPass(performance.now(), 0.05); OFF=k; }, by=(t,k)=>{ const o=OF(t); return o && o.tagHold ? o.tagHold.which : ''; };
+    for(let i=0;i<9;i++) FEED(B); for(let i=0;i<30;i++) FEED(B); lp(); out.rest=B.map(b=>by(b.type)).join('');
+    for(let i=0;i<8;i++){ for(const b of B){ b.pos[0]+=3; b.spin+=(i%2 ? 1 : -1)*0.004; } FEED(B); } lp(); out.slidSays=B.map(b=>by(b.type)).join('');   // slid along, with the tremble of a hand: not a turn
+    const rects=[document.querySelector('header')].map(e=>e.getBoundingClientRect());
+    for(let i=0;i<8;i++){ for(const b of B) b.spin+=0.09; FEED(B); } lp(); const ws={}; for(const b of B) ws[b.type]=[];
+    for(let i=0;i<10;i++){ for(const b of B) b.spin+=0.06; FEED(B); lp(); for(const b of B) ws[b.type].push(+OF(b.type).bub.w.toFixed(2)); }
+    for(const b of B){ const o=OF(b.type), c=o.bub, up={ osc:[0,-1], delay:[1,0], reverb:[0,1], filter:[-1,0] }[b.type], mm=R.scr.k, P=tagPx();   // up: from the block to the middle of the table, away from whoever stands at its edge
+      out.cards[b.type]={ says:[c.n, c.txt, c.a], is:valueOf(o,'ring'), live:performance.now()-c.at<60, rot:+c.rot.toFixed(2), away:+(((c.x-o.x)*up[0]+(c.y-o.y)*up[1])*mm).toFixed(0), onScreen:c.x-c.w/2>=0 && c.x+c.w/2<=W && c.y-c.h/2>=0 && c.y+c.h/2<=H, clear:!rects.some(r=>c.x-c.w/2<r.right && r.left<c.x+c.w/2 && c.y-c.h/2<r.bottom && r.top<c.y+c.h/2), off:+((Math.hypot(Math.max(0,Math.abs(c.x-o.x)-c.w/2), Math.max(0,Math.abs(c.y-o.y)-c.h/2)))*mm).toFixed(0),
+        big:+(P.v*mm).toFixed(1), small:+(P.s*mm).toFixed(1), wide:Math.max(...ws[b.type])-Math.min(...ws[b.type]) }; }
+    for(let i=0;i<42;i++) FEED(B); lp(); out.after=B.map(b=>by(b.type)).join('');
+    return out; });
+  check('a printed block that is turned says what is being set beside it, in three lines: a tone its pitch, an echo its repeats, a room its size, a filter its brightness. The card is turned to be read from the nearest edge (upright, on its side, upside down), stands clear of the printed body, further from the edge than the block is, away from the reader\'s hand, on the screen and clear of the buttons, its number 14 mm high or more and its small lines 7, and it does not change width as the number runs. A block slid across the table without being turned says nothing, and the card goes a second after the turn',
+    rd.rest==='' && rd.slidSays==='' && rd.after==='' && rd.cards.osc.says[0]==='Pitch' && rd.cards.delay.says[0]==='Repeats' && rd.cards.reverb.says[0]==='Room size' && rd.cards.filter.says[0]==='Brightness' && rd.cards.osc.rot===0 && Math.abs(rd.cards.reverb.rot-3.14)<0.01 && Math.abs(Math.abs(rd.cards.delay.rot)-1.57)<0.01 && rd.cards.filter.rot===-rd.cards.delay.rot
+    && Object.values(rd.cards).every(c=>c.live && c.says[1]===c.is && c.says[2] && c.away>20 && c.onScreen && c.clear && c.off>=43 && c.big>=14 && c.small>=7 && c.wide===0), rd);
+
   // 9. calibration with three blocks left on the table, on a screen that shows each dot a fifth of a second late
   for(const lagFrames of [0,6]){ await page.evaluate(()=>{ RIG(43,[1280,720]); window.TRUTH=cam.H; cam.H=null; window.BL=[MK('cube','osc',R.Rmm*0.3,R.Rmm*0.4,0), MK('cube','filter',-R.Rmm*0.5,-R.Rmm*0.2,1), MK('cube','seq',R.Rmm*0.1,-R.Rmm*0.6,2)]; camCalibrate(); });
     const q=[]; let st={ calib:true };

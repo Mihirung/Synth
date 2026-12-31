@@ -20,7 +20,7 @@ if(!list) for(const d of ['prototype', 'tests', 'hardware', 'docs', 'README.md']
 /* the ux suite's blocks, by the heading over each: [name, a piece of the heading] */
 const BLOCKS = [['first', '  // ---- 1. a tray tap always lands on a free seat'], ['touch', '  // Step 1b: '], ['header', '  // Step 2: '], ['shelves', '  // Step 3a: '], ['pictures', '  // ================= step 3b:'],
   ['rings', '  // ================= step 4:'], ['motion', '  // ================= step 5a:'], ['teach', '  // ================= step 5b:'], ['song', '  // ================= step 6a:'], ['voice', '  // ================= step 6b:'],
-  ['repair', '  // ================= the repair step:'], ['wave', '  // ================= the wave step:']];
+  ['repair', '  // ================= the repair step:'], ['wave', '  // ================= the wave step:'], ['says', '  // ================= the readouts step:']];
 const INNER = [['finish', '  // ================= the finishing step'], ['seal', '  // ================= the sealing step']];
 function uxParts(){
   const s = fs.readFileSync(path.join(tmp, 'tests/ux.test.js'), 'utf8'), must = (t, from) => { const i = s.indexOf(t, from||0); if(i < 0) throw new Error('tests/ux.test.js has no "'+t.trim()+'": put the new heading in tests/run.js'); return i; };
@@ -50,7 +50,7 @@ const run = j => new Promise(done => { const t0 = Date.now(), p = spawn(j.cmd[0]
 const say = (r, how) => console.log(`${r.code ? 'FAIL' : 'ok  '} ${r.name.padEnd(16)} ${String(r.pass).padStart(3)} pass ${String(r.fail.length).padStart(2)} fail  ${r.secs} s${how||''}`);
 const pool = async (js, n) => { const q = js.slice(), all = []; await Promise.all(Array.from({ length:n }, async () => { while(q.length){ const r = await run(q.shift()); say(r); all.push(r); } })); return all; };
 (async () => {
-  const t0 = Date.now(), slowFirst = ['ux:repair', 'ux:seal', 'ux:finish', 'ux:motion', 'ux:voice', 'ux:header', 'ux:teach', 'ux:rings', 'ux:pictures', 'ux:shelves', 'ux:wave', 'ux:song', 'ux:first', 'ux:touch'], rank = j => { const i = slowFirst.indexOf(j.name); return i < 0 ? 99 : i; };
+  const t0 = Date.now(), slowFirst = ['ux:repair', 'ux:seal', 'ux:finish', 'ux:motion', 'ux:voice', 'ux:header', 'ux:teach', 'ux:rings', 'ux:pictures', 'ux:shelves', 'ux:wave', 'ux:song', 'ux:first', 'ux:says', 'ux:touch'], rank = j => { const i = slowFirst.indexOf(j.name); return i < 0 ? 99 : i; };
   console.log(`${chosen.length} suites, ${J} at once, from ${tmp}`);
   const all = [...await pool(chosen.filter(j => !SHY.includes(j.name)).sort((a, b) => rank(a)-rank(b)), J), ...await pool(chosen.filter(j => SHY.includes(j.name)), 1)];
   const again = []; for(const r of all.filter(r => r.code)){ console.log(`\nalone: ${r.name}`); r.fail.forEach(f => console.log('  '+f.slice(0, 600))); if(!r.fail.length) console.log('  '+r.out.trim().split('\n').slice(-3).join('\n  ').slice(0, 900));

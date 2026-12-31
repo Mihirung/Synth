@@ -38,6 +38,8 @@
 // The wave step: a line drawn beside a tone or a wobble is that block's wave: twenty squiggles on a tablet and a phone, a band with real width on three screens, one
 // wave whichever way it is drawn, swipes that still cut and drawn lines that never do, the flight, the label and the sound at once, one Undo, one more face that is
 // never lost, a reload, a link, a scene block and My tables, one loudness, a drawn wobble, a tone that asks for it, a card in the help, the ghost that shows it, a pinch.
+// The readouts step: every ring and curve says what is changing, what it is at with its unit, and what that means, in both sets of words, held against the sound's own values;
+// a card clear of the finger, the header and the tray that keeps its size as the number runs; the same words for a twist, a pad, a face, a wheel and a hand in the air.
 //   node tests/ux.test.js
 let pw; try{ pw = require('playwright'); }catch(e){ pw = require('/opt/node22/lib/node_modules/playwright'); }
 const { chromium } = pw; const fs=require('fs'), path=require('path'); const ROOT=path.resolve(__dirname,'..');
@@ -1223,7 +1225,7 @@ const HELP = ()=>{
   check('line one under a block is its name and its face as a sentence is written, "Tone · sine", at 16 px on a tablet and 13 px on a phone (it was TONE · SINE at 10 px and 5.9 px), under the block when nothing is in the way; it is written on the sheet of words, not in the picture',
     labPad.l1==='Tone · sine' && labPad.px[0]===16 && labPad.px[1]>=11 && labPad.side==='below' && labPad.under && labPad.ink>120 && labPad.onPicture<=2 && labPad.bad===0 && labFone.l1==='Tone · sine' && labFone.px[0]===13 && labFone.ink>80, { pad:labPad, phone:labFone });
   check('line two, the numbers, comes up under the name while a tablet\'s block is touched (11 px or more) and goes two seconds after; the label keeps its place when they come. In Synth words they stay, and the name is still a sentence ("Osc · sine"). On a phone a block wears its name only, touched or not',
-    labPad.l2===0 && labPad.held.l2.length===1 && /^[A-G]#?\d · \d+ Hz$/.test(labPad.held.l2[0]) && labPad.held.side===labPad.side && labPad.held.y===0 && labPad.later===0 && labPad.synth.l1==='Osc · sine' && labPad.synth.l2.length===1
+    labPad.l2===0 && [1,2].includes(labPad.held.l2.length) && /level \d+%$/.test(labPad.held.l2.join(' · ')) && /^[A-G]#?\d · \d+ Hz( · level \d+%)?$/.test(labPad.held.l2[0]) && labPad.held.side===labPad.side && labPad.held.y===0 && labPad.later===0 && labPad.synth.l1==='Osc · sine' && labPad.synth.l2.length===1
     && labFone.l2===0 && labFone.held.l2.length===0 && labFone.later===0, { pad:labPad, phone:labFone });
   check('the words stay sharp when the picture drops its resolution to keep its frame rate: the picture halves, the sheet of words stays at the screen\'s own', labPad.lowRes.picture<=0.5*Math.max(1,labPad.lowRes.wdpr)+0.01 && labPad.lowRes.words===labPad.lowRes.wdpr, labPad.lowRes);
   const cases = await page.evaluate(()=>{ CLR(); const bad=[], caps=/\b[A-Z]{2,}\b/g, keep=new Set(['LFO','LP','HP','BP','NT','PK','AH','AABA','III','MIDI','TET','EDO']), seen=[];
@@ -1274,8 +1276,8 @@ const HELP = ()=>{
     const o=spawn('osc', CX-TABLE_R*0.4, CY-TABLE_R*0.3); computePatch(); await WT(200); const ro=(R_RING0()+R_RING1())/2, ao=o.angle+1.5; FINGER('pointerdown',97,o.x+Math.cos(ao)*ro,o.y+Math.sin(ao)*ro); for(let i=1;i<=5;i++){ FINGER('pointermove',97,o.x+Math.cos(ao+0.08*i)*ro,o.y+Math.sin(ao+0.08*i)*ro); await WT(30); } await WT(250);
     out.note=o.bub && o.bub.txt; out.noteIs=noteName(oscMidi(o)); FINGER('pointerup',97,o.x+Math.cos(ao+0.4)*ro,o.y+Math.sin(ao+0.4)*ro); CLR(); return out; };
   const bubPad = await page.evaluate(BUB), bubFone = await fone4.evaluate(BUB);
-  check('while a finger turns a ring or slides a level, what it is being set to is written large beside the block and clear of the hand: above the block, well away from the fingertip, on the sheet of words; it goes when the finger lifts. A tone block shows its note ("C4"), a filter its frequency and then, on the curve, its Q',
-    [bubPad, bubFone].every(b=>b.ring.txt && b.ring.txt===b.ring.want && b.ring.live && b.ring.above && b.ring.fromFinger>=60 && b.ring.ink>150 && b.gone && b.arc.txt===b.arc.want && /^Q /.test(b.arc.txt) && b.arc.live && b.note===b.noteIs && /^[A-G]#?\d$/.test(b.note)) && bubPad.ring.l2===1 && bubFone.ring.l2===0, { pad:bubPad, phone:bubFone });
+  check('while a finger turns a ring or slides a level, what it is being set to is written large beside the block and clear of the hand: above the block, well away from the fingertip, on the sheet of words; it goes when the finger lifts. A tone block shows its note ("C4"), a filter its frequency and then, on the curve, a per cent (what each is a number of is the readouts step\'s, below)',
+    [bubPad, bubFone].every(b=>b.ring.txt && b.ring.txt===b.ring.want && b.ring.live && b.ring.above && b.ring.fromFinger>=60 && b.ring.ink>150 && b.gone && b.arc.txt===b.arc.want && /^\d+%$/.test(b.arc.txt) && b.arc.live && b.note===b.noteIs && /^[A-G]#?\d$/.test(b.note)) && [1,2].includes(bubPad.ring.l2) && bubFone.ring.l2===0, { pad:bubPad, phone:bubFone });
 
   // ---- 50. which face, of how many ---------------------------------------------------------------------------------------------------------------
   const pips = await page.evaluate(async()=>{ CLR(); const f=spawn('filter', CX, CY-TABLE_R*0.3); computePatch(); await WT(700); const rp=(R_ARC0()+R_ARC1())/2, n=nOptions('filter'), da=Math.min(0.2, 1.1/(n-1)), pos=i=>{ const a=Math.PI/2-(i-(n-1)/2)*da; return [f.x+Math.cos(a)*rp, f.y+Math.sin(a)*rp]; };
@@ -1323,9 +1325,9 @@ const HELP = ()=>{
     const snap=sceneJSON(); loadSceneFrom({ v:6, bpm:112, key:0, scaleIdx:0, objects:[{ type:'mic', nx:0, ny:-0.4, angle:0, arc:0.5, option:0 }] }); out.oldTable=micSemis(objects.find(o=>o.type==='mic')); CLR(); const m2=spawn('mic', CX, CY); m2.angle=TAU*0.75; const js=sceneJSON(); CLR(); loadSceneFrom(js); out.kept=micSemis(objects[0]); CLR(); loadSceneFrom(snap); CLR();
     const s=spawn('sampler', CX, CY-TABLE_R*0.4); computePatch(); for(let i=0;i<60 && !s.playing;i++) await WT(60); await WT(300); const p0=s.playing; s.angle=TURN_MAX; applyParams(s); const now=audio.ctx.currentTime; out.loop={ had:!!p0, recued:s.playing!==p0, inMs:Math.round((s.playAt-now)*1000), tune:loopTune(s), says:valueOf(s,'ring') };
     const p1=s.playing; s.arc=0.5; applyParams(s); out.loop.levelOnly=s.playing===p1; CLR(); return out; });
-  check('the voice block\'s ring is the pitch of the voice (it did nothing): half way round is her own voice and needs no processor, fully up is an octave up (twice the pitch) and fully down an octave down, said as "+12" and "-12". A table kept before the change opens with her own voice whatever its ring pointed at',
-    rings.rest===0 && !rings.wanted0 && rings.says0==='my voice' && rings.up[0]===12 && rings.up[1] && Math.abs(rings.up[2]-2)<0.01 && rings.up[3]==='+12' && rings.down[0]===-12 && Math.abs(rings.down[1]-0.5)<0.01 && rings.down[2]==='-12' && rings.home[0]===0 && rings.oldTable===0 && rings.kept===6, rings);
-  check('turning a loop\'s ring is heard as it is turned: the loop goes on at once and in step at its new pitch, a beat turned right up being tuned seven semitones higher (the ring used to set where the bar starts, and waited for the next bar line, up to two seconds of nothing); sliding its level does not restart it', rings.loop.had && rings.loop.recued && rings.loop.inMs<=60 && rings.loop.tune===7 && rings.loop.says==='+7' && rings.loop.levelOnly, rings.loop);
+  check('the voice block\'s ring is the pitch of the voice (it did nothing): half way round is her own voice and needs no processor, fully up is an octave up (twice the pitch) and fully down an octave down, said as "12 semitones up" and "12 semitones down". A table kept before the change opens with her own voice whatever its ring pointed at',
+    rings.rest===0 && !rings.wanted0 && rings.says0==='No change' && rings.up[0]===12 && rings.up[1] && Math.abs(rings.up[2]-2)<0.01 && rings.up[3]==='12 semitones up' && rings.down[0]===-12 && Math.abs(rings.down[1]-0.5)<0.01 && rings.down[2]==='12 semitones down' && rings.home[0]===0 && rings.oldTable===0 && rings.kept===6, rings);
+  check('turning a loop\'s ring is heard as it is turned: the loop goes on at once and in step at its new pitch, a beat turned right up being tuned seven semitones higher (the ring used to set where the bar starts, and waited for the next bar line, up to two seconds of nothing); sliding its level does not restart it', rings.loop.had && rings.loop.recued && rings.loop.inMs<=60 && rings.loop.tune===7 && rings.loop.says==='7 semitones up' && rings.loop.levelOnly, rings.loop);
 
   // ---- 53. a block counts as on the table while its body is inside the rim --------------------------------------------------------------------------
   const rim = await page.evaluate(async()=>{ CLR(); const a=spawn('filter', CX-TABLE_R*0.3, CY), b=spawn('delay', CX+TABLE_R*0.3, CY); computePatch(); await WT(200); const out={ line:+rimIn().toFixed(1), body:+R_BODY().toFixed(1) };
@@ -1400,7 +1402,7 @@ const HELP = ()=>{
   // the song's hint on the table names the record block as the tray does
   const songSay = await page.evaluate(async()=>{ CLR(); await WT(200); const o=spawn('song', CX-TABLE_R*0.5, CY-TABLE_R*0.4); computePatch(); const seen=[], ft=CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText=function(t){ seen.push(String(t)); return ft.apply(this, arguments); };
-    setWords('simple', false); await WT(400); const simple=seen.filter(t=>/blob/i.test(t)).pop(); seen.length=0; setWords('synth', false); await WT(400); const synth=seen.filter(t=>/blob/i.test(t)).pop();
+    setWords('simple', false); await WT(400); const simple=seen.filter(t=>/its blob/i.test(t)).pop(); seen.length=0; setWords('synth', false); await WT(400); const synth=seen.filter(t=>/its blob/i.test(t)).pop();
     CanvasRenderingContext2D.prototype.fillText=ft; setWords('simple', false); const tray=document.querySelector('.spawn[data-type="rec"] .nm').textContent; destroyObject(o); await WT(100); return { simple, synth, tray }; });
   check('with a song block down and no blob yet, the hint under the play button names the block as the tray does: "Tap a record block" in simple words and "Tap a rec block" in Synth words, in sentence case (it said TAP A REC BLOCK whatever the words)',
     songSay.simple==='Tap a record block. Drag its blob to the rim.' && songSay.synth==='Tap a rec block. Drag its blob to the rim.' && songSay.tray==='Record', songSay);
@@ -2319,11 +2321,11 @@ const HELP = ()=>{
 
   // ---- 6b.5 the ring is its note, in the key; left to itself it comes round in time ----------------------------------------------------------------------------------------------
   const v5 = await page.evaluate(async()=>{ const o=objects.find(q=>q.type==='vox'), out={}, r=(R_RING0()+R_RING1())/2, pts=[]; for(let i=0;i<=8;i++){ const a=0.2+i*0.1; pts.push([o.x+Math.cos(a)*r, o.y+Math.sin(a)*r]); }
-    const v0=o.voxLast; await DRAG(84, pts); out.note=noteName(voxMidi(o)); out.said=valueOf(o,'ring'); out.again=o.voxLast!==v0 && Math.abs(NOTE8(o, o.voxLast)-60)<0.06; out.hz=await PITCH8(o, 500); out.ticks=ringTicks(o).length; out.home=ringTicks(o).filter(t=>t[1]).length;
+    const v0=o.voxLast; await DRAG(84, pts); out.note=noteName(voxMidi(o)); { const T=tagOf(o,'ring'); out.said=T.v+', '+T.a; } out.again=o.voxLast!==v0 && Math.abs(NOTE8(o, o.voxLast)-60)<0.06; out.hz=await PITCH8(o, 500); out.ticks=ringTicks(o).length; out.home=ringTicks(o).filter(t=>t[1]).length;
     o.angle=0; applyParams(o); out.low=noteName(voxMidi(o)); o.angle=TURN_MAX; applyParams(o); out.high=noteName(voxMidi(o)); o.angle=TAU/2; applyParams(o); await WT(200);
     const seen=[]; let last=o.voxAt; const t1=performance.now(); while(performance.now()-t1 < 4500){ if(o.voxAt!==last){ last=o.voxAt; seen.push(+(((last-transport.anchor)/stepDur())%16).toFixed(2)); } await WT(25); } out.steps=seen; out.every=voxEvery(o); return out; });
-  check('its ring is its note: a quarter of a turn takes it from A3 to C4, the next note of the key but one, it says the new note as it gets there (262 Hz within 3 %) and "C4" is what the big number beside it reads. The ring reaches an octave down and an octave up (A2 to A4), with a tick for each note of the key',
-    v5.note==='C4' && v5.said==='C4' && v5.again && near(v5.hz, 261.6) && v5.low==='A2' && v5.high==='A4' && v5.ticks===11 && v5.home===1, v5);
+  check('its ring is its note: a quarter of a turn takes it from A3 to C4, the next note of the key, it says the new note as it gets there (262 Hz within 3 %) and what it reads beside the finger is "1 note up, now C4". The ring reaches an octave down and an octave up (A2 to A4), with a tick for each note of the key',
+    v5.note==='C4' && v5.said==='1 note up, now C4' && v5.again && near(v5.hz, 261.6) && v5.low==='A2' && v5.high==='A4' && v5.ticks===11 && v5.home===1, v5);
   check('left to itself it comes round in time like a loop: a sound of about a second is said once a bar, on the bar line', v5.every===16 && v5.steps.length>=2 && v5.steps.every(s=>Math.abs(s)<0.06 || Math.abs(s-16)<0.06), { every:v5.every, steps:v5.steps });
 
   // ---- 6b.6 a tune block plays it; so do the little piano and a marble -----------------------------------------------------------------------------------------------------------
@@ -2525,11 +2527,11 @@ const HELP = ()=>{
 
   // ---- R7 a loop's ring is its pitch; the bar's start is the steps block's (product-11, product-14) ----------------------------------------------------------------
   const ring9 = await page.evaluate(async()=>{ await EMPTY9(); const out={}, sr=audio.ctx.sampleRate, n=scaleSteps().length;
-    const o=spawn('sampler', CX, CY-TABLE_R*0.4); setOption(o, 3); computePatch(); await WT(300); out.home={ tune:loopTune(o), same:entryFor(o)===audio.buffers.BASS, says:valueOf(o,'ring'), l2:readout0(o)[1], marks:ringTicks(o).length===2*n+1 }; out.names=[-12,0,12].map(k=>noteName(36+state.key+k));   // the bass's home note, and an octave either side
+    window.NOTE_OF=o=>tagOf(o,'ring').a.replace(/^now /,'').split(',')[0]; const o=spawn('sampler', CX, CY-TABLE_R*0.4); setOption(o, 3); computePatch(); await WT(300); out.home={ tune:loopTune(o), same:entryFor(o)===audio.buffers.BASS, says:NOTE_OF(o), v:valueOf(o,'ring'), l2:readout0(o)[1], marks:ringTicks(o).length===2*n+1 }; out.names=[-12,0,12].map(k=>noteName(36+state.key+k));   // the bass's home note, and an octave either side
     /* BASS two notes up the scale: its first note is that note of the scale, and no longer the home note */
     o.angle=(n+2)/(2*n)*TAU+0.01; applyParams(o); const e=entryFor(o), first=e.buffer.getChannelData(0).subarray(0, Math.floor(sr*30/state.bpm*0.9)), was=audio.buffers.BASS.buffer.getChannelData(0).subarray(0, first.length), f0=pitchHz(36+state.key), f2=pitchHz(36+state.key+degSemis(2));
-    out.up={ tune:loopTune(o), says:valueOf(o,'ring'), l2:readout0(o)[1], now:+(TONE9(first,f2,sr)/Math.max(1e-9,TONE9(first,f0,sr))).toFixed(1), before:+(TONE9(was,f0,sr)/Math.max(1e-9,TONE9(was,f2,sr))).toFixed(1), bars:+(e.buffer.duration/(16*stepDur())).toFixed(2) };
-    o.angle=0; applyParams(o); out.ends=[loopTune(o), valueOf(o,'ring')]; o.angle=TURN_MAX; applyParams(o); out.ends.push(loopTune(o), valueOf(o,'ring')); out.stops=turnBy(o, 1)===0;
+    out.up={ tune:loopTune(o), says:NOTE_OF(o), v:valueOf(o,'ring'), l2:readout0(o)[1], now:+(TONE9(first,f2,sr)/Math.max(1e-9,TONE9(first,f0,sr))).toFixed(1), before:+(TONE9(was,f0,sr)/Math.max(1e-9,TONE9(was,f2,sr))).toFixed(1), bars:+(e.buffer.duration/(16*stepDur())).toFixed(2) };
+    o.angle=0; applyParams(o); out.ends=[loopTune(o), NOTE_OF(o)]; o.angle=TURN_MAX; applyParams(o); out.ends.push(loopTune(o), NOTE_OF(o)); out.stops=turnBy(o, 1)===0;
     /* a kick tuned up is higher, tuned down lower: where its energy lies */
     const cen=a=>{ const N=4096; let num=0, den=0; for(let k=1;k<160;k++){ let r=0, m=0; for(let i=0;i<N;i+=2){ r+=a[i]*Math.cos(6.283185*k*i/N); m+=a[i]*Math.sin(6.283185*k*i/N); } const q=r*r+m*m; num+=q*k*sr/N; den+=q; } return Math.round(num/den); };
     setOption(o, 0); o.angle=TAU/2; applyParams(o); const c0=cen(entryFor(o).buffer.getChannelData(0)); o.angle=TURN_MAX; applyParams(o); const c7=cen(entryFor(o).buffer.getChannelData(0)); out.kickSays=[loopTune(o), valueOf(o,'ring'), readout0(o)[1]]; o.angle=0; applyParams(o); out.kick=[cen(entryFor(o).buffer.getChannelData(0)), c0, c7];
@@ -2541,9 +2543,9 @@ const HELP = ()=>{
     await EMPTY9(); spawn('sampler', CX-TABLE_R*0.4, CY); spawn('osc', CX+TABLE_R*0.3, CY-TABLE_R*0.25); spawn('seq', CX+TABLE_R*0.35, CY+TABLE_R*0.25); growSet(); computePatch(); touched(objects[0]); let [st]=await TAPS9(['steps']); out.toTune=(objects.find(q=>q.id===st.hop)||{}).type;
     await EMPTY9(); spawn('sampler', CX-TABLE_R*0.4, CY); growSet(); computePatch(); [st]=await TAPS9(['steps']); out.toLoop=[(objects.find(q=>q.id===st.hop)||{}).type, wants(st)];
     out.help=/the ring is the loop's pitch/.test($('hint').textContent.replace(/\s+/g,' ')); await EMPTY9(); return out; });
-  check('a loop\'s ring is its pitch, as the help says of every ring ("the big control, like how high the note is"): half way round a bass is the loop as written and says the note it stands on (C2 in C); two places on it is written out again two notes up the scale, still two bars long, and says so; the ring stops at its ends, an octave of the scale either way. A kick is tuned: seven semitones down, as it is, seven up, its energy lies higher each time ("+7", "tuned +7"). A table kept before the change opens with its loops as written, and one kept now keeps their pitch',
-    ring9.home.tune===0 && ring9.home.same && ring9.home.says===ring9.names[1] && ring9.home.l2.startsWith(ring9.names[1]) && ring9.home.marks && ring9.up.tune===2 && ring9.up.now>=3 && ring9.up.before>=3 && ring9.up.says!==ring9.names[1] && Math.abs(ring9.up.bars-2)<0.01 && ring9.ends[0]<0 && ring9.ends[0]===-ring9.ends[2] && ring9.ends[1]===ring9.names[0] && ring9.ends[3]===ring9.names[2] && ring9.stops
-      && ring9.kick[0]*1.2<ring9.kick[1] && ring9.kick[1]*1.2<ring9.kick[2] && ring9.kickSays[0]===7 && ring9.kickSays[1]==='+7' && /tuned \+7/.test(ring9.kickSays[2]) && ring9.old==='0/0,0/0' && ring9.kept>0 && ring9.help, ring9);
+  check('a loop\'s ring is its pitch, as the help says of every ring ("the big control, like how high the note is"): half way round a bass is the loop as written and says the note it stands on (C2 in C); two places on it is written out again two notes up the scale, still two bars long, and says so; the ring stops at its ends, an octave of the scale either way. A kick is tuned: seven semitones down, as it is, seven up, its energy lies higher each time ("7 semitones up"). A table kept before the change opens with its loops as written, and one kept now keeps their pitch',
+    ring9.home.tune===0 && ring9.home.same && ring9.home.says===ring9.names[1] && ring9.home.v==='No change' && ring9.up.v==='2 notes up' && ring9.home.l2.startsWith(ring9.names[1]) && ring9.home.marks && ring9.up.tune===2 && ring9.up.now>=3 && ring9.up.before>=3 && ring9.up.says!==ring9.names[1] && Math.abs(ring9.up.bars-2)<0.01 && ring9.ends[0]<0 && ring9.ends[0]===-ring9.ends[2] && ring9.ends[1]===ring9.names[0] && ring9.ends[3]===ring9.names[2] && ring9.stops
+      && ring9.kick[0]*1.2<ring9.kick[1] && ring9.kick[1]*1.2<ring9.kick[2] && ring9.kickSays[0]===7 && ring9.kickSays[1]==='7 semitones up' && /^7 semitones up/.test(ring9.kickSays[2]) && ring9.old==='0/0,0/0' && ring9.kept>0 && ring9.help, ring9);
   check('where a loop\'s bar starts is the steps block\'s now: put beside a loop it bosses the loop (it asks for nothing), its ring\'s sixteen places are the sixteen steps, and the two labels say "from step 5"; taken away, the loop starts at the top of the bar again. Tapped from the tray a steps block still goes to a tune block, and beside a loop only on a table that has no tune block',
     ring9.steps0.bound && ring9.steps0.shift===0 && ring9.steps0.asks==='' && ring9.steps4.shift===4 && ring9.steps4.l2==='from step 5' && /from step 5/.test(ring9.steps4.loop) && ring9.stepsGone===0 && ring9.toTune==='seq' && ring9.toLoop[0]==='sampler' && ring9.toLoop[1]==='', { steps0:ring9.steps0, steps4:ring9.steps4, gone:ring9.stepsGone, toTune:ring9.toTune, toLoop:ring9.toLoop });
   /* a take of the record block, an octave up by its ring: the same bar, twice the pitch */
@@ -2551,8 +2553,8 @@ const HELP = ()=>{
     armRec(rc); for(let i=0;i<120 && rc.recState!=='play';i++) await WT(100); destroyObject(o); computePatch(); await WT(2400);
     const pitch=async ms=>{ const an=rc.an, w=new Float32Array(an.fftSize); let best=null; const t0=performance.now(); while(performance.now()-t0<ms){ an.getFloatTimeDomainData(w); const r=autoCorrelate(w, audio.ctx.sampleRate); if(r.f>0 && (!best || r.rms>best.rms)) best=r; await WT(20); } return best ? +best.f.toFixed(1) : -1; };
     const out={ st:rc.recState, hz0:+hz0.toFixed(1), as:await pitch(1200), says0:valueOf(rc,'ring') }; rc.angle=TURN_MAX; applyParams(rc); await WT(300); out.up=await pitch(2600); out.says=valueOf(rc,'ring'); out.l2=readout0(rc)[1]; rc.angle=TAU/2; applyParams(rc); await WT(2600); out.back=await pitch(1200); await EMPTY9(); return out; });
-  check('the record block\'s ring pitches its take, in time: a bar of a steady tone, recorded and looping, is heard at its own pitch half way round the ring, an octave higher with the ring right up ("+12"), and at its own pitch again when the ring comes back',
-    rec9.st==='play' && Math.abs(rec9.as/rec9.hz0-1)<0.04 && Math.abs(rec9.up/rec9.hz0-2)<0.1 && rec9.says==='+12' && /\+12 st/.test(rec9.l2) && Math.abs(rec9.back/rec9.hz0-1)<0.04, rec9);
+  check('the record block\'s ring pitches its take, in time: a bar of a steady tone, recorded and looping, is heard at its own pitch half way round the ring, an octave higher with the ring right up ("12 semitones up"), and at its own pitch again when the ring comes back',
+    rec9.st==='play' && Math.abs(rec9.as/rec9.hz0-1)<0.04 && Math.abs(rec9.up/rec9.hz0-2)<0.1 && rec9.says==='12 semitones up' && /12 semitones up/.test(rec9.l2) && Math.abs(rec9.back/rec9.hz0-1)<0.04, rec9);
 
   // ---- R8 an emptied table rests after reduced motion is switched on (motion-9) --------------------------------------------------------------------------------------
   await fone9.evaluate(async()=>{ await FIRST9(); await WT(2600); });
@@ -2842,19 +2844,19 @@ const HELP = ()=>{
     const top=LINE9(4, 0.4); await AT(top+bl*0.25); const t0=audio.ctx.currentTime, tape=TAPE9(rc.amp, t0, 2.2); TURN9(rc, 7); const label=readout0(rc)[1], a=await tape, w=Math.round(0.1*sr); let first=-1, holes=0;
     for(let i=0;i+w<=a.length;i+=w){ if(first<0 && PART9(a, 440*Math.pow(2,7/12), i, i+w) > 2*PART9(a, 440, i, i+w)) first=i/sr; if(RMS9(a,i,i+w) < 0.01) holes++; }
     const bossed=wp.hop===rc.id; await EMPTY9(); await BPM9(112); return { bossed, label, first:+first.toFixed(1), holes }; });
-  check('with a warp block beside it, a take\'s ring is heard as it is turned: a four-bar take of one note, turned to +7 a quarter of a bar into its round, sounds the new note within half a second, with no hole in the sound, as its label says at once (the label changed at once and the note eight seconds later, at the end of the round)',
-    sWring.bossed && /\+7/.test(sWring.label) && sWring.first>=0 && sWring.first<=0.5 && sWring.holes===0, sWring);
+  check('with a warp block beside it, a take\'s ring is heard as it is turned: a four-bar take of one note, turned seven semitones up a quarter of a bar into its round, sounds the new note within half a second, with no hole in the sound, as its label says at once (the label changed at once and the note eight seconds later, at the end of the round)',
+    sWring.bossed && /7 semitones up/.test(sWring.label) && sWring.first>=0 && sWring.first<=0.5 && sWring.holes===0, sWring);
 
   // ---- S6 a ring resting between two places comes back on the same one from a scene block's picture (takes-5) ----------------------------------------------------------------------
   const sRest = await page.evaluate(async()=>{ await EMPTY9(); const rc=spawn('rec', CX-TABLE_R*0.45, CY-TABLE_R*0.3), bs=spawn('sampler', CX, CY+TABLE_R*0.5); GIVE9(rc, 1); setOption(bs, 3); growSet(); computePatch(); await WT(500);
     const P=o=>(o.angle/TAU-0.5)*2*loopSpan(o), toP=(o,p)=>{ const want=Math.max(0, Math.min(TURN_MAX, (p/(2*loopSpan(o))+0.5)*TAU)); for(let k=0;k<3000 && Math.abs(want-o.angle)>1e-9;k++){ const dt=Math.max(-0.013, Math.min(0.013, want-o.angle)); if(!turnBy(o,dt)) break; applyParams(o); } };
-    const out={}; for(const o of [rc,bs]){ toP(o,0); toP(o,2.6); } await WT(200); out.left=[rc,bs].map(o=>loopTune(o)).join(); out.note=readout0(bs)[1].split(' ')[0];
+    const out={}; for(const o of [rc,bs]){ toP(o,0); toP(o,2.6); } await WT(200); out.left=[rc,bs].map(o=>loopTune(o)).join(); out.note=loopRoot(bs);
     const sc=spawn('scene', CX+TABLE_R*0.4, CY-TABLE_R*0.35); growSet(); setOption(sc, 1); if(!sc.slots[1]) sceneCapture(sc); out.kept=!!sc.slots[1];
     for(const o of [rc,bs]) toP(o,4); await WT(200); out.on=[rc,bs].map(o=>loopTune(o)).join();
     const arrive=async()=>{ for(let i=0;i<120 && !(Math.abs(P(rc)-2.6)<0.05 && Math.abs(P(bs)-2.6)<0.05);i++) await WT(60); await WT(300); return [rc,bs].map(o=>loopTune(o)).join(); };
-    sc.angle=TURN_MAX; applyParams(sc); out.fromAbove=await arrive(); out.noteAbove=readout0(bs)[1].split(' ')[0];
+    sc.angle=TURN_MAX; applyParams(sc); out.fromAbove=await arrive(); out.noteAbove=loopRoot(bs);
     sc.angle=0; applyParams(sc); await WT(600); for(const o of [rc,bs]) toP(o,0); await WT(200); sc.angle=TURN_MAX; applyParams(sc); out.fromBelow=await arrive(); await EMPTY9(); return out; });
-  check('a picture kept by a scene block brings back the notes that were playing: a take and a bass loop left with their rings 2.6 places up (on place 2: "+2", and the bass\'s note), the picture taken, the rings turned on to 4: turned to its picture, the scene block brings both back on place 2 and the bass on the same note, whether the rings come down to it or up to it (from above they came back on 3, a note higher)',
+  check('a picture kept by a scene block brings back the notes that were playing: a take and a bass loop left with their rings 2.6 places up (on place 2: two semitones up, and the bass\'s note), the picture taken, the rings turned on to 4: turned to its picture, the scene block brings both back on place 2 and the bass on the same note, whether the rings come down to it or up to it (from above they came back on 3, a note higher)',
     sRest.left==='2,2' && sRest.kept && sRest.on==='4,4' && sRest.fromAbove==='2,2' && sRest.fromBelow==='2,2' && sRest.noteAbove===sRest.note, sRest);
 
   // ---- S7 takes are kept by their size, and one that nothing names is let go (takes-10) --------------------------------------------------------------------------------------------
@@ -2892,8 +2894,8 @@ const HELP = ()=>{
     const a=blocksToArray(blocks, from, Math.round(2.75*sr), sr), w=Math.round(0.25*sr), low=[]; let y=0, pk=0; for(let k=0;k+w<=a.length;k+=w){ let l=0, ss=0; for(let i=k;i<k+w;i++){ y+=0.02*(a[i]-y); l+=y*y; ss+=a[i]*a[i]; pk=Math.max(pk, Math.abs(a[i])); } low.push(ss/w > 1e-5 ? +Math.sqrt(l/ss).toFixed(2) : null); }
     let clicks=0, armed=true, at=0; for(let i=0;i<a.length;i++){ const v=Math.abs(a[i]); if(armed && v>pk*0.5 && pk>0.02){ clicks++; armed=false; at=i; } else if(!armed && i-at > 0.1*sr) armed=true; }
     return { names:[...names], heardFromMs:late, low, clicks, place:loopTune(o), label:readout0(o)[1], faces:LOOPS.length }; });
-  check('after a reload a block holding a sound of her own is that sound from its first bar: for the first three seconds after the page is switched on again its name is hers and never KICK, no quarter of a second of what it plays lies mostly under 150 Hz (it played KICK for its first bar and a half, until her sound was back from the device), her clicks are heard, and its ring is still on the place it was left on, +2 (it came back on +3)',
-    sBack.names.length>=1 && sBack.names.every(n=>/^MINE\//.test(n) && !/kick/i.test(n)) && sBack.heardFromMs<1500 && sBack.low.every(v=>v==null || v<0.5) && sBack.low.some(v=>v!=null) && sBack.clicks>=3 && sBack.place===2 && /\+2/.test(sBack.label) && sBack.faces===7, sBack);
+  check('after a reload a block holding a sound of her own is that sound from its first bar: for the first three seconds after the page is switched on again its name is hers and never KICK, no quarter of a second of what it plays lies mostly under 150 Hz (it played KICK for its first bar and a half, until her sound was back from the device), her clicks are heard, and its ring is still on the place it was left on, two semitones up (it came back on three)',
+    sBack.names.length>=1 && sBack.names.every(n=>/^MINE\//.test(n) && !/kick/i.test(n)) && sBack.heardFromMs<1500 && sBack.low.every(v=>v==null || v<0.5) && sBack.low.some(v=>v!=null) && sBack.clicks>=3 && sBack.place===2 && /2 semitones up/.test(sBack.label) && sBack.faces===7, sBack);
   await sImp.context().close();
 
   // ---- S9 a link is made by a push and by nothing else: it is there after a reload, and blocks that grow together gain none (patch-2) --------------------------------------------
@@ -3343,6 +3345,142 @@ const HELP = ()=>{
   check('with hands in the air a pinch draws a wave as a finger does, at the rate the hand tracker really gives: a two-humped line pinched across beside a tone in 0.9 s is eleven places at twelve a second, and in 0.75 s six places at eight a second, and both become the wave that was drawn, as one undo step (a line used to need twelve places before it could be a wave: at these rates a pinch never was one)',
     handW.length===2 && handW.every(r=>r.held===1 && r.face===6 && r.like>=0.9 && r.undo===1), handW);
   for(const p of [padW, foneW, deskW]) await p.context().close();
+  }
+
+  // ================= the readouts step: what a number is a number of =================
+  // (The owner: "I love the little percentages, numbers & hz measurements as you change settings, but could we possibly have a little more context: '-2' - ok minus two
+  // what? 45hz - it's still not quite enough to know what I'm changing". These checks hold what replaced the bare number: a name, a value with its unit, and what it means.)
+  {
+  const HR = ()=>{
+    window.TYPES=[...document.querySelectorAll('.spawn[data-type]')].map(b=>b.dataset.type);
+    /* the sheet of words drawn now, without waiting for the next frame */
+    window.WORDSNOW=()=>{ const k=OFF; labelsPass(performance.now(), 0.05); OFF=k; };
+    /* a finger on a ring or a curve: where its place `f` round it is on the glass (f 0 to 1 round the ring from the right, or along the curve) */
+    window.ONIT=(o,which,f)=>{ const k=OFF; OFF=offOf(o); const r=which==='ring' ? (R_RING0()+R_RING1())/2 : (R_ARC0()+R_ARC1())/2; OFF=k; const a=which==='ring' ? f*TAU : ARC_START+ARC_SPAN*f; return [o.x+Math.cos(a)*r, o.y+Math.sin(a)*r]; };
+    window.PUT=(t,x,y)=>{ CLR(); if(spheres.on) spheresExit(); if(t==='tempo') state.bpm=112; const o=spawn(t,x,y); if(t==='spheres'){ o.x=x; o.y=y; } o.vox=o.vox||null; computePatch(); growSet(); return o; };
+    /* what is on the glass and takes a touch: the header's buttons and the tray */
+    window.CHROME=()=>[document.querySelector('header'), $('tray')].filter(e=>e && getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect());
+    window.HITS=(b,rc)=>b.x-b.w/2 < rc.right && rc.left < b.x+b.w/2 && b.y-b.h/2 < rc.bottom && rc.top < b.y+b.h/2;
+    window.GAP=(b,x,y)=>Math.hypot(x-Math.max(b.x-b.w/2, Math.min(b.x+b.w/2, x)), y-Math.max(b.y-b.h/2, Math.min(b.y+b.h/2, y)));
+    window.CTX=(type,f)=>{ const o=PUT(type, CX+TABLE_R*0.35, CY+TABLE_R*0.1); if(f) setOption(o,f); return o; };
+  };
+  const PHONE_R='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+  const padR = await open({ width:1180, height:820 }); await padR.evaluate(HR);
+  const foneR = await open({ width:390, height:844 }, PHONE_R); await foneR.evaluate(HR);
+
+  // ---- S1. every block, both controls, every face, in both sets of words -------------------------------------------------------------------------
+  const said = await padR.evaluate(()=>{ const bad=[], seen=new Set(); let n=0;
+    const bare=/^[+−±-]?\d[\d.,\/]*$/, minus=/[−-]\s?\d/, jargon=/\b(st|fb|rot|div|oct|octs|BPM|semis|param|mix|LFO)\b|^Q\b|\bQ \d/, unit=/%|\b(Hz|kHz|ms|s|seconds?|minutes?|bars?|beats?|steps?|notes?|semitones?|octaves?|bits?|dB|cents?|patterns?|hits?|BPM|of 16|full)\b/;
+    for(const w of ['simple','synth']){ setWords(w,false); for(const t of TYPES){ const o=CTX(t); for(let f=0; f<nOptions(t); f++){ setOption(o,f);
+      for(const which of ['ring','arc']){ const k0=[o.angle,o.arc];
+        for(let i=0;i<=24;i++){ if(which==='ring') o.angle=Math.min(TURN_MAX, i/24*TAU); else o.arc=i/24; if(t==='key') state.key=seg(o,12);
+          const T=tagOf(o,which), id=w+' '+t+' face '+f+' '+which+' at '+i+'/24';
+          if(!T){ if(!(t==='tempo' && f<2 && which==='arc')) bad.push(id+': says nothing'); continue; } n++;
+          const all=[T.n,T.v,T.a||''], line=all.join(' / '); seen.add(line);
+          if(!/^[A-Z][A-Za-z ]{2,}$/.test(T.n)) bad.push(id+': name "'+T.n+'"');
+          if(!T.v || bare.test(T.v) || /undefined|NaN|null|Infinity/.test(line)) bad.push(id+': '+line);
+          if(/\d/.test(T.v) && !/^[A-G]#?-?\d$/.test(T.v) && !unit.test(T.v) && !/^Q \d/.test(T.v) && !/^(Verse|Blues|Middle) \d$/.test(T.v)) bad.push(id+': no unit, '+line);
+          if(w==='simple' && (all.some(x=>jargon.test(x)) || minus.test(T.v+' '+(T.a||'')) || (/Hz/.test(T.v) && !T.a))) bad.push(id+': '+line);
+          if(all.join('').match(/—/) || (T.a && T.a.split(' ').length>5 && t!=='key')) bad.push(id+': too long, '+line);
+          /* and the line under the name: no part of it a number and nothing else */
+          for(const p of readout0(o)[1].split(' · ')) if(bare.test(p) || /^[+−-]?\d+%$/.test(p) || /undefined|NaN/.test(p) || (w==='simple' && jargon.test(p))) bad.push(id+': line "'+readout0(o)[1]+'"'); }
+        [o.angle,o.arc]=k0; } } CLR(); } state.key=0; state.bpm=112; }
+    state.scaleIdx=0; syncChips(); setWords('simple',false); return { n, kinds:seen.size, types:TYPES.length, bad:bad.slice(0,8), nBad:bad.length }; });
+  check('every number says what it is a number of: every block of the three shelves, every face, its ring and its curve at twenty-five places each, in simple and in synth words, gives a name for what is changing, a value with its unit (or a word, or a note), and never a bare "-2", a bare Hz or, in simple words, "st", "fb", "oct", "Q", "rot" or "BPM". No part of the line under a block\'s name is a number and nothing else',
+    said.types>=38 && said.n>15000 && said.nBad===0, said);
+
+  // ---- S2. the words are true: held against the sound's own values ---------------------------------------------------------------------------------
+  const true1 = await padR.evaluate(async()=>{ const bad=[], out={}, near=(a,b,k)=>Math.abs(a-b)<=k*Math.max(1e-9,Math.abs(b)); setWords('simple',false);
+    /* pitch: the oscillator's own frequency, turned back into a note */
+    { const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']; let n=0; for(const [key,sc] of [[0,0],[0,1],[9,2],[5,6]]){ const o=CTX('osc'); state.key=key; state.scaleIdx=sc;
+        for(let i=0;i<=12;i++){ o.angle=Math.min(TURN_MAX,i/12*TAU); applyParams(o); await WT(i%4 ? 0 : 150); const f=i%4 ? oscFreq(o) : o.src.frequency.value, m=Math.round(69+12*Math.log2(f/440)), T=tagOf(o,'ring'), nm=NN[m%12], oct=Math.floor(m/12)-1;
+          const want=m===60 ? 'middle C' : oct<=1 ? 'a very low '+nm : oct===2 ? 'a low '+nm : oct===3 ? nm+' below middle C' : oct===4 ? nm+' above middle C' : oct===5 ? 'a high '+nm : 'a very high '+nm; n++;
+          if(T.v!==nm+oct || T.a!==want) bad.push(['tone', key, sc, +f.toFixed(1), T.v, T.a, 'want', nm+oct, want]); } }
+      state.key=0; state.scaleIdx=0; out.notes=n; }
+    /* a loop that moves by notes of the scale says how many of them; one that moves by semitones says semitones */
+    { let n=0; const o=CTX('sampler',3), N=x=>['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].indexOf(x.replace(/\d/,''))+12*+x.replace(/\D/g,'');
+      for(const sc of [0,1,6]){ state.scaleIdx=sc; const st=scaleSteps(), L=st.length; for(let k=-L;k<=L;k++){ o.heldN=undefined; o.angle=Math.min(TURN_MAX,(k/(2*L)+0.5)*TAU); const T=tagOf(o,'ring'), root=T.a.replace(/^now /,'').split(',')[0], a=N('C2'), b=N(root); let c=0; for(let m=Math.min(a,b)+1;m<=Math.max(a,b);m++) if(st.includes(m%12)) c++;
+          const want=k ? Math.abs(k)+(Math.abs(k)===1 ? ' note ' : ' notes ')+(k>0 ? 'up' : 'down') : 'No change'; n++; if(T.v!==want || c!==Math.abs(k) || Math.sign(b-a)!==Math.sign(k)) bad.push(['bass', sc, k, T.v, T.a]); } }
+      state.scaleIdx=0; const d=CTX('sampler',1); d.heldN=undefined; d.angle=(0.5+2/14)*TAU; out.drum=tagOf(d,'ring').v; if(out.drum!=='2 semitones up') bad.push(['beat', out.drum]); out.loops=n; }
+    { const m=CTX('mic'); for(let k=-12;k<=12;k++){ m.angle=Math.min(TURN_MAX,(k+12)/24*TAU); const T=tagOf(m,'ring'), r=12*Math.log2(Math.pow(2, micSemis(m)/12)); if(k && T.v!==Math.abs(k)+' semitone'+(Math.abs(k)>1 ? 's' : '')+(k>0 ? ' up' : ' down') || Math.round(r)!==k) bad.push(['voice', k, T.v]); } }
+    /* brightness: the filter's own cutoff against words given here a second time */
+    { const o=CTX('filter'); let n=0; const W=[[0,150,'very dark'],[150,500,'muffled'],[500,1500,'mellow'],[1500,4000,'clear'],[4000,9000,'bright'],[9000,1e9,'wide open']], seen=new Set(); for(let i=0;i<=16;i++){ o.angle=Math.min(TURN_MAX,i/16*TAU); applyParams(o); await WT(130); const c=o.biq.frequency.value, T=tagOf(o,'ring'), said=/kHz/.test(T.v) ? parseFloat(T.v)*1000 : parseFloat(T.v), w=W.find(q=>c>=q[0] && c<q[1])[2]; n++; seen.add(T.a);
+        if(!near(said,c,0.05) || T.a!==w) bad.push(['brightness', Math.round(c), T.v, T.a, w]); } out.bright=[n, seen.size]; if(seen.size!==6) bad.push(['brightness words', [...seen]]); }
+    /* resonance in synth words: what a resonant low-pass really does to its cutoff frequency */
+    { setWords('synth',false); const o=CTX('filter'); o.angle=TAU*0.5; o.arc=0.5; applyParams(o); await WT(200); const mag=new Float32Array(1), ph=new Float32Array(1); o.biq.getFrequencyResponse(new Float32Array([o.biq.frequency.value]), mag, ph); const T=tagOf(o,'arc'), db=20*Math.log10(mag[0]); out.peak=[T.v, T.a, +db.toFixed(1)]; if(!near(parseFloat(T.a), db, 0.06) || !near(+T.v.slice(2), mag[0], 0.06)) bad.push(['resonance', T.v, T.a, mag[0], db]); setWords('simple',false); }
+    /* time: the delay line, the wobble, the shimmer, the room, the clock */
+    { state.bpm=96; const o=CTX('delay'), B=[0.25,0.5,0.75,1,2,4], S=['a quarter of a beat','half a beat','three quarters of a beat','one beat','two beats','one bar']; for(let f=0;f<6;f++){ setOption(o,f); applyParams(o); await WT(420); const T=faceTag(o), d=o.dl.delayTime.value, said=/ ms/.test(T.v) ? parseFloat(T.v)/1000 : parseFloat(T.v); if(!near(said,d,0.02) || T.a!==S[f] || !near(d*96/60,B[f],0.02) || T.n!=='Echo gap') bad.push(['echo gap', f, d, T]); if(f===1) out.gap=[T.n,T.v,T.a]; }
+      o.angle=0.4*TAU; const g=delayFb(o); let c=1, a=g; while(a>=Math.pow(10,-1.5)){ c++; a*=g; } out.echoes=[tagOf(o,'ring').a, c]; if(tagOf(o,'ring').a!=='about '+c+' echoes') bad.push(['echoes', c, tagOf(o,'ring')]); }
+    const often=(txt,hz)=>{ const e=/^every ([\d.]+) seconds$/.exec(txt), k=/^([\d.]+) times a second$/.exec(txt), v=e ? 1/+e[1] : k ? +k[1] : txt==='about once a second' ? 1 : txt==='twice a second' ? 2 : 0; return Math.abs(Math.log2(v/hz))<0.37; };
+    for(const [t,f,node] of [['lfo',0,o=>o.src.frequency.value],['chorus',0,o=>o.chLfo.frequency.value],['chorus',2,o=>o.chLfo.frequency.value],['mod',1,o=>o.carrier.frequency.value],['lfo',4,o=>o.src.frequency.value]]){ const o=CTX(t,f); if(t==='lfo'){ spawn('filter', o.x-CTL_LINK()*0.7, o.y); computePatch(); await WT(120); }   // a wobble with nothing to wobble is not running
+      for(let i=0;i<=8;i++){ o.angle=Math.min(TURN_MAX,i/8*TAU); applyParams(o); await WT(i ? 280 : 600); const hz=node(o), T=tagOf(o,'ring'), said=/ Hz/.test(T.v) ? parseFloat(T.v) : hz; if(!near(said,hz,0.06) || !often(T.a,hz)) bad.push([t,f,+hz.toFixed(3),T.v,T.a]); } }
+    { const P=[[0,0.5,'a small room'],[0.5,1,'a classroom'],[1,2,'a big hall'],[2,3.5,'a church'],[3.5,99,'a cathedral']]; for(const f of [0,1,4,5]) for(const k of [0,0.3,0.6,0.999]){ const o=CTX('reverb',f); o.angle=k*TAU; const b=makeImpulse(reverbDecay(o),f).getChannelData(0), sr=audio.ctx.sampleRate; let last=0, top=0; for(let i=0;i<b.length;i++){ const v=Math.abs(b[i]); if(v>top) top=v; } for(let i=b.length-1;i>0;i--) if(Math.abs(b[i])>top*0.004){ last=i; break; } const pre=[0.004,0.02,0,0.008,0.06,0.01][f], s=last/sr-pre, T=tagOf(o,'ring'), w=P.find(p=>s>=p[0] && s<p[1])[2];
+        if(!near(parseFloat(T.v),s,0.09) || (f!==5 && T.a!==w && !P.some(p=>near(s,p[1],0.06) || near(s,p[0],0.06)))) bad.push(['room', f, k, +s.toFixed(2), T.v, T.a, w]); if(f===4 && k===0.999) out.cathedral=[T.v,T.a,+s.toFixed(2)]; } }
+    { const o=CTX('tempo'), W=[[60,80,'a resting heart'],[80,110,'walking'],[110,145,'dancing'],[145,999,'running']]; for(let i=0;i<=8;i++){ o.angle=Math.min(TURN_MAX,i/8*TAU); applyParams(o); const beat=barDur()/4, T=tagOf(o,'ring'), b=parseFloat(T.v); if(Math.abs(60/beat-b)>0.6 || T.v!==b+' beats a minute' || T.a!==W.find(w=>b>=w[0] && b<w[1])[2]) bad.push(['speed', beat, T.v, T.a]); if(i===3) out.speed=[T.v,T.a]; }
+      state.bpm=112; const s=CTX('chain'); s.angle=0.6*TAU; out.bars=[tagOf(s,'ring').v, tagOf(s,'ring').a, +(4*barDur()).toFixed(2)]; if(tagOf(s,'ring').a!=='8.6 seconds') bad.push(['chain', out.bars]); }
+    { const o=CTX('drums'); for(const k of [0,0.25,0.5,0.75,1]){ o.angle=Math.min(TURN_MAX,k*TAU); const s=Math.round(12*Math.log2(drumRate(o))), T=tagOf(o,'ring'); if(T.v!==(s ? Math.abs(s)+' semitones '+(s>0 ? 'up' : 'down') : 'No change')) bad.push(['drums', k, T.v]); } }
+    { const o=CTX('theremin'); o.angle=0.35*TAU; thereminSet(o,0,1); await WT(0); const lo=o.thMidi; thereminSet(o,1,1); const hi=o.thMidi; thereminSet(o,null); const T=tagOf(o,'ring'); out.range=[T.v,T.a]; if(T.a!==noteName(lo)+' to '+noteName(hi)) bad.push(['theremin', lo, hi, T.a]); }
+    { const o=PUT('spheres', CX, CY); o.angle=0.4*TAU; const T=tagOf(o,'ring'), x=365.25*86400/spheresYearS(o); out.year=[T.n,T.v,T.a]; if(T.v!=='16 seconds' || T.a!=='2 million times faster' || !near(x,2e6,0.03)) bad.push(['year', T, x]); }
+    CLR(); if(spheres.on) spheresExit(); state.bpm=112; state.key=0; state.scaleIdx=0; syncChips(); return { bad:bad.slice(0,8), nBad:bad.length, out }; });
+  check('what the words say is so, held against the sound itself: a tone\'s note and where it lies from middle C against its oscillator\'s frequency in four keys and scales; a bass "2 notes down" against the notes of the scale in use, a drum loop and a voice in semitones; "very dark" to "wide open" against the filter\'s cutoff; an echo\'s gap in milliseconds and beats against the delay line; "4 times a second" against the wobble\'s, the shimmer\'s, the phaser\'s and the tremble\'s own oscillator; a room\'s seconds against its echo; beats a minute against the clock; a resonance against what the filter does at its cutoff',
+    true1.nBad===0 && true1.out.notes===52 && true1.out.gap.join('|')==='Echo gap|313 ms|half a beat', true1);
+
+  // ---- S3. where it stands and how it holds still: every block, both controls, real touches ---------------------------------------------------------
+  const PLACE = async tip=>{ const bad=[], out={ tags:0, slowest:0, moved:0, runs:0, nearest:1e9 }; setWords('simple',false); const spots=[[0,0.05],[0,-0.72],[0,0.72],[-0.72,0],[0.72,0]];
+    for(const t of TYPES){ for(const [sx,sy] of (t==='spheres' ? [[0,0.05]] : spots)){ const o=PUT(t, CX+sx*TABLE_R, CY+sy*TABLE_R); if(t!=='spheres') parkIn(o,true); if(t==='sampler') setOption(o,3); const rects=CHROME();
+      for(const which of ['ring','arc']){ o.bub=null; o.tagHold=null; o.angle=0; o.arc=0; let ang=0; const p0=ONIT(o,which,0.02); touchAt.clear(); FINGER('pointerdown',61,...p0); const c0=performance.now(); WORDSNOW(); out.slowest=Math.max(out.slowest, performance.now()-c0);
+        if(!o.bub || performance.now()-o.bub.at>60){ if(!(t==='tempo' && which==='arc')) bad.push([t,which,'no tag in the frame of the touch']); FINGER('pointerup',61,...p0); continue; }
+        const w0=o.bub.w, h0=o.bub.h; let spot=o.bub.spot, hops=0; out.runs++;
+        for(let i=0;i<=30;i++){ const f=0.02+0.96*i/30, p=ONIT(o,which,f); FINGER('pointermove',61,...p); WORDSNOW(); const b=o.bub; out.tags++; if(b.spot!==spot){ hops++; spot=b.spot; }
+          if(Math.abs(b.w-w0)>0.01 || Math.abs(b.h-h0)>0.01) bad.push([t,which,'the box changed size',w0,b.w,b.txt]);
+          if(b.x-b.w/2<2 || b.x+b.w/2>W-2 || b.y-b.h/2<2 || b.y+b.h/2>H-2) bad.push([t,which,'off the glass',b.x,b.y,b.w]);
+          if(rects.some(rc=>HITS(b,rc))) bad.push([t,which,'under the header or the tray',sx,sy,+f.toFixed(2),b.spot]);
+          const d=GAP(b,...p); out.nearest=Math.min(out.nearest,d); if(d<tip) bad.push([t,which,'under the fingertip',sx,sy,+f.toFixed(2),Math.round(d),b.spot]);
+          if(!b.n || b.n===b.txt || !b.txt) bad.push([t,which,b.n,b.txt]); }
+        out.moved=Math.max(out.moved,hops); if(hops>5) bad.push([t,which,'hopped',hops,sx,sy]);
+        FINGER('pointerup',61,...ONIT(o,which,0.98)); const at=o.bub.at; WORDSNOW(); if(o.bub.at!==at && which==='ring') bad.push([t,which,'still there after the finger has gone']); } } }
+    /* and on the first table, among its neighbours */
+    CLR(); if(spheres.on) spheresExit(); demoScene(); computePatch(); growSet(); await WT(900); const rects=CHROME(); WORDSNOW();
+    for(const o of [...objects]) for(const which of ['ring','arc']) for(let k=0;k<12;k++){ o.tagHold=null; const f=0.04+0.92*k/11, p=ONIT(o,which,f), q=ONIT(o,which,f+0.03); FINGER('pointerdown',61,...p); FINGER('pointermove',61,...q); WORDSNOW(); const b=o.bub; out.tags++; const d=GAP(b,...q);
+      if(performance.now()-b.at>60 || d<tip || rects.some(rc=>HITS(b,rc)) || b.x-b.w/2<2 || b.x+b.w/2>W-2 || b.y-b.h/2<2 || b.y+b.h/2>H-2) bad.push(['first table',o.type,which,+f.toFixed(2),Math.round(d),b.spot]); FINGER('pointerup',61,...q); }
+    CLR(); undoStack.length=0; return { bad:bad.slice(0,10), nBad:bad.length, out }; };
+  const placed = [await padR.evaluate(PLACE, 30), await foneR.evaluate(PLACE, 28)];
+  check('the tag stands clear, on a tablet and on a phone: every block at the middle and at the four edges of the table, a finger run right round its ring and along its curve, and every block of the first table among its neighbours. It is up in the frame the finger lands, never off the glass, never under the header or the tray, never within a fingertip (30 px, 28 on a phone) of the finger, the box is the same size from one end of the dial to the other, it changes place five times at most on the way round, and it goes when the finger lifts',
+    placed.every(p=>p.nBad===0 && p.out.tags>5000), { pad:placed[0], phone:placed[1] });
+
+  // ---- S4. three lines, on the glass -------------------------------------------------------------------------------------------------------------
+  const DRAWN = async()=>{ setWords('simple',false); const f=PUT('filter', CX+TABLE_R*0.2, CY+TABLE_R*0.3); await WT(500); f.angle=0.19*TAU; const p0=ONIT(f,'ring',0.25), p1=ONIT(f,'ring',0.27); FINGER('pointerdown',62,...p0); FINGER('pointermove',62,...p1); await WT(160); const b=f.bub, q=WDPR, x0=b.x-b.w/2, y0=b.y-b.h/2;
+    const ink=(y,h,test)=>{ const d=wg.getImageData(Math.round(x0*q), Math.round((y0+y)*q), Math.round(b.w*q), Math.max(1,Math.round(h*q))).data; let n=0; for(let i=0;i<d.length;i+=4) if(d[i+3]>150 && test(d[i],d[i+1],d[i+2])) n++; return n; }, white=(r,g,b)=>r>225 && g>225 && b>225, teal=(r,g,b)=>g>150 && r<150 && b>120;
+    const out={ says:[b.n,b.txt,b.a], w:Math.round(b.w), h:Math.round(b.h), name:ink(b.h*0.08,b.h*0.24,teal), value:ink(b.h*0.34,b.h*0.34,white), meaning:ink(b.h*0.7,b.h*0.24,(r,g,b)=>r>150 && g>160 && b>170) }; FINGER('pointerup',62,...p1);
+    /* a tap on the ring changes nothing: it is answered long enough to be read */
+    const up=()=>{ WORDSNOW(); return performance.now()-f.bub.at<60; };   // (drawn now, not at the next frame of a busy machine)
+    await WT(200); out.goneAfterTurn=!up(); const a0=f.angle; FINGER('pointerdown',63,...p0); FINGER('pointerup',63,...p0); await WT(450); out.tap={ up:up(), same:f.angle===a0 }; await WT(900); out.tap.gone=!up(); CLR(); return out; };
+  const drawn = [await padR.evaluate(DRAWN), await foneR.evaluate(DRAWN)];
+  check('the three lines are there to be read: "Brightness" in the block\'s own green, the number large and white, what it means under it, in a box no wider than 160 px; a tap on the ring, which changes nothing, is answered for most of a second and then goes; after a turn it goes with the finger',
+    drawn.every(d=>d.says[0]==='Brightness' && / Hz$/.test(d.says[1]) && ['very dark','muffled'].includes(d.says[2]) && d.w<=160 && d.name>60 && d.value>90 && d.meaning>60 && d.goneAfterTurn && d.tap.up && d.tap.same && d.tap.gone), drawn);
+
+  // ---- S5. the same words wherever something is set another way ------------------------------------------------------------------------------------
+  const ways = await padR.evaluate(async()=>{ const out={}, T=b=>b && [b.n,b.txt,b.a]; setWords('simple',false);
+    { const o=PUT('filter', CX, CY+TABLE_R*0.1); await WT(300); const a=ONIT(o,'ring',0.5); FINGER('pointerdown',64,...a); FINGER('pointerdown',65,o.x+TABLE_R*0.3,o.y); FINGER('pointermove',65,o.x+TABLE_R*0.33,o.y+20); WORDSNOW(); out.twist=o.bub && o.bub.cols.map(c=>[c.n,c.v]); out.twistW=Math.round(o.bub.w); FINGER('pointerup',65,o.x,o.y); FINGER('pointerup',64,...a); }
+    { const o=PUT('osc', CX, CY+TABLE_R*0.3), q=spawn('seq', CX, CY-TABLE_R*0.15); computePatch(); q.steps[4].on=true; q.steps[4].deg=0; await WT(200); const x0=q.x+R_PAD0()+8, S1=scaleSteps().length; FINGER('pointerdown',66,x0,q.y); for(let i=1;i<=5;i++) FINGER('pointermove',66,x0+i*9,q.y); WORDSNOW(); const d=q.steps[4].deg; out.pad=[...T(q.bub), d, NOTE_NAMES[(state.key+degSemis(d))%12]]; FINGER('pointerup',66,x0+45,q.y); }
+    { const o=PUT('delay', CX, CY+TABLE_R*0.2); state.bpm=80; setOption(o,0); FINGER('pointerdown',67,o.x,o.y); FINGER('pointerup',67,o.x,o.y); WORDSNOW(); await WT(130); out.face=T(o.said); state.bpm=112; const r=PUT('osc', CX, CY+TABLE_R*0.2); FINGER('pointerdown',67,r.x,r.y); FINGER('pointerup',67,r.x,r.y); await WT(130); out.wave=T(r.said); }
+    { const o=PUT('reverb', CX, CY+TABLE_R*0.2); await WT(150); canvas.dispatchEvent(new WheelEvent('wheel',{ clientX:o.x, clientY:o.y, deltaY:60, bubbles:true, cancelable:true })); WORDSNOW(); out.wheel=T(o.bub); await WT(1200); WORDSNOW(); out.wheelGone=!o.tagHold; }
+    { const q=PUT('osc', CX+TABLE_R*0.2, CY), a=spawn('air', CX+TABLE_R*0.2-CTL_LINK()*0.7, CY); computePatch(); const was=hands.mode; hands.mode='mirror'; hands.list=[{ x:CX, y:CY, h:0.8 }]; airHands(a); WORDSNOW(); out.air=[a.hop===q.id, ...(T(q.bub)||[])]; hands.list=[]; hands.mode=was; }
+    { const o=PUT('sampler', CX, CY+TABLE_R*0.2), was={ m:hands.mode, w:cam.w, h:cam.h }; hands.mode='mirror'; cam.w=640; cam.h=480; const a=ONIT(o,'ring',0.6), b=ONIT(o,'ring',0.7); onHands(HAND(...a,0.07)); onHands(HAND(...a,0.01)); onHands(HAND(...b,0.01)); WORDSNOW(); out.pinch=T(o.bub); onHands(HAND(...b,0.07)); onHands({ multiHandLandmarks:[] }); hands.mode=was.m; cam.w=was.w; cam.h=was.h; }
+    { const l=PUT('sampler', CX, CY), s=spawn('steps', CX+CTL_LINK()*0.7, CY); computePatch(); s.angle=(4/15)*TAU; out.steps=[tagOf(s,'ring'), tagOf(s,'arc')].map(t=>t && [t.n,t.v,t.a]); const m=PUT('mic', CX, CY), w=spawn('warp', CX+CTL_LINK()*0.7, CY); computePatch(); setOption(w,5); out.warpOnVoice=T({ n:tagOf(w,'ring').n, txt:tagOf(w,'ring').v, a:tagOf(w,'ring').a }); }
+    { const v=$('volRange').value; $('volRange').value=70; $('volRange').dispatchEvent(new Event('input')); out.volume=$('volv').textContent; $('volRange').value=v; $('volRange').dispatchEvent(new Event('input')); const s0=sync.offset; sync.offset=-20; applySync(); out.sync=$('syncv').textContent; sync.offset=s0; applySync(); }
+    CLR(); undoStack.length=0; return out; });
+  check('the same three wherever something is set another way: two fingers twisting a block show its ring and its level side by side, each with its name; a step pulled out of a tune says which step, its note and how far above home; a tap that turns an echo to its next face says "Echo gap, 375 ms, half a beat" and a tone "Wave, Saw"; a mouse\'s wheel, a hand in the air through an air knob and a pinch in the air each bring the tag up; a steps block beside a loop says where the loop starts; a ring that does nothing says it is not used; the volume says its per cent and the picture-and-sound lag says which waits',
+    ways.twist && ways.twist.map(c=>c[0]).join()==='Brightness,Edge' && ways.twistW<=230 && ways.pad[0]==='Step 5' && ways.pad[1]===ways.pad[4] && ways.pad[2]===ways.pad[3]+' notes above home' && ways.pad[3]>1 && ways.face.join('|')==='Echo gap|375 ms|half a beat' && ways.wave.join('|')==='Wave|Saw|' && ways.wheel[0]==='Room size' && ways.wheelGone && ways.air[0] && ways.air[1]==='Pitch' && ways.pinch && ways.pinch[0]==='Pitch'
+    && ways.steps[0].join('|')==='Loop starts on|step 6|after beat 2' && ways.steps[1]===null && ways.warpOnVoice[1]==='Not used' && ways.volume==='70%' && ways.sync==='picture 20 ms later', ways);
+
+  // ---- S6. at rest nothing has changed: the names stand where they stood ----------------------------------------------------------------------------
+  const restR = await padR.evaluate(async()=>{ CLR(); setWords('simple',false); demoScene(); computePatch(); growSet(); await WT(1300); const list=objects.map(o=>({ t:o.type, side:o.lab.side, why:o.lab.why, l2:o.lab.l2.length })); const f=objects.find(o=>o.type==='filter'), at=[f.lab.side, Math.round(f.lab.y)]; const a=ONIT(f,'ring',0.5), b=ONIT(f,'ring',0.55); FINGER('pointerdown',68,...a); FINGER('pointermove',68,...b); await WT(400); const held={ side:f.lab.side, y:Math.round(f.lab.y), l2:f.lab.l2.slice() }; FINGER('pointerup',68,...b); await WT(300); WORDSNOW(); const after={ l2:f.lab.l2.slice(), bub:performance.now()-f.bub.at>60 }; CLR(); undoStack.length=0;
+    /* a screen of double sharpness whose picture is sized again in the middle of a frame (it is, when the machine is slow) */
+    const dp=Object.getOwnPropertyDescriptor(window,'devicePixelRatio'); Object.defineProperty(window,'devicePixelRatio',{ value:2, configurable:true }); resize(); const scale=wg.getTransform().a; if(dp) Object.defineProperty(window,'devicePixelRatio',dp); else delete window.devicePixelRatio; resize(); return { list, at, held, after, scale, back:WDPR }; });
+  check('at rest the first table looks as it did: every block shows its name and nothing else, in a clean place; touched, a name keeps its place and its numbers come up under it with their names ("brightness 816 Hz"), and stay a moment after the tag has gone. A picture sized again in the middle of a frame does not write every name at half size for that frame',
+    restR.list.length===7 && restR.list.every(l=>l.l2===0 && !/[gbl]/.test(l.why)) && restR.held.side===restR.at[0] && Math.abs(restR.held.y-restR.at[1])<=2 && /^brightness [\d.]+ k?Hz$/.test(restR.held.l2[0]) && restR.after.l2.length>=1 && restR.after.bub && restR.scale===2 && restR.back===1, restR);
+  for(const p of [padR, foneR]) await p.context().close();
   }
 
   console.log(res.join('\n')); if(errors.length) console.log('page errors:', errors.slice(0,5));

@@ -136,6 +136,7 @@
   .sheet .chip{min-height:44px;min-width:44px;font-size:12px;letter-spacing:.08em;padding:8px 14px}
   .sheet .chip .k{display:none}
   #volRange{width:150px;height:44px;margin:0;accent-color:var(--line)}
+  #volv{min-width:42px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
   .seg{display:inline-flex;border:1px solid rgba(255,255,255,.18);border-radius:999px;overflow:hidden}
   .seg button{min-height:44px;padding:8px 15px;background:none;border:0;color:var(--text);font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:.06em;cursor:pointer}
   .seg button.on{background:var(--line);color:var(--ground)}
@@ -412,7 +413,7 @@
     body.table .chip small{ display:block; font-size:8px; letter-spacing:.06em; color:var(--dim); margin-top:2px; } body.table .chip small::before{ content:none; }
     /* what is left behind the door stands beside the column, small, and nothing dims the table under it */
     body.table #sheet{ top:8px; bottom:auto; left:auto; right:calc(var(--safeX,0px) + 124px); width:300px; max-height:calc(100vh - 16px); border:1px solid rgba(255,255,255,.13); border-radius:14px; padding:0; }
-    body.table #sheet .row.tcol{ display:none; } body.table #volRange{ width:110px; }
+    body.table #sheet .row.tcol{ display:none; } body.table #volRange{ width:68px; } body.table #volv{ min-width:36px; font-size:13px; }   /* the two together as wide as the slider was alone: a wider control wraps the words beside it and pushes the panel past the bottom of the picture */
     body.table #sheet .sheetFade{ border-radius:0 0 14px 14px; }
     body.table #camWrap{ left:calc(var(--safeX,0px) + 8px); right:auto; bottom:8px; width:112px; }
     body.table #syncPanel{ right:calc(var(--safeX,0px) + 124px); left:auto; top:8px; bottom:auto; width:300px; }
@@ -510,7 +511,7 @@
     <div class="row"><span class="lab" data-simple="Sound" data-synth="Engine">Sound</span><small>Five characters for the same blocks: Clean, Warm, Fat, Wild, Grit.</small>
       <span class="ctl"><button class="chip" id="soundChip"><span class="k">sound </span><b id="soundv">Clean</b></button></span></div>
     <div class="row"><label class="lab" for="volRange">Volume</label><small>For the speakers. A recording keeps its own level.</small>
-      <span class="ctl"><input type="range" id="volRange" min="0" max="100" step="1" value="100"></span></div>
+      <span class="ctl"><b id="volv">100%</b><input type="range" id="volRange" min="0" max="100" step="1" value="100"></span></div>
     <div class="row"><span class="lab">Words</span><small>Simple names for the blocks, or a synthesiser's.</small>
       <span class="ctl"><span class="seg" id="wordsSeg" role="group" aria-label="words"><button data-words="simple" class="on" aria-pressed="true">Simple</button><button data-words="synth" aria-pressed="false">Synth</button></span></span></div>
     <h3>Keep</h3>
@@ -611,7 +612,7 @@
     <p><b>Every block has its own picture.</b> It is the same picture in the tray and on the block, so you can find it again. A square block makes sound, a round one changes it, and a six-sided one bosses.</p>
     <p>Some pictures show what the block is doing. Turn a <span class="cf" data-n="filter">filter</span> and the bend in its line slides along. Turn <span data-art="delay">an</span> <span class="cf" data-n="delay">echo</span> and its echoes go on for longer. The light on a <span class="cg" data-n="sampler">loops</span> block goes round once for every bar.</p>
     <p><b>Tap the middle.</b> It flips to a new face: a new sound, a new pattern. The picture turns over and the new face says its name. The <b>row of dots</b> under a block shows how many faces it has, and the bright dot is the one that is up. Tap the dots on the right for the next face, on the left to go back one.</p>
-    <p><b>Turn the inside ring.</b> It is the ring with the round handle. While you turn it, or slide the curve, a <b>big number</b> beside the block shows where you are.</p>
+    <p><b>Turn the inside ring.</b> It is the ring with the round handle. While you turn it, or slide the curve, a card beside the block tells you three things: what you are changing, a <b>big number</b>, and what it means. <b>Brightness, 816 Hz, mellow.</b> Just want to know? Tap the ring. Nothing changes, and the card tells you.</p>
     <p>Blocks are <b>big when the table is empty</b>, so they are easy to grab. They get a little smaller as the table fills up. If a new block has no room, the others <b>shuffle up</b> to make room for it.</p>
     <p>When the table is very full, a name with no room <b>hides</b>. Touch its block and the name comes back.</p>
     <p>Forgotten how a block works? On the Start page, <b>Show me</b> sends a ghost finger to show you the three tricks on one of your blocks. It only shows you. It does not change anything.</p>
@@ -673,7 +674,8 @@
     <p>Each printed block has a card to print (<b>Get the cards</b>, below Markers: under More, then Real table). It says what turning, sliding and flipping does.</p>
     <h3>One name for each block</h3>
     <p>A block is called the same thing in the tray, under itself on the table and here. <b>Words</b> (under More) chooses the set. Simple, then Synth: tone is osc, voice is mic, my voice is sample, record is rec, tune is seq, echo is delay, room is reverb, growl is drive, shimmer is chorus, robot is crush, ring is mod, wobble is LFO, speed is tempo, drums is air drums. The rest are the same in both.</p>
-    <p>In simple words a block shows its name and its face. Its numbers show under it while you touch it and for two seconds after. In Synth words the numbers stay. On a phone a block shows its name only; the value under your finger is written large beside the block instead.</p>
+    <p>In simple words a block shows its name and its face. Its numbers show under it while you touch it and for two seconds after. In Synth words the numbers stay. On a phone a block shows its name only.</p>
+    <p><b>The card beside your finger.</b> Whatever is being set says so in three lines: the control, its value with the unit, and what that means where it means more than it says (2 notes down, now A1; 45% repeats, about 5 echoes; 96 beats a minute, walking). The words change where the ear hears a change. In Synth words the same card has a player's terms and a second unit (Transpose, −2 semitones; Resonance, Q 2.6, +8.2 dB peak). Two fingers twisting a block show both controls. A ring or a curve that does nothing on the face that is up says <i>Not used</i>. A tap on a ring or a curve changes nothing and shows the card for a moment. On the real table it comes up when a printed block is turned, facing the nearest edge.</p>
     <p>A label stands <b>under its block</b>. If something is in the way there (another block, another label, the rim, the header or the tray) it stands above, then to the right, then to the left, and it goes back when the way is clear. The names are 13 to 16 px and never smaller.</p>
     <p>On a touch screen the blocks are <b>1.3 times bigger with six or fewer</b> on the table and ease back to their own size at twelve. A block tapped from the tray that finds no room at that size makes everything a little smaller sooner. With a mouse, and on the real table, sizes do not change.</p>
     <h3>Gestures from the original table</h3>
@@ -684,7 +686,7 @@
     <p>A <b>face</b> is a mode: tap the middle to flip to the next one, or tap the row of dots under the block (right for the next, left for the one before). The <b>ring</b> is the one continuous control, the <b>slider</b> is the level. Only the <span class="cg" data-n="rec">record</span> and <b>stems</b> blocks differ: they arm on a <b>double tap</b>, because putting a real block down is what arms it.</p>
     <p><span class="cg" data-n="osc">tone</span> sine, saw, square, triangle, <b>pulse</b>, <b>noise</b> (noise is tuned by the ring, so you can play a tune with it), and then the <b>wave drawn beside it</b>, if there is one · <span class="cg" data-n="sampler">loops</span> six loops, and the ring is the loop's pitch: bass, chord and arp go up and down the scale, kick, beat and hats are tuned higher or lower · <span class="cg" data-n="rec">record</span> 1, 2, 4, 8 or 16 bars, and the ring pitches the take an octave down to an octave up · <span class="cg" data-n="mic">voice</span> live, or <b>tuned</b> to the key, and the ring shifts the voice an octave down to an octave up · <span class="cc" data-n="seq">tune</span> six patterns, A to F; with an <b>express</b> block on the table a pad has three states, off, on and <b>accent</b> (brighter) · <span class="cc" data-n="song">song</span> six shapes of song: pop song, little song, blues, AABA, build, free.</p>
     <p><span class="cf" data-n="filter">filter</span> low, high, band, <b>notch</b>, <b>peak</b>, <b>vowel</b> (the ring sings a, e, i, o, u) · <span class="cf" data-n="delay">echo</span> 1/16 up to a whole bar, with feedback on the ring · <span class="cf" data-n="reverb">room</span> <b>room, hall, plate, spring, cathedral, gated</b> · <span class="cf" data-n="dist">growl</span> drive, <b>warm</b>, <b>fuzz</b>, <b>fold</b> · <span class="cf" data-n="crush">robot</span> crush, <b>lo-fi</b>.</p>
-    <p><span class="cf" data-n="mod">ring</span> ring, <b>tremolo</b> · <span class="cf" data-n="chorus">shimmer</span> chorus, <b>flanger</b>, <b>phaser</b>, <b>vibrato</b> · <span class="cc" data-n="lfo">wobble</span> four shapes free-running, then the same four locked to the beat, and then the <b>shape drawn beside it</b>, if there is one · <span class="cc" data-n="tempo">speed</span> tempo, <b>swing</b> (any amount, baked into the loops) and a <b>click</b> that the recorder cannot hear.</p>
+    <p><span class="cf" data-n="mod">ring</span> ring, <b>tremolo</b> · <span class="cf" data-n="chorus">shimmer</span> chorus, <b>flanger</b>, <b>phaser</b>, <b>vibrato</b> · <span class="cc" data-n="lfo">wobble</span> four shapes free-running, then the same four locked to the beat, and then the <b>shape drawn beside it</b>, if there is one · <span class="cc" data-n="tempo">speed</span> tempo, <b>bounce</b> (swing: any amount, baked into the loops) and a <b>click</b> that the recorder cannot hear.</p>
     <p>Under <b>More</b>: six envelope shapes, six places for pressure to go (including <b>pan</b> and <b>growl</b>), six ways for <span data-art="seq">a</span> <span data-n="seq">tune</span> block to walk, six chances (<b>ghost</b> notes, <b>dropped</b> bars), six scenes, and warp's <b>stutter</b> and <b>freeze</b>, which work on a loop or on your live voice.</p>
     <h3>Rings, faces, undo</h3>
     <p>A touch goes to the block whose <b>centre is nearest</b> (for its size), and the block you touch comes to the front. A tap may wobble up to 10 px, on any screen, and still be a tap; a tray tap is a tap as long as the finger lifts inside the tray. The level, like the ring, moves from where it was: touching the curve only shows its handle, and a tap on the ring only rocks its handle. Ring and curve share the space between them with no gap, and on a touch screen the curve answers 12 px beyond its line.</p>
@@ -949,35 +951,35 @@ function pictoPaths(type){
   return p;
 }
 const PLAY_LEGEND = {
-  theremin:{ turn:'range 1–4 octaves', slide:'level', faces:['FREE','IN KEY','GLIDE'] },
-  drums:   { turn:'kit pitch', slide:'level', faces:['FREE','ON THE GRID','BIG KIT','TOMS','ELECTRO','WOOD'] },
-  harp:    { turn:'root note', slide:'level', faces:['HARP','NYLON','STEEL','BELL','GLASS','KOTO'] },
-  marbles: { turn:'energy (speed, bounces)', slide:'level', faces:['FLICK','ONE A BAR','TWO A BAR','EVERY BEAT'] },
-  hum:     { turn:'octave −2 … +2', slide:'level', faces:['FOLLOW','NOTES','HARMONY','OCTAVES'] },
+  theremin:{ turn:'range, 1–4 octaves', slide:'level', faces:['FREE','IN KEY','GLIDE'] },
+  drums:   { turn:'drum pitch, 6 semitones down to 6 up', slide:'level', faces:['FREE','ON THE GRID','BIG KIT','TOMS','ELECTRO','WOOD'] },
+  harp:    { turn:'its lowest string (the root), C2–C4', slide:'level', faces:['HARP','NYLON','STEEL','BELL','GLASS','KOTO'] },
+  marbles: { turn:'marble speed, and how many blocks one bounces off', slide:'level', faces:['FLICK','ONE A BAR','TWO A BAR','EVERY BEAT'] },
+  hum:     { turn:'pitch, 2 octaves down to 2 up', slide:'level', faces:['FOLLOW','NOTES','HARMONY','OCTAVES'] },
   vox:     { turn:'its note, an octave down to an octave up, in the key', slide:'level', faces:['ME','CHIPMUNK','MONSTER','BACKWARDS','ROBOT'] },
-  conduct: { turn:'—', slide:'how quickly it follows', faces:['TEMPO','TEMPO + DYNAMICS'] },
+  conduct: { turn:'—', slide:'how quickly it follows you', faces:['TEMPO','TEMPO + DYNAMICS'] },
   air:     { turn:'—', slide:'—', faces:['TURN','SLIDE','BOTH'] },
-  water:   { turn:'how much water', slide:'level', faces:['WHALE','STORM','GONG','GHOST','RAIN','DEEP'] },
-  spheres: { turn:'how fast a year goes (4 s – 2 min)', slide:'level', faces:['ORRERY','GOD MODE'] },
+  water:   { turn:'water: how full the bowl is', slide:'level', faces:['WHALE','STORM','GONG','GHOST','RAIN','DEEP'] },
+  spheres: { turn:'how long one year takes, 4 s to 2 min', slide:'level', faces:['ORRERY','GOD MODE'] },
   song:    { turn:'which part to loop (straight up: the whole song)', slide:'song level', faces:['POP SONG','LITTLE SONG','BLUES','AABA','BUILD','FREE'] },
 };
 const DRUM_PADS = ['KICK','SNARE','HAT','CLAP'];
 const ADV_LEGEND = {   // printed on the cards and used by the readouts. A face is a mode, the turn is the continuous control, the slider a level
-  key:    { turn:'key (C…B)',            slide:'octave −1 … +2',       faces:['PENTA','MAJOR','MINOR','DORIAN','MIXO','HARMONIC','BLUES','CHROMATIC'] },
-  tune:   { turn:'reference A (415–466 Hz)', slide:'how far from equal temperament', faces:['12-TET','JUST','PYTHAGOREAN','MEANTONE','WERCKMEISTER','31-EDO','SLENDRO','PELOG'] },
-  env:    { turn:'attack 1 ms – 2 s',    slide:'release 20 ms – 4 s',  faces:['PLUCK','KEYS','PAD','SWELL','PERC','GATE'] },
-  xpress: { turn:'velocity depth',       slide:'velocity curve soft–hard', faces:['VIBRATO','BRIGHT','TREMOLO','BEND','PAN','GROWL'] },
-  steps:  { turn:'pattern length 1–16 (beside a loop: the sixteenth its bar starts on)',  slide:'rate 1/32 · 1/16 · 1/8 · 1/4', faces:['FORWARD','REVERSE','PING-PONG','RANDOM','DRUNK','SKIP'] },
-  euclid: { turn:'hits 1–16',            slide:'rotate the pattern',   faces:['ROOT','ALTERNATE','RISING','RANDOM','FALLING','UP AND DOWN'] },
-  chance: { turn:'probability 100 to 5 %', slide:'humanise',            faces:['DICE','RATCHET','FILL','SKIP','GHOST','DROP'] },
-  chain:  { turn:'every 1 · 2 · 4 · 8 bars', slide:'patterns 2–6',     faces:['LOOP','PING-PONG','RANDOM','SONG','ONCE','SHUFFLE'] },
-  scene:  { turn:'morph from live to snapshot', slide:'crossfade 0–4 bars',  faces:['A','B','C','D','E','F'] },
-  motion: { turn:'loop 1 · 2 · 4 · 8 bars', slide:'smoothing',        faces:['TURN','SLIDE','MOVE','ALL'] },
-  warp:   { turn:'pitch −12 … +12 st · where to stutter or freeze', slide:'grain 20–200 ms', faces:['PITCH','HALF','DOUBLE','REVERSE','STUTTER','FREEZE'] },   // beside a mic: live; HALF/DOUBLE become an octave down/up
+  key:    { turn:'home note (key), C…B', slide:'pitch of the tone blocks, 1 octave down to 2 up',       faces:['PENTA','MAJOR','MINOR','DORIAN','MIXO','HARMONIC','BLUES','CHROMATIC'] },
+  tune:   { turn:'the note A (reference), 415–466 Hz', slide:'how far from equal temperament', faces:['12-TET','JUST','PYTHAGOREAN','MEANTONE','WERCKMEISTER','31-EDO','SLENDRO','PELOG'] },
+  env:    { turn:'fade in (attack), 1 ms – 2 s', slide:'fade out (release), 20 ms – 4 s',  faces:['PLUCK','KEYS','PAD','SWELL','PERC','GATE'] },
+  xpress: { turn:'loud and soft (velocity depth)', slide:'touch, light to heavy (velocity curve)', faces:['VIBRATO','BRIGHT','TREMOLO','BEND','PAN','GROWL'] },
+  steps:  { turn:'tune length, 1–16 steps (beside a loop: the step it starts on)', slide:'step speed (rate) 1/32 · 1/16 · 1/8 · 1/4', faces:['FORWARD','REVERSE','PING-PONG','RANDOM','DRUNK','SKIP'] },
+  euclid: { turn:'how many hits, 1–16', slide:'turn the pattern (rotation)',   faces:['ROOT','ALTERNATE','RISING','RANDOM','FALLING','UP AND DOWN'] },
+  chance: { turn:'how often: notes play 100 to 5 %, or the face happens 0 to 95 %', slide:'looseness (humanise)',            faces:['DICE','RATCHET','FILL','SKIP','GHOST','DROP'] },
+  chain:  { turn:'changes every 1 · 2 · 4 · 8 bars', slide:'how many patterns, 2–6',     faces:['LOOP','PING-PONG','RANDOM','SONG','ONCE','SHUFFLE'] },
+  scene:  { turn:'blend (morph) from live to the snapshot', slide:'change over (crossfade), 0–4 bars',  faces:['A','B','C','D','E','F'] },
+  motion: { turn:'loop length 1 · 2 · 4 · 8 bars', slide:'smoothing',        faces:['TURN','SLIDE','MOVE','ALL'] },
+  warp:   { turn:'pitch, 12 semitones down to 12 up · where to stutter or freeze', slide:'grain size 20–200 ms', faces:['PITCH','HALF','DOUBLE','REVERSE','STUTTER','FREEZE'] },   // beside a mic: live; HALF/DOUBLE become an octave down/up
   send:   { turn:'reach',                slide:'send level',           faces:['POST','PRE'] },
-  space:  { turn:'stereo width',         slide:'orbit or sweep speed', faces:['POSITION','ORBIT','RADIAL','MIRROR','SWEEP','MONO'] },
-  master: { turn:'glue',                 slide:'volume',               faces:['CLEAN','GLUE','PUMP','LIMIT','WARM','LOUD'] },
-  stems:  { turn:'1 · 2 · 4 · 8 · 16 · 32 bars', slide:'—',           faces:['STEMS'] },
+  space:  { turn:'width (stereo)',       slide:'orbit or sweep speed', faces:['POSITION','ORBIT','RADIAL','MIRROR','SWEEP','MONO'] },
+  master: { turn:'glue',                 slide:'table volume',               faces:['CLEAN','GLUE','PUMP','LIMIT','WARM','LOUD'] },
+  stems:  { turn:'records for 1 · 2 · 4 · 8 · 16 · 32 bars', slide:'—',           faces:['STEMS'] },
 };
 const TUNINGS = (()=>{   // cents above the key note for each of the 12 chromatic degrees
   const near = set => Array.from({length:12},(_,d)=>set.reduce((b,c)=>Math.abs(c-d*100)<Math.abs(b-d*100)?c:b, set[0]));
@@ -1590,7 +1592,7 @@ function resize(){
   S_LAY = Math.max(0.62, Math.min(1.12, TABLE_R/320)); GROW.stale = true;
   if(TABLE.on) GROW.k = GROW.to = 1;
   S = unit ? Math.max(0.3, Math.min(2.4, unit/36.4)) : S_LAY*GROW.k;   // on the physical table a ring is a third of a marker radius wide (about 8.5 mm), whatever the TV
-  WDPR = Math.min(devicePixelRatio || 1, 3); wordsCv.width = Math.round(W*WDPR); wordsCv.height = Math.round(H*WDPR); wordsCv.style.width = W+'px'; wordsCv.style.height = H+'px';
+  WDPR = Math.min(devicePixelRatio || 1, 3); wordsCv.width = Math.round(W*WDPR); wordsCv.height = Math.round(H*WDPR); wordsCv.style.width = W+'px'; wordsCv.style.height = H+'px'; wg.setTransform(WDPR,0,0,WDPR,0,0);   // (a new size clears its scale: when the picture's sharpness changed in the middle of a frame, every name was written at half size for that frame)
   OFF = OFF_BASE = unit ? (BODYDIM.cube.reach - 26/36.4)*unit : 0;
   { const rs = document.documentElement.style; rs.setProperty('--cx', Math.round(CX)+'px'); rs.setProperty('--cy', Math.round(CY)+'px'); }   // the cards, and the first screen's button, stand on the middle of the table
   if(had) for(const o of objects){
@@ -1967,137 +1969,213 @@ function wants(o){
    sings. That sentence is the one label that may not go unread: see labelLines and labelsPass */
 const mustSay = o => earWaits(o) || !!wants(o) || (o.type==='vox' && !o.vox && !!hintOf(o));
 function readout(o){ const r = readout0(o), w = wants(o) || (earWaits(o) ? '' : hintOf(o)); if(w) r[1] = w; return r; }   // line two: what it is waiting for, or what to do with it, or else its numbers (readout0)
+/* line one, and the numbers: each with what it is a number of, in the words of the big tag beside the finger (partOf) */
 function readout0(o){
-  const fn = faceName(o);
+  const fn = faceName(o), ring = partOf(o, 'ring'), lev = partOf(o, 'arc'), mic = besideMic(o) ? 'live on the '+nameOf('mic') : '';
   switch(o.type){
-    case 'osc': return [titleOf(o, o.option===OSC_DRAWN ? 'DRAWN' : BASIC_LEGEND.osc.faces[o.option%OSC_WAVES.length]),
-                        (o.midiNote!=null ? noteName(o.midiNote)+' · MIDI' : noteName(oscMidi(o))+' · '+fmtHz(oscFreq(o)))];
-    case 'sampler': return [titleOf(o, LOOPS[samplerLoop(o)]), [loopKind(o)==='tonal' ? loopRoot(o) : loopTune(o) ? 'tuned '+loopSaid(o) : 'bar-synced', loopShift(o) ? 'from step '+(loopShift(o)+1) : '', Math.round(o.arc*100)+'%'].filter(Boolean).join(' · ')];
-    case 'filter': return [titleOf(o, WORDS==='simple' ? FILTER_WORDS[o.option%FILTER_MODES.length] : FILTER_TAGS[FILTER_MODES[o.option%FILTER_MODES.length]]),
-                        (o.option%FILTER_MODES.length===5 ? 'vowel '+vowelName(o) : fmtHz(filtCut(o)))+' · Q '+filtQ(o).toFixed(1)];
-    case 'delay': return [titleOf(o, delayDiv(o).n), Math.round(delayTime(o)*1000)+' ms · fb '+Math.round(delayFb(o)*100)+'% · mix '+Math.round(o.arc*100)+'%'];
-    case 'mod': return [titleOf(o, fn), fmtHz(modFreq(o))+' · '+Math.round(o.arc*100)+'%'];
-    case 'dist': return [titleOf(o, fn), 'x'+Math.round(distDrive(o))+' · mix '+Math.round(o.arc*100)+'%'];
-    case 'reverb': return [titleOf(o, fn), reverbDecay(o).toFixed(1)+' s · mix '+Math.round(o.arc*100)+'%'];
-    case 'chorus': return [titleOf(o, fn), chorusRate(o).toFixed(1)+' Hz · mix '+Math.round(o.arc*100)+'%'];
-    case 'crush': return [titleOf(o, fn), crushBits(o)+'-bit · mix '+Math.round(o.arc*100)+'%'];
-    case 'lfo': return [titleOf(o, WORDS==='simple' ? (o.option===LFO_DRAWN ? 'DRAWN' : BASIC_LEGEND.osc.faces[o.option%4])+(lfoSynced(o) ? ' · IN TIME' : '') : (o.option===LFO_DRAWN ? 'DRAWN' : OSC_WAVES[o.option%4].slice(0,3).toUpperCase())+(lfoSynced(o) ? ' · SYNC' : '')),
-                        (lfoSynced(o) ? lfoDiv(o).n : lfoRate(o).toFixed(2)+' Hz')+' · '+Math.round(o.arc*100)+'%'];
-    case 'seq': return [titleOf(o, 'ABCDEF'[o.option%SEQ_PATTERNS.length]), 'shift '+seqOffset(o)+' · gate '+Math.round((0.1+o.arc*0.85)*100)+'%'];
+    case 'osc': return [titleOf(o, o.option===OSC_DRAWN ? 'DRAWN' : BASIC_LEGEND.osc.faces[o.option%OSC_WAVES.length]), lineUp(ring, lev)];
+    case 'sampler': return [titleOf(o, LOOPS[samplerLoop(o)]), lineUp(ring, loopShift(o) ? 'from step '+(loopShift(o)+1) : '', lev)];
+    case 'filter': return [titleOf(o, wd(FILTER_WORDS[o.option%FILTER_MODES.length], FILTER_TAGS[FILTER_MODES[o.option%FILTER_MODES.length]])), lineUp(ring, lev)];
+    case 'delay': return [titleOf(o, delayDiv(o).n), lineUp(wd('gap ','')+Math.round(delayTime(o)*1000)+' ms', ring, lev)];
+    case 'lfo': return [titleOf(o, WORDS==='simple' ? (o.option===LFO_DRAWN ? 'DRAWN' : BASIC_LEGEND.osc.faces[o.option%4])+(lfoSynced(o) ? ' · IN TIME' : '') : (o.option===LFO_DRAWN ? 'DRAWN' : OSC_WAVES[o.option%4].slice(0,3).toUpperCase())+(lfoSynced(o) ? ' · SYNC' : '')), lineUp(ring, lev)];
+    case 'seq': return [titleOf(o, 'ABCDEF'[o.option%SEQ_PATTERNS.length]), lineUp(ring, lev)];
     case 'rec': return [titleOf(o, recBars(o)+' BAR'+(recBars(o)>1?'S':'')),
-                        o.recState==='idle' ? 'level '+Math.round(o.arc*100)+'%'
+                        o.recState==='idle' ? lev
                       : o.recState==='armed' ? 'starts next bar…'
                       : o.recState==='recording' ? 'recording…'
-                      : 'loop · '+(loopTune(o) ? loopSaid(o)+' st · ' : '')+(loopShift(o) ? 'from step '+(loopShift(o)+1)+' · ' : '')+Math.round(o.arc*100)+'%'];
+                      : lineUp('loop', ring, loopShift(o) ? 'from step '+(loopShift(o)+1) : '', lev)];
     case 'mic': return [titleOf(o, fn), o.micState==='ask' ? 'Tap to let me listen' : o.micState==='wait' ? 'allow microphone…'
                       : o.micState==='denied' ? 'mic blocked'
-                      : (o.option%2===1 && o.micNote!=null ? noteName(o.micNote)+' · ' : 'live · ')+Math.round(o.arc*100)+'%'+(o.voice ? ' · '+micFxNames(o).join(' · ') : '')];
-    case 'tempo': return o.option%3===1 ? [titleOf(o, 'SWING'), Math.round(swingAmt()*100)+'% · rebakes the loops']
-                       : o.option%3===2 ? [titleOf(o, 'CLICK'), Math.round(clickHz(o))+' Hz · level '+Math.round(o.arc*100)+'%']
-                       : [titleOf(o, 'TEMPO'), tempoBpm(o)+' BPM'];
+                      : lineUp(o.option%2===1 && o.micNote!=null ? noteName(o.micNote) : 'live', lev, ...(o.voice ? micFxNames(o) : []))];
+    case 'tempo': return [titleOf(o, o.option%3===1 ? wd('BOUNCE','SWING') : o.option%3===2 ? 'CLICK' : 'TEMPO'), lineUp(ring, lev)];
     case 'key': { const st = scaleSteps(), pre = SCALES[state.scaleIdx].steps;
       const own = st.length!==pre.length || st.some((v,i)=>v!==pre[i]);
       return [titleOf(o, NOTE_NAMES[state.key]+' '+(own ? st.length+' notes' : SCALES[state.scaleIdx].name)),
-              'octave '+(keyOct()>0?'+':'')+(keyOct()/12)+(own ? ' · tap the ring' : '')]; }
-    case 'tune': return [titleOf(o, tuneSys(o).n), 'A = '+tuneRef(o).toFixed(1)+' Hz · '+Math.round(tuneAmt(o)*100)+'% of the way'];
-    case 'env': return [titleOf(o, ENV_SHAPES[o.option%ENV_SHAPES.length].n), 'in '+fmtMs(envAttack(o))+' · out '+fmtMs(envRelease(o))+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
-    case 'xpress': return [titleOf(o, fn), 'velocity '+Math.round(xpressDepth(o)*100)+'% · '+(o.arc<0.4?'soft':o.arc>0.6?'hard':'linear')+((objects.find(x=>x.id===o.hop)||{}).type==='mic' ? ' · live on the mic' : '')];
-    case 'steps': return [titleOf(o, stepsLoop(o) ? null : fn), stepsLoop(o) ? (stepsLen(o)%16 ? 'from step '+(stepsLen(o)%16+1) : 'from the top of the bar') : stepsLen(o)+' steps · '+stepsRate(o).n];
-    case 'euclid': return [titleOf(o, fn), euclidHits(o)+' hits · rot '+euclidRot(o)];
-    case 'chance': return [titleOf(o, fn), Math.round(chanceProb(o)*100)+'% · human '+Math.round(o.arc*100)+'%'];
-    case 'chain': return [titleOf(o, fn), 'every '+chainEvery(o)+' bar'+(chainEvery(o)>1?'s':'')+' · '+chainCount(o)+' patterns'];
-    case 'scene': return [titleOf(o, fn+(o.slots[o.option%SCENE_SLOTS]?'':' (empty)')),
-                          'morph '+Math.round((o.angle/TAU)*100)+'% · fade '+(sceneCross(o)<0.05?'instant':sceneCross(o).toFixed(1)+' bars')];
-    case 'motion': return [titleOf(o, fn), motionBars(o)+' bar'+(motionBars(o)>1?'s':'')+' · '+(o.motionHas?'looping':'move the target')];
-    case 'warp': { const q = o.hop!=='C' && objects.find(x=>x.id===o.hop), f = o.option%6;
-      const what = f===4 ? 'slice '+(Math.floor(warpSlice(o)*16)+1)+' of 16' : f===5 ? 'at '+Math.round(warpSlice(o)*100)+'%' : (warpSemis(o)>0?'+':'')+warpSemis(o)+' st';
-      return [titleOf(o, fn), what+' · grain '+Math.round(warpGrain(o)*1000)+' ms'+(q && q.type==='mic' ? ' · live on the mic' : '')]; }
-    case 'send': return [titleOf(o, fn), 'level '+Math.round(sendLevel(o)*100)+'% · reach '+Math.round(sendReach(o)/TABLE_R*100)+'%'];
-    case 'space': return [titleOf(o, fn), 'width '+Math.round(spaceWidth(o)*100)+'%'];
-    case 'master': return [titleOf(o, fn), 'volume '+Math.round(masterVol(o)*100)+'% · glue '+Math.round(masterGlue(o)*100)+'%'];
+              lineUp(ringTag(o).a, lev, own ? 'tap the ring' : '')]; }
+    case 'tune': return [titleOf(o, tuneSys(o).n), lineUp(ring, lev)];
+    case 'env': return [titleOf(o, ENV_SHAPES[o.option%ENV_SHAPES.length].n), lineUp(ring, lev, mic)];
+    case 'steps': return [titleOf(o, stepsLoop(o) ? null : fn), lineUp(ring, lev)];
+    case 'scene': return [titleOf(o, fn+(o.slots[o.option%SCENE_SLOTS]?'':' (empty)')), lineUp(ring, lev)];
+    case 'motion': return [titleOf(o, fn), lineUp(ring, o.motionHas ? 'looping' : 'move the block beside me')];
+    case 'mod': case 'dist': case 'reverb': case 'chorus': case 'crush': case 'xpress': case 'euclid': case 'chance': case 'chain': case 'warp': case 'send': case 'space':
+      return [titleOf(o, fn), lineUp(ring, lev, o.type==='xpress' || o.type==='warp' ? mic : '')];
+    case 'master': return [titleOf(o, fn), lineUp(lev, ring)];
     case 'theremin': case 'drums': case 'harp': case 'marbles': case 'hum': case 'conduct': case 'air': case 'water': case 'spheres': case 'song': return playReadout(o);
     case 'vox': return [titleOf(o, o.option%VOX_FACES ? fn : ''),   // "My voice" is the first face: it is not said twice
                         o.voxState==='rec' || o.voxState==='keep' ? 'Listening…' : o.voxState==='wait' ? 'Allow the microphone…' : o.voxState==='denied' ? 'The microphone is blocked'
-                      : o.voxMsg && performance.now()-(o.voxMsgAt||0) < 2800 ? o.voxMsg : o.vox ? noteName(voxMidi(o))+' · '+Math.round(o.arc*100)+'%' : 'no sound yet'];
+                      : o.voxMsg && performance.now()-(o.voxMsgAt||0) < 2800 ? o.voxMsg : o.vox ? lineUp(ring, lev) : 'no sound yet'];
     case 'stems': return [titleOf(o, stemBars(o)+' BAR'+(stemBars(o)>1?'S':'')),
                           o.stemState==='idle' ? stemBars(o)+' bar'+(stemBars(o)>1?'s':'')+' of every block' : o.stemState==='armed' ? 'starts next bar…'
                         : o.stemState==='recording' ? 'recording '+(o.stemN||0)+' stems…' : o.stemState==='saving' ? 'saving…' : (o.stemMsg||'saved')];
   }
 }
-function fmtMs(s){ return s<1 ? Math.round(s*1000)+' ms' : s.toFixed(2)+' s'; }
+function fmtMs(s){ return s<0.0009 ? (s*1000).toFixed(1)+' ms' : s<1 ? Math.round(s*1000)+' ms' : s.toFixed(2)+' s'; }
 function playReadout(o){
-  const air = hands.mode!=='off', hz = hands.mode==='mirror' ? ' · hands in the air' : air ? ' · table hands' : '';   // every one of these plays by touch; hands are extra, and only when switched on. What to do with a finger is the hint (hintOf)
+  const air = hands.mode!=='off', hz = hands.mode==='mirror' ? 'hands in the air' : air ? 'table hands' : '';   // every one of these plays by touch; hands are extra, and only when switched on. What to do with a finger is the hint (hintOf)
+  const ring = partOf(o, 'ring'), lev = partOf(o, 'arc');
   switch(o.type){
-    case 'theremin': return [titleOf(o, PLAY_LEGEND.theremin.faces[o.option%3]), (o.thActive && o.thMidi!=null ? noteName(Math.round(o.thMidi))+' · ' : '')+thereminOct(o)+' oct'+hz];
-    case 'drums': return [titleOf(o, PLAY_LEGEND.drums.faces[o.option%6]), 'level '+Math.round(o.arc*100)+'%'+hz];
-    case 'harp': return [titleOf(o, PLAY_LEGEND.harp.faces[o.option%6]), noteName(harpRoot(o))+' '+SCALES[state.scaleIdx].name+hz];
-    case 'marbles': return [titleOf(o, PLAY_LEGEND.marbles.faces[o.option%4]), balls.length+' rolling'];
-    case 'hum': return [titleOf(o, PLAY_LEGEND.hum.faces[o.option%4]), o.humState==='ask' ? 'Tap to let me listen' : o.humState==='wait' ? 'allow microphone…' : o.humState==='denied' ? 'mic blocked' : (o.humNote!=null ? noteName(o.humNote)+' · ' : 'sing… · ')+(humOct(o)>0?'+':'')+humOct(o)+' oct'];
-    case 'conduct': return [titleOf(o, PLAY_LEGEND.conduct.faces[o.option%2]), (o.bpmT ? Math.round(o.bpmT)+' BPM felt' : state.bpm+' BPM')+(air ? ' · beat time in the air' : '')];
-    case 'air': return [titleOf(o, PLAY_LEGEND.air.faces[o.option%3]), air ? 'raise a hand'+hz : 'hands are off'];
-    case 'water': return [titleOf(o, PLAY_LEGEND.water.faces[o.option%6]), o.ana ? 'water '+Math.round((o.angle/TAU)*100)+'%'+hz : 'filling…'];
-    case 'song': { const [A,B]=songLoopRange(), whole=A===0&&B===songBars(), p=songPartAt(A); return [titleOf(o, songForm().n), (whole ? 'whole song' : 'loop '+(p&&p.n ? p.n : 'part'))+' · '+song.blobs.filter(b=>b.placed).length+' on the rim'+(song.playing?' · playing':'')]; }   // the clock is under the play button in the middle: it is not said twice
-    case 'spheres': return [titleOf(o, PLAY_LEGEND.spheres.faces[o.option%2]), 'a year every '+Math.round(spheresYearS(o))+' s'];
+    case 'theremin': return [titleOf(o, PLAY_LEGEND.theremin.faces[o.option%3]), lineUp(o.thActive && o.thMidi!=null ? noteName(Math.round(o.thMidi)) : '', ring, lev, hz)];
+    case 'drums': return [titleOf(o, PLAY_LEGEND.drums.faces[o.option%6]), lineUp(ring, lev, hz)];
+    case 'harp': return [titleOf(o, PLAY_LEGEND.harp.faces[o.option%6]), lineUp(ring, lev, hz)];
+    case 'marbles': return [titleOf(o, PLAY_LEGEND.marbles.faces[o.option%4]), lineUp(balls.length+' rolling', ring)];
+    case 'hum': return [titleOf(o, PLAY_LEGEND.hum.faces[o.option%4]), o.humState==='ask' ? 'Tap to let me listen' : o.humState==='wait' ? 'allow microphone…' : o.humState==='denied' ? 'mic blocked' : lineUp(o.humNote!=null ? noteName(o.humNote) : 'sing…', ring, lev)];
+    case 'conduct': return [titleOf(o, PLAY_LEGEND.conduct.faces[o.option%2]), lineUp((o.bpmT ? Math.round(o.bpmT) : state.bpm)+wd(' beats a minute',' BPM')+(o.bpmT ? ' felt' : ''), air ? 'beat time in the air' : '')];
+    case 'air': return [titleOf(o, PLAY_LEGEND.air.faces[o.option%3]), air ? lineUp('raise a hand', hz) : 'hands are off'];
+    case 'water': return [titleOf(o, PLAY_LEGEND.water.faces[o.option%6]), o.ana ? lineUp(ring, lev, hz) : 'filling…'];
+    case 'song': { const n = song.blobs.filter(b=>b.placed).length; return [titleOf(o, songForm().n), lineUp(ring, manyOf(n, 'blob')+' on the rim', song.playing ? 'playing' : '')]; }   // the clock is under the play button in the middle: it is not said twice
+    case 'spheres': return [titleOf(o, PLAY_LEGEND.spheres.faces[o.option%2]), lineUp(ring, lev)];
   }
 }
-/* What a ring or a level is set to, in a word or a number: written large beside a block while a finger is on that control, where the hand does not cover it.
-   (The value being changed was in 10 px type under the block, which is under the wrist of anyone reaching from the near edge.) */
-function valueOf(o, which){
-  const pc = v=>Math.round(v*100)+'%', t = o.type, f = o.angle/TAU;
-  if(which==='arc'){
-    switch(t){
-      case 'filter': return 'Q '+filtQ(o).toFixed(1);
-      case 'key': return 'octave '+(keyOct()>0?'+':'')+(keyOct()/12);
-      case 'env': return fmtMs(envRelease(o));
-      case 'xpress': return o.arc<0.4?'soft':o.arc>0.6?'hard':'linear';
-      case 'steps': return stepsLoop(o) ? '' : stepsRate(o).n;   // beside a loop it sets where the bar starts, with its ring, and nothing else: its curve and its faces are for a tune
-      case 'euclid': return 'turn '+euclidRot(o);
-      case 'chain': return chainCount(o)+' patterns';
-      case 'scene': return sceneCross(o)<0.05 ? 'at once' : sceneCross(o).toFixed(1)+' bars';
-      case 'warp': return Math.round(warpGrain(o)*1000)+' ms';
-      case 'seq': return pc(0.1+o.arc*0.85);
-      default: return pc(o.arc);
-    }
+/* ---- what a number is a number of ----
+   A ring or a level that is being set says three things beside its block, always in this order: what is changing (small, in the block's colour), what it is at,
+   with its unit (large), and in one to four plain words what that means (small), where it means more than it says. ("-2" and "45 Hz" stood there alone, large and
+   clear, and nobody could tell what they were two less of, or forty-five of.) tagOf is the one place these words are kept: the line under a block's name is made
+   from the same entries, so the two never disagree. In synth words the same three, in a player's terms and with a second unit where a player wants one.
+   The words that name a stretch of a dial change where the ear hears a change, not at equal slices of the ring; every one of them is worked out from the value
+   the sound itself is given (filtCut, reverbTail, lfoRate, crushBits and the rest), never from where the ring points. An entry:
+     n  what it is        v  what it is at, unit and all        a  what that means
+     k  its name in the line under the block, where there is less room        s  the whole of its part of that line, where name and value are not it
+     none  this ring or curve does nothing on this face, and says so */
+const wd = (simple, synth)=>WORDS==='synth' ? synth : simple;
+const pctOf = v=>Math.round(v*100)+'%', manyOf = (n, w)=>n+' '+w+(n===1 ? '' : 's'), signOf = n=>n>0 ? '+' : n<0 ? '−' : '';
+const bandOf = (v, ...b)=>{ for(let i=0;i<b.length-1;i+=2) if(v < b[i]) return b[i+1]; return b[b.length-1]; };   // bandOf(cut, 150,'very dark', 500,'muffled', 'wide open'): the word for the first limit v is under
+const lineUp = (...p)=>p.filter(Boolean).join(' · ');
+let SWEEP = false;   // a tag's width is being measured over the whole of its dial (see tagWide): what the table is set to does not come into it
+function hzSlow(v){ return (v<0.995 ? v.toFixed(2) : v<9.95 ? v.toFixed(1) : Math.round(v))+' Hz'; }
+function timesSay(hz){   // how often, as it would be counted
+  const p = 1/hz, near = v=>v<1.75 ? 1.5 : Math.round(v);
+  return p >= 1.25 ? 'every '+near(p)+' seconds' : hz < 1.25 ? 'about once a second' : near(hz)===2 ? 'twice a second' : near(hz)+' times a second'; }
+function secsSay(s){ if(s < 59.5){ const n = +(s<9.95 ? s.toFixed(1) : s.toFixed(0)); return manyOf(n, 'second'); } const t = Math.round(s), m = Math.floor(t/60); return t%60 ? m+' min '+(t%60)+' s' : manyOf(m, 'minute'); }
+const upDown = (n, w)=>wd(n ? manyOf(Math.abs(n), w)+(n>0 ? ' up' : ' down') : 'No change', signOf(n)+manyOf(Math.abs(n), w==='note' ? 'scale step' : w));   // notes of the scale, semitones or octaves away from where it was: it says which
+function hiLo(n){ const a = Math.abs(n), d = n>0 ? 'higher' : 'lower'; return !a ? '' : a<3 ? 'a touch '+d : a<7 ? d : a<12 ? 'much '+d : a===12 ? 'an octave '+d : manyOf(a/12, 'octave')+' '+d; }
+function noteSay(m){ const n = NOTE_NAMES[((m%12)+12)%12]; return m===60 ? 'middle C' : m<36 ? 'a very low '+n : m<48 ? 'a low '+n : m<60 ? n+' below middle C' : m<72 ? n+' above middle C' : m<84 ? 'a high '+n : 'a very high '+n; }
+function scaleCount(a, b){ const st = scaleSteps(), s = b<a ? -1 : 1; let n = 0; for(let m=a; m!==b; m+=s) if(st.includes((((m+s-state.key)%12)+12)%12)) n += s; return n; }   // how many notes of the scale from one note to another
+function beatsSay(b){ return ({ 0.25:'a quarter of a beat', 0.5:'half a beat', 0.75:'three quarters of a beat', 1:'one beat', 2:'two beats', 4:'one bar', 8:'two bars', 16:'four bars' })[b] || +b.toFixed(2)+' beats'; }
+function stepSay(k){ return k%4 ? 'after beat '+(Math.floor(k/4)+1) : k ? 'on beat '+(k/4+1) : 'the top of the bar'; }   // where a sixteenth stands in the bar
+function oddsSay(p){ if(p > 0.985) return 'every one'; if(p < 0.015) return 'none'; let best = null, bd = 9;
+  for(const [v, t] of [[0.05,'1 in 20'],[0.1,'1 in 10'],[0.2,'1 in 5'],[0.25,'1 in 4'],[1/3,'1 in 3'],[0.5,'half'],[2/3,'2 in 3'],[0.75,'3 in 4'],[0.8,'4 in 5'],[0.9,'9 in 10'],[0.95,'19 in 20']]){ const d = Math.abs(p-v); if(d < bd){ bd = d; best = t; } } return 'about '+best; }
+/* what the sound is really given, where a ring's own number is not yet that */
+function reverbTail(o){ return reverbDecay(o)*[0.55, 1, 0.8, 0.7, 2, 0.45*0.84][o.option%6]; }   // how long it is heard: a cathedral rings twice as long as a hall at one setting of the ring, a gated room is cut off (makeImpulse)
+function chorusHz(o){ return chorusRate(o)*(o.option%4===2 ? 0.4 : 1); }   // a phaser sweeps slower (chorusFace)
+function distGain(o){ const k = distDrive(o), f = o.option%4; return f===1 ? 0.55*k/Math.tanh(0.55*k+0.12) : f===2 ? 0.6*k : f===3 ? 0.9+0.28*k : k/Math.tanh(k); }   // how much louder a quiet sound goes in: the slope of the curve it is bent on (makeDistCurve)
+function echoCount(o){ const f = delayFb(o)*(ANALOG() ? 2.2/Math.tanh(2.2) : 1); return f < 0.02 ? 1 : f >= 0.97 ? Infinity : 1+Math.floor(Math.log(Math.pow(10,-1.5))/Math.log(f)); }   // the echoes before one is 30 dB under the first (the four analogue engines drive the loop harder: past half way round, it never dies away)
+function chanceAmt(o){ const p = chanceProb(o), f = o.option%6; return f===0 ? p : f===2 ? (1-p)*0.4 : 1-p; }   // how often the thing its face is named for happens: a note plays, or a note stutters, or a gap is filled (scheduleStep)
+const swingOf = o=>SWEEP ? tempoSwing(o) : swingAmt(), keyOf = o=>SWEEP ? seg(o, 12) : state.key;
+const spaceHz = o=>0.05+o.arc*0.6;   // how fast ORBIT and SWEEP go round (updateSpace)
+const besideMic = o=>(objects.find(x=>x.id===o.hop)||{}).type==='mic';
+function filtSharp(o){   // what the level of a filter is, on the face and the engine it is on. A plain low-pass or high-pass takes it as dB of peak; the others as a Q
+  const m = o.option%FILTER_MODES.length, q = filtQ(o);
+  if(m===5) return { v:'Q '+(4+o.arc*14).toFixed(1), a:bandOf(4+o.arc*14, 8,'a soft vowel', 13,'a clear vowel', 'a ringing vowel') };
+  if(m<2) return ANALOG() ? { v:pctOf(o.arc), a:bandOf(q, 1,'smooth', 5,'a slight ring', 11,'it rings', 'it whistles') } : { v:'Q '+Math.pow(10, q/20).toFixed(1), a:bandOf(q, 1,'smooth', 5,'a slight ring', 11,'it rings', 'it whistles'), more:'+'+q.toFixed(1)+' dB peak' };
+  const w = bandOf(q, 1.4,'wide', 4,'medium', 10,'narrow', 'very narrow'); return ANALOG() && m===2 ? { v:pctOf(o.arc), a:w } : { v:'Q '+q.toFixed(1), a:w }; }   // (Q 1.4 is an octave wide, 4 a third of one, 10 a seventh)
+const regionSay = hz=>bandOf(hz, 150,'the deep bass', 500,'the low notes', 2000,'the middle', 6000,'the bright part', 'the fizz');
+const VOWEL_SAY = ['ah, as in car', 'eh, as in bed', 'ee, as in see', 'aw, as in saw', 'oo, as in book'];
+const TEMPO_BANDS = b=>bandOf(b, 80,'a resting heart', 110,'walking', 145,'dancing', 'running');
+const AMOUNT = { delay:'Echo', reverb:'Room', dist:'Growl', chorus:'Shimmer', crush:'Robot' };   // a green block's level is how much of it is mixed in
+function tagOf(o, which){ return which==='arc' ? levelTag(o) : ringTag(o); }
+function valueOf(o, which){ const t = tagOf(o, which); return t ? t.v : ''; }
+function notUsed(which, why){ return { n:which==='arc' ? wd('The curve','Slider') : wd('The ring','Ring'), v:'Not used', a:why||'on this face', none:true }; }
+function levelTag(o){
+  const p = pctOf(o.arc), f = o.option;
+  switch(o.type){
+    case 'delay': case 'reverb': case 'dist': case 'chorus': case 'crush': return { n:wd(AMOUNT[o.type]+' level','Mix'), k:wd('level','mix'), v:p };
+    case 'mod': return { n:wd(f%2 ? 'Tremble level' : 'Clang level','Mix'), k:wd('level','mix'), v:p, a:wd(bandOf(o.arc, 0.1,'half and half', 0.97,'mostly ', 'only the ')+(o.arc<0.1 ? '' : f%2 ? 'tremble' : 'clang'), '') };   // the ring is always at full: what the curve takes away is the plain sound beside it
+    case 'filter': { const q = filtSharp(o); return { n:wd(f%FILTER_MODES.length<2 ? 'Edge' : 'Focus','Resonance'), v:wd(p, q.v), a:wd(q.a, q.more||''), s:wd(null, q.v.startsWith('Q') ? q.v : 'resonance '+q.v) }; }
+    case 'lfo': return { n:wd('Wobble depth','Depth'), k:'depth', v:p };
+    case 'seq': { const g = 0.1+o.arc*0.85; return { n:wd('Note length','Gate'), v:pctOf(g), a:wd(bandOf(g, 0.25,'very short', 0.5,'short', 0.8,'long', 'nearly joined up'), 'of a step') }; }
+    case 'tempo': return f%3===2 ? { n:'Click level', k:'level', v:p } : null;   // no curve is drawn on the other two faces
+    case 'key': { const n = keyOct()/12; return { n:wd('Pitch','Octave'), v:upDown(n, 'octave'), a:wd('for tone blocks','osc blocks'), s:n ? upDown(n, 'octave') : '' }; }
+    case 'tune': return f%TUNINGS.length===0 ? notUsed('arc') : { n:wd('How far','Amount'), v:p, a:o.arc<0.02 ? wd('like a piano','equal temperament') : o.arc>0.98 ? 'all the way' : 'towards '+capital(faceWords('tune', tuneSys(o).n)), s:p+' of the way' };
+    case 'env': { const r = envRelease(o); return { n:wd('Fade out','Release'), v:fmtMs(r), a:wd(bandOf(r, 0.06,'stops dead', 0.25,'short', 1,'rings on', 'a long tail'), '') }; }
+    case 'xpress': return { n:wd('Touch','Velocity curve'), k:wd('touch','curve'), v:o.arc<0.4 ? wd('Light','Soft') : o.arc>0.6 ? wd('Heavy','Hard') : wd('Even','Linear'), a:wd(o.arc<0.4 ? 'soft taps sound loud' : o.arc>0.6 ? 'hit hard for loud' : 'as you play it', '') };
+    case 'steps': { if(stepsLoop(o)) return null; const r = stepsRate(o); return { n:wd('Step speed','Rate'), v:wd(manyOf(r.r*4, 'step')+' a beat', r.n+' notes'), a:wd(r.r===1 ? 'as you drew it' : r.r===2 ? 'twice as fast' : r.r===0.5 ? 'half as fast' : 'a quarter as fast', ''), s:wd(manyOf(r.r*4, 'step')+' a beat', r.n+' notes') }; }   // beside a loop there is no curve
+    case 'euclid': { const n = euclidRot(o); return { n:wd('Turn the pattern','Rotation'), v:n ? manyOf(n, 'step')+' later' : wd('No change','0 steps'), a:n && n%2===0 ? beatsSay(n/4) : '', s:n ? manyOf(n, 'step')+' later' : '' }; }
+    case 'chance': return { n:wd('Looseness','Humanise'), v:p, a:wd(bandOf(o.arc, 0.02,'dead on the beat', 0.5,'a little loose', 'loose'), '±'+Math.round(o.arc*15)+' ms') };
+    case 'chain': { const n = chainCount(o); return { n:wd('How many','Patterns'), v:manyOf(n, 'pattern'), a:'A to '+'ABCDEF'[n-1], s:manyOf(n, 'pattern') }; }
+    case 'scene': { const b = sceneCross(o); return { n:wd('Change over','Crossfade'), v:b<0.05 ? 'At once' : b.toFixed(1)+' bars', a:b<0.05 ? '' : secsSay(b*barDur()) }; }
+    case 'motion': return { n:'Smoothing', v:p, a:wd(bandOf(o.arc, 0.02,'just as you moved', 0.5,'a little smoother', 'very smooth'), '') };
+    case 'warp': { const s = Math.max(besideMic(o) ? 0.03 : 0, warpGrain(o)); return { n:wd('Grain size','Grain'), v:fmtMs(s), a:wd(bandOf(s, 0.04,'buzzy', 0.12,'smooth', 'smeared'), ''), k:'grain' }; }
+    case 'send': return { n:'Send level', k:'level', v:p };
+    case 'space': return f%6===1 || f%6===4 ? { n:f%6===1 ? 'Orbit speed' : 'Sweep speed', k:'speed', v:hzSlow(spaceHz(o)), a:timesSay(spaceHz(o)) } : notUsed('arc');
+    case 'master': return { n:wd('Table volume','Volume'), k:'volume', v:p };
+    case 'conduct': { const k = 0.25+o.arc*0.7; return { n:wd('Follows you','Follow'), v:p, a:bandOf(k, 0.5,'over a few beats', 0.8,'in two beats', 'at once') }; }
+    case 'song': return { n:'Song level', k:'level', v:p };
+    case 'air': case 'stems': return notUsed('arc', 'on this block');
+    default: return { n:'Level', v:p };
   }
-  switch(t){
-    case 'osc': return noteName(o.midiNote!=null ? o.midiNote : oscMidi(o));
-    case 'sampler': case 'rec': return loopSaid(o);
-    case 'mic': { const n = micSemis(o); return n ? (n>0?'+':'')+n : 'my voice'; }
-    case 'filter': return o.option%FILTER_MODES.length===5 ? vowelName(o) : fmtHz(filtCut(o));
-    case 'delay': return pc(delayFb(o));
-    case 'mod': return fmtHz(modFreq(o));
-    case 'dist': return 'x'+Math.round(distDrive(o));
-    case 'reverb': return reverbDecay(o).toFixed(1)+' s';
-    case 'chorus': return chorusRate(o).toFixed(1)+' Hz';
-    case 'crush': return crushBits(o)+'-bit';
-    case 'lfo': return lfoSynced(o) ? lfoDiv(o).n : lfoRate(o).toFixed(2)+' Hz';
-    case 'seq': return 'shift '+seqOffset(o);
-    case 'tempo': return o.option%3===1 ? pc(swingAmt()) : o.option%3===2 ? Math.round(clickHz(o))+' Hz' : tempoBpm(o)+' BPM';
-    case 'key': return NOTE_NAMES[state.key];
-    case 'tune': return 'A '+tuneRef(o).toFixed(1);
-    case 'env': return fmtMs(envAttack(o));
-    case 'xpress': return pc(xpressDepth(o));
-    case 'steps': return stepsLoop(o) ? 'step '+(stepsLen(o)%16+1) : stepsLen(o)+' steps';
-    case 'euclid': return euclidHits(o)+' hits';
-    case 'chance': return pc(chanceProb(o));
-    case 'chain': return 'every '+chainEvery(o);
-    case 'scene': return pc(f);
-    case 'motion': return motionBars(o)+' bar'+(motionBars(o)>1?'s':'');
-    case 'warp': { const k = o.option%6; return k===4 ? 'slice '+(Math.floor(warpSlice(o)*16)+1) : k===5 ? pc(warpSlice(o)) : (warpSemis(o)>0?'+':'')+warpSemis(o); }
-    case 'send': return pc(sendReach(o)/TABLE_R);
-    case 'space': return pc(spaceWidth(o));
-    case 'master': return pc(masterGlue(o));
-    case 'stems': return stemBars(o)+' bar'+(stemBars(o)>1?'s':'');
-    case 'theremin': return thereminOct(o)+' oct';
-    case 'drums': return 'x'+drumRate(o).toFixed(2);
-    case 'harp': return noteName(harpRoot(o));
-    case 'hum': return (humOct(o)>0?'+':'')+humOct(o)+' oct';
-    case 'vox': return noteName(voxMidi(o));
-    case 'spheres': return Math.round(spheresYearS(o))+' s';
-    case 'song': { const [A,B]=songLoopRange(), p=songPartAt(A); return A===0&&B===songBars() ? 'whole song' : (p&&p.n ? p.n : 'part'); }
-    case 'conduct': case 'air': return '';
-    default: return pc(f);
+}
+function ringTag(o){
+  const f = o.option, turn = o.angle/TAU;
+  switch(o.type){
+    case 'osc': { const m = o.midiNote!=null ? o.midiNote : oscMidi(o); return { n:'Pitch', v:noteName(m), a:wd(noteSay(m), fmtHz(pitchHz(m))), s:noteName(m)+' · '+(o.midiNote!=null ? 'MIDI' : fmtHz(oscFreq(o))) }; }
+    case 'sampler': case 'rec': { const t = loopTune(o), kind = loopKind(o);
+      if(kind==='tonal') return { n:wd('Pitch','Transpose'), v:upDown(t, 'note'), a:(t ? wd('now ','to ') : '')+loopRoot(o)+(Math.abs(t)===loopSpan(o) ? ', an octave' : ''), s:t ? upDown(t, 'note')+' ('+loopRoot(o)+')' : loopRoot(o) };   // the note the loop stands on
+      return { n:wd('Pitch', kind==='drums' ? 'Tuning' : 'Transpose'), v:upDown(t, 'semitone'), a:t ? hiLo(t) : wd(o.type==='rec' ? 'as you recorded it' : 'as it was made', ''), s:t ? upDown(t, 'semitone') : o.type==='rec' ? '' : wd('as it was made','bar-synced') }; }
+    case 'mic': { const n = micSemis(o); return { n:wd('Voice pitch','Transpose'), v:upDown(n, 'semitone'), a:!n ? wd('your own voice','') : Math.abs(n)<7 ? hiLo(n) : wd(n>0 ? 'like a chipmunk' : 'like a monster', hiLo(n)), s:'' }; }
+    case 'filter': { const m = f%FILTER_MODES.length, c = filtCut(o);
+      if(m===5){ const p = Math.max(0, Math.min(3.999, turn*4)), i = Math.floor(p), k = p-i, F = j=>Math.round(VOWELS[i][j]*(1-k)+VOWELS[i+1][j]*k); return { n:'Vowel', v:vowelName(o), a:wd(VOWEL_SAY[Math.round(p)], F(1)+' · '+F(2)+' Hz') }; }
+      if(m===0) return { n:wd('Brightness','Cutoff'), v:fmtHz(c), a:wd(bandOf(c, 150,'very dark', 500,'muffled', 1500,'mellow', 4000,'clear', 9000,'bright', 'wide open'), '') };
+      if(m===1) return { n:wd('Bass cut','Cutoff'), v:fmtHz(c), a:wd(bandOf(c, 100,'hardly any', 250,'the rumble gone', 700,'the bass gone', 2500,'thin', 'only the fizz'), '') };
+      return { n:wd(['What it keeps','What it cuts','What it boosts'][m-2],'Centre'), k:wd(['keeps','cuts','boosts'][m-2],'centre'), v:fmtHz(c), a:wd(regionSay(c), '') }; }
+    case 'delay': { const n = echoCount(o); return { n:wd('Repeats','Feedback'), v:pctOf(delayFb(o)), a:n===1 ? 'one echo' : n===Infinity ? 'goes on for ever' : 'about '+n+' echoes' }; }
+    case 'mod': { const h = modFreq(o); return f%2 ? { n:wd('Tremble speed','Rate'), k:wd('speed','rate'), v:hzSlow(h), a:timesSay(h) } : { n:wd('Clang pitch','Carrier'), k:wd('clang','carrier'), v:fmtHz(h), a:wd(bandOf(h, 60,'a robot voice', 250,'a growl', 900,'a gong', 'a little bell'), '') }; }
+    case 'dist': { const g0 = distGain(o); return { n:wd('Roughness','Drive'), v:wd(pctOf(turn), signOf(Math.round(20*Math.log10(g0)))+Math.abs(Math.round(20*Math.log10(g0)))+' dB'), a:wd(bandOf(g0*0.17, 0.35,'nearly clean', 0.8,'warm', 2,'gritty', 'roaring'), '') }; }   // (0.17: how loud a block's sound usually goes in, see distComp. At 0.8 its tips begin to flatten, at 2 it is nearly all tips)
+    case 'reverb': { const s = reverbTail(o), kind = f%6; return { n:wd(kind===2 || kind===3 || kind===5 ? 'Ring time' : 'Room size','Decay'), k:wd(kind===2 || kind===3 || kind===5 ? 'ring time' : 'size','decay'), v:(s<0.995 ? s.toFixed(2) : s.toFixed(1))+' s',
+      a:wd(kind===5 ? 'then it shuts' : kind===2 || kind===3 ? bandOf(s, 0.6,'short', 1.6,'medium', 'long') : bandOf(s, 0.5,'a small room', 1,'a classroom', 2,'a big hall', 3.5,'a church', 'a cathedral'), '') }; }
+    case 'chorus': { const h = chorusHz(o); return { n:wd('Shimmer speed','Rate'), k:wd('speed','rate'), v:hzSlow(h), a:timesSay(h) }; }
+    case 'crush': { const b = crushBits(o); return { n:wd('Crunch','Bit depth'), k:wd('crunch','depth'), v:manyOf(b, 'bit'), a:wd(bandOf(b, 3,'smashed to pieces', 5,'very crunchy', 8,'crunchy', 11,'a little grainy', 'smooth'), ''), s:wd(null, b+'-bit') }; }
+    case 'lfo': { const h = lfoRate(o); if(!lfoSynced(o)) return { n:wd('Wobble speed','Rate'), k:wd('speed','rate'), v:hzSlow(h), a:timesSay(h) };
+      const d = lfoDiv(o), v = wd(d.b >= 4 ? manyOf(d.b/4, 'bar') : d.b >= 1 ? manyOf(d.b, 'beat') : '1/'+(1/d.b)+' beat', d.b >= 4 ? manyOf(d.b/4, 'bar') : d.n+' note'); return { n:wd('Wobble time','Rate'), v, a:wd(timesSay(h), hzSlow(h)), s:wd('every '+v.replace(/^1 /, ''), v) }; }
+    case 'seq': { const k = seqOffset(o); return { n:wd('Starts on','Shift'), k:wd('starts on','from'), v:'step '+(k+1), a:k ? wd(stepSay(k), manyOf(k, 'step')+' in') : wd('as you drew it','no shift') }; }
+    case 'tempo': if(f%3===1){ const a = swingOf(o); return { n:wd('Bounce','Swing'), v:pctOf(a), a:wd(bandOf(a, 0.035,'straight', 0.145,'a light skip', 0.275,'a good bounce', 'a full skip'), Math.round(50*(1+a))+' to '+Math.round(50*(1-a))) }; }   // the long half and the short half of each pair of sixteenths: a third is the skip of a triplet
+      if(f%3===2){ const h = clickHz(o); return { n:'Click pitch', k:'click', v:Math.round(h)+' Hz', a:wd(bandOf(h, 800,'a low tock', 1400,'a tick', 'a high tick'), '') }; }
+      { const b = tempoBpm(o); return { n:wd('Speed','Tempo'), v:b+wd(' beats a minute',' BPM'), a:wd(TEMPO_BANDS(b), Math.round(60000/b)+' ms a beat'), s:b+wd(' beats a minute',' BPM') }; }
+    case 'key': { const st = scaleSteps(), k = keyOf(o); return { n:wd('Home note','Key'), v:NOTE_NAMES[k], a:st.length>=12 ? 'every note' : st.map(s=>NOTE_NAMES[(k+s)%12]).join(' ') }; }   // and the notes that fit it
+    case 'tune': { const r = tuneRef(o), c = Math.round(1200*Math.log2(r/440)); return { n:wd('The note A','Reference A'), v:r.toFixed(1)+' Hz', a:wd(Math.abs(r-440)<0.75 ? 'as orchestras tune' : bandOf(r, 417.5,'as in Bach\'s day', 428,'a little lower', 432,'as in Mozart\'s day', 440,'a little lower', 465,'a little higher', 'like an old organ'), signOf(c)+manyOf(Math.abs(c), 'cent')), s:'A = '+r.toFixed(1)+' Hz' }; }
+    case 'env': { const a = envAttack(o); return { n:wd('Fade in','Attack'), v:fmtMs(a), a:wd(bandOf(a, 0.012,'at once', 0.04,'quick', 0.15,'soft', 0.6,'slow', 'very slow'), '') }; }
+    case 'xpress': return { n:wd('Loud and soft','Velocity depth'), k:wd('loud and soft','velocity'), v:pctOf(turn), a:wd(bandOf(turn, 0.05,'all the same', 0.4,'a small difference', 'a big difference'), '') };
+    case 'steps': { const l = stepsLen(o), k = l%16; if(stepsLoop(o)) return { n:wd('Loop starts on','Start'), v:'step '+(k+1), a:stepSay(k), s:k ? 'from step '+(k+1) : 'from the top of the bar' };
+      return { n:wd('Tune length','Length'), v:manyOf(l, 'step'), a:beatsSay(l/4/stepsRate(o).r), s:manyOf(l, 'step') }; }
+    case 'euclid': { const q = objects.find(x=>x.id===o.hop && x.type==='seq'), len = q ? seqSpec(q).len : 16, h = Math.min(len, euclidHits(o)); return { n:wd('How many hits','Hits'), v:manyOf(h, 'hit'), a:'in '+manyOf(len, 'step'), s:manyOf(h, 'hit')+' in '+len }; }
+    case 'chance': { const p = chanceAmt(o), i = f%6; return { n:wd(['Notes that play','Notes that stutter','Gaps filled in','Notes that skip','Notes that echo','Bars left out'][i], ['Probability','Ratchets','Fills','Skips','Ghosts','Drops'][i]), v:pctOf(p), a:oddsSay(p), s:pctOf(p)+[' play',' stutter',' of gaps filled',' skip',' echo',' of bars out'][i] }; }
+    case 'chain': { const n = chainEvery(o); return { n:'Changes every', v:manyOf(n, 'bar'), a:secsSay(n*barDur()), s:'every '+manyOf(n, 'bar') }; }
+    case 'scene': { const A = 'ABCDEF'[f%SCENE_SLOTS]; return { n:wd('Blend','Morph'), v:pctOf(turn), a:!o.slots[f%SCENE_SLOTS] ? A+' is empty' : turn<0.01 ? 'as it is now' : turn>0.985 ? 'all of '+A : 'of the way to '+A }; }
+    case 'motion': { const n = motionBars(o); return { n:'Loop length', v:manyOf(n, 'bar'), a:secsSay(n*barDur()), s:manyOf(n, 'bar') }; }
+    case 'warp': { const k = f%6, mic = besideMic(o); if(mic && k!==0 && k!==3) return notUsed('ring');   // beside a voice, half, double, stutter and freeze have nothing for a ring to say
+      if(k===4){ const i = Math.floor(warpSlice(o)*16); return { n:wd('Which bit','Slice'), v:(i+1)+' of 16', a:stepSay(i), s:wd('bit ','slice ')+(i+1)+' of 16' }; }
+      if(k===5) return { n:wd('Held at','Position'), v:pctOf(warpSlice(o)), a:warpSlice(o)<0.02 ? 'the very start' : warpSlice(o)>0.98 ? 'the very end' : 'of the way through', s:'at '+pctOf(warpSlice(o)) };
+      const n = warpSemis(o); return { n:wd('Pitch','Transpose'), v:upDown(n, 'semitone'), a:hiLo(n), s:n ? upDown(n, 'semitone') : wd('no change of pitch','0 semitones') }; }
+    case 'send': { let n = 0; for(const q of objects) if(FAMILY[q.type]==='gen' && !q.away && dist(q, o) < sendReach(o)) n++; return { n:'Reach', v:pctOf(sendReach(o)/TABLE_R), a:(n || 'no')+' sound'+(n===1 ? '' : 's')+' in reach' }; }
+    case 'space': return f%6===5 ? notUsed('ring') : { n:'Width', v:pctOf(turn), a:wd(bandOf(turn, 0.03,'all in the middle', 0.35,'close together', 0.75,'spread out', 'very wide'), '') };
+    case 'master': { const m = f%6, th = m===5 ? -24-turn*12 : -6-turn*30, r = m===3 || m===5 ? 20 : 2+turn*10; return { n:'Glue', v:pctOf(turn), a:wd(bandOf(turn, 0.25,'loose', 0.6,'held together', 'squeezed tight'), '−'+Math.round(-th)+' dB, '+r.toFixed(0)+':1') }; }
+    case 'stems': { const n = stemBars(o); return { n:wd('Records for','Length'), v:manyOf(n, 'bar'), a:secsSay(n*barDur()) }; }
+    case 'theremin': { const lo = 45+state.key, hi = lo+12*thereminOct(o), q = m=>noteName(f%3===1 ? quantMidi(m) : m); return { n:'Range', v:manyOf(thereminOct(o), 'octave'), a:q(lo)+' to '+q(hi), s:manyOf(thereminOct(o), 'octave') }; }
+    case 'drums': { const n = 12*Math.log2(drumRate(o)), r = Math.round(n), v = wd(upDown(r, 'semitone'), signOf(+n.toFixed(1))+Math.abs(n).toFixed(1)+' semitones'); return { n:wd('Drum pitch','Kit tuning'), v, a:wd(hiLo(r), ''), s:r ? v : '' }; }
+    case 'harp': { const m = harpRoot(o); return { n:wd('Lowest string','Root'), v:noteName(m), a:wd(noteSay(m), fmtHz(pitchHz(m))) }; }
+    case 'marbles': { const e = 0.4+turn*0.8; return { n:wd('Marble speed','Energy'), k:'speed', v:pctOf(e), a:f%4 ? 'across in '+secsSay(-Math.log(1-0.24/(1.1*e))/0.12) : 'of your flick' }; }   // (launchBall: a flick's own speed times this. A face that flicks by itself sets off at 1.1 radii a second times this, and a marble slows by 12 % a second)
+    case 'hum': { const n = humOct(o); return { n:wd('Pitch','Transpose'), v:upDown(n, 'octave'), a:n>0 ? 'higher than you' : n<0 ? 'lower than you' : 'the note you hum', s:n ? upDown(n, 'octave') : 'same as you' }; }
+    case 'vox': { const m = voxMidi(o), n = scaleCount(quantMidi(voxMid(o)), m); return { n:'Pitch', v:wd(upDown(n, 'note'), noteName(m)), a:wd(n ? 'now '+noteName(m) : o.vox ? 'as you made it' : noteName(m), upDown(n, 'note')), s:noteName(m) }; }
+    case 'water': return { n:'Water', v:pctOf(turn)+' full' };
+    case 'spheres': { const y = spheresYearS(o), x = 365.25*86400/y; return { n:'One year', v:manyOf(Math.round(y), 'second'), a:(x >= 995000 ? +(x/1e6).toFixed(1)+' million' : Math.round(x/1000)+',000')+' times faster', s:'a year in '+manyOf(Math.round(y), 'second') }; }   // than the Earth's own
+    case 'song': { const [A,B] = songLoopRange(), p = songPartAt(A), whole = A===0 && B===songBars(), nm = !p || !p.n ? 'Part' : p.n.length===1 ? 'Part '+p.n : capital(p.n);
+      return { n:'Which part', v:whole ? 'Whole song' : nm, a:whole ? manyOf(songBars(), 'bar') : 'bars '+(A+1)+' to '+B, s:whole ? 'whole song' : 'loop '+(p && p.n ? p.n : 'part') }; }
+    case 'conduct': case 'air': return notUsed('ring', 'on this block');
+    default: return { n:'Level', v:pctOf(turn) };
   }
+}
+/* one control's part of the line under a block: "brightness 849 Hz", "edge 50%". Nothing for one that does nothing */
+function partOf(o, which){ const t = tagOf(o, which); if(!t || t.none) return ''; if(t.s!=null) return t.s; const v = /^[A-Z][a-z]/.test(t.v) ? t.v[0].toLowerCase()+t.v.slice(1) : t.v; return (t.k || (/^[A-Z][a-z]/.test(t.n) ? t.n[0].toLowerCase()+t.n.slice(1) : t.n))+' '+v; }
+/* a face just turned up by a tap says what it is in the same three: "Wave / Saw", "Echo gap / 375 ms / half a beat", "Length / 4 bars / 8 seconds" */
+const FACE_IS = { osc:['Wave'], lfo:['Wobble shape','Shape'], sampler:['Loop'], seq:['Pattern'], rec:['Length'], delay:['Echo gap','Time'], drums:['Kit'], harp:['Strings'], key:['Notes','Scale'], env:['Shape'], water:['Mood'], song:['Shape'], steps:['Walks','Direction'], chain:['Order'], tune:['Tuning'] };
+function faceTag(o){
+  const w = FACE_IS[o.type], n = w ? wd(w[0], w[1]||w[0]) : capital(nameOf(o.type)), v = faceSay(o);
+  if(o.type==='delay') return { n, v:fmtMs(delayTime(o)), a:wd(beatsSay(delayDiv(o).b), v+(v==='1 BAR' ? '' : ' note')) };
+  if(o.type==='rec') return { n, v:manyOf(recBars(o), 'bar'), a:secsSay(recBars(o)*barDur()) };
+  if(o.type==='lfo' && drawnUp(o)) return { n, v:'Drawn', a:'your own line' };
+  if(o.type==='lfo' && lfoSynced(o)) return { n, v:v.split(' · ')[0], a:wd('in time','synced') };
+  if(o.type==='osc' && drawnUp(o)) return { n, v, a:'your own line' };
+  if(o.type==='key'){ const c = scaleSteps().length; return { n, v:capital(SCALES[o.option%SCALES.length].name), a:c>=12 ? 'every note' : manyOf(c, 'note') }; }
+  return { n, v };
 }
 /* where the notes are on a ring that sets a pitch: [fraction of a turn, a home note?] for each. On a tone block, every note of the scale across its four octaves */
 function ringTicks(o){
@@ -4503,8 +4581,8 @@ function warpFor(o){ return objects.find(q=>q.type==='warp' && q.hop===o.id) || 
 function micSemis(o){ return Math.round((o.angle/TAU)*24 - 12); }
 function micFxWanted(mic){ return !!(mic.option%2===1 || micSemis(mic) || warpFor(mic) || objects.some(q=>(q.type==='env' || q.type==='xpress' || q.type==='seq') && q.hop===mic.id)); }
 function micFxNames(mic){
-  const n=[]; if(mic.option%2===1) n.push('tuned'); if(micSemis(mic)) n.push((micSemis(mic)>0?'+':'')+micSemis(mic)+' st'); if(warpFor(mic)) n.push('warp');
-  if(objects.some(q=>q.type==='seq' && q.hop===mic.id)) n.push('seq');
+  const n=[]; if(mic.option%2===1) n.push('tuned'); if(micSemis(mic)) n.push(upDown(micSemis(mic), 'semitone')); if(warpFor(mic)) n.push('warp');
+  if(objects.some(q=>q.type==='seq' && q.hop===mic.id)) n.push(nameOf('seq'));
   if(objects.some(q=>q.type==='env' && q.hop===mic.id)) n.push('envelope');
   if(objects.some(q=>q.type==='xpress' && q.hop===mic.id)) n.push('express');
   return n.length ? n : ['live'];
@@ -6150,7 +6228,8 @@ function endDrag0(e){
      the steps, and changes nothing else (see the steps, below) */
   const ownCut = !!dr.obj && !!dr.obj.muted && seqAlone(dr.obj) && (dr.mode==='arc' || dr.mode==='rotate') && (dr.far||0) <= TAP_PX && e.type!=='pointercancel' && connAt(dr.sx, dr.sy)===dr.obj;
   if(ownCut){ setMuted(dr.obj, false); snip(dr.obj); addRipple(dr.sx, dr.sy, 0.3); }
-  else if(dr.mode==='rotate' && (dr.far||0) <= TAP_PX) dr.obj.rockAt = performance.now();   // a tap on the ring changes nothing: its handle rocks once, to say "this turns"
+  else if(dr.mode==='rotate' && (dr.far||0) <= TAP_PX) dr.obj.rockAt = performance.now();   // a tap on the ring changes nothing: its handle rocks once, to say "this turns", and its tag says what it is set to
+  if(!ownCut && (dr.mode==='rotate' || (dr.mode==='arc' && !dr.pips && !dr.dead)) && (dr.far||0) <= 2 && e.type!=='pointercancel' && !dr.tagT) tagNote(dr.obj, dr.mode==='rotate' ? 'ring' : 'arc');   // (a tap shorter than a frame is answered too)
   if(ownCut){ /* mended, above */ }
   else if(dr.mode==='arc' && dr.pips && (dr.far||0) <= TAP_PX && e.type!=='pointercancel') stepFace(dr.obj, dr.sx < dr.obj.x ? -1 : 1);   // the dots step the face at once. A double tap to record belongs to the middle of the block: two quick taps on a Record block's dots used to arm it, and it recorded over its take
   else if(dr.mode==='arc' && (dr.far||0) <= TAP_PX && e.type!=='pointercancel'){ const c = connAt(dr.sx, dr.sy); if(c && c.muted){ setMuted(c, false); snip(c); addRipple(dr.sx, dr.sy, 0.3); } }   // a tap on the curve changes nothing of the block's; where a cut line passes under it, the tap mends the line (a bigger block's curve covers more of its lines)
@@ -6210,7 +6289,7 @@ canvas.addEventListener('wheel', e=>{
   const hit = objectAt(e.clientX, e.clientY);
   if(!hit) return;
   e.preventDefault();
-  hit.o.angle = ((hit.o.angle + e.deltaY*0.0025) % TAU + TAU) % TAU; hit.o.touchT = performance.now();
+  hit.o.angle = ((hit.o.angle + e.deltaY*0.0025) % TAU + TAU) % TAU; hit.o.touchT = performance.now(); tagNote(hit.o, 'ring');
   applyParams(hit.o);
 }, { passive:false });
 
@@ -7120,7 +7199,8 @@ function camFrame(meta){
     // the turn is relative: a block keeps its value however it is put down, and turning it moves the value from where it is. The step is just above what a resting marker's angle wanders by.
     let dt=e.ang-e.turned; if(dt>Math.PI) dt-=TAU; if(dt<-Math.PI) dt+=TAU;
     if(Math.abs(dt)>0.012 || Math.hypot(o.x-ox,o.y-oy)>1.5) o.camMoving=tnow;
-    if(Math.abs(dt)>0.012){ e.turned=e.ang; turnBy(o, dt); applyParams(o); if(o.type==='osc') oscTurnTrigger(o); }
+    if(Math.abs(dt)>0.012){ e.turned=e.ang; turnBy(o, dt); applyParams(o); if(o.type==='osc') oscTurnTrigger(o);
+      e.turnSum = tnow-(e.turnT||0) < 500 ? e.turnSum+Math.abs(dt) : Math.abs(dt); e.turnT = tnow; if(e.turnSum > 0.05) tagNote(o, 'ring'); }   // turned, and not just trembling or slid: it says what it is being turned to
     // lift and tilt: the cube itself is the expression controller. Lifting it toward the
     // camera grows its marker (pressure); tilting it squashes the disc (a pitch bend).
     const lift=Math.max(0,Math.min(1,(m.r/e.r0-1)/0.12));
@@ -7406,7 +7486,7 @@ function airHands(o){
   if(face===0 || face===2){ const na = lerpAngle(q.angle, hd.h*TAU*0.97, 0.35); if(Math.abs(na-q.angle)>1e-3){ q.angle=na; changed=true; } }
   if(face===1){ const nr = q.arc + (hd.h-q.arc)*0.35; if(Math.abs(nr-q.arc)>1e-3){ q.arc=nr; changed=true; } }
   if(face===2){ const ax = Math.max(0,Math.min(1,(hd.x-(CX-TABLE_R))/(2*TABLE_R))); const nr = q.arc + (ax-q.arc)*0.35; if(Math.abs(nr-q.arc)>1e-3){ q.arc=nr; changed=true; } }
-  if(changed){ q.camMoving = performance.now(); applyParams(q); }
+  if(changed){ q.camMoving = performance.now(); applyParams(q); tagNote(q, face===0 ? 'ring' : face===1 ? 'arc' : 'both'); }
 }
 function handsPreview(lm){
   const c=$('camOv').getContext('2d'); c.clearRect(0,0,cam.w,cam.h);
@@ -7452,18 +7532,18 @@ function sideStrip(type, mm){
 const BASIC_LEGEND = {   // a face is a mode, the turn is the continuous control, the slider a level
   osc:{turn:'pitch (in key)',slide:'level',faces:['SINE','SAW','SQUARE','TRIANGLE','PULSE','NOISE']},
   sampler:{turn:'pitch: up and down the scale, or the drums\' tuning',slide:'level',faces:['KICK','BEAT','HATS','BASS','CHORD','ARP']},
-  seq:{turn:'shift the pattern',slide:'gate length',faces:['pattern A','pattern B','pattern C','pattern D','pattern E','pattern F']},
-  filter:{turn:'cutoff (VOWEL: a e i o u)',slide:'resonance',faces:['LOW-PASS','HIGH-PASS','BAND-PASS','NOTCH','PEAK','VOWEL']},
-  delay:{turn:'feedback',slide:'mix',faces:['1/16','1/8','1/8·','1/4','1/2','1 BAR']},
-  mod:{turn:'ring frequency · tremolo rate',slide:'mix',faces:['RING','TREMOLO']},
-  lfo:{turn:'rate',slide:'depth',faces:['SINE','SAW','SQUARE','TRIANGLE','SINE · SYNC','SAW · SYNC','SQUARE · SYNC','TRIANGLE · SYNC']},
-  dist:{turn:'drive',slide:'mix',faces:['DRIVE','WARM','FUZZ','FOLD']},
-  reverb:{turn:'size',slide:'mix',faces:['ROOM','HALL','PLATE','SPRING','CATHEDRAL','GATED']},
-  rec:{turn:'the pitch of the take',slide:'level',faces:['1 BAR','2 BARS','4 BARS','8 BARS','16 BARS']},
+  seq:{turn:'the step it starts on (shift)',slide:'note length (gate)',faces:['pattern A','pattern B','pattern C','pattern D','pattern E','pattern F']},
+  filter:{turn:'brightness (cutoff) · VOWEL: a e i o u',slide:'edge (resonance)',faces:['LOW-PASS','HIGH-PASS','BAND-PASS','NOTCH','PEAK','VOWEL']},
+  delay:{turn:'repeats (feedback)',slide:'echo level (mix)',faces:['1/16','1/8','1/8·','1/4','1/2','1 BAR']},
+  mod:{turn:'clang pitch (carrier) · tremble speed (rate)',slide:'clang or tremble level (mix)',faces:['RING','TREMOLO']},
+  lfo:{turn:'wobble speed (rate)',slide:'wobble depth',faces:['SINE','SAW','SQUARE','TRIANGLE','SINE · SYNC','SAW · SYNC','SQUARE · SYNC','TRIANGLE · SYNC']},
+  dist:{turn:'roughness (drive)',slide:'growl level (mix)',faces:['DRIVE','WARM','FUZZ','FOLD']},
+  reverb:{turn:'room size (decay)',slide:'room level (mix)',faces:['ROOM','HALL','PLATE','SPRING','CATHEDRAL','GATED']},
+  rec:{turn:'the pitch of the take, an octave down to an octave up',slide:'level',faces:['1 BAR','2 BARS','4 BARS','8 BARS','16 BARS']},
   mic:{turn:'voice pitch, an octave down to an octave up',slide:'level',faces:['LIVE','TUNED']},
-  tempo:{turn:'BPM 60–180 · swing 0–35 % · click pitch',slide:'click level',faces:['TEMPO','SWING','CLICK']},
-  chorus:{turn:'rate',slide:'mix',faces:['CHORUS','FLANGER','PHASER','VIBRATO']},
-  crush:{turn:'bits 12 to 2',slide:'mix',faces:['CRUSH','LO-FI']},
+  tempo:{turn:'speed (BPM) 60–180 · bounce (swing) 0–35 % · click pitch',slide:'click level',faces:['TEMPO','SWING','CLICK']},
+  chorus:{turn:'shimmer speed (rate)',slide:'shimmer level (mix)',faces:['CHORUS','FLANGER','PHASER','VIBRATO']},
+  crush:{turn:'crunch, 12 bits to 2',slide:'robot level (mix)',faces:['CRUSH','LO-FI']},
 };
 function legendOf(type){ return ADV_LEGEND[type] || PLAY_LEGEND[type] || BASIC_LEGEND[type]; }
 function markerSheetHTML(mm){
@@ -7572,7 +7652,7 @@ function loadSync(){ try{ const v=parseFloat(localStorage.getItem('lumatable-avs
 function applySync(){
   if(audio && audio.syncDelay) audio.syncDelay.delayTime.setTargetAtTime(Math.max(0,sync.offset)/1000, audio.ctx.currentTime, 0.05);
   VIS_DELAY = Math.max(0,-sync.offset)/1000;
-  $('syncv').textContent = (sync.offset>0?'+':'')+Math.round(sync.offset)+' ms';
+  $('syncv').textContent = !Math.round(sync.offset) ? '0 ms' : (sync.offset>0 ? 'sound ' : 'picture ')+Math.abs(Math.round(sync.offset))+' ms later';
   $('syncRange').value = Math.round(sync.offset);
   try{ localStorage.setItem('lumatable-avsync', String(Math.round(sync.offset))); }catch(e){}
 }
@@ -8132,7 +8212,7 @@ try{ const v = parseFloat(localStorage.getItem('lumatable-vol')); if(v>=0 && v<=
 function setVol(v, keep){
   VOL = Math.max(0, Math.min(1, v));
   if(audio) audio.vol.gain.setTargetAtTime(VOL*VOL, audio.ctx.currentTime, 0.02);   // squared: the slider's middle sounds like half
-  $('volRange').value = Math.round(VOL*100); $('volRange').setAttribute('aria-valuetext', Math.round(VOL*100)+' percent');
+  $('volRange').value = Math.round(VOL*100); $('volRange').setAttribute('aria-valuetext', Math.round(VOL*100)+' percent'); $('volv').textContent = Math.round(VOL*100)+'%';
   if(player.el) player.el.volume = VOL*VOL;
   hushLook();
   if(keep!==false) try{ localStorage.setItem('lumatable-vol', String(VOL)); }catch(e){}
@@ -9524,7 +9604,7 @@ function songDrawRim(){
       g.beginPath(); g.moveTo(CX+ca*(ri-1.5*S), CY+sa*(ri-1.5*S)); g.lineTo(CX+ca*(ro+1.5*S), CY+sa*(ro+1.5*S)); g.stroke(); noGlow();
       g.fillStyle='#ffffff'; g.beginPath(); g.arc(CX+ca*(ro+1.5*S), CY+sa*(ro+1.5*S), 2.2*S, 0, TAU); g.fill(); g.globalAlpha = 1;
       if(held){ const rr = r0 - 14*S; g.fillStyle='#fff'; g.font=`600 ${9*S}px "Chakra Petch", sans-serif`; g.textAlign='center'; g.textBaseline='middle';
-        g.fillText(songLen(b)+(songLen(b)===1?' BAR':' BARS')+(loops>1 ? ' · ×'+(loops%1 ? loops.toFixed(1) : loops) : ''), CX+ca*rr, CY+sa*rr); }
+        g.fillText(songLen(b)+(songLen(b)===1?' BAR':' BARS')+(loops>1 ? ' · '+(loops%1 ? loops.toFixed(1) : loops)+' TIMES' : ''), CX+ca*rr, CY+sa*rr); }
     }
   }
   // where a dragged blob would land
@@ -9609,7 +9689,7 @@ function songDrawTop(){
    whatever the picture is drawn at. Line one is 13 to 16 px, never smaller, in sentence case; line two 11 px or more. A label stands under its block if nothing
    is in the way there; if something is (another block, another label, the rim, the header, the tray, the dot in the middle), above it, then at its right, then
    at its left: the first place that is free, and it keeps that place while it stays free. Behind the letters, a 2 px dark edge, so a line passing under a word
-   never cuts a letter. On a phone a block wears its name only, and what it is being set to is written large beside it while a finger is on it (see valueOf).
+   never cuts a letter. On a phone a block wears its name only. What it is being set to is written beside it while a finger is on it: see tagOf for the words and tagDraw for the card.
    (Each label was drawn with its own block, in one fixed place under it, at 9.5 px times the table's scale: 10 px on a tablet, 5.9 px on a phone, and the first
    picture a child saw had two of its seven labels under neighbouring blocks.) On the real table the labels stay where and as big as they were: under the block,
    sized with the printed markers. */
@@ -9650,10 +9730,83 @@ function labelLines(o){
     return { l1, l2:lines, say:true };
   }
   if(ts) return { l1, l2:[ts], say:true };
-  if(newsOf(o) || (!SMALLTABLE() && (numsShown(o) || set))) return { l1, l2:[readout0(o)[1]], say:false };   // its numbers while it is being turned or slid: nothing is hidden from the hand that is setting it
+  if(newsOf(o) || (!SMALLTABLE() && (numsShown(o) || set))) return { l1, l2:numRows(readout0(o)[1]), say:false };   // its numbers while it is being turned or slid: nothing is hidden from the hand that is setting it
   return { l1, l2:[], say:false };
 }
+/* The numbers, now that each has its name with it, are often wider than the block they stand under: then they take two rows, as many as fit in the first, and the
+   label is no wider than it was when they were bare. In simple words, where they come up only while the block is touched, the second row is written if there is
+   room for it and a name keeps the place it always had; in synth words they are always there and have both rows kept for them. */
+function numRows(t){ if(!t) return []; g.font = labFont(500, labPx2()); const p = t.split(' · '), wide = (WORDS==='simple' ? 1.5 : 2)*R_ARC1(); if(p.length < 2 || g.measureText(t).width <= wide) return [t];
+  let k = 1; while(k < p.length-1 && g.measureText(p.slice(0,k+1).join(' · ')).width <= wide) k++; return [p.slice(0,k).join(' · '), p.slice(k).join(' · ')]; }
 let labRects = null, labRectsAt = -1e9;
+/* ---- the tag beside a finger: three short lines on a dark plate ----
+   The name small in the block's colour, the value large and white (its number biggest, its unit beside it), what that means small under it. The plate is as wide as
+   the widest thing that ring or curve can say, found by running it through its whole dial once when the finger lands, the numbers are written with every figure
+   the same width, and the lines start at the left edge: nothing in it shifts while the number runs. */
+const TAG_MS = 900, TAG = { digits:{}, pass:0 };   // pass: which drawing of the words this is
+const tagPx = () => fixedLabels() ? { v:22*S, s:11.5*S } : SMALLTABLE() ? { v:21, s:12 } : { v:25, s:13 };   // the real table: in proportion to the printed blocks, as its labels are, about 16 mm and 8 mm on the TV, to be read from its edge
+function digitW(px){ const k = px.toFixed(1)+(document.fonts && document.fonts.status==='loaded' ? 'y' : 'n'); if(!TAG.digits[k]){ g.font = labFont(600, px); let w = 0; for(const d of '0123456789') w = Math.max(w, g.measureText(d).width); TAG.digits[k] = w; } return TAG.digits[k]; }
+/* a value in its two parts: the number (or the note, or the letter) at full size, and its unit or its words smaller */
+function valueRuns(v, px){ const m = /^([+−±]?\d[\d.,/]*%?)(?: (.+))?$/.exec(v); const q = !m && /^(step|Q) ([\d.]+)$/.exec(v); return m ? [[m[1], px], [m[2]||'', px*0.62]] : q ? [[q[1], px*0.62], [q[2], px]] : v.length<=3 ? [[v, px]] : [[v, px*0.8]]; }
+function runWidth(t, px){ g.font = labFont(600, px); if(!/\d/.test(t)) return g.measureText(t).width; const d = digitW(px); g.font = labFont(600, px); let w = 0; for(const c of t) w += c>='0' && c<='9' ? d : g.measureText(c).width; return w; }
+function runDraw(t, x, y, px){ g.font = labFont(600, px); if(!/\d/.test(t)){ g.fillText(t, x, y); return x+g.measureText(t).width; } const d = digitW(px); g.font = labFont(600, px); for(const c of t){ const w = g.measureText(c).width; if(c>='0' && c<='9'){ g.fillText(c, x+(d-w)/2, y); x += d; } else { g.fillText(c, x, y); x += w; } } return x; }
+function valueWidth(v, px){ let w = 0; for(const [t, p] of valueRuns(v, px)) if(t) w += (w ? px*0.24 : 0)+runWidth(t, p); return w; }
+function tagSize(t){ const P = tagPx(); g.font = labFont(600, P.s); return { t, w:Math.max(g.measureText(t.n).width, valueWidth(t.v, P.v), t.a ? (g.font = labFont(600, P.s), g.measureText(t.a).width) : 0), three:!!t.a }; }
+function tagWide(o, which){   // what it says now, and the room for anything it can say
+  const t = tagOf(o, which); if(!t) return null; const now = tagSize(t), P = tagPx();
+  const key = [o.type, o.option, which, WORDS, P.v, state.scaleIdx, o.type==='key' ? 0 : state.key, o.type==='tempo' ? 0 : state.bpm, state.soundMode, o.hop, objects.length, o.type==='key' && scaleSteps().length].join();
+  const W0 = o.tagW || (o.tagW = {}); let e = W0[which];
+  if(!e || e.key!==key){ e = W0[which] = { key, w:0, three:false }; const a0 = o.angle, r0 = o.arc, hn = o.heldN, hv = o.heldV; SWEEP = true;
+    try{ const N = 72; for(let i=0;i<=N;i++){ if(which==='arc') o.arc = i/N; else o.angle = Math.min(TURN_MAX, i/N*TAU); o.heldN = undefined; const q = tagOf(o, which); if(q){ const z = tagSize(q); e.w = Math.max(e.w, z.w); e.three = e.three || z.three; } } }
+    finally{ o.angle = a0; o.arc = r0; o.heldN = hn; o.heldV = hv; SWEEP = false; } }
+  e.w = Math.max(e.w, now.w); e.three = e.three || now.three; return { t, w:e.w, three:e.three };
+}
+function padTag(o, i){   // a step of a tune being pulled out: its note
+  const st = o.steps[i], n = st ? st.deg : 0, z = tagSize({ n:'Step '+(i+1), v:NOTE_NAMES[((state.key+degSemis(n))%12+12)%12], a:n ? n+' note'+(n===1 ? '' : 's')+' above home' : 'home note' }); g.font = labFont(600, tagPx().s); z.w = Math.max(z.w, g.measureText('10 notes above home').width, g.measureText('Step 16').width); return z; }
+/* A turn that no finger on this glass is making. */
+function tagNote(o, which){ const now = performance.now(), t = o.tagHold; o.tagHold = { which:t && now < t.until && t.which!==which && !t.p ? 'both' : which, from:t && now < t.until ? t.from : now, until:now+TAG_MS, p:null }; stir(); }
+/* Where the tag stands: above its block (a hand comes from below), else at a corner or a side away from the finger, else further off, and under the block last of all.
+   Never off the glass, under the header or the tray, or within a fingertip of the finger; off the neighbours and their names if it can be, over them for as long as
+   the touch lasts if it cannot. It keeps its place while that is nearly as good as any, so it does not hop about as the finger goes round. On the real table "above"
+   is away from the reader, and the tag is turned to the nearest edge as the block's name is. */
+function tagSpot(o, w, h, R, p, was, hand){
+  const rot = R.fixed ? FACE_ROT[(o.lab && o.lab.face) || 'S'] : 0, cs = Math.round(Math.cos(rot)), sn = Math.round(Math.sin(rot)), bw = Math.abs(cs)*w+Math.abs(sn)*h, bh = Math.abs(sn)*w+Math.abs(cs)*h;
+  const sideOf = (u, v)=>{ const x = u*cs-v*sn, y = u*sn+v*cs; return Math.abs(x) > Math.abs(y) ? (x>0 ? 'right' : 'left') : y>0 ? 'below' : 'above'; };
+  const tip = R.fixed ? 40*S : 34, gap = R.fixed ? 9*S : 12, up = reachOf(o, sideOf(0,-1))+gap, dn = reachOf(o, sideOf(0,1))+gap, rt = reachOf(o, sideOf(1,0))+gap, lf = reachOf(o, sideOf(-1,0))+gap, own = ringsR(o);
+  const at = (u, v)=>({ x:Math.max(bw/2+5, Math.min(W-bw/2-5, o.x+u*cs-v*sn)), y:Math.max(bh/2+5, Math.min(H-bh/2-5, o.y+u*sn+v*cs)) });
+  const pu = p ? (p.x-o.x)*cs+(p.y-o.y)*sn : 0, pv = p ? -(p.x-o.x)*sn+(p.y-o.y)*cs : 0, L = pu<0 ? 0 : 5, all = [];   // the side the finger is on is the second choice of the two
+  for(const ex of [0, 24, 52]){ const c = own*0.72+gap+ex;
+    all.push(['a'+ex, 0, -(up+ex+h/2), 0], ['al'+ex, -(c+w/2), -(c+h/2), 3+(5-L)], ['ar'+ex, c+w/2, -(c+h/2), 3+L], ['r'+ex, rt+ex+w/2, 0, 5+L], ['l'+ex, -(lf+ex+w/2), 0, 5+(5-L)], ['bl'+ex, -(c+w/2), c+h/2, 22+(5-L)], ['br'+ex, c+w/2, c+h/2, 22+L], ['b'+ex, 0, dn+ex+h/2, hand ? 200 : 30]); }
+  let best = null, cur = null;
+  for(const [id, u, v, like] of all){ const c = at(u, v), l = c.x-bw/2-3, r = c.x+bw/2+3, t = c.y-bh/2-3, b = c.y+bh/2+3; let n = like+(+id.replace(/\D+/, ''))*0.14;
+    const near = (x, y)=>Math.hypot(x-Math.max(l, Math.min(r, x)), y-Math.max(t, Math.min(b, y)));
+    for(const rc of labRects) if(l < rc.right && rc.left < r && t < rc.bottom && rc.top < b) n += 900;
+    if(p){ const d = near(p.x, p.y); if(d < tip) n += 700+(tip-d);                        // a fingertip's width and a little
+      else { const q = (c.x-o.x)*cs+(c.y-o.y)*sn, s = -(c.x-o.x)*sn+(c.y-o.y)*cs; if(Math.abs(q-pu) < w/2+20 && s > pv) n += 40; } }   // under the hand the finger belongs to
+    const dn0 = near(o.x, o.y); if(dn0 < own-1) n += 260+(own-dn0);
+    for(const q of R.rings) if(q.o!==o){ const d = near(q.x, q.y); if(d < q.r) n += d < q.r*0.5 ? 26 : 13; }
+    for(const q of R.placed) if(l < q.r && q.l < r && t < q.b && q.t < b) n += 9;
+    if(R.mid && l < R.mid.r && R.mid.l < r && t < R.mid.b && R.mid.t < b) n += 12;   // the dot in the middle, or the song's buttons
+    for(const q of R.tags) if(l < q.x+q.bw/2 && q.x-q.bw/2 < r && t < q.y+q.bh/2 && q.y-q.bh/2 < b) n += 90;   // another hand's tag
+    const e = { id, n, x:c.x, y:c.y }; if(!best || n < best.n) best = e; if(id===was) cur = e; }
+  return Object.assign(cur && cur.n < best.n+14 ? cur : best, { rot, bw, bh });
+}
+function tagDraw(o, cols, R, p, alpha, slot, hand){
+  OFF = offOf(o); const P = tagPx(), three = cols.some(c=>c.three), px = P.s*0.75, py = P.s*0.55, between = P.s*1.5, lh = P.s*1.22, vh = P.v*1.12;
+  const w = cols.reduce((s, c)=>s+c.w, 0)+between*(cols.length-1)+2*px, h = 2*py+lh+vh+(three ? lh : 0), old = o[slot] && o[slot].pass===TAG.pass-1 ? o[slot] : null, now = performance.now();
+  const c = tagSpot(o, w, h, R, p, old && old.spot, hand), since = !old ? -1e9 : old.spot!==c.id ? now : old.since, A = alpha*(REDUCED ? 1 : Math.min(1, 0.35+(now-since)/110));
+  R.tags.push(c);
+  g.save(); g.translate(c.x, c.y); g.rotate(c.rot); g.globalAlpha = A; g.fillStyle = 'rgba(6,10,18,0.92)'; g.beginPath(); g.roundRect(-w/2, -h/2, w, h, Math.min(12, P.s*0.8)); g.fill();   // on a dark plate of its own: whatever is under it (a label, a line) is covered cleanly
+  const col = FCOLOR[FAMILY[o.type]]; g.strokeStyle = col; g.globalAlpha = A*0.4; g.lineWidth = P.s/12; g.stroke(); g.globalAlpha = A;
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; let x = -w/2+px;
+  for(const cl of cols){ const y1 = -h/2+py+lh*0.78, y2 = -h/2+py+lh+vh*0.80, y3 = -h/2+py+lh+vh+lh*0.80;
+    g.fillStyle = col; g.font = labFont(600, P.s); g.fillText(cl.t.n, x, y1);
+    g.fillStyle = '#ffffff'; let vx = x; for(const [t, q] of valueRuns(cl.t.v, P.v)) if(t){ if(vx > x) vx += P.v*0.24; vx = runDraw(t, vx, y2, q); }
+    if(cl.t.a){ g.fillStyle = '#c7d2e0'; g.font = labFont(600, P.s); g.fillText(cl.t.a, x, y3); }
+    x += cl.w+between; }
+  g.restore();
+  const t = cols[0].t; return { txt:t.v, n:t.n, a:t.a||'', cols:cols.map(q=>q.t), x:c.x, y:c.y, w:c.bw, h:c.bh, rot:c.rot, at:now, pass:TAG.pass, spot:c.id, since };
+}
 function labelsPass(nowMs, dt){
   const g0 = g; g = wg;   // the drawing helpers write on the sheet of words while this runs
   try{
@@ -9678,12 +9831,13 @@ function labelsPass(nowMs, dt){
     const fixed = TABLE.on && TABLE.unit, px1 = labPx1(), px2 = labPx2(), lead = fixed ? 3.5*S : 3, pad = 3, ease = REDUCED ? 1 : 1-Math.exp(-dt/0.05), gap = fixed ? 6*S : Math.max(4, 4*S);
     /* what each label says and the room it asks for. The room is the room it takes with its numbers showing, so it does not change places when a finger lands on
        its block and the numbers come up */
+    const tags = []; for(const q of list) for(const b of [q.bub, q.said]) if(b && b.pass===TAG.pass) tags.push(b);   // the cards that stood there in the last picture
     const jobs = list.map(o=>{ OFF = offOf(o);
       const L = labelLines(o); g.font = labFont(600, px1); let w = g.measureText(L.l1).width;
-      g.font = labFont(L.say ? 600 : 500, px2); for(const t of L.l2) w = Math.max(w, g.measureText(t).width);
-      const h = px1 + L.l2.length*(px2+lead); let bw = w, bh = h;
-      if(!fixed && !L.l2.length && !SMALLTABLE()){ g.font = labFont(500, px2); bw = Math.max(w, g.measureText(readout0(o)[1]).width); bh = px1+px2+lead; }
-      return { o, L, w, h, bw, bh, r:ringsR(o), asks:L.say && mustSay(o) }; });
+      const spare = !fixed && WORDS==='simple' && !L.say && L.l2.length > 1; g.font = labFont(L.say ? 600 : 500, px2); for(const t of spare ? [L.l2[0]] : L.l2) w = Math.max(w, g.measureText(t).width);
+      const w2 = spare ? Math.max(w, g.measureText(L.l2[1]).width) : w, h = px1 + (spare ? 1 : L.l2.length)*(px2+lead); let bw = w, bh = h;
+      if(!fixed && !L.l2.length && !SMALLTABLE()){ const rows = numRows(readout0(o)[1]); g.font = labFont(500, px2); for(const t of WORDS==='simple' ? rows.slice(0,1) : rows) bw = Math.max(bw, g.measureText(t).width); bh = px1+Math.max(1, WORDS==='simple' ? 1 : rows.length)*(px2+lead); }
+      return { o, L, w, w2, h, bw, bh, spare, r:ringsR(o), asks:L.say && mustSay(o) }; });
     const boxAt = (J, side)=>{ const o = J.o, bw = J.bw, bh = J.bh; OFF = offOf(o);
       if(side[0]==='@'){ const at = side.slice(1).split('+'), a = +at[0]*Math.PI/180, ux = Math.cos(a), uy = Math.sin(a);   // somewhere else round the block: '@45' is down and to the right, '@45+30' the same 30 px further out
         const r = Math.max(reachOf(o, uy>0 ? 'below' : 'above'), reachOf(o, ux>0 ? 'right' : 'left'))+gap+Math.abs(ux)*bw/2+Math.abs(uy)*bh/2+(+at[1]||0);
@@ -9707,7 +9861,7 @@ function labelsPass(nowMs, dt){
     for(const J of jobs) J.free = fixed ? 4 : LAB_SIDES.filter(sd=>!bad(J, boxAt(J, sd), [])).length;
     jobs.sort((p,q)=>(p.free-q.free) || (p.o.id-q.o.id));
     for(const J of jobs){
-      const { o, L, w, h, bw, bh } = J, col = FCOLOR[FAMILY[o.type]];
+      const { o, L, bw, bh } = J, col = FCOLOR[FAMILY[o.type]]; let h = J.h, w = J.w;
       const lab = o.lab || (o.lab = { side:null, dx:0, dy:0, want:null, wantT:0, fresh:true });
       let side = lab.side, B;
       if(fixed){
@@ -9755,11 +9909,13 @@ function labelsPass(nowMs, dt){
       if(lab.fresh || lab.side==null){ lab.dx = B.x-o.x; lab.dy = B.y-o.y; lab.fresh = false; } else { lab.dx += (B.x-o.x-lab.dx)*ease; lab.dy += (B.y-o.y-lab.dy)*ease; }
       if(Math.abs(B.x-o.x-lab.dx) > 0.3 || Math.abs(B.y-o.y-lab.dy) > 0.3 || lab.want || (lab.show > 0 && lab.show < 1)) REST.labels = true;   // a label still on its way keeps the picture awake
       lab.side = side;
-      const bx = o.x+lab.dx, by = o.y+lab.dy, X = B.al==='center' ? bx+(bw-w)/2 : B.al==='left' ? bx : bx+bw-w, Y = (side==='below' || B.v===1) ? by : (side==='above' || B.v===-1) ? by+bh-h : by+(bh-h)/2;   // the words inside that room: against the block
+      const bx = o.x+lab.dx, by = o.y+lab.dy;
+      if(J.spare){ const more = px2+lead, up = side==='above' || B.v===-1, ww = Math.max(bw, J.w2), tall = { x:B.al==='center' ? bx-(ww-bw)/2 : B.al==='left' ? bx : bx+bw-ww, y:up ? by-more : by, al:B.al, v:B.v }; if(bad(Object.assign({}, J, { bw:ww, bh:bh+more }), tall, placed) > bad(J, { x:bx, y:by, al:B.al, v:B.v }, placed)) L.l2.length = 1; else { h += more; w = J.w2; } }
+      const X = B.al==='center' ? bx+(bw-w)/2 : B.al==='left' ? bx : bx+bw-w, Y = (side==='below' || B.v===1) ? by : (side==='above' || B.v===-1) ? by+bh-h : by+(bh-h)/2;   // the words inside that room: against the block
       /* On a table so full that the least bad place for a label is on a block or on another label, the label is not printed there: it comes up while its block
          is touched and for two seconds after, as its numbers do, and leaves its room to the others meanwhile. (With eleven blocks on a phone "Growl" was
          overprinted by "Loops · beat", and three more names lay inside their neighbours' rings.) */
-      const lbad = bad(J, { x:bx, y:by, al:B.al, v:B.v }, placed), lwhy = why, live = performance.now()-(o.touchT||-1e9) < 2000 || carried.has(o) || [...drags.values()].some(d=>d.obj===o), hid0 = /[bl]/.test(lwhy) && !live && !J.asks;   // (what a block is asking for is never hidden: a name can wait for a touch, the one sentence that says why a block does nothing cannot. It used to show for two seconds across a neighbour and then go for good)
+      const lbad = bad(J, { x:bx, y:by, al:B.al, v:B.v }, placed), lwhy = why, live = performance.now()-(o.touchT||-1e9) < 2000 || carried.has(o) || [...drags.values()].some(d=>d.obj===o), hid0 = (/[bl]/.test(lwhy) && !live && !J.asks) || (!J.asks && tags.some(b=>X < b.x+b.w/2+2 && b.x-b.w/2-2 < X+w && Y < b.y+b.h/2+2 && b.y-b.h/2-2 < Y+h));   // (a name half under the tag of a control that is being set steps aside while the tag is there. What a block is asking for is never hidden: a name can wait for a touch, the one sentence that says why a block does nothing cannot. It used to show for two seconds across a neighbour and then go for good)
       /* A block with its little piano open has keys all round it, and the nearest free place for its name can be a long way off: with thirteen keys out, "Tone ·
          saw" was written outside the rim, 250 px from its block. Its name stands by the block, in the opening where the button is, or waits until the keys are shut. */
       const off = !!o.piano && !J.asks && (lbad > 0 || Math.hypot(bx+bw/2-o.x, by+bh/2-o.y) > R_ARC1()+27*S+gap+Math.max(bw, bh)/2+bh+4), hid = hid0 || off;
@@ -9772,36 +9928,27 @@ function labelsPass(nowMs, dt){
       L.l2.forEach((t,i)=>{ const y = Y+px1+lead+i*(px2+lead); g.globalAlpha = A; g.strokeText(t, tx, y); g.fillStyle = L.say ? col : COL.text; g.globalAlpha = A*(L.say ? 1 : 0.82); g.fillText(t, tx, y); });
       g.restore();
       lab.x = X; lab.y = Y; lab.w = w; lab.h = h; lab.l1 = L.l1; lab.l2 = L.l2; lab.say = L.say; lab.bad = lbad; lab.why = lwhy; lab.hid = hid;   // what the label is and where it is: the checks read this
-      if(!hid) placed.push({ l:bx-pad, r:bx+bw+pad, t:by-pad, b:by+bh+pad });
+      if(!hid) placed.push({ l:Math.min(bx, X)-pad, r:Math.max(bx+bw, X+w)+pad, t:Math.min(by, Y)-pad, b:Math.max(by+bh, Y+h)+pad });
     }
-    /* what a ring or a level is being set to, large, beside the block and clear of the hand: above the block if there is room (a hand comes from below), else at
-       the side away from the finger */
-    const said = new Set();
-    const plate = (o, txt, p, alpha, hand)=>{   // hand: a hand is resting on the block, so the place under it is the last to be taken
-      OFF = offOf(o);
-      const px = SMALLTABLE() ? 20 : 22; g.save(); g.font = labFont(600, px); const w = g.measureText(txt).width, h = px;
-      const away = p.x >= o.x ? 'left' : 'right', spots = ['above', away, away==='left' ? 'right' : 'left', 'below'].map(sd=>{ const r = reachOf(o, sd)+12;
-        return sd==='below' ? { x:o.x, y:o.y+r+h/2 } : sd==='above' ? { x:o.x, y:o.y-r-h/2 } : sd==='right' ? { x:o.x+r+w/2, y:o.y } : { x:o.x-r-w/2, y:o.y }; });
-      const clash = c=>{ const l = c.x-w/2-4, r = c.x+w/2+4, t = c.y-h/2-4, b = c.y+h/2+4; if(l<2 || r>W-2 || t<2 || b>H-2) return 2;
-        for(const rc of labRects) if(l<rc.right && rc.left<r && t<rc.bottom && rc.top<b) return 2;
-        for(const q of placed) if(l<q.r && q.l<r && t<q.b && q.t<b) return 1;
-        for(const q of rings) if(q.o!==o){ const nx = Math.max(l,Math.min(r,q.x)), ny = Math.max(t,Math.min(b,q.y)); if(Math.hypot(q.x-nx,q.y-ny) < q.r) return 1; }
-        return 0; };
-      const pool = hand ? spots.slice(0, 3) : spots, c = pool.find(c=>!clash(c)) || pool.find(c=>clash(c)<2) || spots.find(c=>!clash(c)) || spots[0];
-      g.globalAlpha = alpha; g.fillStyle = 'rgba(6,10,18,0.88)'; g.beginPath(); g.roundRect(c.x-w/2-9, c.y-h/2-5, w+18, h+10, 10); g.fill();   // on a dark plate of its own: whatever is under it (a label, a line) is covered cleanly
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.fillText(txt, c.x, c.y+1); g.restore();
-      return { txt, x:c.x, y:c.y, w, at:nowMs }; };
+    /* What a ring or a level is being set to, beside the block: its name, what it is at, what that means (tagOf). See tagDraw for the box and tagSpot for its place.
+       A tag comes up in the frame the finger lands and goes when it lifts. A tap on a ring or a curve changes nothing and is only a question ("what is this?"): it is
+       answered for TAG_MS, long enough to be read. A turn no finger on the glass makes has a tag too, for as long after it: a printed block turned under the
+       camera, a hand in the air through an air knob, a mouse's wheel (see tagNote). */
+    const said = new Set(), room = { placed, rings, fixed, mid, tags:[] }, pass = ++TAG.pass;   // tags: the ones already standing, for the next hand's to keep off
     for(const [pid, dr] of drags){ const o = dr.obj; if(!o || !o.type || !objects.includes(o)) continue;
-      const which = dr.mode==='rotate' ? 'ring' : dr.mode==='arc' ? 'arc' : dr.mode==='twist' ? 'both' : dr.mode==='pad' && dr.moved ? 'pad' : ''; if(!which) continue;
-      if((which==='ring' || which==='arc') && (dr.far||0) <= 2 && !(nowMs-(o.touchT||0) > 350)) continue;   // a tap is not a setting: nothing is written until the finger has moved, or has stayed a moment
-      const txt = which==='pad' ? (o.steps[dr.idx] ? NOTE_NAMES[((state.key+degSemis(o.steps[dr.idx].deg))%12+12)%12] : '') : which==='both' ? [valueOf(o,'ring'), valueOf(o,'arc')].filter(Boolean).join(' · ') : valueOf(o, which); if(!txt) continue;
-      o.bub = plate(o, txt, touchAt.get(pid) || { x:o.x, y:o.y+1 }, 1); said.add(o);
-    }
+      const pips = dr.pips && (dr.far||0) <= TAP_PX && !(nowMs-(o.touchT||0) > 350);   // on the dots under a block a tap turns the face up: nothing is said of the level until the finger has slid, or has stayed
+      const which = dr.mode==='rotate' ? 'ring' : dr.mode==='arc' && !pips ? 'arc' : dr.mode==='twist' ? 'both' : dr.mode==='pad' && dr.moved ? 'pad' : ''; if(!which){ if(dr.mode!=='twist2') o.tagHold = null; continue; }
+      if(!dr.tagT) dr.tagT = nowMs;
+      o.tagHold = { which, idx:dr.idx, from:dr.tagT, until:which==='both' || which==='pad' || (dr.far||0) > 2 ? 0 : dr.tagT+TAG_MS, p:touchAt.get(pid)||null, held:pass }; }
+    for(const o of list){ const t = o.tagHold; if(!t) continue;
+      if((nowMs > t.until && t.held!==pass) || (o.faceAt||-1e9) > t.from){ o.tagHold = null; continue; }
+      const cols = t.which==='pad' ? [padTag(o, t.idx)] : (t.which==='both' ? ['ring','arc'] : [t.which]).map(w=>tagWide(o, w)).filter(Boolean); if(!cols.length) continue;
+      const A = t.held===pass ? 1 : clamp01((t.until-nowMs)/160); if(A > 0) o.bub = tagDraw(o, cols, room, t.p, A, 'bub'); said.add(o); }
     /* a voice block that is listening says so large beside it, as a ring or a level being set does: its own words stand under the block, where the hand is */
-    if(!fixed) for(const o of list) if(o.voxRec && !said.has(o)){ let p = null; for(const [pid, dr] of drags) if(dr.obj===o) p = touchAt.get(pid); o.bub = plate(o, 'Listening…', p || { x:o.x, y:o.y+1 }, 1, true); said.add(o); }
-    /* a face just turned by a tap: its name, large, beside the block for most of a second, where the fingertip that turned it is not covering it */
+    if(!fixed) for(const o of list) if(o.voxRec && !said.has(o)){ let p = null; for(const [pid, dr] of drags) if(dr.obj===o) p = touchAt.get(pid); o.bub = tagDraw(o, [tagSize({ n:capital(nameOf('vox')), v:'Listening…' })], room, p, 1, 'bub', true); said.add(o); }
+    /* a face just turned by a tap: what it is, large, beside the block for most of a second, where the fingertip that turned it is not covering it */
     for(const o of list){ const age = nowMs-(o.faceAt||-1e9); if(age < 0 || age > 900 || said.has(o) || fixed) continue;
-      o.said = plate(o, faceSay(o), { x:o.x, y:o.y+1 }, age > 650 ? 1-(age-650)/250 : Math.min(1, age/60)); }
+      o.said = tagDraw(o, [tagSize(faceTag(o))], room, null, age > 650 ? 1-(age-650)/250 : Math.min(1, age/60), 'said'); }
   } finally { g = g0; OFF = OFF_BASE; }
 }
 
@@ -10432,7 +10579,7 @@ function drawGlyph(o, col, rb, alpha){
       break; }
     case 'key': value(NOTE_NAMES[state.key]); break;
     case 'steps': value(String(stepsLoop(o) ? stepsLen(o)%16+1 : stepsLen(o))); break;   // beside a loop: the step its bar starts on
-    case 'chance': value(Math.round(chanceProb(o)*100)+'%'); break;
+    case 'chance': value(pctOf(chanceAmt(o))); break;
     case 'chain': { const q = o.hop!=='C' && objects.find(z=>z.id===o.hop); if(q) value('ABCDEF'[q.option%SEQ_PATTERNS.length]); else drawPicto(t, x, y, gs, col); break; }
     case 'scene':   // the snapshot's corners round the face it is on
       drawPicto(t, x, y, gs, col, 's');

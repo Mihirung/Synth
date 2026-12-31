@@ -180,10 +180,46 @@ else. Its numbers (the line a synthesiser would print: hertz, milliseconds, per 
 up under the name while it is touched and stay for two seconds after, at 11 px or more. A
 block that is waiting for something, recording, or asking for the microphone always says
 so. In Synth words, and on the real table, the numbers are always there. On a phone a block
-wears its name only. **While a finger turns a ring or slides a level, what it is being set
-to is written large beside the block**, above it where there is room (a hand comes from
-below), so the hand does not cover it: the note on a tone block, the frequency on a filter,
-the per cent on a level.
+wears its name only. Every number there has its name with it (*brightness 816 Hz · edge 33%*),
+on two rows where one would be wider than the block.
+
+**The card beside the finger.** While a finger turns a ring or slides a level, a small dark
+card beside the block says three things, always in this order: **what** is changing (small,
+in the block's colour), **what it is at**, with its unit (large), and **what that means**
+(small), where it means more than it says:
+
+| | Simple words | Synth words |
+|---|---|---|
+| a tone's ring | Pitch / A3 / A below middle C | Pitch / A3 / 220 Hz |
+| a bass loop's ring | Pitch / 2 notes down / now G1 | Transpose / −2 scale steps / to G1 |
+| a drum loop's, a take's or a voice's ring | Pitch / 3 semitones up / higher | Transpose / +3 semitones / higher |
+| a filter's ring | Brightness / 226 Hz / muffled | Cutoff / 226 Hz |
+| a filter's level | Edge / 50% / it rings | Resonance / Q 2.6 / +8.2 dB peak |
+| an echo's face, ring, level | Echo gap / 268 ms / half a beat; Repeats / 43% / about 5 echoes; Echo level / 50% | Time / 268 ms / 1/8 note; Feedback / 43% / about 5 echoes; Mix / 50% |
+| a wobble's ring | Wobble speed / 0.89 Hz / about once a second | Rate / 0.89 Hz / about once a second |
+| a room's ring | Room size / 2.2 s / a church | Decay / 2.2 s |
+| the speed block's ring | Speed / 96 beats a minute / walking | Tempo / 96 BPM / 625 ms a beat |
+
+- A ring that moves by notes of the scale counts notes; one that moves by semitones says
+  semitones; one that moves by octaves says octaves.
+- The words for a stretch of a dial change where the ear hears a change, not at equal slices
+  of the ring, and are worked out from what the sound is given. A room's seconds are the
+  seconds it is heard for on that face (a cathedral rings twice as long as a hall at one
+  setting of the ring, a small room about half as long), and a phaser's speed is its own.
+- The card stands above the block (a hand comes from below), or at a corner or a side, clear
+  of the fingertip, the header and the tray, and off the neighbours where there is room. It is
+  as wide as the widest thing that control can say, so nothing in it shifts while the number
+  runs. It is there in the frame the finger lands and goes when it lifts.
+- **A tap on a ring or a level** changes nothing, and the card is up for most of a second: what
+  is this set to?
+- **Two fingers twisting a block** show both controls, side by side.
+- **A tap that turns the face up** says what the face is in the same way: *Wave / Saw*,
+  *Length / 4 bars / 8.6 seconds*, *Notes / Dorian / 7 notes*.
+- **A ring or a level that does nothing** on the face that is up says *Not used*.
+- It also comes up when a control is turned without a finger on the glass: a pinch in the
+  air, a hand through an air knob, a mouse's wheel, and on the real table a printed block
+  turned under the camera, where it faces the nearest edge and stands on the far side of the
+  block from the hand.
 
 **A hint, until it has been done once.** A block that is played by hand says what to do
 under its name, in its own colour: *Tap the pads*, *Sweep the strings*, *Flick a marble from
@@ -539,16 +575,16 @@ already had an equivalent we kept ours.
 | **loops** | KICK · BEAT · HATS · BASS · CHORD · ARP | pitch: up and down the scale (bass, chord, arp), or the drums' tuning (kick, beat, hats) | level |
 | **rec** (record) | 1 · 2 · 4 · 8 · 16 bars | the pitch of the take, an octave either way | level |
 | **mic** (voice) | LIVE · TUNED | the pitch of the voice, an octave either way | level |
-| **seq** (tune) | patterns A · B · C · D · E · F | shift the pattern | gate length |
-| **filter** | LOW-PASS · HIGH-PASS · BAND-PASS · NOTCH · PEAK · VOWEL | cutoff, or the vowel | resonance |
-| **delay** (echo) | 1/16 · 1/8 · 1/8· (dotted) · 1/4 · 1/2 · 1 BAR | feedback | mix |
-| **drive** (growl) | DRIVE · WARM · FUZZ · FOLD | drive | mix |
-| **crush** (robot) | CRUSH · LO-FI | bits, 12 down to 2 | mix |
-| **reverb** (room) | ROOM · HALL · PLATE · SPRING · CATHEDRAL · GATED | size | mix |
-| **mod** (ring) | RING · TREMOLO | frequency, or rate | mix |
-| **chorus** (shimmer) | CHORUS · FLANGER · PHASER · VIBRATO | rate | mix |
-| **lfo** (wobble) | SINE · SAW · SQUARE · TRIANGLE, then the same four marked SYNC, then the shape drawn beside it, if there is one | rate | depth |
-| **tempo** (speed) | TEMPO · SWING · CLICK | BPM, swing amount, or click pitch | click level |
+| **seq** (tune) | patterns A · B · C · D · E · F | the step it starts on (shift) | note length (gate) |
+| **filter** | LOW-PASS · HIGH-PASS · BAND-PASS · NOTCH · PEAK · VOWEL | brightness (cutoff), or the vowel | edge (resonance) |
+| **delay** (echo) | 1/16 · 1/8 · 1/8· (dotted) · 1/4 · 1/2 · 1 BAR | repeats (feedback) | echo level (mix) |
+| **drive** (growl) | DRIVE · WARM · FUZZ · FOLD | roughness (drive) | growl level (mix) |
+| **crush** (robot) | CRUSH · LO-FI | crunch, 12 bits down to 2 | robot level (mix) |
+| **reverb** (room) | ROOM · HALL · PLATE · SPRING · CATHEDRAL · GATED | room size (decay) | room level (mix) |
+| **mod** (ring) | RING · TREMOLO | clang pitch (carrier), or tremble speed (rate) | clang or tremble level (mix) |
+| **chorus** (shimmer) | CHORUS · FLANGER · PHASER · VIBRATO | shimmer speed (rate) | shimmer level (mix) |
+| **lfo** (wobble) | SINE · SAW · SQUARE · TRIANGLE, then the same four marked SYNC, then the shape drawn beside it, if there is one | wobble speed (rate) | wobble depth |
+| **tempo** (speed) | TEMPO · SWING · CLICK | BPM, bounce (swing), or click pitch | click level |
 | **song** | POP SONG · LITTLE SONG · BLUES · AABA · BUILD · FREE | which part to loop | song level |
 | **my voice** (sample) | ME · CHIPMUNK · MONSTER · BACKWARDS · ROBOT | its note, in the key, an octave either side of the one it was made on | level |
 
@@ -786,7 +822,9 @@ takes the tune over. (Alone it used to go round in silence.)
 
 ### filter
 
-Cutoff on the ring, 60 Hz to 12 kHz; resonance on the slider.
+Brightness (the cutoff) on the ring, 60 Hz to 12 kHz; edge (the resonance) on the slider. On
+the low and high faces the slider sets how far the cutoff stands out, 0.4 to 16 dB; on band,
+notch and peak it is the Q, 0.4 to 16.
 
 - **LOW-PASS, HIGH-PASS, BAND-PASS** are as they were. In the analogue engines these three
   run the ladder and state-variable models.
@@ -908,7 +946,7 @@ sets the time, on one block.
 - **TEMPO**: the ring is the BPM, 60 to 180, for the whole table. The block's pendulum keeps
   the table's time: it is at one side on a beat and at the other on the next, and it does
   not jump while the ring is turned.
-- **SWING** is new. The ring sets a continuous swing from 0 to 35 %, and because the loops are
+- **SWING** (*bounce* in simple words, as behind the door) is new. The ring sets a continuous swing from 0 to 35 %, and because the loops are
   synthesised in the page, the feel is baked back into them rather than applied on top. The
   swing button behind the door (More, Music) shows the percentage and takes the swing back to
   its three presets if you click it.
