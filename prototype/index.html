@@ -9388,7 +9388,7 @@ function skyPage(who, no){
    Everything the sky plays goes through here: it looks a little way ahead, gives each note a player, and writes down what it gave (band.log), so that a check can
    read it. One theme stands in front. A touch on another world brings that one forward, and the one before falls back into the hall, without its chords, and
    finishes its phrase from there; if the new one ends first it comes forward again. A third sends the oldest home. */
-const band = { acts:[], voices:[], log:[], next:{}, MAX:48, most:0, taken:0, left:0, woke:0 };
+const band = { acts:[], voices:[], log:[], next:{}, MAX:48, taken:0, left:0, woke:0 };   // taken: how many made room, left: how many found none
 const skyKey = () => state.key > 6 ? state.key-12 : state.key;   // in C the suite is in Holst's own keys; another key moves all of it together, the short way
 const skyName = b => b.sun ? 'Sun' : (b.n||'').split("'")[0].split('+')[0];
 function bandAct(who, no, o){
@@ -9402,25 +9402,40 @@ function bandDesk(A, inst){
   if(pan.pan) pan.pan.value = I.pan; inp.gain.value = I.dry==null ? 1 : I.dry; wet.gain.value = I.hall/(I.dry==null ? 1 : I.dry); inp.connect(pan); pan.connect(A.near); inp.connect(wet); wet.connect(A.far); return A.desk[inst] = inp;
 }
 const noticed = (V, t) => V.w*(V.A.back ? 0.12 : 1)*(t > V.rel ? 0.15 : 1);
-function bandHush(V, t, sec){ const g = V.g.gain; try{ if(g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else g.cancelScheduledValues(t); g.setTargetAtTime(0, t, sec/3); V.src.stop(t+sec*1.7); }catch(e){} V.z = Math.min(V.z, t+sec*1.7); V.rel = Math.min(V.rel, t); }
+function bandHush(V, t, sec){ if(V.z <= t) return; const g = V.g.gain, z = t+sec*1.7; try{ if(g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else g.cancelScheduledValues(t); g.setTargetAtTime(0, t, sec/3); if(z < V.z) V.src.stop(z); }catch(e){} V.z = Math.min(V.z, z); V.rel = Math.min(V.rel, t); }   // (told to stop a second time, a player stops at the second time: never later than it would have)
+/* No more than band.MAX at once, now or later: notes are given out ahead of time and a great blow gives out two seconds of them in one go, so the newcomer N is held
+   against everybody it would sound together with, at each moment one of them begins. Where there is one too many, whoever would be missed least makes room: it stops
+   by then. If that is the newcomer it stops there itself, or never begins. */
+function bandRoom(N){
+  const L = band.voices.filter(V=>V.z > N.t && V.t < N.z); if(L.length < band.MAX) return N.z;
+  L.sort((a, b)=>a.t-b.t); let live = [], i = 0;
+  while(i < L.length){
+    const p = Math.max(N.t, L[i].t); while(i < L.length && L[i].t <= p) live.push(L[i++]); live = live.filter(V=>V.z > p); if(live.length < band.MAX) continue;
+    let low = N; for(const V of live) if(noticed(V, p) < noticed(low, p)) low = V;
+    if(low===N){ band.left++; return p-N.t < 0.08 ? 0 : p; } bandCut(low, p); band.taken++; }
+  return N.z;
+}
+function bandCut(V, p){   // silent by p, or a fiftieth of a second from now if p is now; one that has not begun never does
+  const now = audio.ctx.currentTime; if(V.t > now && V.t > p-0.03){ try{ V.src.stop(V.t); }catch(e){} V.z = V.rel = V.t; } else { bandHush(V, Math.max(now, p-0.02), 0.012); V.z = Math.min(V.z, p); }
+  if(V.e) V.e.cut = V.z; }
 function bandNote(A, inst, m, t, d, v, role, how){
-  const ctx = audio.ctx, I = ORCH[inst], at = Math.max(t, ctx.currentTime+0.003), key = skyKey(), K = orchPick(inst, m+key), w = v*I.g*A.v*(ROLE[role]||1); if(!(v > 0.004)) return null;
-  /* no more than band.MAX at once: whoever would be missed least makes room, and if that is the newcomer it stays silent */
-  const live = band.voices.filter(V=>V.t <= at+0.02 && V.z > at); if(live.length >= band.MAX){ let low = live[0]; for(const V of live) if(noticed(V, at) < noticed(low, at)) low = V; if(noticed(low, at) >= w*(A.back ? 0.12 : 1)){ band.left++; return null; } bandHush(low, at, 0.03); band.taken++; }
-  band.most = Math.max(band.most, Math.min(live.length+1, band.MAX));
-  if(I.damp) for(const V of live) if(V.inst===inst && V.m===m && V.A===A && V.t < at-0.004) bandHush(V, at, 0.05);
-  const g = ctx.createGain(), p = g.gain, src = K ? ctx.createBufferSource() : ctx.createOscillator(), hz = pitchHz(m+key), amp = v*I.g*A.v*(how && how.g || 1)*(K ? 1 : 0.15); let z, rel;
+  const ctx = audio.ctx, I = ORCH[inst], at = Math.max(t, ctx.currentTime+0.003), key = skyKey(), K = orchPick(inst, m+key), hz = pitchHz(m+key); if(!(v > 0.004)) return null;
+  const all = K ? K.b.duration*K.hz/hz : 0.6, ring = Math.max(d, 0.1)+(I.ring||all), off = how && how.off || I.off, rel = I.up ? at+d : at+Math.max(0.06, Math.min(all, d))*0.6, z = I.up ? rel+off*1.8 : ring < all ? at+ring+0.2 : at+all;
+  const V = { t:at, rel, z, A, w:v*I.g*A.v*(ROLE[role]||1), inst, m };
+  if(I.damp) for(const Q of band.voices) if(Q.inst===inst && Q.m===m && Q.A===A && Q.t < at-0.004 && Q.z > at) bandHush(Q, at, 0.05);
+  const room = bandRoom(V); if(!room) return null;
+  const g = ctx.createGain(), p = g.gain, src = K ? ctx.createBufferSource() : ctx.createOscillator(), amp = v*I.g*A.v*(how && how.g || 1)*(K ? 1 : 0.15);
   if(K){ src.buffer = K.b; src.playbackRate.value = hz/K.hz; } else { src.type = 'sawtooth'; src.frequency.value = hz; }
   let out = src; if(I.op){ const f = ctx.createBiquadFilter(), c = I.op[0]+I.op[1]*v*v; f.type = 'lowpass'; f.Q.value = 0.4; if(inst==='st') f.frequency.value = Math.min(16000, Math.max(hz*1.5, c)); else { try{ f.frequency.automationRate = 'k-rate'; }catch(e){} f.frequency.setValueAtTime(Math.min(16000, Math.max(hz*1.2, c*0.45)), at); f.frequency.linearRampToValueAtTime(Math.min(16000, Math.max(hz*1.6, c)), at+I.up*2+0.03); f.frequency.setTargetAtTime(Math.min(16000, Math.max(hz*1.5, c*0.75)), at+0.12, 0.3); } src.connect(f); out = f; }
   if(I.up){   // held: it speaks, swells a little if it is long, and stops
-    const up = Math.min(how && how.up || I.up*(v < 0.45 ? 1.9 : 1), d*0.5), off = how && how.off || I.off; if(K){ src.loop = true; src.loopStart = K.a; src.loopEnd = K.z; } p.setValueAtTime(0, at);
+    const up = Math.min(how && how.up || I.up*(v < 0.45 ? 1.9 : 1), d*0.5); if(K){ src.loop = true; src.loopStart = K.a; src.loopEnd = K.z; } p.setValueAtTime(0, at);
     if(d > 1.1){ p.linearRampToValueAtTime(amp*0.82, at+up); p.linearRampToValueAtTime(amp, at+d*0.55); p.linearRampToValueAtTime(amp*0.86, at+d); } else p.linearRampToValueAtTime(amp, at+up);
-    rel = at+d; if(d <= 1.1) p.setValueAtTime(amp, rel); p.setTargetAtTime(0, rel, off/3); z = rel+off*1.8;
+    if(d <= 1.1) p.setValueAtTime(amp, rel); p.setTargetAtTime(0, rel, off/3);
   } else {   // struck or plucked: it rings, no longer than it is wanted
-    p.setValueAtTime(amp, at); const all = K ? K.b.duration*K.hz/hz : 0.6; z = at+all; rel = at+Math.max(0.06, Math.min(all, d))*0.6; const ring = Math.max(d, 0.1)+(I.ring||all); if(ring < all){ p.setTargetAtTime(0, at+ring-0.25, 0.09); z = at+ring+0.2; }
+    p.setValueAtTime(amp, at); if(ring < all) p.setTargetAtTime(0, at+ring-0.25, 0.09);
   }
   out.connect(g); g.connect(bandDesk(A, inst)); src.start(at); src.stop(z);
-  const V = { t:at, rel, z, src, g, A, w, inst, m }; band.voices.push(V); band.log.push({ t:at, m:m+key, d, i:inst, v:+v.toFixed(3), r:role, who:A.who, no:A.no, p:how ? how.p : -1, w:how ? how.w : 0, b:how ? how.b : 0 }); if(band.log.length > 6000) band.log.splice(0, 2000);
+  V.src = src; V.g = g; band.voices.push(V); band.log.push(V.e = { t:at, m:m+key, d, i:inst, v:+v.toFixed(3), r:role, who:A.who, no:A.no, p:how ? how.p : -1, w:how ? how.w : 0, b:how ? how.b : 0 }); if(band.log.length > 6000) band.log.splice(0, 2000); if(room < z) bandCut(V, room);
   return V;
 }
 function bandPlay(A, e, t){ if(A.back && e.r==='c') return; bandNote(A, e.i, e.m, t+e.roll*0.022, A.P.sec(e.b+e.d)-A.P.sec(e.b), A.shape ? A.shape(e) : e.v, e.r, { p:e.p, w:e.w, b:e.b, g:A.P.g }); }

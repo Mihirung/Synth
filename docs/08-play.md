@@ -306,7 +306,8 @@ wait until they are moved. (With hands in the air on, a pinch is a touch, as eve
 **The orchestra** is made in the page, not recorded: 23 sections, from ten violins that do
 not quite agree with one another to a tam-tam, each bounced once into a few short pieces
 of sound away from the page's own thread, when the Play shelf is open. No more than 48
-notes sound at once; whoever would be missed least makes room. `tests/spheres.test.js`
+notes sound at once, however many worlds are touched and whatever falls on them; whoever
+would be missed least makes room. `tests/spheres.test.js`
 holds every note to the score (`tests/planets-score.json`) and every world to its level.
 
 **God mode** (the second face) hands the sky to real gravity: every world gets its
