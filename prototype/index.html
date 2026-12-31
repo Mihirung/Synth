@@ -658,7 +658,7 @@
     <p><b>Tap any of them</b> to change it. The drums have six kits (try <b>WOOD</b>: a woodblock, a bongo, a shaker and a cowbell). The harp has six strings (<b>GLASS</b> rings for ages). The waterphone has six moods (<b>RAIN</b> patters all by itself).</p>
     <p><b>Planets.</b> The whole circle turns into space. Touch a planet and an orchestra plays its own music, from <i>The Planets</i> by Gustav Holst. <b>Touch it again</b> and the tune goes on. Hold your finger there and it keeps going.</p>
     <p>Mars marches, five beats at a time. Venus is calm. Mercury darts about. Jupiter laughs, then sings his big tune: keep touching to hear all of it. Saturn ticks like an old clock. Uranus is a magician with a four-note spell. Neptune has far-away voices that fade to nothing. Moons sing bits of their planet's tune. Run a finger across Saturn's rings, or along the rocks.</p>
-    <p>Tap the planets block for <b>God mode</b>: flick the planets, block them with a finger, and watch them crash and join up. Tap <b>Back to my blocks</b> to come home.</p>
+    <p>Tap the planets block for <b>God mode</b>: flick the planets and crash them. A slow bump: they melt together, and may make a new moon. A hard one breaks them. A rock leaves a crater, and big Jupiter swallows small worlds whole. Watch them glow and cool down. You can block a planet with a finger, too. Tap <b>Back to my blocks</b> to come home.</p>
     <h3>Hands in the air</h3>
     <p>Every one of these plays with a finger on the glass. To play in the air, tap <b>Hands in the air</b> at the end of the Play shelf (on a narrow phone the button says Hands). The camera watches your hands. The picture stays on this device. Tap it again to switch the camera off.</p>
     <p>Then wave your hands in the air instead of touching. Bring thumb and finger together to press: a little ring shows where.</p>
@@ -7550,7 +7550,7 @@ const CARD_TEXT = {
   air:'Sits by any block. Raise or lower a hand to turn that block\'s ring without touching it; faces choose the ring, the slider, or both.',
   water:'A waterphone: a bowl of water with brass rods around it. Hold a rod to bow it, tap one to strike it, and move or turn the block (or tilt the cube) to slosh the water, which bends every note. Faces: whale, storm (it plays itself), gong, ghost. Put {a reverb} block behind it.',
   song:'The rim becomes a song: a pop song, a little song, a twelve-bar blues, an AABA standard, a dance-floor build, or free bars (the faces). The takes of {a rec} block become blobs; drag them onto the rim, before, after or on top of each other. Play, pause and stop at the centre; the arrow saves the song as an MP3. Turn to loop one part.',
-  spheres:'The disc becomes the solar system: the Sun in the middle, every planet on its real orbit, with its real number of moons. Touch a planet, or put a block on it, and an orchestra plays its own theme from Holst\'s The Planets; touch it again and the music goes on. Turn to speed the years up. Flip to God mode: flick worlds, block their orbits with a finger or a block, and watch them merge or shatter.',
+  spheres:'The disc becomes the solar system: the Sun in the middle, every planet on its real orbit, with its real number of moons. Touch a planet, or put a block on it, and an orchestra plays its own theme from Holst\'s The Planets; touch it again and the music goes on. Turn to speed the years up. Flip to God mode: flick worlds, block their orbits with a finger or a block, and watch them melt together, break, or make a new moon.',
 };
 async function markerSheet(cards){   // the sheet of markers, or the cards that go with the blocks
   const html=cards ? cardsHTML() : markerSheetHTML(), filename=cards ? 'lumatable-cards.html' : 'lumatable-markers.html', chip=$(cards ? 'cardChip' : 'markChip'), says=cards ? 'Get the cards' : 'Get the sheet';
@@ -8558,8 +8558,8 @@ $('importFile').addEventListener('change', async e=>{
    and distances compressed to fit), with the real count of moons for each, the
    asteroid belt, Pluto and Ceres. Touching a world plays its movement of
    Holst's Planets, page by page. The second face is God mode: real gravity takes over, a
-   finger in an orbit's way deflects a planet, a flick throws it, and collisions
-   merge worlds or blow them apart into new ones. Rockets go to the Moon,
+   finger in an orbit's way deflects a planet, a flick throws it, and worlds that
+   meet merge, break, graze or crater one another (see "when worlds meet"). Rockets go to the Moon,
    starships try for Mars, and now and then something from outside drops by.  */
 const SPHERES_PLANETS = [
   { n:'Mercury', au:0.387, yr:0.2408, rE:0.383, mE:0.055,  col:'#c8c2b8', hue:'#9a948c', moons:0 },
@@ -8575,7 +8575,8 @@ const SPHERES_PLANETS = [
 ];
 const SUN_M = 333000;   // Earth masses
 const spheres = { on:false, god:false, puck:null, t:0, bodies:[], belt:[], stars:[], ships:[], sparks:[], fingers:new Map(),
-                  yearS:16, nextRocket:14, nextShip:30, nextAlien:70, lastNow:0, GM:0, flash:0, seed:1 };
+                  yearS:16, nextRocket:14, nextShip:30, nextAlien:70, lastNow:0, GM:0, seed:1,
+                  fx:[], grit:[], discs:[], flashes:[], log:[], lean:0, slow:0.016 };   // what collisions add: timed pictures, grains, discs that make a moon, when the last flashes began, what the last fifty meetings were
 const sphRand = () => { spheres.seed = (spheres.seed*1664525+1013904223)>>>0; return spheres.seed/4294967296; };
 function sphOrbitR(au){ return TABLE_R*(0.17 + 0.77*Math.log(au/0.3)/Math.log(40/0.3)); }
 function sphPlanetR(rE){ return S*(2.2 + 3.2*Math.pow(rE, 0.45)); }
@@ -8592,11 +8593,11 @@ function spheresEnter(o){
   if(audio) holstCue('enter');
 }
 function spheresExit(){
-  spheres.on = false; spheres.god = false; spheres.puck = null; spheres.bodies = []; spheres.ships = []; spheres.sparks = []; spheres.fingers.clear(); band.cue = null; GROW.stale = true;
+  spheres.on = false; spheres.god = false; spheres.puck = null; spheres.bodies = []; spheres.ships = []; spheres.sparks = []; sphStill(); spheres.fingers.clear(); band.cue = null; GROW.stale = true;
   for(const q of objects) updateOutGain(q);
 }
 function spheresBuild(){   // the real solar system, in the disc's scale
-  spheres.bodies = [];
+  spheres.bodies = []; sphStill();
   const sun = { n:'Sun', sun:true, x:CX, y:CY, vx:0, vy:0, m:SUN_M, r:sphSunR(), col:'#fff2c4', hue:'#ffb84d', moons:[], alive:true };
   spheres.bodies.push(sun);
   for(const p of SPHERES_PLANETS){
@@ -8632,7 +8633,7 @@ function spheresPlaceOrrery(){   // positions from the clock, in accurate ratios
 function sphMoonPos(b, m){   // moons ride on their planet; their periods keep their order
   const T = 0.8*Math.pow(m.d, 0.6) * (spheres.yearS/16);
   const a = m.ph + (m.retro?-1:1)*TAU*(spheres.clock||0)/T;
-  return { x:b.x+Math.cos(a)*m.orb, y:b.y+Math.sin(a)*m.orb*0.92 };
+  const k = b.swell ? sphSwell(b) : 1; return { x:b.x+Math.cos(a)*m.orb*k, y:b.y+Math.sin(a)*m.orb*0.92*k };
 }
 function sphBeltPos(a){ const R = sphOrbitR(a.au), ang = a.ph + TAU*spheres.t/a.yr; return { x:CX+Math.cos(ang)*R*(1+a.wob), y:CY+Math.sin(ang)*R }; }
 /* ---- God mode: real gravity in the disc's units ---- */
@@ -8651,12 +8652,12 @@ function spheresSetGod(on){
   spheres.god = on;
 }
 function spheresPhysics(dt){
-  const bodies = spheres.bodies, GM = spheres.GM, sub = 4, h = dt/sub;
+  const bodies = spheres.bodies, GM = spheres.GM, sub = 4, h = dt/sub, pull = bodies.filter(c=>!c.debris || c.m > 5);   // (a drop of rock pulls on nothing: it is a three-hundred-thousandth of the Sun at most, and there may be fifty of them)
   for(let s=0;s<sub;s++){
     for(const b of bodies){
       if(b.sun || !b.alive) continue;
       let ax=0, ay=0;
-      for(const c of bodies){
+      for(const c of pull){
         if(c===b || !c.alive) continue;
         const dx=c.x-b.x, dy=c.y-b.y, d2=dx*dx+dy*dy+ (c.r+b.r)*(c.r+b.r)*0.25, d=Math.sqrt(d2);
         const f = GM*(c.m/SUN_M)/d2;
@@ -8679,24 +8680,20 @@ function spheresPhysics(dt){
       const dc = Math.hypot(b.x-CX, b.y-CY), lim = TABLE_R - b.r - 2;
       if(b.leaving){ if(dc > TABLE_R*1.5) b.alive = false; }
       else if(dc > lim){
-        const nx=(b.x-CX)/dc, ny=(b.y-CY)/dc, dot=b.vx*nx+b.vy*ny;
-        if(dot>0 && sphRand() < (b.debris ? 0.3 : 0.2)){   // one world in five is lost to interstellar space; rubble goes a little more readily
-          b.leaving = true;
+        const nx=(b.x-CX)/dc, ny=(b.y-CY)/dc, dot=b.vx*nx+b.vy*ny, th=Math.atan2(ny, nx);
+        if(dot>0 && (b.debris || (!b.heat && b.vx*b.vx+b.vy*b.vy > 2*GM/dc)) && sphRand() < (b.debris ? 0.3 : 0.2)){   // one world in five that is fast enough to get away is lost to interstellar space; rubble goes a little more readily, and a world still glowing from a collision never: she is watching it cool
+          b.leaving = true; b.gone = spheres.clock; if(!REDUCED) b.trail = { t0:spheres.clock, dur:4, col:b.col, pts:[] }; if(!b.debris) sphFx({ k:'rim', th, half:SPH.FLASH*0.42*Math.min(W, H)/TABLE_R, col:b.col, a:0.85, w:3, dur:0.9 });
           if(!b.debris){ spheres.note = { txt:(b.n.split("'")[0].split('+')[0]).toUpperCase()+' HAS LEFT THE SOLAR SYSTEM', t:3 }; if(audio) holstLeave(0.6, sphBig(b)); }
-        } else { if(dot>0){ b.vx -= 1.85*dot*nx; b.vy -= 1.85*dot*ny; } b.x=CX+nx*lim; b.y=CY+ny*lim; }
+        } else { if(dot>0){ b.vx -= 1.85*dot*nx; b.vy -= 1.85*dot*ny; if(!b.debris) sphFx({ k:'rim', th, half:SPH.FLASH*0.3*Math.min(W, H)/TABLE_R, col:'#a9dcea', a:0.6, w:1.5, dur:0.45 }); } b.x=CX+nx*lim; b.y=CY+ny*lim; }
       }
     }
-    for(const f of spheres.fingers.values()) if(f.hold && f.hold.alive){ f.hold.x = f.x; f.hold.y = f.y; f.hold.vx = f.vx; f.hold.vy = f.vy; }
-    // collisions: slow ones merge, fast ones shatter
+    const still = performance.now()-90, most = 810*S; for(const f of spheres.fingers.values()) if(f.hold && f.hold.alive){ const v = f.lt < still ? 0 : Math.min(1, most/(Math.hypot(f.vx, f.vy)||1)); f.hold.x = f.x; f.hold.y = f.y; f.hold.vx = f.vx*v; f.hold.vy = f.vy*v; }   // a world held still is still, and none is swung faster than it can be flicked: what a meeting does depends on its speed
     const nNow = bodies.length, clock = spheres.clock||0;
     for(let i=0;i<nNow;i++) for(let j=i+1;j<nNow;j++){
       const a=bodies[i], b=bodies[j]; if(!a.alive || !b.alive) continue;
       if((a.grace||0) > clock || (b.grace||0) > clock) continue;          // newborn blobs get a moment to fly clear
-      const d=Math.hypot(a.x-b.x, a.y-b.y); if(d >= a.r+b.r) continue;
-      const vrel = Math.hypot(a.vx-b.vx, a.vy-b.vy), vEarth = Math.sqrt(GM/(TABLE_R*0.35));
-      if(a.sun || b.sun) sphConsume(a.sun?a:b, a.sun?b:a);
-      else if(vrel > 0.55*vEarth && !(a.debris && b.debris)) sphShatter(a, b, vrel);   // rubble only ever clumps
-      else sphMerge(a, b);
+      const dx=a.x-b.x, dy=a.y-b.y, rr=a.r+b.r; if(dx*dx+dy*dy >= rr*rr) continue;
+      if(a.sun || b.sun) sphConsume(a.sun?a:b, a.sun?b:a); else sphHit(a, b);
     }
   }
   spheres.bodies = bodies.filter(b=>b.alive);
@@ -8707,46 +8704,240 @@ function spheresPhysics(dt){
   }
 }
 const sphBig = b => Math.min(1, b.r/sphPlanetR(11.2));   // how big a world is to the ear: 1 is Jupiter
+/* ---- when worlds meet ----
+   What a collision does is decided by size, speed and angle (sphOutcome, after Leinhardt and Stewart 2012): small things do not break big ones, they make craters in
+   them, and a giant swallows a small world whole. A slow meeting is a merging, a fast one breaks the pair, a very hard one leaves only pieces, and a blow on the edge
+   is a graze. What it looks like follows from that: light at the place they touch, a wave of white heat through both, the smaller one smeared round the larger, a
+   ball that glows for half a minute and cools through its true colours, debris that falls back or orbits, and something left behind (a crust, a scar, a moon, a ring).
+   Rules for whoever adds to it. One clock (spheres.clock) and one dice (sphRand), nothing by the frame. Debris is bound to a world and rides on it, or free, and then
+   it feels the Sun and nothing slows it. Heat only falls. And the light: no flash is wider than SPH.FLASH of the screen's short side, never more than two begin in one
+   second whatever a child does (sphFlash), and the disc itself is never lit. It used to go white from edge to edge, up to eleven times in a second, which is a danger
+   to some eyes. Asked for less motion, nothing flies and nothing flashes: worlds change colour, cool, and keep their marks. ---- */
+const SPH = { VM:2.3, VT:0.55, P1:1.7, GRIT:300, GRIT_PHONE:180, FLASH_PER_S:2, FLASH:0.075, ROCHE:1.7, DISC:2.4, MOON_AT:1.95 };   // VM, VT in Earth's speeds; P1 the seconds of one turn at a world's surface; the last three in the world's own radii
+const SPH_HEAT = [[800,61,0,0],[1000,122,23,0],[1200,184,55,0],[1500,232,97,0],[2000,255,141,21],[2500,255,166,74],[3000,255,185,110],[4000,255,212,166],[5000,255,231,208],[6500,255,249,254],[10000,205,217,255],[24000,166,190,255]];   // black-body colours, dimmed under 2000 K
+const SPH_RGB = Array.from({ length:64 }, (_, i)=>{ const T = 800*Math.pow(30, i/63), k = Math.max(0, Math.min(10, SPH_HEAT.findIndex(h=>h[0] > T)-1 < 0 ? 10 : SPH_HEAT.findIndex(h=>h[0] > T)-1)), A = SPH_HEAT[k], B = SPH_HEAT[k+1], f = Math.min(1, (T-A[0])/(B[0]-A[0])); return [1,2,3].map(j=>Math.round(A[j]+(B[j]-A[j])*f)).join(); });
+const SPH_COL = SPH_RGB.map(c=>'rgb('+c+')'), SPH_LOG30 = Math.log(30);   // fixed strings: no colour is worked out while a frame is drawn
+const sphHotI = T => Math.max(0, Math.min(63, Math.round(Math.log(Math.max(800, T)/800)/SPH_LOG30*63))), sphHot = T => SPH_COL[sphHotI(T)], sphHotA = (T, a) => 'rgba('+SPH_RGB[sphHotI(T)]+','+a.toFixed(3)+')';
+const sphVE = () => Math.sqrt(spheres.GM/(TABLE_R*0.35)) || 1, sphEase = u => { u = Math.max(0, Math.min(1, u)); return u*u*(3-2*u); };
+const SPH_ROCK = ['Moon','Io','Phobos','Deimos'], SPH_GAS = ['Jupiter','Saturn','Uranus','Neptune'], sphFirst = b => skyName(b).toUpperCase();
+const sphKind = b => b.kind || (b.kind = SPH_GAS.includes(skyName(b)) ? 'gas' : b.n==='Pluto' || b.n==='Ceres' || (b.free0 && !SPH_ROCK.includes(b.n)) ? 'ice' : 'rock');
+function sphMix(p, q, f){ const n = c=>c[0]==='#' ? [1,3,5].map(i=>parseInt(c.substr(i, 2), 16)) : c.match(/\d+/g).map(Number), A = n(p), B = n(q); return '#'+A.map((v, i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2, '0')).join(''); }
+
+function sphOutcome(a, b){   // a and b touch, and neither is the Sun
+  const big = a.m >= b.m ? a : b, small = big===a ? b : a, dx = small.x-big.x, dy = small.y-big.y, d = Math.hypot(dx, dy)||1, ux = small.vx-big.vx, uy = small.vy-big.vy, v = Math.hypot(ux, uy), vE = sphVE(), M = Math.cbrt((a.m+b.m)/2);
+  const vm = SPH.VM*vE*Math.max(0.3, Math.min(6, M)), q = v/vm, gam = small.m/big.m, bi = v > 0 ? Math.min(1, Math.abs(dx*uy-dy*ux)/(d*v)) : 0;   // vm: the speed under which this pair stays together (heavier ones hold harder); bi: 0 head-on, 1 only just touching
+  const Q = Math.pow(q*Math.sqrt(1-bi*bi)/(2.14*Math.pow((1+gam)*(1+gam)/(4*gam), 0.926)), 2);   // the blow, in units of what would blast half of them away: unequal bodies are far harder to break
+  const kind = a.debris && b.debris ? 'clump' : q <= 1 ? (gam < 0.05 ? 'crater' : 'merge') : Q >= 1.8 && !a.debris && !b.debris ? 'destroy' : bi > big.r/(big.r+small.r) && gam >= 0.02 ? 'graze' : Q >= 0.1 ? 'break' : gam < 0.05 ? 'crater' : 'merge';
+  const m = a.m+b.m, ang = Math.atan2(dy, dx), cross = dx*uy-dy*ux;
+  return { kind, big, small, v, q, Q:a.debris || b.debris ? Math.min(Q, 1) : Q, gam, bi, m, ang, dir:cross < 0 ? -1 : 1, go:v > 0 ? Math.atan2(uy, ux) : ang+Math.PI, x:big.x+dx/d*big.r, y:big.y+dy/d*big.r, V:Math.pow(a.r, 3)+Math.pow(b.r, 3), vt:SPH.VT*vE*Math.max(0.4, Math.min(3, M)), vE,
+    cx:(a.x*a.m+b.x*b.m)/m, cy:(a.y*a.m+b.y*b.m)/m, vx:(a.vx*a.m+b.vx*b.m)/m, vy:(a.vy*a.m+b.vy*b.m)/m };
+}
+function sphHit(a, b){
+  const o = sphOutcome(a, b), was = [o.big.n, o.small.n]; o.free = o.bound = o.blobs = 0; o.flash = false;
+  ({ clump:sphMerge, merge:sphMerge, crater:sphCrater, break:sphShatter, destroy:sphDestroy, graze:sphGraze })[o.kind](o);
+  spheres.log.push({ kind:o.kind, t:spheres.clock, a:was[0], b:was[1], v:o.v, q:o.q, Q:o.Q, gam:o.gam, bi:o.bi, flash:o.flash, free:o.free, bound:o.bound, blobs:o.blobs }); if(spheres.log.length > 50) spheres.log.shift();
+}
+/* the light at the place they touch. Refused when two have begun within the last second: then the worlds only glow, and from a lower heat, so that a crowd of
+   collisions is a field of embers and never a strobe */
+function sphFlash(x, y, r, on){
+  if(REDUCED) return false; const now = spheres.clock; spheres.flashes = spheres.flashes.filter(t=>t <= now && now-t < 1); if(spheres.flashes.length >= SPH.FLASH_PER_S) return false;
+  spheres.flashes.push(now); const most = sphMost(), h = on && on.home; sphFx(Object.assign({ k:'flash', x, y, vx:0, vy:0, r1:Math.max(3, Math.min(r, most)), dur:0.22, Rs:h ? h.sr||h.r : 1 }, on)); return true;
+}
+const sphMost = () => SPH.FLASH*Math.min(W, H)*0.36;   // the widest a new light is drawn, from its middle: with its glow round it, that is the 7.5 %
+function sphFx(f){ f.t0 = f.t0 || spheres.clock; spheres.fx.push(f); if(spheres.fx.length > 120) spheres.fx.shift(); return f; }
+/* a world's heat: { t0, k, T0 }. k stretches the whole of it: 1 for two worlds that have met (36 s till it is dark), less for a drop or a crater */
+function sphHeat(b, k, hot, halo){ const now = b.heat ? sphTemp(b.heat) : 0; b.heat = { t0:spheres.clock, k, T0:Math.max(hot ? 6500 : 3000, now), halo:!!halo, soft:!!halo && !(spheres.lean > spheres.clock), was:now }; }
+function sphTemp(h){ const s = (spheres.clock-h.t0)/h.k; if(s >= 36) return 0; const T0 = h.T0, T1 = Math.min(T0, 5000); return s < 0.3 ? T0+(T1-T0)*s/0.3 : s < 1.5 ? T1+(2500-T1)*(s-0.3)/1.2 : s < 12 ? 2500-500*(s-1.5)/10.5 : s < 24 ? 2000-800*(s-12)/12 : 1200-400*(s-24)/12; }
+/* while it is the event a world is drawn larger: it is swollen with vapour, and on a phone Earth is nine pixels across. Up to three times and more, but never wider than a
+   light may be, so that even white-hot it is no more than that. Only the picture: the physics keeps its size */
+function sphGrand(b, hold, back, most){ if(REDUCED) return; const M = Math.max(1.12, Math.min(most||3.4, Math.min(TABLE_R*0.074, SPH.FLASH*Math.min(W, H)*0.46)/b.r)); b.swell = { t0:spheres.clock, from:sphSwell(b), M, hold, back }; }
+function sphSwell(b){ const w = b.swell; if(!w) return 1; const t = spheres.clock-w.t0, k = w.from+(w.M-w.from)*sphEase(t/0.8); if(t > w.hold+w.back){ b.swell = null; return 1; } return 1+(k-1)*(1-sphEase((t-w.hold)/w.back)); }
+function sphPose(b){   // where a world is drawn, and how large: it slides to its new place and grows to its new size instead of jumping, and a drop comes out of the light from nothing
+  let x = b.x, y = b.y, r = b.r; const c = spheres.clock||0, p = b.pop, w = b.grow;
+  if(p){ const u = (c-p.t0)/p.dur; if(u >= 1) b.pop = null; else { const e = 1-sphEase(u); x -= p.dx*e; y -= p.dy*e; r -= p.dr*e; } }
+  if(w){ const u = (c-w.t0)/w.dur; if(u >= 1) b.grow = null; else r *= Math.max(0, u); }
+  b.sx = x; b.sy = y; b.sr = r*sphSwell(b);
+}
+function sphPop(b, x, y, r, dur){ if(!REDUCED) b.pop = { dx:b.x-x, dy:b.y-y, dr:b.r-r, t0:spheres.clock, dur }; }
+function sphCrust(b, other, f){ const k = sphKind(b); if(k==='gas') return; b.col = sphMix(sphMix(b.col, other.col, f), k==='ice' ? '#c4d4e2' : '#6a5a50', 0.5); b.hue = sphMix(sphMix(b.hue, other.hue, f), k==='ice' ? '#5b6b7a' : '#3f342e', 0.5); b.crust = true; }   // a world that has melted is a new world, and looks it
+function sphScar(b, kind, ang, s, more){ (b.scars = b.scars||[]).push(Object.assign({ kind, ang, s, t0:spheres.clock, spin0:b.spin||0 }, more)); if(b.scars.length > 5) b.scars.shift(); }
+/* ---- debris ----
+   k 0 free: only the Sun's pull. 1 an orbit round its world. 2 thrown up, and falls back. 3 dust: it drifts and fades. All of it in one list with one ceiling. */
+function sphRoom(n){
+  if(REDUCED) return 0; const cap = Math.min(W, H) < 720 ? SPH.GRIT_PHONE : SPH.GRIT, c = spheres.clock; if(spheres.lean > c) n = Math.ceil(n/2); let over = spheres.grit.length+n-cap;
+  for(const f of [q=>q.k===0 && c-q.t0 > 6, q=>q.k===0 || q.k===3, q=>q.k===1 && q.a < SPH.ROCHE]) if(over > 0) spheres.grit = spheres.grit.filter(q=>!(over > 0 && f(q) && over--));
+  return over <= 0 ? n : Math.max(0, cap-spheres.grit.length);
+}
+function sphThrow(n, x, y, vx, vy, how){   // free: how = { ang, wide, v0, v1, T, sz, life, col }
+  n = sphRoom(n); const c = spheres.clock; for(let i=0; i<n; i++){ const r = sphRand(), w = (sphRand()+sphRand()-1), a = how.ang+how.wide*w, s = how.v0+(how.v1-how.v0)*r*r, d = how.off||0; spheres.grit.push({ k:0, x:x+Math.cos(a)*d*sphRand(), y:y+Math.sin(a)*d*sphRand(), vx:vx+Math.cos(a)*s, vy:vy+Math.sin(a)*s, t0:c, T0:how.T||4000, sz:how.sz||1, life:how.life ? how.life*(0.7+0.6*sphRand()) : 18+7*sphRand(), col:how.col }); } return n;
+}
+function sphJets(o, n, fwd){   // the first thing out of the touch: a thin fast spray along the line where the two surfaces meet
+  const f = Math.round(n*(fwd==null ? 0.66 : fwd)); return sphThrow(f, o.x, o.y, o.vx, o.vy, { ang:o.ang+o.dir*Math.PI/2, wide:0.35, v0:o.vt*2.5, v1:o.vt*7, T:6000, sz:0, life:4 })+sphThrow(n-f, o.x, o.y, o.vx, o.vy, { ang:o.ang-o.dir*Math.PI/2, wide:0.35, v0:o.vt*2, v1:o.vt*5, T:6000, sz:0, life:4 });
+}
+function sphLobs(home, n, how){   // thrown up and falling back: how = { ang, wide, h0, h1, t0, t1, T, sz, lean, col, at }
+  n = sphRoom(n); const c = spheres.clock; for(let i=0; i<n; i++){ const w = n > 1 ? (i/(n-1)*2-1)*0.7+(sphRand()-0.5)*0.6 : 0, life = how.at ? how.at : how.t0+(how.t1-how.t0)*sphRand(); spheres.grit.push({ k:2, home, th:how.ang+w*how.wide*0.5, dth:w*how.wide*0.7+(how.lean||0), h:how.h0+(how.h1-how.h0)*sphRand(), t0:c+(how.late||0)*sphRand(), T0:how.T||2500, sz:how.sz==null ? 1 : how.sz, life, col:how.col }); } return n;
+}
+/* The arm: what was torn off the smaller world leaves from one place on the larger one's edge. Each grain is on an ellipse of its own and the inner ones turn faster,
+   so it is a tongue, then a hook, then a spiral, then a ring, with no more instruction than that. What is too low comes down again; of the rest a moon is made, or a ring round a giant. */
+function sphArm(o, home, n, moonR){
+  n = sphRoom(n); if(n < 4) return 0; const c = spheres.clock, D = { home, t0:c, list:[], dir:o.dir, gas:sphKind(home)==='gas', moonR, T0:4500, spin:0 }, th = o.ang+o.dir*0.5;
+  for(let i=0; i<n; i++){ const a = 1.15+(SPH.DISC-1.15)*i/(n-1)+(sphRand()-0.5)*0.05, q = { k:1, home, D, a, e:1-1.02/a, E:0, w:o.dir*TAU/SPH.P1*Math.pow(a, -1.5), th:th+(sphRand()-0.5)*0.22, t0:c+0.05+0.25*(1-i/(n-1)), T0:4500, sz:i%5===4 ? 2 : 1, life:40, low:a < 1.35 }; D.list.push(q); spheres.grit.push(q); }
+  spheres.discs.push(D); return n;
+}
+const sphGritT = q => { const s = spheres.clock-q.t0; return s < 3 ? q.T0+(Math.min(q.T0, 2000)-q.T0)*s/3 : s < 9 ? 2000-900*(s-3)/6 : 0; };
+function sphGritTick(dt){
+  const c = spheres.clock, G = spheres.grit, B = spheres.bodies, round = Math.exp(-dt/6); let n = 0;
+  for(const q of G){ const s = c-q.t0; let keep = s < q.life;
+    if(s < 0){ if(q.k && !q.home.alive) keep = false; }
+    else if(q.k===0){
+      const dx = CX-q.x, dy = CY-q.y, d2 = dx*dx+dy*dy+100, d = Math.sqrt(d2), f = spheres.GM/d2; q.vx += f*dx/d*dt; q.vy += f*dy/d*dt; q.x += q.vx*dt; q.y += q.vy*dt;
+      if(dx*dx+dy*dy > TABLE_R*TABLE_R) keep = false; else if(s > 0.35) for(const b of B){ const ex = q.x-b.x, ey = q.y-b.y; if(b.alive && ex*ex+ey*ey < b.r*b.r){ keep = false; if(!b.sun) sphEmber(b, Math.atan2(ey, ex)); break; } }
+    } else if(q.k===3){ q.x += q.vx*dt; q.y += q.vy*dt; }
+    else { const b = q.home;
+      if(!b.alive){ if(q.vx==null) keep = false; else { q.k = 0; q.life = Math.min(q.life, s+12); } }   // its world is gone: it goes on with the speed it had
+      else { let px, py; const x0 = q.x, y0 = q.y, X0 = q.px, Y0 = q.py;
+        if(q.k===1){ q.E += q.w*dt; q.e *= round; if((q.low && Math.abs(q.E) > TAU) || (b.sun && Math.abs(q.E) > TAU*0.75) || q.a < 1.03){ keep = false; if(!b.sun) sphEmber(b, q.th+q.E); }
+          const u = q.a*(Math.cos(q.E)-q.e), v = q.a*Math.sqrt(1-q.e*q.e)*Math.sin(q.E), k = q.ct==null ? q.ct = Math.cos(q.th) : q.ct, l = q.st==null ? q.st = Math.sin(q.th) : q.st; px = u*k-v*l; py = (u*l+v*k)*0.92; }
+        else { const u = Math.min(1, s/q.life), h = 1+q.h*4*u*(1-u), a = q.th+q.dth*u; px = Math.cos(a)*h; py = Math.sin(a)*h; if(s+dt >= q.life){ keep = false; sphEmber(b, a); } }
+        q.px = px*b.sr; q.py = py*b.sr; q.x = b.sx+q.px; q.y = b.sy+q.py; if(x0!=null && dt > 0){ q.vx = (q.x-x0)/dt; q.vy = (q.y-y0)/dt; q.ux = (q.px-X0)/dt; q.uy = (q.py-Y0)/dt; } } }
+    if(keep) G[n++] = q; else q.gone = true; }
+  G.length = n;
+}
+function sphEmber(b, th){ if(!REDUCED) sphFx({ k:'ember', home:b, th, dur:0.3 }); }
+function sphDiscTick(D, dt){   // from three seconds on the disc gathers: everything beyond the line where tides pull a moon apart falls in with the outermost piece
+  const c = spheres.clock, s = c-D.t0, b = D.home; if(!b.alive) return false; D.list = D.list.filter(q=>!q.gone); if(D.made) return D.list.length > 0;
+  if(s < 3) return true; const far = D.list.filter(q=>q.a > SPH.ROCHE); if(!D.seed || D.seed.gone) D.seed = far.reduce((m, q)=>!m || q.a > m.a ? q : m, null); const Z = D.seed;
+  if(D.gas){ if(s > 8){ D.made = true; sphRingBorn(b); for(const q of D.list) q.life = Math.min(q.life, c-q.t0+0.5+2*sphRand()); } return true; }
+  if(Z){ Z.sz = 2; const k = 1-Math.exp(-0.5*dt); Z.a += (SPH.MOON_AT-Z.a)*k; Z.w = D.dir*TAU/SPH.P1*Math.pow(Z.a, -1.5);
+    for(const q of far) if(q!==Z){ q.a += (SPH.MOON_AT-q.a)*k; q.w = D.dir*TAU/SPH.P1*Math.pow(q.a, -1.5); const g = Math.atan2(Math.sin(Z.E+Z.th-q.E-q.th), Math.cos(Z.E+Z.th-q.E-q.th)); q.E += g*k; if(Math.abs(g) < 0.16 && Math.abs(Z.a-q.a) < 0.08){ q.life = 0; D.joined = (D.joined||0)+1; } }
+    if(D.joined >= 8 || s > 11.5){ D.made = true; sphMoonBorn(b, Z.x, Z.y, D.dir, D.moonR); Z.life = 0; for(const q of far) q.life = Math.min(q.life, c-q.t0+2*sphRand()); } }
+  else if(s > 11.5) D.made = true;
+  if(D.made) for(const q of D.list) if(q.a <= SPH.ROCHE) q.life = Math.min(q.life, c-q.t0+3+9*sphRand());
+  return true;
+}
+function sphMoonBorn(b, x, y, dir, r){   // a moon that stays: it can be touched, and it sings
+  if(b.moons.filter(m=>m.bornAt).length >= 4) return; const T = SPH.P1*Math.pow(SPH.MOON_AT, 1.5), m = { n:skyName(b)+' new moon '+(b.moons.length+1), d:Math.pow(T/(0.05*spheres.yearS), 1/0.6), orb:SPH.MOON_AT*b.r, r, ph:Math.atan2((y-b.sy)/0.92, x-b.sx)-dir*TAU*spheres.clock/T, retro:dir < 0, major:true, bornAt:spheres.clock };
+  b.moons.push(m); spheres.note = { txt:sphFirst(b)+' HAS A NEW MOON', t:3 }; if(audio && !skyAsleep()){ const w = band.woke; holstMoon(b, m, 0.7); band.woke = w; }   // (its own few notes. A sky left alone may still fall asleep)
+}
+function sphRingBorn(b){ if(b.rings) return; b.rings = true; b.ringAt = spheres.clock; spheres.note = { txt:sphFirst(b)+' HAS A NEW RING', t:3 }; if(audio && !skyAsleep()){ const w = band.woke; skyBit('rings', RING_NOTES.map((m, i)=>['ce', m+24, i*0.11, 0.4, 0.35]).concat(RING_NOTES.map((m, i)=>['hp', m+12, i*0.11, 0.6, 0.6]))); band.woke = w; } }
+/* the smaller world, for the moment after it has stopped being one: it sinks into the larger, or is smeared round its edge the way it was going */
+function sphGhost(o, dur, how){ const s = o.small; sphFx(Object.assign({ k:'ghost', home:o.big, ang:o.ang, dist:Math.hypot(s.x-o.big.x, s.y-o.big.y), Rs:o.big.sr||o.big.r, r:s.sr||s.r, col:s.col, hue:s.hue, dir:o.dir, bi:o.bi, hot:o.flash, dur }, how)); }
+function sphBlob(o, x, y, vx, vy, m, r){   // a molten drop: a body like the others
+  const P = o.big, cap = 2.5*o.vE, rx = vx-o.vx, ry = vy-o.vy, s = Math.hypot(rx, ry), k = s > cap ? cap/s : 1, c = spheres.clock;
+  const b = { n:'blob', x, y, vx:o.vx+rx*k, vy:o.vy+ry*k, m, r, col:sphMix(sphRand() < 0.5 ? P.col : o.small.col, '#6a5a50', 0.35), hue:'#4a3c34', moons:[], alive:true, debris:true, crust:true, kind:sphKind(P)==='gas' ? 'rock' : P.kind, born:spheres.t, grace:c+0.7, spin:sphRand()*TAU, grow:{ t0:c+0.06, dur:REDUCED ? 0.01 : 0.3 }, dies:r < 2.5*S ? c+0.7-8.3*Math.log(1-sphRand()*0.98) : 0 };
+  sphHeat(b, 0.5, o.flash); b.heat.T0 = Math.min(b.heat.T0, 5000); sphGrand(b, 3, 4, 2.3); spheres.bodies.push(b); o.blobs++; return b;
+}
+const sphCloud = (o, k) => { if(o.flash && !(spheres.lean > spheres.clock)) sphFx({ k:'cloud', x:o.cx, y:o.cy, vx:o.vx, vy:o.vy, r:TABLE_R*k, dur:3 }); };   // rock turned to vapour, opening and thinning as it goes: wide, but so faint that it is no flash. (A slow device goes without it, and without the soft light round a ball)
+const sphParts = n => { const w = Array.from({ length:n }, (_, i)=>Math.pow(0.68, i)), s = w.reduce((a, b)=>a+b, 0); return w.map(q=>q/s); };   // a few large pieces and more small ones
+/* She wants to see what she made. A pair that has met goes on as the two were going; if that would drop the ball into the Sun or fling it off the table while it is
+   still glowing, its path is bent towards a circle, as far as it takes and no further */
+function sphKeep(b){
+  const sun = spheres.bodies[0]; if(b.debris || !sun || !sun.sun) return; const x = b.x-sun.x, y = b.y-sun.y, r = Math.hypot(x, y)||1, GM = spheres.GM, h0 = x*b.vy-y*b.vx < 0 ? -1 : 1, c = Math.sqrt(GM/r), ux = b.vx, uy = b.vy;
+  for(let k=0; k<=1; k+=0.1){ b.vx = ux*(1-k)-h0*y/r*c*k; b.vy = uy*(1-k)+h0*x/r*c*k; const h = x*b.vy-y*b.vx, en = (b.vx*b.vx+b.vy*b.vy)/2-GM/r; if(en >= 0) continue; const a = -GM/en/2, e = Math.sqrt(Math.max(0, 1-h*h/(GM*a))); if(a*(1-e) > 0.72*r && a*(1+e) < Math.min(1.3*r, TABLE_R*0.96-b.r)) return; }
+}
+function sphLoose(b){ b.moons.filter(q=>q.major).concat(b.moons.filter(q=>!q.major).slice(0, 6)).forEach(q=>sphFree(b, q)); b.moons = []; }   // (the swarm becomes dust)
+
+function sphMerge(o){   // two become one. Rubble on rubble too, without the ceremony
+  const { big, small } = o, x0 = big.x, y0 = big.y, r0 = big.r, lump = big.debris && small.debris, size = sphBig(big);
+  big.vx = o.vx; big.vy = o.vy; big.x = o.cx; big.y = o.cy; big.r = Math.cbrt(o.V); big.m = o.m; small.alive = false;
+  if(!lump){ if(big.debris){ big.n = small.n; big.debris = false; big.dies = 0; big.kind = null; big.moons = []; } else if(!small.debris) big.n = big.n+'+'+small.n.split('+')[0]; }   // a lump that is heavier than the world it meets takes the world's name
+  for(const m of small.moons){ m.orb = Math.max(m.orb, big.r*(1.5+0.3*sphRand())); big.moons.push(m); }
+  if(lump){ sphPop(big, x0, y0, r0, 0.3); if(!big.heat || (small.heat && sphTemp(small.heat) > sphTemp(big.heat))) big.heat = small.heat || null; if(!big.heat){ sphHeat(big, 0.2, false); } o.bound = sphLobs(big, 3, { ang:o.ang, wide:1.5, h0:0.3, h1:0.9, t0:0.5, t1:1.1 }); sphGhost(o, 0.3, small.heat ? { col:sphHot(sphTemp(small.heat)), T:sphTemp(small.heat) } : {});
+    if(big.of && big.m > big.ofM/3 && !spheres.bodies.some(b=>b!==big && b.alive && !b.debris && skyName(b)===big.of)){ big.n = big.of+"'"; big.debris = false; big.dies = 0; } if(audio) holstHit(0.05+0.2*o.v/o.vE, 0.04); return; }
+  o.flash = sphFlash(o.x, o.y, small.r*(1.2+0.8*Math.min(1, o.q)), { home:big, ox:o.x-o.cx, oy:o.y-o.cy });
+  const ice = sphKind(big)==='ice' && sphKind(small)==='ice'; sphGhost(o, 0.72+0.4*size); sphPop(big, x0, y0, r0, 0.72); sphWave(o, big, 0.46+0.4*size); sphHeat(big, ice ? 0.3 : 1, o.flash, true); sphCrust(big, small, small.m/o.m); big.scars = []; sphGrand(big, ice ? 4 : 8, ice ? 5 : 9);
+  const side = o.bi > 0.3, white = ice ? '#e8f3ff' : undefined; big.spinRate = o.dir*3*o.bi*Math.min(1, o.q); o.free = sphJets(o, 6); if(side) o.bound = sphArm(o, big, 36, Math.max(1.2*S, Math.min(3.2*S, 0.36*small.r)));
+  else o.bound = sphLobs(big, 16, { ang:o.ang, wide:3, h0:0.4, h1:1.2, t0:1.2, t1:3.2, T:3500, col:white });
+  if(o.q > 1) o.free += sphThrow(10, o.x, o.y, o.vx, o.vy, { ang:o.go, wide:1.4, v0:o.vt*0.5, v1:o.vt*3, T:4000, col:white });
+  if(REDUCED && side) sphFx({ k:'do', t0:spheres.clock+6, dur:0, on:()=>{ if(big.alive){ if(sphKind(big)==='gas') sphRingBorn(big); else sphMoonBorn(big, big.x+big.r*1.95*Math.cos(o.ang), big.y+big.r*1.79*Math.sin(o.ang), o.dir, Math.max(1.2*S, 0.36*small.r)); } } });
+  sphKeep(big); if(audio) holstMerge(Math.min(1, o.q), size);
+}
+function sphShatter(o){   // the pair is broken: the larger keeps what the blow leaves it, molten to the core, and drops of both go on round the Sun
+  const { big, small } = o, x0 = big.x, y0 = big.y, r0 = big.r, f = 1-0.5*o.Q, n = 2+Math.floor(3*Math.min(1, o.Q)), size = Math.max(sphBig(big), sphBig(small)), k = 0.5+0.5*Math.min(1, o.Q/0.9), c = spheres.clock, beat = k > 0.7 ? 1.5+0.35*size : 0;
+  small.alive = false; sphLoose(small); if(f < 0.5) sphLoose(big);
+  o.flash = sphFlash(o.x, o.y, small.r*2.4, { home:big, ox:o.x-o.cx, oy:o.y-o.cy });
+  const part = sphParts(n), lost = 0.7*(1-f); big.x = o.cx; big.y = o.cy; big.r = Math.cbrt(o.V*f); big.m = o.m*f; if(big.debris && !small.debris){ big.n = small.n; big.debris = false; big.dies = 0; } if(!big.debris) big.n = big.n.split('+')[0]+"'"; let px = 0, py = 0;
+  for(let i=0; i<n; i++){ const mb = o.m*lost*part[i], rb = Math.max(1.8*S, Math.cbrt(o.V*lost*part[i])), flip = o.bi < 0.2 ? (i%2 ? 1 : -1) : i%3===2 ? -1 : 1, a = o.go+o.dir*flip*(0.45+1.1*(i+sphRand()*0.6)/n), s = o.vt*(0.7+1.1*((i*0.38)%1)+0.3*sphRand())*(0.8+0.2*Math.min(4, o.q)), d = big.r+rb+2, b = sphBlob(o, big.x+Math.cos(a)*d, big.y+Math.sin(a)*d, o.vx+Math.cos(a)*s, o.vy+Math.sin(a)*s, mb, rb); px += (b.vx-o.vx)*mb; py += (b.vy-o.vy)*mb; }
+  big.vx = o.vx-px/big.m; big.vy = o.vy-py/big.m; big.grace = c+0.7; sphKeep(big);   // what the pieces took away the survivor gives: the pair goes on as it was going
+  sphGhost(o, 0.5+0.4*size); sphPop(big, x0, y0, r0, 0.5); sphWave(o, big, 0.5+0.4*size); sphHeat(big, 1, o.flash, true); sphCrust(big, small, small.m/o.m); big.scars = []; sphScar(big, 'basin', o.ang, 0.55); sphGrand(big, 8, 9); big.spinRate = o.dir*3*o.bi;
+  o.free = sphJets(o, 10); o.free += sphThrow(26, o.x, o.y, o.vx, o.vy, { ang:o.go, wide:1.5, v0:o.vt*0.6, v1:o.vt*4.5, T:4500, off:small.r });
+  sphCloud(o, 0.3); if(o.bi > 0.3 && f > 0.5) o.bound = sphArm(o, big, 26, Math.max(1.2*S, Math.min(2.6*S, 0.3*small.r)));   // sideways enough for some of it to orbit
+  o.bound += sphLobs(big, 6, { ang:o.ang, wide:2.4, h0:0.5, h1:1.4, t0:1, t1:3.5, T:3500 })+sphLobs(big, 6, { ang:o.ang, wide:1.6, h0:0.9, h1:1.7, t0:1.4, t1:1.6, at:beat, T:4000, sz:2 });   // (after a great blow these six come down together, on the last of his da-da-da DUM)
+  if(audio) holstHit(k, size);
+}
+function sphDestroy(o){   // nothing is left but drops, and a cloud that goes on the way the two were going
+  const { big, small } = o, n = 5+Math.floor(3*sphRand()), size = Math.max(sphBig(big), sphBig(small)), part = sphParts(n), two = [big, small].filter(b=>!b.debris).map(sphFirst); let px = 0, py = 0; const mine = [];
+  big.alive = small.alive = false; sphLoose(big); sphLoose(small); const all = { x:o.cx, y:o.cy, vx:o.vx, vy:o.vy, r:big.r }; sphKeep(all); o.vx = all.vx; o.vy = all.vy; o.flash = sphFlash(o.x, o.y, 1e9, { vx:o.vx, vy:o.vy });   // (the cloud too is kept where it can be watched: flicked hard, it was off the table within a second)
+  for(const b of [big, small]) sphFx({ k:'ghost', x:b.x, y:b.y, vx:(b.vx+3*o.vx)/4, vy:(b.vy+3*o.vy)/4, r:b.sr||b.r, col:b.col, hue:b.hue, ang:b===big ? o.ang : o.ang+Math.PI, hot:o.flash, burst:true, dur:0.42 });
+  for(let i=0; i<n; i++){ const mb = o.m*0.6*part[i], rb = Math.max(1.8*S, Math.cbrt(o.V*0.6*part[i])), a = o.go+(((i*3)%n)/(n-1)*2-1)*2.4+(sphRand()-0.5)*0.4, s = o.vt*(0.8+1.6*((i*0.38)%1)+0.3*sphRand()), b = sphBlob(o, o.cx+Math.cos(a)*(big.r*0.6), o.cy+Math.sin(a)*(big.r*0.6), o.vx+Math.cos(a)*s, o.vy+Math.sin(a)*s, mb, rb); mine.push(b); px += (b.vx-o.vx)*mb; py += (b.vy-o.vy)*mb; if(!big.debris){ b.of = skyName(big); b.ofM = big.m; } }
+  for(const b of mine){ b.vx -= px/(o.m*0.6); b.vy -= py/(o.m*0.6); }
+  o.free = sphJets(o, 12, 0.5); o.free += sphThrow(48, o.cx, o.cy, o.vx, o.vy, { ang:o.go, wide:2.6, v0:o.vt*0.5, v1:o.vt*5, T:4500, off:big.r }); sphCloud(o, 0.42);
+  spheres.note = { txt:two.length > 1 ? two.join(' AND ')+' HAVE BROKEN UP' : (two[0]||'A LUMP')+' HAS BROKEN UP', t:3 }; if(audio) holstHit(1, size);
+}
+function sphGraze(o){   // it strikes at the edge and goes on: both live, both marked, and a string of beads is drawn out between them
+  const { big, small } = o, V0 = Math.pow(small.r, 3), s = Math.min(0.6, 0.15+0.35*o.Q), m1 = small.m, lost = s*m1, n = s > 0.3 ? 2 : 1, mb = lost*2/3/n, rb = Math.max(1.8*S, Math.cbrt(V0*s*2/3/n)), nx = Math.cos(o.ang), ny = Math.sin(o.ang), rx = small.vx-big.vx, ry = small.vy-big.vy, un = rx*nx+ry*ny, tx = rx-un*nx, ty = ry-un*ny, B = { vx:big.vx, vy:big.vy }, c = spheres.clock;
+  const P0x = big.vx*big.m+small.vx*m1, P0y = big.vy*big.m+small.vy*m1; o.flash = sphFlash(o.x, o.y, small.r*1.4, { home:big, ox:o.x-big.x, oy:o.y-big.y, along:o.ang+Math.PI/2 });
+  small.m = m1-lost; const r1 = small.r; small.r = Math.cbrt(V0*(1-s)); sphPop(small, small.x, small.y, r1, 0.6); big.m += lost/3; small.vx = B.vx+tx*0.85+nx*Math.abs(un)*0.2; small.vy = B.vy+ty*0.85+ny*Math.abs(un)*0.2; if(s > 0.25) sphLoose(small);
+  let px = small.vx*small.m, py = small.vy*small.m; for(let i=0; i<n; i++){ const f = 0.4+0.2*i, b = sphBlob(Object.assign({}, o, { vx:B.vx+(small.vx-B.vx)*f, vy:B.vy+(small.vy-B.vy)*f }), o.x+nx*rb*(1.2+i), o.y+ny*rb*(1.2+i), B.vx+(small.vx-B.vx)*f, B.vy+(small.vy-B.vy)*f, mb, rb); o.blobs++; px += b.vx*mb; py += b.vy*mb; }
+  big.vx = (P0x-px)/big.m; big.vy = (P0y-py)/big.m; big.grace = small.grace = c+0.7; if(big.debris) sphKeep(small);   // (a lump does not knock a world out of the sky)
+  sphScar(big, 'gouge', o.ang, 0.5); sphGrand(big, 4, 5, 2.4); sphGrand(small, 6, 7); sphHeat(small, 0.6, o.flash, true); small.heat.T0 = Math.min(small.heat.T0, 5000); small.heat.half = o.ang+Math.PI; sphWave(Object.assign({}, o, { ang:o.ang+Math.PI }), small, 0.55+0.4*sphBig(small)); small.spinRate = -o.dir*2.5; if(sphKind(small)!=='gas'){ small.col = sphMix(small.col, '#6a5a50', 0.35); small.crust = true; }
+  o.free = sphThrow(12, o.x, o.y, B.vx, B.vy, { ang:Math.atan2(ty, tx), wide:0.3, v0:o.v*0.5, v1:o.v*1.3, T:6000, sz:0, life:4 });
+  const N = sphRoom(12); for(let i=0; i<N; i++){ const f = (i+0.5)/N, w = 1+0.06*(sphRand()-0.5); spheres.grit.push({ k:0, x:o.x+nx*f*2*S, y:o.y+ny*f*2*S, vx:(B.vx+(small.vx-B.vx)*f)*w, vy:(B.vy+(small.vy-B.vy)*f)*w, t0:c, T0:4500, sz:2, life:16+4*sphRand() }); } o.free += N;
+  o.bound = sphLobs(big, 5, { ang:o.ang+o.dir*0.4, wide:0.9, lean:o.dir*0.5, h0:0.4, h1:1, t0:0.8, t1:2, T:3000 }); if(audio) holstHit(0.3+0.35*Math.min(1, o.q/5), Math.max(sphBig(big), sphBig(small)));
+}
+/* A meteorite, or a small world into a large one. The large one is not moved, not renamed and not broken: on rock and ice it is left with a crater, on a giant with a
+   fireball over the edge and a dark bruise that the winds pull out, as Jupiter was in July 1994. */
+function sphCrater(o){
+  const { big, small } = o, gas = sphKind(big)==='gas', ice = big.kind==='ice', whole = gas && !small.debris && small.r > 0.25*big.r, s = Math.max(0.26, Math.min(0.52, 0.16+0.5*small.r/big.r)), size = sphBig(big), hard = Math.min(1, o.v/o.vE/12), k = Math.min(1, (0.18+0.55*hard)*(0.6+0.4*Math.min(1, small.r/(0.45*big.r)))+(small.debris ? 0 : 0.2)), beat = k > 0.7 ? 1.5+0.35*size : 1.6, r0 = big.r, lump = big.debris;
+  big.vx = o.vx; big.vy = o.vy; big.m = o.m; big.r = Math.cbrt(o.V); sphPop(big, big.x, big.y, r0, 0.4); small.alive = false; sphLoose(small); if(big.debris && !small.debris){ big.n = small.n; big.debris = false; big.dies = 0; sphKeep(big); }
+  o.flash = sphFlash(o.x, o.y, small.r*(1.1+0.7*Math.min(1, o.q+hard)), { home:big, ox:o.x-big.x, oy:o.y-big.y }); sphGhost(o, whole ? 0.42 : 0.12, { sink:true }); sphGrand(big, 5, 4, 1.6+1.8*k);
+  if(gas){ sphWave(o, big, whole ? 0.8 : 0.4, whole ? 0 : 1.6*s); if(!REDUCED) sphFx({ k:'plume', home:big, ang:o.ang, s:Math.max(0.2, s*0.75), hot:o.flash, dur:beat }); o.bound = sphLobs(big, whole ? 14 : 9, { ang:o.ang, wide:whole ? 0.9 : 0.6, h0:0.3, h1:whole ? 1 : 0.7, t0:beat*0.6, t1:beat, T:6000 }); if(whole) sphHeat(big, 0.5, false);
+    sphScar(big, 'spot', o.ang, Math.min(0.44, s*1.05), { t0:spheres.clock+(REDUCED ? 0 : beat-0.2), away:o.go }); }
+  else { sphWave(o, big, 0.34, 1.7*s); if(!REDUCED){ sphFx({ k:'cone', home:big, ang:o.ang, lean:o.bi > 0.5 ? o.dir*0.35 : 0, s, h:0.8+0.7*hard, ice, hot:o.flash, dur:1.5 }); if(!ice) sphFx({ k:'plume', home:big, ang:o.ang, s:s*0.55, hot:o.flash, dur:0.8 }); } o.bound = sphLobs(big, 10+Math.round(8*hard), { ang:o.ang, wide:1.5, lean:o.bi > 0.5 ? o.dir*0.3 : 0, h0:0.5, h1:1.2+1.2*hard, t0:0.9, t1:2.5, T:3200, col:ice ? '#e8f3ff' : undefined });
+    o.free = sphThrow(5, o.x, o.y, big.vx, big.vy, { ang:o.ang, wide:1, v0:o.vt*1.5, v1:o.vt*4, T:4500, sz:0, life:8, col:ice ? '#e8f3ff' : undefined }); sphScar(big, ice ? 'ice' : 'crater', o.ang, s, { hot:o.flash, rays:Array.from({ length:5 }, (_, i)=>[(i/4*2-1)*1.1+(sphRand()-0.5)*0.4, 0.45+0.75*sphRand()]) });
+    if(/^(Earth|Venus)/.test(big.n) && !big.crust && !REDUCED){ sphFx({ k:'limb', home:big, ang:o.ang, t0:spheres.clock+0.2, dur:1.3 }); big.veil = spheres.clock+1; } }
+  if(!small.debris) spheres.note = { txt:lump ? 'A LUMP HAS HIT '+sphFirst(small) : whole ? sphFirst(big)+' HAS SWALLOWED '+sphFirst(small) : sphFirst(small)+' HAS HIT '+sphFirst(big), t:3 };
+  if(audio) holstHit(k, small.debris && !gas ? Math.min(size, 0.25) : size);
+}
+function sphWave(o, b, dur, to){ if(!REDUCED) b.wave = { ang:o.ang, t0:spheres.clock, dur, to:to||2.1, part:!!to, hot:o.flash, col:b.col, hue:b.hue, crust:b.crust }; }   // the front of white heat, from the place they touched to the far side
+/* Into the Sun. The orchestra slides down for 0.7 to 1.2 s and then the Sun's chord comes: the world goes under during the slide, drawn long and melting, and the light,
+   the splash and the ripple belong to the chord. All that is thrown up falls back: nothing leaves the Sun that way. */
 function sphConsume(sun, b){
-  b.alive=false; sun.r = Math.min(sphSunR()*1.6, sun.r + b.r*0.08); sun.m += b.m;
-  sphSpark(b.x, b.y, 24, '#fff2c4'); spheres.flash = 0.8;
+  b.alive = false; sun.r = Math.min(sphSunR()*1.6, sun.r+b.r*0.01); sun.m += b.m; const size = sphBig(b), f = b.debris ? 0.12 : 0.7+0.5*size, ang = Math.atan2(b.y-sun.y, b.x-sun.x), v = Math.hypot(b.vx, b.vy), cross = (b.x-sun.x)*b.vy-(b.y-sun.y)*b.vx, dir = cross < 0 ? -1 : 1, bi = v ? Math.min(1, Math.abs(cross)/(v*Math.hypot(b.x-sun.x, b.y-sun.y)||1)) : 0, at = ang+dir*bi*0.5;
   if(!b.debris) spheres.note = { txt:(b.n.split("'")[0].split('+')[0]).toUpperCase()+' HAS FALLEN INTO THE SUN', t:3 };
-  if(audio){ const v = Math.hypot(b.vx, b.vy)/Math.sqrt(spheres.GM/(TABLE_R*0.35)||1); if(b.debris) holstHit(0.2, 0.04); else holstSunfall(0.45+0.4*v, sphBig(b)); }
-  b.moons.filter(mo=>mo.major).concat(b.moons.filter(mo=>!mo.major).slice(0,6)).forEach(mo=>sphFree(b, mo));
+  if(audio){ if(b.debris) holstHit(0.2, 0.04); else holstSunfall(0.45+0.4*v/sphVE(), size); }
+  sphFx({ k:'plunge', home:sun, ang, dir, bi, r:b.sr||b.r, col:b.col, dur:f }); const L = { kind:'sun', t:spheres.clock, a:'Sun', b:b.n, v, q:0, Q:0, gam:0, bi, flash:false, free:0, bound:0, blobs:0 }; spheres.log.push(L); if(spheres.log.length > 50) spheres.log.shift();
+  if(!b.debris && !REDUCED && bi > 0.5){ const n = sphRoom(12); for(let i=0; i<n; i++){ const a = 1.05+0.4*i/(n-1||1); spheres.grit.push({ k:1, home:sun, a, e:1-1.02/a, E:0, w:dir*TAU/SPH.P1*Math.pow(a, -1.5), th:ang, t0:spheres.clock+0.25*sphRand(), T0:4000, sz:1, life:4 }); } L.bound += n; }
+  sphFx({ k:'do', t0:spheres.clock+f, dur:0, on:()=>{ if(!spheres.on) return; if(!b.debris){ L.flash = sphFlash(sun.x+Math.cos(at)*sun.r, sun.y+Math.sin(at)*sun.r, Math.min(sun.r*0.7, b.r*1.4)); if(!REDUCED){ sphFx({ k:'ripple', home:sun, ang:at, dur:1.1 }); sphFx({ k:'cone', home:sun, ang:at, lean:0, s:0.5+0.3*size, h:0.9+0.9*size, hot:true, dur:1.7 }); } if(b.m >= 10) sun.fed = spheres.clock; }
+    L.bound += sphLobs(sun, b.debris ? 3 : 16+Math.round(8*size), { ang:at, wide:1.3, h0:b.debris ? 0.15 : 0.5, h1:b.debris ? 0.3 : 1.4+0.6*size, t0:0.9, t1:2.6, T:5500, sz:b.debris ? 0 : 1 }); } });
+  sphLoose(b);
 }
-function sphMerge(a, b){
-  const big = a.m>=b.m ? a : b, small = big===a ? b : a, close = Math.hypot(a.vx-b.vx, a.vy-b.vy)/Math.sqrt(spheres.GM/(TABLE_R*0.35)||1);
-  const m = a.m+b.m;
-  big.vx = (a.vx*a.m + b.vx*b.m)/m; big.vy = (a.vy*a.m + b.vy*b.m)/m;
-  big.x = (a.x*a.m + b.x*b.m)/m; big.y = (a.y*a.m + b.y*b.m)/m;
-  big.r = Math.cbrt(Math.pow(big.r,3)+Math.pow(small.r,3)); big.m = m; big.n = big.n+'+'+small.n.split('+')[0]; big.moons.push(...small.moons);
-  small.alive=false; sphSpark(big.x, big.y, 16, small.col); spheres.flash = 0.4;
-  if(audio){ if(a.debris || b.debris) holstHit(0.05+0.2*close, 0.04); else holstMerge(close/0.55, sphBig(big)); }
+function sphFree(planet, m){   // a moon set loose becomes a little world of its own: it goes on in a straight line with the speed it had, and the Sun bends it
+  const p = sphMoonPos(planet, m), T = 0.8*Math.pow(m.d, 0.6)*(spheres.yearS/16), v = Math.min(TAU*m.orb/T, 1.5*sphVE()), ang = Math.atan2(p.y-planet.y, p.x-planet.x)+(m.retro ? -1 : 1)*Math.PI/2, c = spheres.clock||0;
+  const b = { n:m.n, free0:true, x:p.x, y:p.y, vx:planet.vx+Math.cos(ang)*v, vy:planet.vy+Math.sin(ang)*v, m:m.major ? 0.6*Math.pow(Math.max(0.05, (m.r/S-1)/4), 3) : 0.00002, r:Math.max(1.5*S, m.r), col:m.major ? '#e9e4d8' : '#d9d2c6', hue:'#8c8478', moons:[], alive:true, debris:true, born:spheres.t, grace:c+0.7, spin:0, dies:m.major ? 0 : c+0.7-8.3*Math.log(1-sphRand()*0.98) };
+  spheres.bodies.push(b); if(!REDUCED && m.major){ b.trail = { t0:c, dur:4, col:'#e9e4d8', pts:[] }; }
 }
-function sphShatter(a, b, vrel){
-  const big = a.m>=b.m ? a : b, small = big===a ? b : a;
-  const m = a.m+b.m, px=(a.x*a.m+b.x*b.m)/m, py=(a.y*a.m+b.y*b.m)/m, vx=(a.vx*a.m+b.vx*b.m)/m, vy=(a.vy*a.m+b.vy*b.m)/m;
-  const n = 3 + Math.floor(sphRand()*3), keep = 0.55;
-  big.m = m*keep; big.r = Math.cbrt(Math.pow(a.r,3)+Math.pow(b.r,3))*Math.cbrt(keep); big.x=px; big.y=py;
-  big.vx = vx + (sphRand()-0.5)*vrel*0.4; big.vy = vy + (sphRand()-0.5)*vrel*0.4; big.n = big.n.split('+')[0]+"'";
-  small.moons.filter(mo=>mo.major).concat(small.moons.filter(mo=>!mo.major).slice(0,6)).forEach(mo=>sphFree(small, mo));   // the swarm becomes dust
-  small.alive=false;
-  const debM = m*(1-keep)/n, debR = Math.max(2*S, Math.cbrt((Math.pow(a.r,3)+Math.pow(b.r,3))*(1-keep)/n));
-  for(let k=0;k<n;k++){ const ang = sphRand()*TAU, sp = vrel*(0.5+sphRand()*0.9);
-    spheres.bodies.push({ n:'blob', x:px+Math.cos(ang)*(big.r+debR+2), y:py+Math.sin(ang)*(big.r+debR+2), vx:vx+Math.cos(ang)*sp, vy:vy+Math.sin(ang)*sp,
-      m:debM, r:debR, col:sphRand()<0.5?a.col:b.col, hue:'#7a5a4a', moons:[], alive:true, debris:true, born:spheres.t, grace:(spheres.clock||0)+0.7, spin:0 }); }
-  big.grace = (spheres.clock||0)+0.7;
-  sphSpark(px, py, 40, '#fff3d6'); spheres.flash = 1;
-  if(audio) holstHit(a.debris || b.debris ? 0.35 : 0.45+0.4*(vrel/Math.sqrt(spheres.GM/(TABLE_R*0.35)||1)-0.55), Math.max(sphBig(a), sphBig(b)));
+function sphDoomed(b, sun){   // will its path take it into the Sun? (the lowest point of its orbit)
+  const x = b.x-sun.x, y = b.y-sun.y, r = Math.sqrt(x*x+y*y); if(r > sun.r*5 || x*b.vx+y*b.vy > 0) return 0; const GM = spheres.GM, h = x*b.vy-y*b.vx, en = (b.vx*b.vx+b.vy*b.vy)/2-GM/r, ecc = Math.sqrt(Math.max(0, 1+2*en*h*h/(GM*GM))); return (h*h/GM)/(1+ecc) < sun.r ? r/sun.r : 0;
 }
-function sphFree(planet, m){   // a moon set loose becomes a little world of its own
-  const p = sphMoonPos(planet, m), T = 0.8*Math.pow(m.d,0.6)*(spheres.yearS/16), v = TAU*m.orb/T*0.4;
-  const ang = Math.atan2(p.y-planet.y, p.x-planet.x)+Math.PI/2;
-  spheres.bodies.push({ n:m.n, x:p.x, y:p.y, vx:planet.vx+Math.cos(ang)*v, vy:planet.vy+Math.sin(ang)*v, m:planet.m*0.002+0.0001, r:Math.max(1.5*S, m.r), col:'#d9d2c6', hue:'#8c8478', moons:[], alive:true, debris:true, born:spheres.t, grace:(spheres.clock||0)+0.7, spin:0 });
+function sphNear(dt){   // before they touch: two worlds passing close draw each other long, and one that is bound for the Sun grows a tail and glows on the near side
+  const sun = spheres.bodies[0], W = spheres.bodies.filter(b=>!b.sun && b.alive); for(const b of W){ b.long = 0; b.sunny = 0; } if(REDUCED) return; const lean = spheres.lean > spheres.clock;
+  for(let i=0; i<W.length && !lean; i++){ const a = W[i]; if(a.debris) continue; for(let j=i+1; j<W.length; j++){ const b = W[j]; if(b.debris) continue; const dx = b.x-a.x, dy = b.y-a.y, R = a.r+b.r, d2 = dx*dx+dy*dy; if(d2 > 2.89*R*R) continue; const d = Math.sqrt(d2), e = 0.1*Math.max(0, Math.min(1, (1.7-d/R)/0.7)), g = Math.atan2(dy, dx); if(e > a.long){ a.long = e; a.longA = g; } if(e > b.long){ b.long = e; b.longA = g; } } }
+  if(sun && sun.sun) for(const b of W){ const k = sphDoomed(b, sun); if(!k) continue; const away = Math.atan2(b.y-sun.y, b.x-sun.x); b.sunny = Math.max(0.01, Math.min(1, (5-k)/4)); if(k < 2.2){ b.long = Math.max(b.long, 0.8*(2.2-k)/1.2); b.longA = Math.atan2(b.vy, b.vx); }
+    b.tail = (b.tail||0)+dt; if(b.tail > 0.045 && !lean){ b.tail = 0; if(sphRoom(1)){ const a = away+(sphRand()-0.5)*0.5, s = (30+30*sphRand())*S; spheres.grit.push({ k:3, x:b.x+Math.cos(a)*b.r*0.8, y:b.y+Math.sin(a)*b.r*0.8, vx:b.vx*0.6+Math.cos(a)*s, vy:b.vy*0.6+Math.sin(a)*s, t0:spheres.clock, life:0.8, sz:b.debris ? 0 : 1, col:sphKind(b)==='rock' ? '#ffd4a6' : '#cdd9ff' }); } } }
 }
-function sphSpark(x, y, n, col){
+function sphFxTick(dt){   // everything a collision adds, one step on
+  const c = spheres.clock; spheres.slow = (spheres.slow||0.016)*0.967+dt*0.033; if(spheres.slow > 0.022) spheres.lean = c+5;   // frames are slow: ask for half as much
+  for(const b of spheres.bodies){ if(b.spinRate){ b.spin = (b.spin||0)+b.spinRate*dt; b.spinRate *= Math.pow(0.5, dt/20); if(Math.abs(b.spinRate) < 0.02 || REDUCED) b.spinRate = 0; } if(b.heat && c-b.heat.t0 > 36*b.heat.k) b.heat = null; if(b.wave && c-b.wave.t0 > b.wave.dur) b.wave = null; if(b.veil && c-b.veil > 15) b.veil = 0;
+    if(b.scars) b.scars = b.scars.filter(s=>c-s.t0 < (s.kind==='spot' ? 90 : s.kind==='dot' ? 60 : 1e9)); if(b.trail){ const T = b.trail; T.n = (T.n||0)+dt; if(T.n > 0.07){ T.n = 0; T.pts.push(b.x, b.y); if(T.pts.length > 18) T.pts.splice(0, 2); } if(c-T.t0 > T.dur) b.trail = null; } sphPose(b); }
+  if(spheres.god) sphNear(dt); sphGritTick(dt); spheres.discs = spheres.discs.filter(D=>sphDiscTick(D, dt));
+  for(const f of [...spheres.fx]) if(f.k==='do' && c >= f.t0 && !f.done){ f.done = true; f.on(); } spheres.fx = spheres.fx.filter(f=>c < f.t0+f.dur && !f.done && !(f.home && !f.home.alive));
+}
+function sphStill(){ spheres.fx = []; spheres.grit = []; spheres.discs = []; spheres.log = []; spheres.lean = 0; spheres.slow = 0.016; }   // (not the times of the last flashes: leaving the sky and coming back must not buy two more)
+function sphQuiet(){ const c = spheres.clock; return !spheres.grit.length && !spheres.fx.length && !spheres.discs.length && !spheres.flashes.some(t=>c-t < 1) && spheres.bodies.every(b=>!b.heat && !b.pop && !b.swell && !b.wave && !b.trail && !(b.scars||[]).some(s=>s.kind==='spot' || s.kind==='dot' || c-s.t0 < 60)); }   // nothing a collision added is still moving
+function sphSpark(x, y, n, col){   // the few dots that answer a touch, a launch and a landing
   for(let i=0;i<n;i++){ const a=sphRand()*TAU, sp=(20+sphRand()*120)*S; spheres.sparks.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:0.6+sphRand()*0.9, col }); }
-  if(spheres.sparks.length>400) spheres.sparks.splice(0, spheres.sparks.length-400);
+  if(spheres.sparks.length>120) spheres.sparks.splice(0, spheres.sparks.length-120);
 }
 /* ---- ships: rockets to the Moon, starships to Mars, visitors from outside ---- */
 function sphShipTick(dt){
@@ -8763,7 +8954,7 @@ function sphShipTick(dt){
     if(s.free){   // thrown by a finger in God mode: a tiny body under gravity
       const dx=CX-s.x, dy=CY-s.y, d2=dx*dx+dy*dy+100, d=Math.sqrt(d2), f=spheres.GM/d2;
       s.vx += f*dx/d*dt; s.vy += f*dy/d*dt; s.x += s.vx*dt; s.y += s.vy*dt;
-      for(const b of spheres.bodies) if(b.alive && Math.hypot(b.x-s.x,b.y-s.y) < b.r+3*S){ sphSpark(s.x,s.y,10,'#ffd27a'); if(audio && !skyAsleep()) holstHit(0.3, 0.05); spheres.ships.splice(i,1); s.dead=true; break; }
+      for(const b of spheres.bodies) if(b.alive && Math.hypot(b.x-s.x,b.y-s.y) < b.r+3*S){ sphPing(b, s.x, s.y); if(audio && !skyAsleep()) holstHit(0.3, 0.05); spheres.ships.splice(i,1); s.dead=true; break; }
       if(s.dead) continue;
       if(Math.hypot(s.x-CX,s.y-CY) > TABLE_R*1.3) spheres.ships.splice(i,1);
       continue;
@@ -8789,10 +8980,13 @@ function sphShipTick(dt){
     if(f>=1){
       const ok = s.kind==='rocket' ? true : sphRand() < 0.7;
       if(ok){ s.landed = true; if(audio) holstLand(0.5, s.kind==='rocket' ? 0.02 : 0.1); to.flags = (to.flags||0)+1; sphSpark(s.x, s.y, 6, '#bfe8ff'); }
-      else { sphSpark(s.x, s.y, 14, '#ffb27a'); if(audio && !skyAsleep()) holstHit(0.28, 0.05); }
+      else { sphPing(to, s.x, s.y); if(audio && !skyAsleep()) holstHit(0.28, 0.05); }
       spheres.ships.splice(i,1);
     }
   }
+}
+function sphPing(b, x, y){   // what a ship does to a world: a pinpoint, a thin fan of dust and a dot
+  const th = Math.atan2(y-b.y, x-b.x); if(b.sun) return; if(!REDUCED) sphFx({ k:'tick', home:b, th, dur:0.12 }); sphLobs(b, 5, { ang:th, wide:0.5, h0:0.3, h1:0.8, t0:0.4, t1:1, sz:0, col:'#ffd4a6' }); sphScar(b, 'dot', th, 0.1);
 }
 function sphLaunch(kind, from, to, dur){
   const s = { kind, from, to, dur, t:0, x:from.x, y:from.y+from.r, x0:from.x, y0:from.y+from.r, vx:0, vy:0 };
@@ -8803,7 +8997,7 @@ function sphLaunch(kind, from, to, dur){
 function sphBodyAt(x,y){
   let best=null, bd=1e9;
   for(const b of spheres.bodies){ if(!b.alive) continue;
-    const d = Math.hypot(x-b.x, y-b.y) - Math.max(b.r, 6*S); if(d < 10*S && d < bd){ bd=d; best={ body:b }; }
+    const d = Math.hypot(x-b.x, y-b.y) - Math.max(b.sr||b.r, 6*S); if(d < 10*S && d < bd){ bd=d; best={ body:b }; }
     for(const m of b.moons){ const p=sphMoonPos(b,m); const dm=Math.hypot(x-p.x,y-p.y); if(dm < Math.max(m.r,3*S)+5*S && dm-3*S < bd){ bd=dm-3*S; best={ body:b, moon:m, at:p }; } }
   }
   if(best) return best;
@@ -8813,10 +9007,11 @@ function sphBodyAt(x,y){
 }
 function sphRingBand(b, x, y){   // which of Saturn's ring bands a point is in, or -1
   if(!b.rings) return -1;
-  const d = Math.hypot(x-b.x, (y-b.y)/0.42); const f = d/b.r;
+  const d = Math.hypot(x-b.x, (y-b.y)/0.42); const f = d/(b.sr||b.r);
   if(f<1.35 || f>2.6) return -1;
   return Math.floor((f-1.35)/(1.25/5));
 }
+function sphRingAt(x, y){ for(const b of spheres.bodies) if(b.rings && b.alive){ const k = sphRingBand(b, x, y); if(k >= 0) return k; } return -1; }   // a giant that has swallowed a world may have rings of its own
 function spheresPointerDown(e, x, y){
   const hit = sphBodyAt(x,y);
   const f = { x, y, vx:0, vy:0, lx:x, ly:y, lt:performance.now(), hold:null, band:-1, lastMoonKey:null };
@@ -8831,7 +9026,7 @@ function spheresPointerDown(e, x, y){
     sphSpark(hit.body.x, hit.body.y, 8, hit.body.col);
     if(spheres.god && !hit.body.sun) f.hold = hit.body;
   }
-  const sat = spheres.bodies.find(b=>b.rings && b.alive); if(sat) f.band = sphRingBand(sat, x, y);
+  f.band = sphRingAt(x, y);
 }
 function spheresPointerMove(e, x, y){
   const dr = drags.get(e.pointerId); if(!dr || dr.mode!=='sky') return;
@@ -8845,8 +9040,7 @@ function spheresPointerMove(e, x, y){
   /* a finger drawn across the sky: a world it brushes says its first notes, a rock in the belt is a note */
   const who = hit && !hit.moon && hit.body ? skyName(hit.body) : null; if(who && who!==f.over && !f.hold && audio) holstBody(hit.body, 0.8, true); if(who || !hit) f.over = who;
   if(hit && hit.asteroid && hit.asteroid!==f.rock){ f.rock = hit.asteroid; if(audio) holstAsteroid(hit.asteroid); }
-  const sat = spheres.bodies.find(b=>b.rings && b.alive);
-  if(sat){ const band = sphRingBand(sat, x, y); if(band>=0 && band!==f.band){ if(audio) holstRing(band, Math.min(1, Math.hypot(f.vx,f.vy)/(TABLE_R*2))); sphSpark(x, y, 2, '#fff3d6'); } f.band = band; }
+  { const band = sphRingAt(x, y); if(band>=0 && band!==f.band){ if(audio) holstRing(band, Math.min(1, Math.hypot(f.vx,f.vy)/(TABLE_R*2))); sphSpark(x, y, 2, '#fff3d6'); } f.band = band; }
 }
 function spheresPointerUp(e, dr){
   if(!dr || dr.mode!=='sky') return;
@@ -8870,17 +9064,112 @@ function spheresTick(dt){
   const o = spheres.puck; spheres.yearS = o ? spheresYearS(o) : 16;
   spheres.t += dt/spheres.yearS; spheres.clock = (spheres.clock||0) + dt;
   if(spheres.god) spheresPhysics(Math.min(dt, 0.05)); else spheresPlaceOrrery();
-  for(const b of spheres.bodies) if(b.debris && b.alive && spheres.t - b.born > 0.02 && b.r < 2.5*S && sphRand()<0.002) b.alive=false;   // dust settles
-  sphShipTick(dt);
-  for(let i=spheres.sparks.length-1;i>=0;i--){ const s=spheres.sparks[i]; s.life-=dt; s.x+=s.vx*dt; s.y+=s.vy*dt; s.vx*=0.97; s.vy*=0.97; if(s.life<=0) spheres.sparks.splice(i,1); }
-  spheres.flash = Math.max(0, spheres.flash - dt*1.5);
+  for(const b of spheres.bodies) if(b.debris && b.dies && spheres.clock > b.dies) b.alive=false;   // dust settles
+  if(spheres.god) spheres.bodies = spheres.bodies.filter(b=>b.alive);
+  sphFxTick(dt); sphShipTick(dt);
+  const slow = Math.exp(-1.83*dt); for(let i=spheres.sparks.length-1;i>=0;i--){ const s=spheres.sparks[i]; s.life-=dt; s.x+=s.vx*dt; s.y+=s.vy*dt; s.vx*=slow; s.vy*=slow; if(s.life<=0) spheres.sparks.splice(i,1); }
   if(spheres.note){ spheres.note.t -= dt; if(spheres.note.t<=0) spheres.note = null; }
   skyBlocks(); for(const id of spheres.fingers.keys()) if(typeof id!=='string') skyAwake();   // (a finger, that is: a block left lying does not keep the sky awake all night)
   bandCue(); bandTick(); sphBedTick(dt);
 }
+/* ---- one world, as hot and as marked as it is ---- */
+const sphDisc = (x, y, r) => { g.beginPath(); g.arc(x, y, Math.max(0.1, r), 0, TAU); };
+const SPH_CELLS = [[0,0.52,0.5],[2.2,0.6,0.42],[4.1,0.45,0.56]], SPH_PLATES = [[0,0.06,1.05],[0.3,0.72,1],[1.25,0.66,0.86],[2.2,0.78,1.1],[3.35,0.68,0.9],[4.3,0.76,1.05],[5.35,0.7,0.95]];   // the darker places on a molten world, and the plates of its crust: which way, how far out, how large
+function sphPaint(b){
+  const x = b.sx, y = b.sy, R = b.sr, c = spheres.clock, w = b.wave, T = b.heat ? sphTemp(b.heat) : 0, gas = sphKind(b)==='gas', half = b.heat && b.heat.half!=null ? b.heat.half : null, age = b.heat ? c-b.heat.t0 : 0; if(!(R > 0.2)) return;
+  const bend = b.long > 0.01; if(bend){ g.save(); g.translate(x, y); g.rotate(b.longA); g.scale(1+b.long, 1/(1+b.long)); g.rotate(-b.longA); g.translate(-x, -y); }
+  if(T && b.heat.soft && age < 9 && !REDUCED && !b.debris){   // rock turned to vapour: a soft light round the ball while it is at its hottest
+    const k = 1.15+1.15*sphEase((age-0.5)/1.6), a = 0.3*Math.min(1, age/0.4)*(1-sphEase((age-3)/6)), q = g.createRadialGradient(x, y, R*0.7, x, y, R*k); q.addColorStop(0, sphHotA(T, a)); q.addColorStop(1, sphHotA(T*0.8, 0)); g.fillStyle = q; sphDisc(x, y, R*k); g.fill(); }
+  const old = w && !w.part, col = old ? w.col : b.col, hue = old ? w.hue : b.hue, full = T >= 2000 && !gas && half==null && !old && (!REDUCED || age > 0.35);
+  const grd = g.createRadialGradient(x-R*0.4, y-R*0.4, R*0.1, x, y, R*1.05); grd.addColorStop(0, full ? sphHot(T*1.12) : col); grd.addColorStop(1, full ? sphHot(T*0.8) : hue);
+  g.fillStyle = grd; if(full) glow(sphHot(T), 9+14*(T-2000)/4500); else glow(col, b.debris ? 4 : 9); sphDisc(x, y, R); g.fill(); noGlow();
+  const jup = gas && b.n.startsWith('Jupiter'), ear = b.n==='Earth' && (old ? !w.crust : !b.crust), marks = b.scars && b.scars.length;
+  if(jup || ear || (T && !(full && (b.debris || R <= 3 || age <= 0.8))) || w || marks || b.crust || b.veil || b.sunny){ g.save(); sphDisc(x, y, R); g.clip();
+    if(jup){ g.fillStyle='rgba(170,110,70,0.45)'; for(const yy of [-0.45,-0.05,0.4]) g.fillRect(x-R, y+yy*R, R*2, R*0.16); g.fillStyle='rgba(200,80,60,0.6)'; g.beginPath(); g.ellipse(x+Math.cos(b.spin)*R*0.5, y+R*0.3, R*0.22, R*0.13, 0, 0, TAU); g.fill(); }
+    if(ear){ g.fillStyle='rgba(90,190,110,0.8)'; for(const [dx,dy,rr] of [[0.2,-0.2,0.45],[-0.35,0.25,0.35]]) { g.beginPath(); g.ellipse(x+Math.cos(b.spin+dx*3)*R*0.5, y+dy*R, R*rr, R*rr*0.6, 0, 0, TAU); g.fill(); } }
+    if(old && T && b.heat.was > 800){ g.fillStyle = sphHotA(b.heat.was, Math.min(gas ? 0.75 : 1, (b.heat.was-800)/1000)); g.fillRect(x-R, y-R, 2*R, 2*R); }   // struck again while it was still molten: that is what the wave runs over
+    if(T){ const wx = x+Math.cos(half||0)*R*0.5, wy = y+Math.sin(half||0)*R*0.5, spin = b.spin+c*(REDUCED ? 0 : 0.12);
+      const reach = old ? sphEase((c-w.t0)/w.dur)*2.1*R : 1e9, ox = old ? x+Math.cos(w.ang)*R : x, oy = old ? y+Math.sin(w.ang)*R : y; if(old){ g.save(); sphDisc(ox, oy, reach); g.clip(); }   // the front has come this far: hot behind it, and as it was before it
+      if(gas){ g.globalAlpha = 0.75*Math.max(0, Math.min(1, (T-900)/1100)); g.fillStyle = sphHot(T); g.fillRect(x-R, y-R, 2*R, 2*R); }
+      else if(half!=null){ g.globalAlpha = Math.max(0, Math.min(1, (T-800)/700)); g.fillStyle = sphHot(T); sphDisc(wx, wy, R*1.02); g.fill(); g.globalAlpha *= 0.55; sphDisc(wx-Math.cos(half)*R*0.5, wy-Math.sin(half)*R*0.5, R*1.05); g.fill(); }
+      else if(T >= 2000){ if(old || (REDUCED && !full)){ g.globalAlpha = REDUCED ? Math.min(1, age/0.35) : 1; g.fillStyle = sphHot(T); g.fillRect(x-R, y-R, 2*R, 2*R); g.globalAlpha = 1; } }
+      else { g.fillStyle = sphHot(T*0.96); g.fillRect(x-R, y-R, 2*R, 2*R); }
+      if(!gas && half==null && !b.debris && R > 3 && age > 0.8 && T > 1500){ g.fillStyle = sphHotA(T*0.66, 0.4*Math.min(1, age-0.8, (T-1500)/300)); for(const [a, d, r] of SPH_CELLS){ sphDisc(x+Math.cos(spin+a)*R*d, y+Math.sin(spin+a)*R*d, R*r); g.fill(); } }   // the darker places turn with it
+      if(!gas && half==null && T < 2000){ const f = 1-(T-800)/1200; g.beginPath(); for(const [a, d, r] of SPH_PLATES){ const X = x+Math.cos(spin+a)*R*d, Y = y+Math.sin(spin+a)*R*d, q = R*r*(0.2+0.4*f); g.moveTo(X+q, Y); g.arc(X, Y, q, 0, TAU); } g.globalAlpha = Math.min(1, f*4); g.fillStyle = grd; g.fill(); g.fillStyle = 'rgba(28,20,16,'+(0.72*(1-f)).toFixed(3)+')'; g.fill(); g.globalAlpha = 1; }   // the crust closes over it, plate by plate and black at first, till only cracks are left
+      g.globalAlpha = 1; if(old) g.restore(); }
+    if(b.crust && !gas && !full && !old && R > 3){ g.fillStyle='rgba(43,34,29,'+(0.3*(T ? Math.max(0, 1-(T-800)/700) : 1)).toFixed(3)+')'; for(const [a, d, r] of SPH_CELLS){ sphDisc(x+Math.cos(b.spin+a+1.1)*R*d, y+Math.sin(b.spin+a+1.1)*R*d, R*r*0.8); g.fill(); } }
+    if(marks) for(const s of b.scars) sphScarDraw(b, s, x, y, R);
+    if(w){ const u = (c-w.t0)/w.dur, rr = sphEase(u)*w.to*R; g.globalAlpha = (w.hot ? 0.85 : 0.6)*(w.part ? 1-u : 1-0.5*u); g.strokeStyle = w.hot ? '#fff9fe' : '#ffb96e'; g.lineWidth = Math.max(1.5, R*0.3); sphDisc(x+Math.cos(w.ang)*R, y+Math.sin(w.ang)*R, rr); g.stroke(); g.globalAlpha = 1; }
+    if(b.veil && c > b.veil){ const s = c-b.veil; g.fillStyle = 'rgba(138,127,115,'+(0.42*Math.min(1, s)*(1-sphEase((s-1)/14))).toFixed(3)+')'; g.fillRect(x-R, y-R, 2*R, 2*R); }   // the dust of a great impact hangs in the air for a while
+    if(b.sunny){ const a = Math.atan2(CY-y, CX-x); g.globalAlpha = b.sunny; g.fillStyle = sphHot(1500+1500*b.sunny); sphDisc(x+Math.cos(a)*R*0.95, y+Math.sin(a)*R*0.95, R); g.fill(); g.globalAlpha = 1; }
+    g.restore(); }
+  if(bend) g.restore();
+}
+function sphScarDraw(b, s, x, y, R){   // on the edge, where the blow fell, so it is seen aslant
+  const c = spheres.clock, age = c-s.t0; if(age < 0) return; const a = s.kind==='spot' ? s.ang : s.ang+(b.spin||0)-s.spin0, d = 0.7, px = x+Math.cos(a)*R*d, py = y+Math.sin(a)*R*d, r = s.s*R, T = s.kind==='crater' || s.kind==='ice' ? sphTemp({ t0:s.t0, k:0.24, T0:s.hot ? 6500 : 3000 }) : s.kind==='gouge' ? sphTemp({ t0:s.t0, k:0.5, T0:5000 }) : 0;
+  const el = (k, l) => { g.beginPath(); g.ellipse(px, py, Math.max(0.3, 0.6*r*k), Math.max(0.3, r*(l||k)), a, 0, TAU); }, soft = REDUCED ? Math.min(1, age/0.4) : 1;
+  if(s.kind==='spot'){   // a giant's bruise: darker than anything else on it, with a ring opening from it, and in time drawn out along its bands
+    const f = sphEase((age-4)/36), out = age < 30 ? 1 : 1-(age-30)/60, dark = b.n.startsWith('Uranus') || b.n.startsWith('Neptune') ? '8,22,36' : '26,15,10', in0 = Math.min(1, age/0.25), wide = REDUCED ? 1 : 1+2.6*f, tall = REDUCED ? 1 : 1-0.5*f;
+    g.fillStyle = 'rgba('+dark+','+(0.94*in0*out).toFixed(3)+')'; g.beginPath(); g.ellipse(px, py, r*0.85*wide*in0, r*0.75*tall*in0, 0, 0, TAU); g.fill();
+    if(s.away!=null){ g.fillStyle = 'rgba('+dark+','+(0.5*in0*out*(1-f)).toFixed(3)+')'; sphDisc(px+Math.cos(s.away)*r*0.8, py+Math.sin(s.away)*r*0.8, r*0.9); g.fill(); }
+    if(age < 2.2 && !REDUCED){ g.strokeStyle = 'rgba('+dark+','+(0.7*(1-age/2.2)).toFixed(3)+')'; g.lineWidth = Math.max(1, R*0.07); sphDisc(px, py, r*(1+1.6*age/2.2)); g.stroke(); }
+    return; }
+  if(s.kind==='dot'){ g.fillStyle = 'rgba(42,33,29,'+(0.75*Math.min(1, (60-age)/10)).toFixed(3)+')'; sphDisc(px, py, 1.5*Math.max(1, S)); g.fill(); return; }
+  if(s.kind==='basin'){ if(b.heat && sphTemp(b.heat) > 800){ const h = sphTemp(b.heat); if(h < 2000){ g.fillStyle = sphHotA(h*1.12, Math.min(0.85, (2000-h)/300)); el(1); g.fill(); } } else { g.fillStyle='rgba(42,33,29,0.6)'; el(1); g.fill(); g.strokeStyle='rgba(216,207,194,0.35)'; g.lineWidth=Math.max(0.8, R*0.06); el(1.05); g.stroke(); } return; }
+  if(s.kind==='gouge'){ g.lineCap='round'; g.strokeStyle = T ? sphHot(T) : 'rgba(42,33,29,0.65)'; g.lineWidth = R*0.4; g.beginPath(); g.arc(x, y, R*0.92, a-0.55, a+0.55); g.stroke(); return; }
+  const ice = s.kind==='ice';
+  if(!ice && s.rays && age > 0.6){ g.strokeStyle='#f2ede4'; g.lineWidth=Math.max(0.6, R*0.045); const fade = age > 60 ? 0.16 : 0.42-0.26*age/60; s.rays.forEach(([w, l], i)=>{ const k = REDUCED ? 1 : Math.min(1, (age-0.6-i*0.09)/0.18); if(k <= 0) return; g.globalAlpha = fade*soft; const q = a+Math.PI+w; g.beginPath(); g.moveTo(px+Math.cos(q)*r*0.7, py+Math.sin(q)*r*0.7); g.lineTo(px+Math.cos(q)*(r*0.7+R*l*k), py+Math.sin(q)*(r*0.7+R*l*k)); g.stroke(); }); g.globalAlpha = 1; }   // the bright rays are what was thrown out, come down again
+  if(ice && age > 0.6){ g.strokeStyle='rgba(244,248,255,'+(0.5*soft).toFixed(2)+')'; g.lineWidth=Math.max(0.8, R*0.05); for(const [i, k] of [[0,1.6],[1,2.3]]) if(age > 0.6+i*0.3){ el(k); g.stroke(); } }
+  g.fillStyle = T ? (ice && T > 2400 ? '#f0f7ff' : sphHot(T)) : ice ? 'rgba(244,248,255,0.6)' : 'rgba(42,33,29,0.75)'; g.globalAlpha = soft; el(1); g.fill(); if(!ice){ g.strokeStyle = 'rgba(216,207,194,'+(T ? 0.25 : 0.6)+')'; g.lineWidth = Math.max(0.8, R*0.06); el(1.08); g.stroke(); } g.globalAlpha = 1;
+}
+/* ---- everything timed: u runs from 0 to 1, x y R are its world's, as drawn ---- */
+const sphTrim = (r, most, u) => r > most ? r+(most-r)*sphEase(u) : r;   // a world struck again while it was still swollen is drawn in as the white comes over it: the two together must not be wider than a light may be
+const SPHFX = {
+  flash(f, u, x, y, R){ const s = u*f.dur, K = f.home ? R/f.Rs : 1, X = f.home ? x+f.ox*K : f.x+f.vx*s, Y = f.home ? y+f.oy*K : f.y+f.vy*s, r = f.r1*(0.45+0.55*(1-Math.pow(1-u, 3))), T = s < 0.034 ? 20000 : s < 0.067 ? 10000 : s < 0.1 ? 6500 : 6500-2700*(u-0.45)/0.55;
+    g.save(); g.translate(X, Y); if(f.along!=null){ g.rotate(f.along); g.scale(1.6, 0.5); } const q = g.createRadialGradient(0, 0, 0, 0, 0, r), a = 1-u*u; q.addColorStop(0, sphHotA(T, a)); q.addColorStop(0.5, sphHotA(T, a)); q.addColorStop(1, sphHotA(T, 0)); g.fillStyle = q; sphDisc(0, 0, r); g.fill(); g.restore(); },
+  ghost(f, u, x, y, R){ const T = f.hot ? 6500-3000*u : f.T||3000, e = sphEase(u);
+    if(f.burst){ if(REDUCED){ g.globalAlpha = 1-u; g.fillStyle = f.col; sphDisc(f.x, f.y, f.r); g.fill(); g.globalAlpha = 1; return; }
+      const s = u*f.dur, X = f.x+f.vx*s, Y = f.y+f.vy*s, r = sphTrim(f.r*(1+0.35*u), 0.8*sphMost(), u*3); g.globalAlpha = 1-sphEase((u-0.3)/0.7); g.save(); sphDisc(X, Y, r); g.clip(); g.fillStyle = f.col; g.fillRect(X-r, Y-r, 2*r, 2*r); g.fillStyle = sphHot(T); sphDisc(X+Math.cos(f.ang)*r, Y+Math.sin(f.ang)*r, 2.1*r*sphEase(u/0.4)); g.fill(); g.restore(); g.globalAlpha = 1; return; }
+    const K = R/f.Rs; if(REDUCED){ g.globalAlpha = 1-Math.min(1, u*2.4); g.fillStyle = f.col; sphDisc(x+Math.cos(f.ang)*f.dist, y+Math.sin(f.ang)*f.dist, f.r); g.fill(); g.globalAlpha = 1; return; }
+    const a = f.ang+(f.sink ? 0 : f.dir*f.bi*1.9*e), d = f.dist*(1-e)*K+0.55*R*e, l = f.sink ? 1-0.4*e : 1+1.5*f.bi*Math.sin(Math.PI*Math.min(1, u*0.8)), r = sphTrim(f.r*Math.min(K, 2.4)*(1-0.35*e), sphMost()/Math.sqrt(Math.sqrt(l)), u*4), X = x+Math.cos(a)*d, Y = y+Math.sin(a)*d, th = a+Math.PI/2;   // smeared along the edge the way it was going
+    g.globalAlpha = 1-sphEase((u-0.65)/0.35); g.save(); g.beginPath(); g.ellipse(X, Y, r*l, r/Math.sqrt(l), th, 0, TAU); g.clip(); g.fillStyle = f.col; g.fillRect(X-r*3, Y-r*3, r*6, r*6); g.fillStyle = sphHot(T); sphDisc(X-Math.cos(a)*r, Y-Math.sin(a)*r, 2.4*r*l*sphEase(u/0.4)); g.fill(); g.restore(); g.globalAlpha = 1; },
+  cloud(f, u){ const s = u*f.dur, X = f.x+f.vx*s, Y = f.y+f.vy*s, r = f.r*Math.pow(u, 0.4), a = 0.36*Math.min(1, s/0.4)*(1-u), q = g.createRadialGradient(X, Y, 0, X, Y, r), T = 3600-1800*u; q.addColorStop(0, sphHotA(T, a)); q.addColorStop(1, sphHotA(T, 0)); g.fillStyle = q; sphDisc(X, Y, r); g.fill(); },
+  ember(f, u, x, y, R){ g.fillStyle = sphHotA(2500-900*u, 1-u*u); sphDisc(x+Math.cos(f.th)*R, y+Math.sin(f.th)*R*(f.home.sun ? 1 : 0.97), Math.max(1.5*S, 0.1*R)); g.fill(); },
+  cone(f, u, x, y, R){   // the curtain of rock thrown up out of a crater: an open cone that stands on it, rises, thins and comes down
+    const h = R*f.h*Math.sin(Math.PI*Math.min(1, 0.1+u*0.9)), X = x+Math.cos(f.ang)*R*0.9, Y = y+Math.sin(f.ang)*R*0.9, b = f.s*R*0.8, T = (f.hot ? 5500 : 3200)-3000*Math.min(1, u*1.3), v = 1-sphEase((u-0.25)/0.75), n = 11, a = f.ang+f.lean*u; if(f.ice) g.strokeStyle = g.fillStyle = '#e8f3ff'; else g.strokeStyle = g.fillStyle = sphHot(T);
+    const P = i=>{ const w = i/(n-1)*2-1, q = a+w*0.75, l = h*(0.82+0.18*Math.cos(i*2.4)); return [X-Math.sin(f.ang)*b*w, Y+Math.cos(f.ang)*b*w, X-Math.sin(f.ang)*b*w+Math.cos(q)*l, Y+Math.cos(f.ang)*b*w+Math.sin(q)*l]; };
+    g.globalAlpha = 0.3*v; g.beginPath(); const A = P(0), Z = P(n-1); g.moveTo(A[0], A[1]); for(let i=0; i<n; i++){ const p = P(i); g.lineTo(p[2], p[3]); } g.lineTo(Z[0], Z[1]); g.closePath(); g.fill();
+    g.globalAlpha = 0.9*v; g.lineWidth = Math.max(1, R*0.07); g.lineCap = 'round'; g.beginPath(); for(let i=0; i<n; i++){ const p = P(i); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); } g.stroke(); g.globalAlpha = 1; },
+  plume(f, u, x, y, R){   // the fireball climbs back out of the hole and stands over the edge, then falls
+    const up = Math.sin(Math.PI*Math.min(1, 0.1+u*0.9)), r = R*f.s*(0.7+0.75*Math.sqrt(u)), d = R*(0.9+0.75*up), T = (f.hot ? 6500 : 3400)-(f.hot ? 4700 : 1700)*Math.min(1, u*1.5), nx = Math.cos(f.ang), ny = Math.sin(f.ang); g.globalAlpha = 1-sphEase((u-0.6)/0.4);
+    const q = g.createRadialGradient(x+nx*d, y+ny*d, 0, x+nx*d, y+ny*d, r); q.addColorStop(0, sphHotA(T*1.15, 1)); q.addColorStop(0.6, sphHotA(T, 0.95)); q.addColorStop(1, sphHotA(T*0.7, 0)); g.strokeStyle = sphHotA(T*0.8, 0.7); g.lineWidth = r*0.8; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x+nx*R*0.9, y+ny*R*0.9); g.lineTo(x+nx*d, y+ny*d); g.stroke(); g.fillStyle = q; sphDisc(x+nx*d, y+ny*d, r); g.fill(); g.globalAlpha = 1; },
+  limb(f, u, x, y, R){ g.strokeStyle = '#ff8d15'; g.lineCap = 'round'; g.lineWidth = Math.max(1.5, R*0.14); g.globalAlpha = 0.8*(1-u); for(const s of [-1, 1]){ const h = f.ang+s*Math.PI*sphEase(u*1.2), t = f.ang+s*Math.PI*sphEase(u*1.2-0.45); g.beginPath(); g.arc(x, y, R+1, Math.min(h, t), Math.max(h, t)); g.stroke(); } g.globalAlpha = 1; },   // what was thrown up comes down through the air all round the world, and the sky glows
+  ripple(f, u, x, y, R){ g.strokeStyle = '#ffffff'; g.lineCap = 'round'; g.lineWidth = Math.max(2, 2.2*S); g.globalAlpha = 0.9*(1-u); for(const s of [-1, 1]){ const h = f.ang+s*Math.PI*u, t = f.ang+s*Math.max(0, Math.PI*u-0.7); g.beginPath(); g.arc(x, y, R*1.05, Math.min(h, t), Math.max(h, t)); g.stroke(); } g.globalAlpha = 1; },
+  plunge(f, u, x, y, R){   // drawn long, melting, and under
+    if(REDUCED){ g.globalAlpha = 1-Math.min(1, u*f.dur/0.3); g.fillStyle = f.col; sphDisc(x+Math.cos(f.ang)*(R+f.r*0.7), y+Math.sin(f.ang)*(R+f.r*0.7), f.r); g.fill(); g.globalAlpha = 1; return; }
+    const e = sphEase(u), a = f.ang+f.dir*f.bi*0.5*e, d = R+f.r*0.7+(R*0.35-R-f.r*0.7)*e, r = f.r*(1-0.45*e), X = x+Math.cos(a)*d, Y = y+Math.sin(a)*d, l = 1.7-0.3*e; g.globalAlpha = 1-sphEase((u-0.55)/0.45); g.fillStyle = f.col; g.beginPath(); g.ellipse(X, Y, r*l, r*0.62, a+f.dir*f.bi*0.9, 0, TAU); g.fill(); g.globalAlpha *= sphEase(u*3); g.fillStyle = sphHot(1700+1100*u); g.fill(); g.globalAlpha = 1; },
+  rim(f, u){ const k = 1-u; g.strokeStyle = f.col; g.lineCap = 'round'; g.globalAlpha = f.a*k*Math.min(1, u*f.dur/0.12); g.lineWidth = f.w+2*k; g.beginPath(); g.arc(CX, CY, TABLE_R-2, f.th-f.half, f.th+f.half); g.stroke(); g.globalAlpha = 1; },   // the edge answers where a world goes out through it, or is turned back
+  tick(f, u, x, y, R){ g.fillStyle = 'rgba(255,249,254,'+(1-u).toFixed(2)+')'; sphDisc(x+Math.cos(f.th)*R, y+Math.sin(f.th)*R, (1.5+1.8*u)*S); g.fill(); },
+};
+const sphFxDraw = ks => { const c = spheres.clock; for(const f of spheres.fx){ if(!ks.includes(f.k) || c < f.t0) continue; const b = f.home; g.save(); SPHFX[f.k](f, Math.min(1, (c-f.t0)/f.dur), b ? b.sx : 0, b ? b.sy : 0, b ? b.sr : 0); g.restore(); } };
+/* the grains, in bunches of one colour and one thickness: one line for each bunch, however many grains are in it. A fast grain is a streak, a slow one a dot */
+const sphBunch = [], sphTints = [], SPH_WIDE = [()=>Math.max(1.3, 1.1*S), ()=>Math.max(2, 1.6*S), ()=>Math.max(3, 2.6*S)];   // sorted by look: sixteen of the 64 heats, three strengths of cold dust, then the tints; three sizes of each
+function sphGritDraw(){
+  const c = spheres.clock; if(!spheres.grit.length && !spheres.discs.length) return;
+  for(const D of spheres.discs){ const s = c-D.t0, L = D.list; if(s > 3.4 || L.length < 5 || s < 0.2) continue;   // while it is one tongue it is drawn as one: molten, thick at the root
+    const P = L.filter((q, i)=>i%3===0 && c > q.t0 && q.x!=null); if(P.length < 3) continue; g.lineCap = 'round'; g.lineJoin = 'round'; const T = Math.max(1500, 4800-1000*s), n = P.length;   // (one stroke through every third grain: two through them all cost a phone 2 ms)
+    g.strokeStyle = sphHotA(T, 0.72*Math.min(1, (s-0.2)*6)*(1-sphEase((s-1.4)/2))); g.lineWidth = Math.max(2, 0.2*D.home.sr); g.beginPath(); g.moveTo(P[0].x, P[0].y); for(let i=1; i<n-1; i++) g.quadraticCurveTo(P[i].x, P[i].y, i===n-2 ? P[n-1].x : (P[i].x+P[i+1].x)/2, i===n-2 ? P[n-1].y : (P[i].y+P[i+1].y)/2); g.stroke(); }
+  const used = [], wide = SPH_WIDE.map(f=>f());
+  for(const q of spheres.grit){ const s = c-q.t0; if(s < 0 || q.x==null) continue; let i;
+    if(q.col){ i = sphTints.indexOf(q.col); if(i < 0) i = sphTints.push(q.col)-1; i = 67+2*i+(q.k===3 && s > q.life*0.5 ? 1 : 0); } else { const T = sphGritT(q), left = q.k===2 ? 9 : q.life-s; i = T ? sphHotI(T)|3 : left < 0.7 ? 64 : left < 1.5 ? 65 : 66; }
+    i = i*3+q.sz; const l = sphBunch[i] || (sphBunch[i] = []); if(!l.length) used.push(i);
+    const gx = q.k===0 ? q.vx : q.k===3 ? 0 : q.ux||0, gy = q.k===0 ? q.vy : q.k===3 ? 0 : q.uy||0, v = Math.sqrt(gx*gx+gy*gy), w = wide[q.sz], len = Math.max(w, q.sz===0 ? Math.min(v*0.05, 14*S) : Math.min(v*0.025, 6*S))-(w > 1.4 ? w*0.98 : 0), k = v > 1 ? len/v : 0; l.push(q.x, q.y, q.x-(k ? gx*k : len), q.y-gy*k); }
+  for(const i of used){ const l = sphBunch[i], w = wide[i%3], k = (i-i%3)/3; g.strokeStyle = k < 64 ? SPH_COL[k] : k < 67 ? 'rgb(140,132,120)' : sphTints[(k-67)>>1]; g.globalAlpha = k < 64 ? 1 : k < 67 ? [0.2,0.4,0.65][k-64] : k%2 ? 0.6 : 0.25; g.lineWidth = w; g.lineCap = w > 1.4 ? 'round' : 'butt'; g.beginPath(); for(let j=0; j<l.length; j+=4){ g.moveTo(l[j], l[j+1]); g.lineTo(l[j+2], l[j+3]); } g.stroke(); l.length = 0; }
+  g.globalAlpha = 1;
+}
 /* ---- the picture ---- */
 function spheresDraw(){
-  const now = performance.now()/1000;
+  const now = performance.now()/1000; for(const b of spheres.bodies) sphPose(b);
   g.save(); g.beginPath(); g.arc(CX,CY,TABLE_R,0,TAU); g.clip();
   for(const st of spheres.stars){ const tw = 0.45+0.55*Math.abs(Math.sin(now*st.s+st.ph)); g.fillStyle='rgba(220,235,255,'+(0.35*tw).toFixed(2)+')';
     g.beginPath(); g.arc(CX+Math.cos(st.a)*st.r*TABLE_R, CY+Math.sin(st.a)*st.r*TABLE_R, (0.5+st.s*0.5)*S, 0, TAU); g.fill(); }
@@ -8897,34 +9186,27 @@ function spheresDraw(){
     g.beginPath(); g.moveTo(ax+k*0.6, ay-k); g.lineTo(ax-k*0.6, ay); g.lineTo(ax+k*0.6, ay+k); g.stroke();
     g.fillStyle='#fff3d6'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`; g.textAlign='left'; g.textBaseline='middle';
     g.fillText(SPH_BACK, b.x+b.h*0.86, ay+1); g.restore(); }
+  sphFxDraw(['cloud']);
   for(const b of spheres.bodies){
     if(!b.alive) continue;
     if(b.sun){
-      const pulse = 1+0.04*Math.sin(now*2);
-      const grd = g.createRadialGradient(b.x,b.y,b.r*0.2,b.x,b.y,b.r*3.2); grd.addColorStop(0,'rgba(255,240,190,0.55)'); grd.addColorStop(1,'rgba(255,184,77,0)');
+      const ate = b.fed ? spheres.clock-b.fed : 9, fed = ate < 7 ? sphEase(ate/0.5)*(1-sphEase((ate-0.5)/6)) : 0, pulse = 1+0.04*Math.sin(now*2)+0.06*fed;   // a giant has gone in: the Sun is a little brighter for a while
+      const grd = g.createRadialGradient(b.x,b.y,b.r*0.2,b.x,b.y,b.r*3.2); grd.addColorStop(0,'rgba(255,240,190,'+(0.55+0.1*fed).toFixed(3)+')'); grd.addColorStop(1,'rgba(255,184,77,0)');
       g.fillStyle=grd; g.beginPath(); g.arc(b.x,b.y,b.r*3.2,0,TAU); g.fill();
       g.fillStyle='#fff6d8'; glow('#ffd27a', 24); g.beginPath(); g.arc(b.x,b.y,b.r*pulse,0,TAU); g.fill(); noGlow();
       continue;
     }
-    if(b.rings){   // Saturn's rings, behind the planet on the far side
-      g.save(); g.translate(b.x,b.y); g.scale(1,0.42);
-      for(let k=0;k<5;k++){ const f0=1.35+k*0.25; g.strokeStyle= k===2 ? 'rgba(120,105,80,0.35)' : 'rgba(235,220,180,'+(0.5-k*0.05)+')'; g.lineWidth=b.r*0.2;
-        g.beginPath(); g.arc(0,0,b.r*(f0+0.12),Math.PI,TAU); g.stroke(); }
-      g.restore();
-    }
-    const grd = g.createRadialGradient(b.x-b.r*0.4,b.y-b.r*0.4,b.r*0.1,b.x,b.y,b.r*1.05); grd.addColorStop(0,b.col); grd.addColorStop(1,b.hue);
-    g.fillStyle=grd; glow(b.col, b.debris?4:9); g.beginPath(); g.arc(b.x,b.y,b.r,0,TAU); g.fill(); noGlow();
-    if(b.n==='Jupiter'){ g.save(); g.beginPath(); g.arc(b.x,b.y,b.r,0,TAU); g.clip(); g.fillStyle='rgba(170,110,70,0.45)'; for(const yy of [-0.45,-0.05,0.4]) g.fillRect(b.x-b.r,b.y+yy*b.r,b.r*2,b.r*0.16); g.fillStyle='rgba(200,80,60,0.6)'; g.beginPath(); g.ellipse(b.x+Math.cos(b.spin)*b.r*0.5,b.y+b.r*0.3,b.r*0.22,b.r*0.13,0,0,TAU); g.fill(); g.restore(); }
-    if(b.n==='Earth'){ g.save(); g.beginPath(); g.arc(b.x,b.y,b.r,0,TAU); g.clip(); g.fillStyle='rgba(90,190,110,0.8)'; for(const [dx,dy,rr] of [[0.2,-0.2,0.45],[-0.35,0.25,0.35]]) { g.beginPath(); g.ellipse(b.x+Math.cos(b.spin+dx*3)*b.r*0.5, b.y+dy*b.r, b.r*rr, b.r*rr*0.6, 0, 0, TAU); g.fill(); } g.restore(); }
-    if(b.rings){ g.save(); g.translate(b.x,b.y); g.scale(1,0.42);
-      for(let k=0;k<5;k++){ const f0=1.35+k*0.25; g.strokeStyle= k===2 ? 'rgba(120,105,80,0.35)' : 'rgba(235,220,180,'+(0.5-k*0.05)+')'; g.lineWidth=b.r*0.2;
-        g.beginPath(); g.arc(0,0,b.r*(f0+0.12),0,Math.PI); g.stroke(); }
-      g.restore(); }
-    for(const m of b.moons){ const p=sphMoonPos(b,m); g.fillStyle = m.major ? '#e9e4d8' : 'rgba(210,205,195,0.55)'; g.beginPath(); g.arc(p.x,p.y,m.r,0,TAU); g.fill(); }
-    if(b.flags){ g.fillStyle='#bfe8ff'; for(let k=0;k<Math.min(6,b.flags);k++){ g.fillRect(b.x-b.r*0.6+k*b.r*0.25, b.y-b.r-4*S, 1.5*S, 3*S); } }
+    if(b.trail && b.trail.pts.length > 3){ const L = b.trail, P = L.pts, n = P.length, a = 0.3*(1-(spheres.clock-L.t0)/L.dur); g.strokeStyle = L.col; g.lineWidth = 1; for(let i=0; i<n; i+=2){ if(Math.hypot(b.sx-P[i], b.sy-P[i+1]) > 34*S) continue; g.globalAlpha = Math.max(0, a*(i+2)/n); g.beginPath(); g.moveTo(P[i], P[i+1]); g.lineTo(i+2 < n ? P[i+2] : b.x, i+2 < n ? P[i+3] : b.y); g.stroke(); } g.globalAlpha = 1; }
+    const away = b.leaving && b.gone!=null ? spheres.clock-b.gone : 0; if(away) g.globalAlpha = Math.max(0.4, 1-away*1.2);
+    if(b.rings) sphRings(b, Math.PI, TAU);   // Saturn's rings, behind the planet on the far side
+    sphPaint(b); if(b.rings) sphRings(b, 0, Math.PI);
+    for(const m of b.moons){ const p=sphMoonPos(b,m), age = m.bornAt ? spheres.clock-m.bornAt : 9; g.fillStyle = age < 8 ? sphHot(2400-1500*age/8) : m.major ? '#e9e4d8' : 'rgba(210,205,195,0.55)'; if(age < 8){ g.save(); g.globalAlpha *= sphEase(age/0.6); sphDisc(p.x,p.y,m.r); g.fillStyle='#e9e4d8'; g.fill(); g.globalAlpha *= 1-age/8; g.fillStyle=sphHot(2500); g.fill(); g.restore(); continue; } g.beginPath(); g.arc(p.x,p.y,m.r,0,TAU); g.fill(); }
+    if(b.flags){ g.fillStyle='#bfe8ff'; for(let k=0;k<Math.min(6,b.flags);k++){ g.fillRect(b.sx-b.sr*0.6+k*b.sr*0.25, b.sy-b.sr-4*S, 1.5*S, 3*S); } }
     if(!b.debris){ g.font=`600 ${Math.max(11, 9*S)}px "Chakra Petch", sans-serif`; g.textAlign='center'; g.textBaseline='top'; g.lineJoin='round'; g.strokeStyle='rgba(4,7,13,0.8)'; g.lineWidth=3;   // a world's name, under it and under its moons, on a dark edge so a moon passing does not cut a letter (it was 8 px capitals, with the moons drawn across)
-      const ny = b.y+b.r+4*S; g.strokeText(b.n, b.x, ny); g.fillStyle='rgba(214,224,236,0.9)'; g.fillText(b.n, b.x, ny); }
+      const hit = b.heat && b.heat.halo ? spheres.clock-b.heat.t0 : 9; g.globalAlpha = Math.max(0, away ? 1-away/0.4 : hit < 2 ? sphEase((hit-1)/0.8) : 1); const ny = b.sy+b.sr+4*S+sphRoomBelow(b); g.strokeText(b.n, b.sx, ny); g.fillStyle='rgba(214,224,236,0.9)'; g.fillText(b.n, b.sx, ny); }
+    g.globalAlpha = 1;
   }
+  sphFxDraw(['ghost','plunge','cone','plume','limb','ripple']); sphGritDraw(); sphFxDraw(['ember','tick','rim','flash']);
   for(const s of spheres.ships){
     g.save(); g.translate(s.x,s.y);
     if(s.kind==='alien'){ const bl = 0.5+0.5*Math.sin(now*9); g.fillStyle='#b7c6d6'; g.beginPath(); g.ellipse(0,0,9*S,3.2*S,0,0,TAU); g.fill();
@@ -8939,7 +9221,6 @@ function spheresDraw(){
   for(const s of spheres.sparks){ g.fillStyle=s.col; g.globalAlpha=Math.min(1,s.life); g.beginPath(); g.arc(s.x,s.y,1.4*S,0,TAU); g.fill(); }
   g.globalAlpha=1;
   for(const f of spheres.fingers.values()){ g.strokeStyle='rgba(255,243,214,0.8)'; g.lineWidth=2; g.beginPath(); g.arc(f.x,f.y,f.r||18*S,0,TAU); g.stroke(); }
-  if(spheres.flash>0){ g.fillStyle='rgba(255,240,210,'+(spheres.flash*(REDUCED ? 0.08 : 0.35)).toFixed(2)+')'; g.fillRect(CX-TABLE_R,CY-TABLE_R,TABLE_R*2,TABLE_R*2); }
   g.restore();
   /* what to do, in words a child can read, at the top of the sky */
   const ty = CY-TABLE_R+Math.max(18, 20*S);
@@ -8953,6 +9234,8 @@ function spheresDraw(){
     g.fillText('Lift the planets block to go back', CX, CY+TABLE_R-Math.max(18, 20*S));
   }
 }
+function sphRings(b, from, to){ const a = b.ringAt ? sphEase((spheres.clock-b.ringAt)/2) : 1; g.save(); g.globalAlpha *= a; g.translate(b.sx,b.sy); g.scale(1,0.42); for(let k=0;k<5;k++){ const f0=1.35+k*0.25; g.strokeStyle= k===2 ? 'rgba(120,105,80,0.35)' : 'rgba(235,220,180,'+(0.5-k*0.05)+')'; g.lineWidth=b.sr*0.2; g.beginPath(); g.arc(0,0,b.sr*(f0+0.12),from,to); g.stroke(); } g.restore(); }
+function sphRoomBelow(b){ const D = spheres.discs.find(D=>D.home===b && !D.made); return D ? b.sr*1.1*sphEase((spheres.clock-D.t0)/0.6)*(1-sphEase((spheres.clock-D.t0-9)/2.5)) : 0; }   // the name makes room for the arm
 const SPH_BACK = 'Back to my blocks';
 function sphFont(){ return Math.max(13, Math.round(12*S)); }
 function sphBackBtn(){   // the pill at the bottom of the sky: as low as it fits inside the circle, 48 px tall at least

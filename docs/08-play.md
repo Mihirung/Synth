@@ -315,14 +315,46 @@ holds every note to the score (`tests/planets-score.json`) and every world to it
 circular velocity and the Sun's mass is chosen so Earth keeps its year, then an n-body
 integration takes over (four substeps a frame, symplectic Euler). A finger resting in a
 planet's path is a wall it bounces off; dragging through a planet grabs it and a flick
-throws it. Worlds that meet slowly **merge** (mass and momentum conserved, radius by the
-cube root, the moons come along), and Mercury's two keys melt into Venus's chord; worlds that meet fast **shatter**,
-the larger keeping just over half the mass and the rest flying off as three to five new
-blobs with the collision's energy, a shower of sparks and as much of the chord Mars ends
-on as the blow is worth; anything that falls into the Sun is consumed and the Sun grows,
-with the organ's slide from Uranus. A world lost at the rim goes with Neptune's last chords. Moons of a destroyed world are set
-loose as little worlds of their own. The rim is soft, so the mayhem stays on the table.
+throws it. The rim is soft, so the mayhem stays on the table: a world has to be faster
+than the Sun can hold to get away, and then one in five does, with Neptune's last chords.
 Flipping back to ORRERY rebuilds the solar system as it was.
+
+**When worlds meet**, size, speed and angle decide what happens, as they do in the sky
+(the rule is Leinhardt and Stewart's, from 2012, with the speeds fitted to a finger):
+
+| The meeting | What happens | What she sees | What stays |
+|---|---|---|---|
+| slow | the two **merge** | a light where they touch, a wave of white heat, the smaller one smeared round the larger, then a molten ball | one world with both names and a new crust; if they met a little to one side, a **new moon** made of what was thrown up, or a **ring** round a giant |
+| fast | the pair **breaks**: the larger lives | the same, and molten drops that fly on round the Sun | the larger, smaller now, with a basin where it was hit |
+| very hard | **both are broken up** | a cloud that opens with five to seven molten drops in it, and draws out along the way the two were going | the drops. They clump, and may be a world again |
+| at the edge | a **graze**: both go on | a string of beads drawn out between them, one of the two half melted | a gouge |
+| a rock, or a small world, into a rocky one | a **crater** | a pinpoint of light, a cone of rock thrown up, glowing drops that fall back | the crater and its bright rays, for good |
+| a rock, or a small world, into a giant | it is **swallowed** | a fireball that climbs back out over the edge | a dark bruise, drawn out by the winds and gone in a minute and a half, as on Jupiter in July 1994 |
+| into the Sun | it is **gone** | the world drawn long and melting, then a splash and a ripple | a slightly larger Sun |
+
+A world that has melted stays hot for half a minute and only ever cools: white, yellow,
+orange, red, then a crust that closes over it plate by plate. Mass and momentum are what
+the two brought. Debris that flies free feels the Sun and nothing else; debris bound to a
+world orbits it or falls back. While it is the event a world is drawn larger, up to three
+and a half times, because Earth is nine pixels across on a phone: it swells as it melts
+and shrinks again as it cools. The physics keeps its real size, and a finger can take hold
+of it anywhere it is seen. What has just been hit, and the cloud when nothing is left, is
+kept on a path where it can be watched. The moons of a world that is gone become little
+worlds of their own. One flick is one event: a minute after Mars is thrown at Earth at
+least six worlds still have their names.
+
+Each meeting is heard as hard and as large as it is seen: the chord Mars ends on for a
+blow, Mercury's two keys melting into Venus's chord for a merging, the organ's slide from
+Uranus for a fall into the Sun, whose light comes with the chord at the end of the slide.
+
+**Nothing in the sky flashes at anyone.** The light of a collision is never wider than
+7.5 % of the screen's short side, nor is a molten world, and no more than two lights
+begin within a second, whatever is thrown; when there are more, worlds only glow. (The whole disc used to go white, up to
+eleven times in a second.) With less motion asked for there is no light at all, no debris
+and no flight: worlds change colour, cool, and keep their marks. There are never more than
+300 grains of debris, 180 on a phone, and a minute and a half after a collision nothing it
+added is still moving. `tests/spheres.test.js` holds all of this, the light from the
+picture itself.
 
 Now and then a **rocket** leaves Earth for the Moon and plants a flag; a **starship**
 leaves for Mars and lands seven times in ten, otherwise it makes a small crater; and
