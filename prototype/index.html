@@ -4206,7 +4206,7 @@ function startTransport(){
 }
 function schedulerTick(){
   const now = audio.ctx.currentTime;
-  auditionsTick(now); if(spheres.on) bandTick();
+  auditionsTick(now); if(spheres.on){ bandCue(); bandTick(); }
   for(const o of objects) if((o.type==='sampler' || o.type==='rec') && !o.playing && !o.gated && o.amp) loopNow(o);   // a loop with nothing sounding joins now
   /* A page that is busy ticks late, and then looks further ahead: the next steps are cued before their time and not after it. (The look-ahead was a fixed 0.12 s:
      on a slow tablet waking its table the first tick came after the first bar line, and the downbeat came in late and without its front.) */
@@ -9424,8 +9424,8 @@ function bandNote(A, inst, m, t, d, v, role, how){
   const V = { t:at, rel, z, A, w:v*I.g*A.v*(ROLE[role]||1), inst, m };
   if(I.damp) for(const Q of band.voices) if(Q.inst===inst && Q.m===m && Q.A===A && Q.t < at-0.004 && Q.z > at) bandHush(Q, at, 0.05);
   const room = bandRoom(V); if(!room) return null;
-  const g = ctx.createGain(), p = g.gain, src = K ? ctx.createBufferSource() : ctx.createOscillator(), amp = v*I.g*A.v*(how && how.g || 1)*(K ? 1 : 0.15);
-  if(K){ src.buffer = K.b; src.playbackRate.value = hz/K.hz; } else { src.type = 'sawtooth'; src.frequency.value = hz; }
+  const g = ctx.createGain(), p = g.gain, src = K ? ctx.createBufferSource() : ctx.createOscillator(), amp = v*I.g*A.v*(how && how.g || 1)*(K ? 1 : inst==='or' ? 0.42 : 0.15);
+  if(K){ src.buffer = K.b; src.playbackRate.value = hz/K.hz; } else { src.type = inst==='or' ? 'sine' : 'sawtooth'; src.frequency.value = hz; }
   let out = src; if(I.op){ const f = ctx.createBiquadFilter(), c = I.op[0]+I.op[1]*v*v; f.type = 'lowpass'; f.Q.value = 0.4; if(inst==='st') f.frequency.value = Math.min(16000, Math.max(hz*1.5, c)); else { try{ f.frequency.automationRate = 'k-rate'; }catch(e){} f.frequency.setValueAtTime(Math.min(16000, Math.max(hz*1.2, c*0.45)), at); f.frequency.linearRampToValueAtTime(Math.min(16000, Math.max(hz*1.6, c)), at+I.up*2+0.03); f.frequency.setTargetAtTime(Math.min(16000, Math.max(hz*1.5, c*0.75)), at+0.12, 0.3); } src.connect(f); out = f; }
   if(I.up){   // held: it speaks, swells a little if it is long, and stops
     const up = Math.min(how && how.up || I.up*(v < 0.45 ? 1.9 : 1), d*0.5); if(K){ src.loop = true; src.loopStart = K.a; src.loopEnd = K.z; } p.setValueAtTime(0, at);
@@ -9578,7 +9578,8 @@ function holstVisit(k, arrive){
 /* the way in, and God mode's sign. The players may still be on their way when the sky opens: it waits for the ones it needs, a second at most */
 function holstCue(what){ band.cue = { what, t:performance.now() }; skyAwake(); spheres.bedT = what==='enter' ? 6.5 : 7; orchMake(); }
 function bandCue(){
-  const C = band.cue; if(!C || !audio || !sphBus() || hush.on) return; if(!(orch.hall && orch.kit.st && orch.kit.ch && orch.kit.hp && orch.kit.ti && (C.what==='enter' || orch.kit.tp)) && performance.now()-C.t < 1200) return;
+  const C = band.cue; if(!C || !audio || !sphBus() || hush.on) return; if(!(orch.hall && orch.kit.st && orch.kit.ch && orch.kit.hp && orch.kit.ti && (C.what==='enter' || orch.kit.tp)) && performance.now()-C.t < 1200){
+    if(C.what==='enter' && !C.low){ C.low = true; skyEvent('low', [['or',36,0,2,0.4],['or',48,0,2,0.35],['or',55,0.3,1.7,0.25]].map(n=>[...n, { up:0.25, off:1 }]), 1, 0); } return; }   // the sky is never dumb while they find their seats: its first low notes come at once, on plain pipes if need be
   band.cue = null; if(C.what==='god') for(const A of [...band.acts]) if(A.kind==='theme' || A.kind==='taste') bandFade(A, 0.5); if(bandAct('~'+C.what, 0, { kind:'cue' })) bandTick(); bandAir();
 }
 /* ---- the air between the worlds ----
