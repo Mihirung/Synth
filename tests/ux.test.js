@@ -2455,6 +2455,11 @@ const HELP = ()=>{
     await c.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:tp(...pts[0]) }); for(const q of pts.slice(1)){ await p.waitForTimeout(25); await c.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:tp(...q) }); }
     await p.waitForTimeout(40); await c.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); await c.detach(); };
 
+  /* what the printed sheets say, and the kit's own papers: read here because two of the three steps below look at them */
+  const paper9 = await desk9.evaluate(()=>{ const c=cardsHTML(), sh=markerSheetHTML(60), text=c.replace(/<style>[\s\S]*?<\/style>/,'').replace(/<[^>]+>/g,' '); return { object:(text.match(/\bobjects?\b/g)||[]).length, puck:(text.match(/\bpucks?\b/gi)||[]).length, dirt:/Dirt:/.test(c), clock:/The clock:/.test(c), tip:document.querySelector('.spawn[data-type="stems"]').title,
+    heads:[...sh.matchAll(/<h2>([^<]+?) <small>/g)].map(m=>m[1]), cards:c, sheet60:sh, sheet52:markerSheetHTML(52), names:KIT.map(b=>bodyName(b)) }; });
+  const file9 = f=>fs.readFileSync(path.join(ROOT,'hardware',f),'utf8'), readme9 = file9('README.md');
+
   // ---- R1 a tray tap lands where it works, on every table that has something for it to work on (product-6) ------------------------------------------------------
   const P6 = async seqs=>{ const out=[]; for(const list of seqs){ await EMPTY9(); const os=await TAPS9(list), q=objects.find(o=>o.type==='seq');
       out.push({ list:list.join(), refused:os.filter(o=>!o).length, idle:objects.filter(o=>wants(o)).map(o=>o.type).join(), who:WHO9(), tune:q ? ((objects.find(z=>z.id===q.hop)||{}).type||'C') : '', clean:SEATS().every(s=>s.onDisc && !s.underChrome && !s.onAnother), k:+GROW.k.toFixed(2) }); } await EMPTY9(); return out; };
@@ -2494,9 +2499,6 @@ const HELP = ()=>{
   // ---- R5 one word for a block in the manuals and on the cards; a printed body is called by its blocks (product-10, visual-4) -------------------------------------------
   const kept9 = /two-sided (send )?puck|puck-70|70 mm pucks|sheet on pucks|cube and pucks|flat pucks|Cubes \/ pucks|A puck or cube/i;   // the printed, two-sided and 70 mm pucks of the kit are pucks
   const pucks9 = ['docs/10-blocks.md','docs/08-play.md','docs/07-advanced.md','docs/05-feature-parity.md','docs/04-hardware-build.md','README.md'].map(f=>({ f, lines:fs.readFileSync(path.join(ROOT,f),'utf8').split('\n').map((l,i)=>[i+1,l]).filter(([i,l])=>/pucks?\b/i.test(l) && !kept9.test(l)).map(([i])=>i) }));
-  const paper9 = await desk9.evaluate(()=>{ const c=cardsHTML(), sh=markerSheetHTML(60), text=c.replace(/<style>[\s\S]*?<\/style>/,'').replace(/<[^>]+>/g,' '); return { object:(text.match(/\bobjects?\b/g)||[]).length, puck:(text.match(/\bpucks?\b/gi)||[]).length, dirt:/Dirt:/.test(c), clock:/The clock:/.test(c), tip:document.querySelector('.spawn[data-type="stems"]').title,
-    heads:[...sh.matchAll(/<h2>([^<]+?) <small>/g)].map(m=>m[1]), cards:c, sheet60:sh, sheet52:markerSheetHTML(52), names:KIT.map(b=>bodyName(b)) }; });
-  const file9 = f=>fs.readFileSync(path.join(ROOT,'hardware',f),'utf8'), readme9 = file9('README.md');
   check('a block is a block in the manuals and on the printed cards: "puck" names no block in the blocks, play, advanced, parity and hardware manuals or the README (it is kept for the kit\'s printed pucks), no card says "object", the drive card no longer opens "Dirt:", and the stems button says "record every block". The cards in the repo are the ones the page prints',
     pucks9.every(d=>d.lines.length===0) && paper9.object===0 && paper9.puck===0 && !paper9.dirt && !paper9.clock && /every block/.test(paper9.tip) && file9('cards.html')===paper9.cards, { pucks:pucks9.filter(d=>d.lines.length), object:paper9.object, puck:paper9.puck, tip:paper9.tip, cardsCurrent:file9('cards.html')===paper9.cards });
   check('a printed body is called by the blocks it carries, in the cards\' words: the marker sheets head the bodies STEPS, WATERPHONE, MARBLES AND PLANETS, DRIVE AND CRUSH, TEMPO AND CONDUCTOR, MIC AND HUM (they were WALK, WATER, BALLS, DIRT, CLOCK and VOICE: six more names for things that had one), the kit\'s table in hardware/README.md says the same, and the sheets in the repo are the ones the page prints. The bodies\' file names have not changed',

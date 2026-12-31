@@ -35,6 +35,11 @@ face; it reads the picture in every corner back too (the right block's, upright,
 mirrored, on the face), and fails if `hardware/glyphs.json` is behind the page's pictures.
 `node hardware/export_glyphs.js --check` says the same of that file without a browser.
 
+`node tests/run.js` runs every suite and the two hardware checks from a copy of the checkout,
+two at a time, with the long `ux` suite cut into parts, and runs again alone whatever failed
+in company. `node tests/run.js --list` gives the names; `node tests/run.js ux:wave play` runs
+only those.
+
 Each prints a PASS/FAIL line per check and exits non-zero on any failure or page error.
 Screenshots land in `tests/shots/`. Set `PLAYWRIGHT_CHROMIUM` to your Chromium binary if
 Playwright's own download is not present.
