@@ -8945,7 +8945,8 @@ function spheresDraw(){
   const ty = CY-TABLE_R+Math.max(18, 20*S);
   g.textAlign='center'; g.textBaseline='middle';
   g.fillStyle='rgba(226,234,243,0.92)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
-  g.fillText(pill ? (spheres.god ? 'Flick a world. Put a finger in its way.' : 'Touch a world to hear it') : spheres.god ? 'Put a block in a world\'s way' : 'Put a block on a world to hear it', CX, ty);
+  const more = !band.knows && band.acts.some(A=>A.kind==='theme' && !A.over && !A.back);   // until she has found out by herself that the music goes on (Jupiter's big tune is his second page)
+  g.fillText(pill ? (spheres.god ? 'Flick a world. Put a finger in its way.' : more ? 'Touch it again for more' : 'Touch a world to hear it') : spheres.god ? 'Put a block in a world\'s way' : 'Put a block on a world to hear it', CX, ty);
   if(spheres.note){ g.fillStyle='rgba(255,243,214,'+Math.min(1,spheres.note.t).toFixed(2)+')'; g.font=`600 ${Math.max(11,10*S)}px "Chakra Petch", sans-serif`; g.fillText(spheres.note.txt, CX, ty+fs+8); }
   if(!pill){   // a printed planets block: the way back is to lift it
     g.fillStyle='rgba(226,234,243,0.8)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
@@ -9476,9 +9477,9 @@ const SKY_SLEEP = 150;   // seconds without a touch until the sky's own sound co
    say so. Left for a while, it begins its next passage from the start and not from the middle of a tune. */
 function skyPlay(who, vel){
   if(!HOLST[who] || !audio || hush.on) return null; skyAwake(); const live = band.acts.find(A=>A.kind==='theme' && A.who===who && !A.over);
-  if(live && !live.done){ live.more = 1; const t = audio.ctx.currentTime; live.from = t; bandFront(); live.near.gain.setTargetAtTime(1.28, t, 0.05); live.near.gain.setTargetAtTime(1, t+0.5, 0.4);
+  if(live && !live.done){ live.more = 1; band.knows = true; const t = audio.ctx.currentTime; live.from = t; bandFront(); live.near.gain.setTargetAtTime(1.28, t, 0.05); live.near.gain.setTargetAtTime(1, t+0.5, 0.4);
     const mine = band.voices.filter(V=>V.A===live && V.t <= t), held = mine.filter(V=>V.rel > t && ORCH[V.inst].up), now = [...new Set((held.length ? held : mine.slice(-1)).map(V=>V.m))].slice(0, 3); now.forEach((m, i)=>bandNote(live, 'hp', m < 60 ? m+12 : m, t+0.01+i*0.03, 0.6, 0.55, 'x', { p:-2, w:0, b:0, g:live.P.g })); return live; }
-  const L = HOLST[who], B = band.next[who], t = audio.ctx.currentTime; let no = B ? B.no : 0; if(B && t-B.t > 15) while(!L[no][0]) no = (no+1) % L.length;
+  const L = HOLST[who], B = band.next[who], t = audio.ctx.currentTime; let no = B ? B.no : 0; if(B && t-B.t > 15) while(!L[no][0]) no = (no+1) % L.length; if(no) band.knows = true;
   const A = bandAct(who, no, { v:vel||1, join:!!live, t0:live ? Math.max(t+0.012, live.end) : t+0.012 }); /* (asked for as the last one was ending: it follows on the beat) */ if(!A) return null; band.next[who] = { no:(no+1) % L.length, t }; bandFront(); bandTick(); return A;
 }
 /* a finger that only brushes a world: its first few notes, from a distance */

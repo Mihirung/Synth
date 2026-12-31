@@ -247,7 +247,8 @@ with its 5. Sizes and distances are compressed to fit (orbits by a log law, radi
 square-root law), otherwise Jupiter would be a pixel and Neptune off the table. Turning
 the block sets how long a year takes. While the planets are out every other block is
 hidden and silent, and the planets play straight to the centre whatever stands beside
-their block. The sky says what to do ("Touch a world to hear it"), and a **Back to my
+their block. The sky says what to do ("Touch a world to hear it", and while the first theme
+plays "Touch it again for more"), and a **Back to my
 blocks** pill at the bottom of the circle puts the planets away and brings the table back
 (so does Escape, or pulling the block off the circle; with a printed block, lift it). No
 world begins under the pill, the worlds are drawn over it, and a touch on a world that is
