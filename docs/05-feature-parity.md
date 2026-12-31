@@ -89,7 +89,7 @@ excluded, with reason.
 | Stems export | **done** | *Stems* block: a multichannel WAV, a channel per object plus master (hosted build) |
 | Persistent imports | **done** | Imports live in IndexedDB and return after a reload, up to six, all warpable |
 | Waterphone | **done** | Modal model in the worklet: ten cantilever rods, fourteen bowl modes, a sloshing-water oscillator that bends every partial; bowed, struck, tilted |
-| The music of the spheres | **done** | An orrery with Kepler's periods and real moon counts, each world's own theme from Holst's *The Planets*, God-mode n-body gravity with merging and shattering, rockets, starships and visitors |
+| The music of the spheres | **done** | An orrery with Kepler's periods and real moon counts, each world's own theme from Holst's *The Planets*, God-mode n-body gravity in which worlds merge, break, graze, crater and swallow one another, rockets, starships and visitors |
 | Printed kit | **done** | STL/OBJ cube and pucks with marker pockets, 8-bit marker sheets, printable cards |
 | Hand instruments | **done** | Theremin, air drums, harp, marbles, conductor, air knob: touch everywhere, hands via the device camera or the table camera (docs/08) |
 | Voice as an instrument | **done** | *Hum* block: autocorrelation pitch tracking drives an in-key synth, with harmony and octave faces |
