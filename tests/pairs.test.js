@@ -63,7 +63,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
       for(const [who, t] of [['seq','drums'],['seq','harp'],['seq','water'],['seq','theremin'],['euclid','drums'],['chain','harp'],['chance','sampler'],['steps','osc']]){ await CLEAR(); const q = PUT(t, 0.2), p = PUT(who, 0.55); await WT(300); const w = await HEAR(q.an, 800);
         out[who+'>'+t] = { joined:p.hop===q.id, heard:+w.hi.toFixed(3), used:!!q.used }; }
       await CLEAR(); const m = PUT('marbles', 0.2), q = PUT('seq', 0.55); await WT(1000); out.marbles = balls.length;
-      await CLEAR(); const d = PUT('drums', 0.2), s = PUT('seq', 0.55), e = PUT('euclid', 0.75), had = s.steps.filter(x=>x.on).length; d.x = CX; s.x = CX+CTL_LINK()*0.9; e.x = d.x; e.y = d.y+CTL_LINK()*0.6; computePatch(); out.shared = { onTune:e.hop===s.id, hits:s.steps.filter(x=>x.on).length, want:euclidHits(e), had };
+      await CLEAR(); const d = PUT('drums', 0.2), s = PUT('seq', 0.55), had = s.steps.filter(x=>x.on).length, e = PUT('euclid', 0.75); d.x = CX; s.x = CX+CTL_LINK()*0.9; e.x = d.x; e.y = d.y+CTL_LINK()*0.6; computePatch(); out.shared = { onTune:e.hop===s.id, hits:s.steps.filter(x=>x.on).length, want:euclidHits(e), had };
       destroyObject(e); await WT(30); out.restored = s.steps.filter(x=>x.on).length===had; return out; });
     const k = Object.keys(r).filter(x=>x.includes('>'));
     check('a tune plays drums, harp, waterphone and theremin, and euclid, chain, chance and steps bring a tune of their own to a sound that has none; none of it counts as a hand having played', k.every(x=>r[x].joined && r[x].heard > 0.02 && !r[x].used), JSON.stringify(r));
@@ -114,7 +114,53 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     check('a marble that bumps a block rocks one of its settings for about half a second and leaves it exactly as it was set, with nothing to undo', S.every(x=>x.hit && x.most > 0.02 && x.ms < 900 && x.same && x.rest) && r.lfo.hit && r.lfo.same, JSON.stringify(r));
   };
 
-  await Promise.all([lane([matrix, edge, swing, plays]), lane([alone, works, knock])]);
+
+  const asPut = async page => {   // 7. with the settings it comes out of the tray with, a purple block can be heard at once
+    const r = await page.evaluate(async()=>{ const out = {}, tone = q=>{ const o = audio.ctx.createOscillator(), g = audio.ctx.createGain(); o.frequency.value = 440; g.gain.value = 0.2; o.connect(g); g.connect(FAMILY[q.type]==='fx' ? q.inG : q.out); if(q.amp) q.amp.disconnect(); o.start(); };
+      const hz = async q=>{ const a = audio.ctx.createAnalyser(), b = new Float32Array(2048); q.an.connect(a); await WT(120); a.getFloatTimeDomainData(b); let z = 0; for(let i=1;i<2048;i++) if(b[i-1] < 0 && b[i] >= 0) z++; return Math.round(z*audio.ctx.sampleRate/2048); };
+      for(const t of ['osc','filter','drums','delay']){ await CLEAR(); const q = PUT(t, 0.2); await WT(80); tone(q); const c = PUT('xpress', 0.55); await WT(350); const b = await HEAR(q.an, 900); out['express '+t] = +(b.lo/b.hi).toFixed(2); destroyObject(c); await WT(120); const w = PUT('warp', 0.55); await WT(350); out['warp '+t] = await hz(q); }
+      await CLEAR(); const s = PUT('seq', 0.2); PUT('steps', 0.55); out.steps = seqSpec(s).len; await CLEAR(); const l = PUT('sampler', 0.2); PUT('steps', 0.55); out.loop = loopShift(l); return out; });
+    check('straight from the tray, express makes a tone, a filter, drums and an echo throb, warp lifts them an octave, and steps shortens a tune and moves a loop', ['osc','filter','drums','delay'].every(t=>r['express '+t] < 0.75 && Math.abs(r['warp '+t]-880) < 90) && r.steps===12 && r.loop===12, JSON.stringify(r));
+  };
+
+  const rows = async page => {   // 8. green blocks in a row
+    const r = await page.evaluate(async()=>{ const bad = [], out = {}; let n = 0;
+      const lay = list => { for(const q of [...objects]) destroyObject(q); const os = list.map(([t,x,y])=>{ const o = spawn(t, CX, CY); o.x = CX+x*LINK(); o.y = CY+y*LINK(); return o; }); computePatch(); return os; };
+      const say = os => { computePatch(); const a = os.map(o=>o.hop).join(); for(let i=0;i<4;i++) computePatch(); return a===os.map(o=>o.hop).join(); };
+      for(const list of [[['osc',-0.9,0.2],['filter',-0.1,0.2],['delay',0.7,0.2]], [['filter',-0.7,0.3],['osc',0,0.3],['delay',0.7,0.3]], [['osc',0.1,0.3],['filter',0.7,0.3],['delay',1.3,0.3]], [['drums',-0.9,0.2],['crush',0,0.2],['reverb',0.7,0.2],['delay',1.3,0.2]], [['seq',-0.9,0.1],['filter',0.03,0.1],['dist',0.8,0.1]]]){ n++;
+        const os = lay(list), still = say(os), idle = os.filter(o=>wants(o)).map(o=>o.type); const ends = os.every(o=>{ let id = o.hop, k = 0; while(id!=='C' && k++ < 20) id = byId(id).hop; return k < 20; }); if(!still || idle.length || !ends) bad.push(list.map(x=>x[0]).join('-')+' '+idle+(still ? '' : ' flickers')+(ends ? '' : ' goes round')); }
+      const [o, f, d] = lay([['osc',-0.9,0.2],['filter',-0.1,0.2],['delay',0.7,0.2]]); d.hard = f.id; out.hard = { still:say([o,f,d]), held:d.hop===f.id, fed:fxFed(d) && fxFed(f) };
+      for(const q of [...objects]) destroyObject(q); const lone = spawn('delay', CX+TABLE_R*0.7, CY), far = spawn('osc', CX-TABLE_R*0.7, CY); computePatch(); out.lone = wants(lone); return { n, bad, ...out }; });
+    check('no green block in a row is left out: whichever way the row runs the sound goes through all of them, the lines stay put, and none goes round in a ring; one with no sound in reach still asks for one', !r.bad.length && r.hard.still && r.hard.held && r.hard.fed && r.lone==='Put me next to a sound', JSON.stringify(r));
+  };
+
+  const letGo = async page => {   // 9. taking things away again
+    const r = await page.evaluate(async()=>{ const out = {}, pat = s=>s.steps.map(x=>x.on ? x.deg : '.').join(' ');
+      await CLEAR(); let s = PUT('seq', 0.3); const was = pat(s), e = PUT('euclid', 0.6), eu = pat(s); destroyObject(e); out.lifted = eu!==was && pat(s)===was;
+      PUT('euclid', 0.6); sceneSwap(JSON.parse(JSON.stringify(sceneJSON()))); await WT(200); s = objects.find(q=>q.type==='seq'); out.kept = pat(s)===eu; destroyObject(objects.find(q=>q.type==='euclid')); out.keptBack = pat(s)===was;
+      { const n = PUT('euclid', 0.6), B = s.bank[1].map(x=>x.on ? x.deg : '.').join(' '); setOption(s, 1); const over = pat(s)!==B; destroyObject(n); out.faces = over && pat(s)===B; setOption(s, 0); out.faces = out.faces && pat(s)===was; }
+      await CLEAR(); const o = PUT('osc', 0.3); setOption(o, 5); await WT(60); const q = PUT('seq', 0.6); await WT(60); let threw = ''; try{ destroyObject(q); computePatch(); }catch(x){ threw = x.message; } await WT(120); out.noise = threw || (o.gate.gain.value > 0.8 ? 'sounds' : 'silent');
+      await CLEAR(); const g = PUT('song', 0.6), d = PUT('delay', 0.25); g.muted = true; updateOutGain(g); await WT(120); const cut = g.out.gain.value; destroyObject(d); await WT(150); out.song = { joined:cut < 0.05, back:+g.out.gain.value.toFixed(2) };
+      await CLEAR(); const h = PUT('drums', 0.2), t = PUT('seq', 0.5), u = PUT('euclid', 0.55, 1); u.hard = h.id; computePatch(); out.hard = { onTune:u.hop===t.id, red:!!isHard(u), one:objects.filter(x=>x.hop===h.id && isPlayer(x)).length };
+      await CLEAR(); PUT('filter', 0.3); const z = PUT('seq', 0.6), st = PUT('stems', 0.8, 2); armStems(st); out.stems = st.stems.tracks.some(k=>k.obj===z); return out; });
+    check('a tune gets its own steps back when a euclid is lifted off, and after the table has been kept and opened again, and each pattern keeps its own when the tune is turned to another', r.lifted && r.kept && r.keptBack && r.faces, JSON.stringify(r));
+    check('taking a tune away from a tone on its noise face gives the noise back; the song is heard again when it leaves the green block where its line was cut', r.noise==='sounds' && r.song.joined && r.song.back > 0.9, JSON.stringify([r.noise, r.song]));
+    check('a rhythm block bumped against a sound that has a tune works on that tune and does not play a second one; a tune playing itself has a track in stems', r.hard.onTune && r.hard.red && r.hard.one===1 && r.stems, JSON.stringify([r.hard, r.stems]));
+  };
+
+  const held = async page => {   // 10. notes that are held, notes that are frozen, and the handle under an envelope
+    const r = await page.evaluate(async()=>{ const out = {}, lev = async q=>+(await HEAR(q.an, 120)).hi.toFixed(3);
+      await CLEAR(); let q = PUT('theremin', 0.2), e = PUT('env', 0.6); setOption(e, 2); await WT(200); thereminSet(q, 0.4, 0.9); await WT(700); const L = []; for(let i=0;i<5;i++){ L.push(await lev(q)); await WT(300); } thereminSet(q, null); await WT(900); out.pad = { held:L, gone:await lev(q) };
+      setOption(e, 0); applyParams(e); await WT(200); thereminSet(q, 0.3, 0.9); await WT(1000); const quiet = await lev(q); await WT(1400); const still = await lev(q); thereminSet(q, 0.3+1.2/(12*thereminOct(q)), 0.9); await WT(60); out.pluck = { quiet, still, next:await lev(q) }; thereminSet(q, null);
+      await CLEAR(); q = PUT('drums', 0.2); const w = PUT('warp', 0.6); setOption(w, 5); await WT(400); drumHit(q, 1, 0.9); await WT(900); const f1 = await lev(q); await WT(700); out.freeze = { first:f1, later:await lev(q) };
+      await CLEAR(); const f = PUT('filter', 0.2), v = PUT('env', 0.55); setOption(v, 2); applyParams(v); f.angle = 0.3*TAU; applyParams(f); await WT(200); kickFilterEnvs(audio.ctx.currentTime+0.02, 0.9, 0.8); let top = 0, off = 0, n = 0; for(let i=0;i<40;i++){ const sw = ringSwing(f); if(sw) top = Math.max(top, sw.a); await WT(12); } await WT(1500); out.handle = { top:+top.toFixed(2), rest:!ringSwing(f) };
+      await CLEAR(); const s = PUT('sampler', 0.2), t = PUT('seq', 0.5), x = PUT('env', 0.3, 1.9); await WT(600); out.slice = { joined:x.hop===s.id, told:(x.noteT||0) > 0 }; return out; });
+    check('a held theremin stays open under an envelope for as long as it is held and closes when it is let go; a plucked shape sounds again for each new note', Math.min(...r.pad.held) > 0.5*Math.max(...r.pad.held) && Math.min(...r.pad.held) > 0.02 && r.pad.gone < 0.01 && r.pluck.quiet < 0.02 && r.pluck.still < 0.02 && r.pluck.next > 0.04, JSON.stringify(r));
+    check('freeze beside the drums holds the last hit', r.freeze.first > 0.01 && r.freeze.later > 0.5*r.freeze.first, JSON.stringify(r.freeze));
+    check('the filter\'s handle goes up with its envelope and comes home; an envelope beside a loop that a tune is slicing is told of each slice', r.handle.top > 0.3 && r.handle.rest && r.slice.joined && r.slice.told, JSON.stringify([r.handle, r.slice]));
+  };
+
+  await Promise.all([lane([matrix, edge, swing, plays, rows, letGo]), lane([alone, works, knock, asPut, held])]);
   console.log(res.join('\n')); console.log('errors', errors);
   await browser.close(); process.exit(res.some(r=>r.startsWith('FAIL'))||errors.length?1:0);
 })().catch(e=>{ console.error('CRASH',e); process.exit(2); });

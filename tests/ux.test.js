@@ -455,7 +455,7 @@ const HELP = ()=>{
   const boss = await page.evaluate(()=>{ const [a,b,s1,s2,l]=objects; return { first:s1.hop===b.id, second:s2.hop===a.id, wobble:l.hop===a.id || l.hop===b.id, reach:[dist(s1,b),dist(s2,a)].every(d=>d<CTL_LINK()), clean:SEATS().every(s=>s.onDisc && !s.underChrome && !s.onAnother) }; });
   check('a purple block goes beside a block it can boss that has no boss yet: two oscillators and two sequencers end up one on each (the first on the oscillator touched last), and a wobble tapped next lands on one of them too', boss.first && boss.second && boss.wobble && boss.reach && boss.clean, boss);
 
-  await page.evaluate(()=>CLR()); await tapIn(page, ['env','chance','warp','send']); const idle = await page.evaluate(()=>({ line2:objects.map(o=>readout(o)[1]), unbound:objects.some(o=>/unbound/.test(readout(o).join(' '))) }));
+  const idle = { line2:[], unbound:false }; for(const t of ['env','chance','warp','send']){ await page.evaluate(()=>CLR()); await tapIn(page, [t]); const r = await page.evaluate(()=>readout(objects[0]).join('\n')); idle.line2.push(r.split('\n')[1]); idle.unbound = idle.unbound || /unbound/.test(r); }   // one at a time: a chance block by itself plays a tune of its own, which an envelope or a warp beside it would work on
   await page.evaluate(()=>CLR()); await tapIn(page, ['filter']); idle.line2.push(await page.evaluate(()=>readout(objects[0])[1]));
   check('a green or purple block with nothing to work on says so in words under it (they used to read "unbound", or nothing); a purple one works on any sound, so that is what it asks for', idle.line2.join('|')==='Put me next to a sound|Put me next to a sound|Put me next to a sound|Put a green block on the table|Put me next to a sound' && !idle.unbound, idle.line2);
   await tapIn(page, ['osc']); const given = await page.evaluate(()=>NOW());
@@ -1322,7 +1322,7 @@ const HELP = ()=>{
 
   // ---- 52. the voice block's ring, and a loop's ------------------------------------------------------------------------------------------------------
   const rings = await page.evaluate(async()=>{ CLR(); const m=spawn('mic', CX, CY-TABLE_R*0.4); computePatch(); await WT(150); const out={ rest:micSemis(m), wanted0:micFxWanted(m), says0:valueOf(m,'ring') };
-    const sent=[]; m.voice={ node:{ connect(){}, disconnect(){} }, send(x){ sent.push(x); } }; const last=()=>(sent.filter(x=>x.type==='cfg').pop()||{ cfg:{} }).cfg.ratio;
+    const sent=[]; m.voice={ node:{ connect(){}, disconnect(){} }, kill(){}, send(x){ sent.push(x); } }; const last=()=>(sent.filter(x=>x.type==='cfg').pop()||{ cfg:{} }).cfg.ratio;
     m.angle=TURN_MAX; applyParams(m); out.up=[micSemis(m), micFxWanted(m), +(last()||0).toFixed(3), valueOf(m,'ring')]; m.angle=0; applyParams(m); out.down=[micSemis(m), +(last()||0).toFixed(3), valueOf(m,'ring')]; m.angle=TAU/2; applyParams(m); out.home=[micSemis(m), +(last()||0).toFixed(3)]; m.voice=null;
     const snap=sceneJSON(); loadSceneFrom({ v:6, bpm:112, key:0, scaleIdx:0, objects:[{ type:'mic', nx:0, ny:-0.4, angle:0, arc:0.5, option:0 }] }); out.oldTable=micSemis(objects.find(o=>o.type==='mic')); CLR(); const m2=spawn('mic', CX, CY); m2.angle=TAU*0.75; const js=sceneJSON(); CLR(); loadSceneFrom(js); out.kept=micSemis(objects[0]); CLR(); loadSceneFrom(snap); CLR();
     const s=spawn('sampler', CX, CY-TABLE_R*0.4); computePatch(); for(let i=0;i<60 && !s.playing;i++) await WT(60); await WT(300); const p0=s.playing; s.angle=TURN_MAX; applyParams(s); const now=audio.ctx.currentTime; out.loop={ had:!!p0, recued:s.playing!==p0, inMs:Math.round((s.playAt-now)*1000), tune:loopTune(s), says:valueOf(s,'ring') };
@@ -2259,14 +2259,13 @@ const HELP = ()=>{
 
   // ---- R6 (check5-6). what a block is asking for is never hidden ----------------------------------------------------------------------------------------------------------
   await fone8.evaluate(()=>EMPTY8()); await taps(fone8, ['sampler','osc','filter','delay','seq','reverb','lfo','dist']);
-  /* (since the repair step every one of those eight lands working: the table makes room. So a ninth is put down by hand where it has nothing to work on: a warp block, which works on a loop, on a free place out of reach of the one loop on the table) */
-  await fone8.evaluate(()=>{ const t=objects.find(o=>o.type==='sampler'), T=seatTest('warp', null, true); let best=null; for(let r=T.rmax; r>=T.rmin; r-=6) for(let k=0;k<72;k++){ const a=k/72*TAU, x=CX+Math.cos(a)*r, y=CY+Math.sin(a)*r, d=Math.hypot(x-t.x,y-t.y); if(d > CTL_LINK()+8 && T.ok(x,y,false) && (!best || d>best.d)) best={ x, y, d }; }
-    if(best){ spawn('warp', best.x, best.y); computePatch(); } });
+  /* (every one of those eight lands working, and since January 2027 nothing put near anything is ignored. So the sounds are taken away: the four green blocks are left with nothing coming in, and each has to say so) */
+  await fone8.evaluate(()=>{ for(const t of ['sampler','osc','seq']) destroyObject(objects.find(o=>o.type===t)); computePatch(); });
   await fone8.waitForTimeout(4500);
   const r6 = await fone8.evaluate(()=>objects.filter(o=>wants(o)).map(o=>{ const L=o.lab, onBody=objects.filter(q=>q!==o).some(q=>{ const nx=Math.max(L.x,Math.min(L.x+L.w,q.x)), ny=Math.max(L.y,Math.min(L.y+L.h,q.y)); return Math.hypot(q.x-nx,q.y-ny) < R_BODY(); });
     return { t:o.type, says:L.l2.join(' '), show:+L.show.toFixed(2), hid:!!L.hid, onBody, onGlass:L.x>=2 && L.x+L.w<=innerWidth-2 && L.y>=2 && L.y+L.h<=innerHeight-2, why:L.why }; }));
   check('R6: on a crowded phone a block with nothing to work on still says so, four seconds on: "Put me next to a sound" is on the glass, shown, and not across another block (it lay over a neighbour for two seconds and then hid for good). A name may wait for a touch; the one sentence that says why a block is silent may not',
-    r6.length>=1 && r6.every(r=>/^Put me next to/.test(r.says) && r.show===1 && !r.hid && !r.onBody && r.onGlass), r6);
+    r6.length>=4 && r6.every(r=>/^Put me next to/.test(r.says) && r.show===1 && !r.hid && !r.onBody && r.onGlass), r6);
 
   // ---- R7 (check5-7). a block still held when the table is laid out again is not put away afterwards --------------------------------------------------------------------
   const r7 = await page.evaluate(async()=>{ const out={}; await EMPTY8(); turnShow(()=>demoScene(), 'swap'); await WT(1200);
