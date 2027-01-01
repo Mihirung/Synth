@@ -317,13 +317,32 @@ notes sound at once, however many worlds are touched and whatever falls on them;
 would be missed least makes room. `tests/spheres.test.js`
 holds every note to the score (`tests/planets-score.json`) and every world to its level.
 
-**God mode** (the second face) hands the sky to real gravity: every world gets its
-circular velocity and the Sun's mass is chosen so Earth keeps its year, then an n-body
-integration takes over (four substeps a frame, symplectic Euler). A finger resting in a
-planet's path is a wall it bounces off; dragging through a planet grabs it and a flick
-throws it. The rim is soft, so the mayhem stays on the table: a world has to be faster
-than the Sun can hold to get away, and then one in five does, with Neptune's last chords.
-Flipping back to ORRERY rebuilds the solar system as it was.
+**God mode** (the second face) hands the sky to gravity, and to her hand. Turning to it, or
+back, moves nothing: every world goes on from where it is, at the speed it had. That takes
+a trick. The sky squeezes its distances (each step outwards is so many *times* farther, or
+Neptune would be in the next street) and keeps the true years. Gravity worked out on the
+squeezed distances gives other years: Mercury fell to a quarter of its speed and Pluto
+went thirty times too fast the moment God mode was turned on. So a world that nobody has
+touched keeps to its own clock, and one that has been touched falls by Newton's law.
+
+- **Pull.** At their true masses nobody could see the planets draw one another: Jupiter is
+  a thousandth of the Sun. So the world in her hand, or just thrown or struck, weighs as
+  much as it looks (Jupiter about a seventh of the Sun). Drag it about and the others lean
+  and swing towards it with a bright trail, and the belt bunches up as it goes by. One
+  that is only drawn never falls into the Sun. Left alone for some ten seconds, the worlds
+  drift home and the sky is whole again.
+- **The edge.** The squeezing goes on without end, so a world thrown outwards is drawn
+  slower and smaller the farther it gets, and after four or five seconds it is back. Only
+  the very hardest throws can lose a world for good, and then one in fourteen does, with
+  Neptune's last chords. (It was one in five of all that got there. In five minutes of
+  wild flicking 36 worlds were lost; now it is one.)
+- **Moons and rocks** can be taken too. A tap still plays them; a pull takes them away.
+  Thrown, a rock leaves a crater. A moon let go gently beside another planet becomes its
+  moon; let go in the open it goes round the Sun. A world on the loose knocks rocks out of
+  the belt and moons off other planets. New rocks drift in after half a minute.
+- **A finger** in a planet's path is a wall it bounces off, unless there is something in it.
+- **Set down** gently somewhere else, a world goes round there. Turning back to ORRERY
+  brings all ten back, each from where it is.
 
 **When worlds meet**, size, speed and angle decide what happens, as they do in the sky
 (the rule is Leinhardt and Stewart's, from 2012, with the speeds fitted to a finger):

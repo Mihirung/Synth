@@ -667,7 +667,7 @@
     <p><b>Tap any of them</b> to change it. The drums have six kits (try <b>WOOD</b>: a woodblock, a bongo, a shaker and a cowbell). The harp has six strings (<b>GLASS</b> rings for ages). The waterphone has six moods (<b>RAIN</b> patters all by itself).</p>
     <p><b>Planets.</b> The whole circle turns into space. Touch a planet and an orchestra plays its own music, from <i>The Planets</i> by Gustav Holst. <b>Touch it again</b> and the tune goes on. Hold your finger there and it keeps going.</p>
     <p>Mars marches, five beats at a time. Venus is calm. Mercury darts about. Jupiter laughs, then sings his big tune: keep touching to hear all of it. Saturn ticks like an old clock. Uranus is a magician with a four-note spell. Neptune has far-away voices that fade to nothing. Moons sing bits of their planet's tune. Run a finger across Saturn's rings, or along the rocks.</p>
-    <p>Tap the planets block for <b>God mode</b>: flick the planets and crash them. A slow bump: they melt together, and may make a new moon. A hard one breaks them. A rock leaves a crater, and big Jupiter swallows small worlds whole. Watch them glow and cool down. You can block a planet with a finger, too. Tap <b>Back to my blocks</b> to come home.</p>
+    <p>Tap the planets block for <b>God mode</b>: flick the planets and crash them. A slow bump: they melt together, and may make a new moon. A hard one breaks them. A rock leaves a crater, and big Jupiter swallows small worlds whole. Watch them glow and cool down. <b>Drag big Jupiter about</b> and see the others swing towards it. Pull a <b>moon</b> off its planet and throw it, or let it go gently by another planet: now it is that planet's moon. Pick a <b>rock</b> out of the belt and throw that. Throw a planet off the edge and it comes back, nearly always. You can block a planet with a finger, too. Tap <b>Back to my blocks</b> to come home.</p>
     <h3>Hands in the air</h3>
     <p>Every one of these plays with a finger on the glass. To play in the air, tap <b>Hands in the air</b> at the end of the Play shelf (on a narrow phone the button says Hands). The camera watches your hands. The picture stays on this device. Tap it again to switch the camera off.</p>
     <p>Then wave your hands in the air instead of touching. Bring thumb and finger together to press: a little ring shows where.</p>
@@ -8750,7 +8750,8 @@ function spheresEnter(o){
   spheres.on = true; spheres.puck = o; spheres.god = o.option%2===1; spheres.seed = 7;
   spheres.t = 0; spheres.ships = []; spheres.sparks = []; spheres.fingers.clear();
   spheres.nextRocket = 10 + sphRand()*10; spheres.nextShip = 25 + sphRand()*20; spheres.nextAlien = 60 + sphRand()*40;
-  spheresBuild(); GROW.stale = true;
+  spheres.belt = []; spheresBuild(); if(spheres.god) for(const b of spheres.bodies) if(!b.sun) sphRail(b);   // (a saved table, or a printed block lying on that face, opens straight into God mode: it had no gravity at all then, and nothing moved)
+  GROW.stale = true;
   spheres.stars = Array.from({length:220}, ()=>{ const a=sphRand()*TAU, r=Math.sqrt(sphRand()); return { a, r, s:0.6+sphRand()*1.4, ph:sphRand()*TAU }; });
   for(const q of objects) updateOutGain(q);
   for(const q of objects) if(q.body && q!==o) q.sky0 = { x:q.x, y:q.y };   // printed blocks already on the glass: they play the sky once they are moved (skyBlocks)
@@ -8778,7 +8779,8 @@ function spheresBuild(){   // the real solar system, in the disc's scale
     }
     spheres.bodies.push(b);
   }
-  spheres.belt = Array.from({length:150}, ()=>{ const au = 2.1 + 1.2*sphRand(); return { au, yr:Math.pow(au,1.5), ph:sphRand()*TAU, r:(0.5+sphRand()*1.1)*S, wob:sphRand()*0.02 }; });
+  spheres.GM = Math.pow(TAU/16, 2)*Math.pow(sphOrbitR(1), 3); spheres.R0 = TABLE_R; spheres.S0 = S; spheres.X0 = CX; spheres.Y0 = CY;
+  if(!spheres.belt.length) spheres.belt = Array.from({length:150}, ()=>{ const au = 2.1 + 1.2*sphRand(); return { au, yr:Math.pow(au,1.5), ph:sphRand()*TAU, r:(0.5+sphRand()*1.1)*S, wob:sphRand()*0.02 }; });
   /* no world begins under the way back (Uranus did, and stayed there for the first minute of every visit): one that would is moved on round its orbit */
   const pill = sphBackBtn();
   if(pill) for(const b of spheres.bodies){ if(b.sun) continue; const m = b.r*3.4 + 12*S;
@@ -8790,74 +8792,114 @@ function spheresPlaceOrrery(){   // positions from the clock, in accurate ratios
   const t = spheres.t;
   for(const b of spheres.bodies){
     if(b.sun || !b.p || b.debris) continue;
-    if(!spheres.god){ const a = b.ph + TAU*t/b.yr; b.x = CX+Math.cos(a)*b.orbitR; b.y = CY+Math.sin(a)*b.orbitR; }
+    if(!spheres.god || b.rail) sphOnRail(b, t);
     b.spin += 0.02;
   }
+}
+function sphOnRail(b, t){   // where the clock says it is, and how fast that is
+  const d = b.way||1, a = b.ph + d*TAU*t/b.yr, c = Math.cos(a), k = Math.sin(a), v = d*TAU/(b.yr*spheres.yearS)*b.orbitR;
+  b.x = b.rx = CX+c*b.orbitR; b.y = b.ry = CY+k*b.orbitR; b.vx = b.rvx = -k*v; b.vy = b.rvy = c*v;
 }
 function sphMoonPos(b, m){   // moons ride on their planet; their periods keep their order
   const T = 0.8*Math.pow(m.d, 0.6) * (spheres.yearS/16);
   const a = m.ph + (m.retro?-1:1)*TAU*(spheres.clock||0)/T;
   const k = b.swell ? sphSwell(b) : 1; return { x:b.x+Math.cos(a)*m.orb*k, y:b.y+Math.sin(a)*m.orb*0.92*k };
 }
-function sphBeltPos(a){ const R = sphOrbitR(a.au), ang = a.ph + TAU*spheres.t/a.yr; return { x:CX+Math.cos(ang)*R*(1+a.wob), y:CY+Math.sin(ang)*R }; }
-/* ---- God mode: real gravity in the disc's units ---- */
+function sphBeltPos(a){ const R = sphOrbitR(a.au), ang = a.ph + TAU*spheres.t/a.yr; let x = CX+Math.cos(ang)*R*(1+a.wob), y = CY+Math.sin(ang)*R;
+  if(spheres.god) for(const c of spheres.bodies) if(c.stir > 0.02 && !c.debris && !c.far){ const dx = c.x-x, dy = c.y-y, q = 12*c.r*c.r, k = 0.6*c.stir*q/(dx*dx+dy*dy+q); x += dx*k; y += dy*k; }   // the rocks lean towards a heavy world going by, and swing back behind it
+  return { x, y }; }
+/* ---- God mode: gravity ----
+   The sky squeezes its distances (sphOrbitR: every step outwards is so many times further, not so many miles further) and keeps every world's true year. Gravity worked
+   out on the squeezed distances gives other years: turning to God mode slowed Mercury to a quarter and drove Pluto thirty times too fast, and turning back threw every
+   world to a new place. So:
+     on its rail    a world nobody has touched goes by the same clock as in the calm sky, at the same place and pace: the turn to God mode and back changes nothing.
+     free           a hand, a blow or a heavy neighbour takes it off the rail. Then it falls round the Sun by Newton's law on the glass. b.pace is how fast its clock
+                    runs: 1 is lively, and the pace of its true year is sphPaceAt (0.02 for Pluto, 1.9 for Mercury). To change the pace is to change speed and pull
+                    together, which keeps the shape of the path. Left in peace, its path grows round, it drifts home to its orbit, and it is on a
+                    rail again. A world that goes too fast for its pace is held harder, up to 1, so a tug never sends one out of the sky.
+     b.stir         how much of its weight shows, 1 down to 0. At the worlds' real masses nobody could see Jupiter draw Saturn, so the one that is held, thrown or
+                    struck is as heavy as it looks (SPH_PULL of the Sun for Jupiter) and everything near it leans, swings and falls towards it. */
+const SPH_PULL = 0.15, SPH_FAR = 0.86;
+const sphAuAt = r => 0.3*Math.pow(40/0.3, (Math.max(0.05*TABLE_R, r)/TABLE_R-0.17)/0.77);          // sphOrbitR the other way about
+const sphPaceAt = r => TAU/(spheres.yearS*Math.pow(sphAuAt(r), 1.5))/Math.sqrt(spheres.GM/(r*r*r));
+const sphWeight = b => SPH_PULL*Math.pow(b.r/sphPlanetR(11.2), 2);
+const sphSunward = b => { const k = b.pace==null ? 1 : b.pace; return spheres.GM*k*k; };            // the Sun's pull on this one, at its pace
 function spheresSetGod(on){
-  if(!spheres.on) return;
-  if(on && !spheres.god){
-    const earth = spheres.bodies.find(b=>b.n==='Earth') || spheres.bodies[1];
-    const Ty = spheres.yearS, R = earth ? earth.orbitR : TABLE_R*0.35;
-    spheres.GM = Math.pow(TAU/Ty, 2)*R*R*R;                    // Kepler: the Sun's GM that gives Earth its year
-    for(const b of spheres.bodies){ if(b.sun) continue;
-      const d = Math.hypot(b.x-CX, b.y-CY)||1, v = Math.sqrt(spheres.GM/d);   // circular speed, anticlockwise
-      b.vx = -(b.y-CY)/d*v; b.vy = (b.x-CX)/d*v; }
-    if(audio) holstCue('god');
-  }
-  if(!on && spheres.god){ spheresBuild(); if(audio) holstCue('enter'); }
-  spheres.god = on;
+  if(!spheres.on) return; on = !!on; if(on===spheres.god) return; spheres.god = on;
+  if(on){ for(const b of spheres.bodies) if(!b.sun) sphRail(b); spheresPlaceOrrery(); if(audio) holstCue('god'); return; }
+  /* back to the calm sky: all eleven again, each from where it is now. One that was lost comes up where the clock has it */
+  const was = spheres.bodies; spheresBuild();
+  for(const b of spheres.bodies){ if(b.sun) continue; const q = was.find(w=>!w.debris && !w.sun && w.alive && w.p===b.p); if(!q){ b.grow = { t0:spheres.clock||0, dur:REDUCED ? 0.01 : 0.8 }; continue; }
+    b.ph = Math.atan2(q.y-CY, q.x-CX)-TAU*spheres.t/b.yr; b.spin = q.spin; for(const m of b.moons){ const o = q.moons.find(k=>k.n===m.n); if(o){ m.ph = o.ph; m.orb = o.orb; } }
+    sphOnRail(b, spheres.t); if(Math.hypot(q.x-b.x, q.y-b.y)+Math.abs(q.r-b.r) > 0.5) sphPop(b, q.sx==null ? q.x : q.sx, q.sy==null ? q.y : q.sy, q.sr||q.r, 0.9); }
+  if(audio) holstCue('enter');
+}
+function sphRail(b, r){   // on to the rail: its own, or the one at r, in the sense it is going round already
+  const x = b.x-CX, y = b.y-CY; const turn = x*b.vy-y*b.vx; if(r && r!==b.orbitR){ b.orbitR = r; b.yr = Math.pow(sphAuAt(r), 1.5); } else if(!b.yr) return; if(Math.abs(turn) > 1) b.way = turn < 0 ? -1 : 1;
+  b.ph = Math.atan2(y, x)-(b.way||1)*TAU*spheres.t/b.yr; b.rail = b.calm = true; b.tug = false; b.pace = null; b.far = null; const ox = b.x, oy = b.y; sphOnRail(b, spheres.t); if(Math.hypot(ox-b.x, oy-b.y) > 0.5) sphPop(b, ox, oy, b.r, 0.7);
+}
+function sphWake(b, stir){   // off the rail. Its pace is the one at which the speed it has now would carry it round
+  const r = Math.hypot(b.x-CX, b.y-CY)||1, n = sphPaceAt(r); b.rail = b.calm = false; b.far = null; b.tug = !stir; b.stir = Math.max(b.stir||0, stir); b.calmAt = spheres.clock+(stir ? 8 : 2.5);
+  b.pace = Math.max(n, Math.min(1, Math.hypot(b.vx, b.vy)/Math.sqrt(spheres.GM/r)));
+}
+function sphLetGo(b, f){   // the finger opens. Hardly moved: it goes on as it was. Set down somewhere else: that is its orbit now. Flicked: it flies
+  const r = Math.hypot(b.x-CX, b.y-CY), sun = spheres.bodies[0], v = Math.hypot(b.vx, b.vy); if(!b.alive) return; if(b.stone || b.free0){ if(v < 160*S && sphAdopt(b)) return; b.dies = b.stone ? spheres.clock+40 : 0; if(v < 0.35*Math.sqrt(spheres.GM/Math.max(r, 1)) && r > 1){ const c = Math.sqrt(spheres.GM/r); b.vx = -(b.y-CY)/r*c; b.vy = (b.x-CX)/r*c; } }   // (set down in the open, it goes round the Sun)
+  if(b.debris || v > 0.35*Math.sqrt(spheres.GM/Math.max(r, 1))){ sphWake(b, 1); b.pace = 1; return; }
+  if(!f.went && b.yr && Math.abs(r-b.orbitR) < 14*S){ b.stir = 0; sphRail(b); return; }
+  const lo = sun && sun.sun ? sun.r*1.5+b.r : 0; if(r < lo){ sphWake(b, 1); b.pace = 1; return; }   // (on the Sun's doorstep it falls in)
+  b.vx = b.vy = 0; sphRail(b, Math.min(r, TABLE_R*0.95-b.r));
+}
+function sphFit(){   // the glass has changed size (a phone turned on its side): the sky goes with it
+  if(!spheres.R0 || (spheres.R0===TABLE_R && spheres.X0===CX && spheres.Y0===CY)) return; const k = TABLE_R/spheres.R0, s = S/(spheres.S0||S);
+  for(const b of spheres.bodies){ b.x = CX+(b.x-spheres.X0)*k; b.y = CY+(b.y-spheres.Y0)*k; b.vx *= k; b.vy *= k; b.r *= s; if(b.orbitR) b.orbitR *= k; for(const m of b.moons){ m.orb *= s; m.r *= s; } if(b.rail) sphOnRail(b, spheres.t); }
+  for(const a of spheres.belt) a.r *= s; spheres.GM *= k*k*k; spheres.R0 = TABLE_R; spheres.S0 = S; spheres.X0 = CX; spheres.Y0 = CY;
 }
 function spheresPhysics(dt){
-  const bodies = spheres.bodies, GM = spheres.GM, sub = 4, h = dt/sub, pull = bodies.filter(c=>!c.debris || c.m > 5);   // (a drop of rock pulls on nothing: it is a three-hundred-thousandth of the Sun at most, and there may be fifty of them)
+  const bodies = spheres.bodies, GM = spheres.GM, sub = 4, h = dt/sub, clock = spheres.clock||0, sun = bodies[0] && bodies[0].sun ? bodies[0] : null;
+  const held = new Set(); for(const f of spheres.fingers.values()) if(f.hold && f.hold.alive) held.add(f.hold);
+  const pull = bodies.filter(c=>!c.sun && (!c.debris || c.m > 5));   // (a drop of rock pulls on nothing: it is a three-hundred-thousandth of the Sun at most, and there may be fifty of them)
+  for(const b of bodies){ if(b.sun) continue;
+    if(b.rail && (b.x!==b.rx || b.y!==b.ry || b.vx!==b.rvx || b.vy!==b.rvy)) sphWake(b, 1);   // something has moved it or struck it since the last frame
+    if(held.has(b)){ b.rail = b.calm = b.tug = false; b.far = null; b.stir = Math.min(1, (b.stir||0)+dt/0.6); b.pace = 1; b.calmAt = clock+8; if((b.stone || b.free0) && Math.hypot(b.vx, b.vy) < 220*S) b.grace = clock+0.05; }   // (a moon carried gently to a planet does not crash on it: see sphAdopt. And a tap to hear a world does not shake the sky)
+    else if(b.stir) b.stir = Math.max(0, b.stir-dt/8);
+  }
+  const heavy = bodies.filter(c=>!c.sun && !c.debris && c.alive && c.stir > 0.02 && !c.far), t1 = spheres.t;
   for(let s=0;s<sub;s++){
     for(const b of bodies){
-      if(b.sun || !b.alive) continue;
-      let ax=0, ay=0;
-      for(const c of pull){
-        if(c===b || !c.alive) continue;
-        const dx=c.x-b.x, dy=c.y-b.y, d2=dx*dx+dy*dy+ (c.r+b.r)*(c.r+b.r)*0.25, d=Math.sqrt(d2);
-        const f = GM*(c.m/SUN_M)/d2;
-        ax += f*dx/d; ay += f*dy/d;
-      }
+      if(b.sun || !b.alive || held.has(b)) continue;
+      const rx = b.x-CX, ry = b.y-CY, r2 = rx*rx+ry*ry||1, r = Math.sqrt(r2); let ax = 0, ay = 0;
+      for(const c of heavy){ if(c===b || !c.alive) continue; const dx = c.x-b.x, dy = c.y-b.y, soft = (c.r+b.r)*0.5, d2 = dx*dx+dy*dy+soft*soft, d = Math.sqrt(d2), f = GM*sphWeight(c)*c.stir/d2; ax += f*dx/d; ay += f*dy/d; }
+      const tug = Math.hypot(ax, ay)*r2/GM;   // beside what the Sun's pull would be here
+      if(b.rail){ if(tug < 0.1) continue; sphWake(b, 0); } else if(tug > 0.1) b.calmAt = Math.max(b.calmAt||0, clock+2.5);
+      if(tug > 0.1 && !b.debris && !REDUCED){ if(b.trail) b.trail.t0 = Math.max(b.trail.t0, clock-1); else b.trail = { t0:clock, dur:3, col:b.col, pts:[] }; }   // the path it is being bent into can be seen
+      if(b.pace==null) b.pace = 1; const own = b.pace*b.pace;
+      if(b.tug && b.orbitR){ const off = r-b.orbitR, slack = Math.max(14*S, 0.22*b.orbitR), over = off > slack ? off-slack : off < -slack ? off+slack : 0; if(over){ const f = (-2*over-1.5*(b.vx*rx+b.vy*ry)/r)/r; ax += f*rx; ay += f*ry; } }   // one that is only drawn swings out or in so far and comes back: nobody threw it, so it is not lost to the Sun
+      if(sun){ const f = -GM*own/(r2*r); ax += f*rx; ay += f*ry; }
+      for(const c of pull){ if(c===b || !c.alive) continue; const dx = c.x-b.x, dy = c.y-b.y, soft = (c.r+b.r)*0.5, d2 = dx*dx+dy*dy+soft*soft, f = GM*own*(c.m/SUN_M)/(d2*Math.sqrt(d2)); ax += f*dx; ay += f*dy; }   // the real masses: small, and always there
       b.vx += ax*h; b.vy += ay*h;
+      const most = Math.sqrt((b.vx*b.vx+b.vy*b.vy)*r/(1.5*GM)); if(most > b.pace && b.pace < 1) b.pace = Math.min(1, most);   // too fast to be held at this pace: it is held harder
+      if(!b.debris && !b.far && clock > (b.calmAt||0)){ if(!b.stir) b.calm = true; sphSettle(b, h, r); } else b.calm = false;
     }
     for(const b of bodies){
       if(b.sun || !b.alive) continue;
-      b.x += b.vx*h; b.y += b.vy*h;
+      if(b.rail){ sphOnRail(b, t1-dt*(1-(s+1)/sub)/spheres.yearS); }
+      else if(!held.has(b)) sphMove(b, h);
       // fingers in the way: a resting or moving finger is a wall the planet bounces off
       for(const f of spheres.fingers.values()){
-        if(f.hold===b) continue;
+        if(f.hold) continue;   // (a hand with something in it does not push: what it holds does)
         const dx=b.x-f.x, dy=b.y-f.y, d=Math.hypot(dx,dy), rr=b.r+(f.r||18*S);
         if(d<rr && d>0){ const nx=dx/d, ny=dy/d, rel=(b.vx-f.vx)*nx+(b.vy-f.vy)*ny;
           if(rel<0){ b.vx -= 1.9*rel*nx; b.vy -= 1.9*rel*ny; sphSpark(b.x-nx*b.r, b.y-ny*b.r, 4, b.col); if(audio) holstBody(b, 0.5, true); }
-          b.x = f.x+nx*rr; b.y = f.y+ny*rr; }
-      }
-      // the rim: most worlds that reach it are lost to interstellar space; a few come back
-      const dc = Math.hypot(b.x-CX, b.y-CY), lim = TABLE_R - b.r - 2;
-      if(b.leaving){ if(dc > TABLE_R*1.5) b.alive = false; }
-      else if(dc > lim){
-        const nx=(b.x-CX)/dc, ny=(b.y-CY)/dc, dot=b.vx*nx+b.vy*ny, th=Math.atan2(ny, nx);
-        if(dot>0 && (b.debris || (!b.heat && b.vx*b.vx+b.vy*b.vy > 2*GM/dc)) && sphRand() < (b.debris ? 0.3 : 0.2)){   // one world in five that is fast enough to get away is lost to interstellar space; rubble goes a little more readily, and a world still glowing from a collision never: she is watching it cool
-          b.leaving = true; b.gone = spheres.clock; if(!REDUCED) b.trail = { t0:spheres.clock, dur:4, col:b.col, pts:[] }; if(!b.debris) sphFx({ k:'rim', th, half:SPH.FLASH*0.42*Math.min(W, H)/TABLE_R, col:b.col, a:0.85, w:3, dur:0.9 });
-          if(!b.debris){ spheres.note = { txt:(b.n.split("'")[0].split('+')[0]).toUpperCase()+' HAS LEFT THE SOLAR SYSTEM', t:3 }; if(audio) holstLeave(0.6, sphBig(b)); }
-        } else { if(dot>0){ b.vx -= 1.85*dot*nx; b.vy -= 1.85*dot*ny; if(!b.debris) sphFx({ k:'rim', th, half:SPH.FLASH*0.3*Math.min(W, H)/TABLE_R, col:'#a9dcea', a:0.6, w:1.5, dur:0.45 }); } b.x=CX+nx*lim; b.y=CY+ny*lim; }
+          b.x = f.x+nx*rr; b.y = f.y+ny*rr; if(b.rail) sphWake(b, 1); }
       }
     }
     const still = performance.now()-90, most = 810*S; for(const f of spheres.fingers.values()) if(f.hold && f.hold.alive){ const v = f.lt < still ? 0 : Math.min(1, most/(Math.hypot(f.vx, f.vy)||1)); f.hold.x = f.x; f.hold.y = f.y; f.hold.vx = f.vx*v; f.hold.vy = f.vy*v; }   // a world held still is still, and none is swung faster than it can be flicked: what a meeting does depends on its speed
-    const nNow = bodies.length, clock = spheres.clock||0;
+    const nNow = bodies.length;
     for(let i=0;i<nNow;i++) for(let j=i+1;j<nNow;j++){
       const a=bodies[i], b=bodies[j]; if(!a.alive || !b.alive) continue;
-      if((a.grace||0) > clock || (b.grace||0) > clock) continue;          // newborn blobs get a moment to fly clear
+      if((a.grace||0) > clock || (b.grace||0) > clock || (a.calm && b.calm)) continue;          // newborn blobs get a moment to fly clear, and two worlds nobody has touched pass each other as they do in the calm sky
       const dx=a.x-b.x, dy=a.y-b.y, rr=a.r+b.r; if(dx*dx+dy*dy >= rr*rr) continue;
-      if(a.sun || b.sun) sphConsume(a.sun?a:b, a.sun?b:a); else sphHit(a, b);
+      if(a.sun || b.sun) sphConsume(a.sun?a:b, a.sun?b:a); else sphMeet(a, b);
     }
   }
   spheres.bodies = bodies.filter(b=>b.alive);
@@ -8866,6 +8908,58 @@ function spheresPhysics(dt){
     for(let i=0;i<spheres.bodies.length-60 && i<rubble.length;i++) rubble[i].alive=false;
     spheres.bodies = spheres.bodies.filter(b=>b.alive);
   }
+}
+/* ---- the small ones: a rock of the belt and a moon are bodies too, as soon as a hand or a world touches them ---- */
+function sphRock(a){   // a rock out of the belt. Another drifts into its place after a while, so the belt is never used up
+  const p = sphBeltPos(a), c = spheres.clock||0, v = sphOrbitR(a.au)*TAU/(a.yr*spheres.yearS), q = Math.atan2(p.y-CY, p.x-CX), b = { n:'Asteroid', stone:true, kind:'rock', x:p.x, y:p.y, vx:-Math.sin(q)*v, vy:Math.cos(q)*v, m:0.00004, r:Math.max(2.6*S, 1.7*a.r), col:'#c9bdae', hue:'#5a5048', moons:[], alive:true, debris:true, born:spheres.t, spin:q, dies:0 };
+  a.out = c+22+16*sphRand(); spheres.bodies.push(b); return b;
+}
+function sphTakeMoon(b, m){   // a moon leaves its planet
+  b.moons = b.moons.filter(q=>q!==m); sphFree(b, m); const q = spheres.bodies[spheres.bodies.length-1]; q.md = m.d; q.grace = 0; return q;
+}
+function sphAdopt(b){   // let go gently beside a planet, a moon or a rock becomes its moon
+  let P = null, bd = 1e9; for(const q of spheres.bodies){ if(q===b || q.sun || q.debris || !q.alive || q.r < b.r*1.3) continue; const d = Math.hypot(b.x-q.x, b.y-q.y); if(d < Math.max(4.2*q.r, q.r+16*S) && d-q.r < bd){ bd = d-q.r; P = q; } }
+  if(!P || P.moons.filter(m=>m.major).length >= 9) return false; const x = b.x-P.x, y = (b.y-P.y)/0.92, orb = Math.max(1.5*P.r+b.r, Math.hypot(x, y)), d = b.md||18, T = 0.8*Math.pow(d, 0.6)*(spheres.yearS/16);
+  const m = { n:b.stone ? skyName(P)+' new moon '+(P.moons.length+1) : b.n, d, orb, r:b.r, ph:Math.atan2(y, x)-TAU*spheres.clock/T, major:true }; P.moons.push(m); b.alive = false; spheres.note = { txt:sphFirst(P)+' HAS A NEW MOON', t:3 }; sphSpark(b.x, b.y, 5, '#eaf6ff'); if(audio) holstMoon(P, m, 0.7); return true;
+}
+/* a world on the loose goes through the belt, or through another world's moons: what it touches is knocked out of its place */
+function sphScatter(){
+  const c = spheres.clock||0, lo = sphOrbitR(2.1)-14*S, hi = sphOrbitR(3.3)*1.02+14*S, W = spheres.bodies.filter(b=>b.alive && !b.sun && !b.far && !b.leaving && !(b.calm && !b.stir)); if(!W.length) return;
+  const B = W.filter(b=>{ const r = Math.hypot(b.x-CX, b.y-CY); return r > lo && r < hi; }); let knock = 0;
+  if(B.length) for(const a of spheres.belt){ if(a.out > c-1) continue; const p = sphBeltPos(a); for(const b of B){ const dx = p.x-b.x, dy = p.y-b.y, R = b.r+a.r+1.5*S; if(dx*dx+dy*dy > R*R) continue; a.out = c+22+16*sphRand(); knock++;
+      const q = Math.atan2(dy, dx), v = Math.hypot(b.vx, b.vy); if(!b.debris && b.r > 3*S) sphEmber(b, q); if(!REDUCED && sphRoom(1)) spheres.grit.push({ k:0, x:p.x, y:p.y, vx:b.vx*0.7+Math.cos(q)*(18*S+0.5*v), vy:b.vy*0.7+Math.sin(q)*(18*S+0.5*v), t0:c, T0:2600, sz:1, life:5+5*sphRand(), col:'#cfc4b6' }); break; } }
+  if(knock && audio && c-(spheres.knock||0) > 0.34){ spheres.knock = c; skyBit('belt', [['xy', skyRock(), 0, 0.12, Math.min(0.6, 0.25+0.1*knock)]], 1.2); }
+  for(const b of W) for(const P of [...spheres.bodies]){ if(P===b || P.sun || P.debris || !P.alive || !P.moons.length) continue; const d = Math.hypot(b.x-P.x, b.y-P.y), far = P.moons.reduce((m, q)=>Math.max(m, q.orb), 0); if(d > far*1.1+b.r || d < P.r) continue;
+    for(const m of [...P.moons]){ if(m.bornAt && c-m.bornAt < 8) continue; const p = sphMoonPos(P, m), R = b.r+m.r+S; if((p.x-b.x)**2+(p.y-b.y)**2 > R*R) continue;
+      if(m.major) sphTakeMoon(P, m); else { P.moons = P.moons.filter(q=>q!==m); if(!REDUCED && sphRoom(1)) spheres.grit.push({ k:0, x:p.x, y:p.y, vx:P.vx+(b.vx-P.vx)*0.6+(sphRand()-0.5)*40*S, vy:P.vy+(b.vy-P.vy)*0.6+(sphRand()-0.5)*40*S, t0:c, T0:2200, sz:0, life:5+4*sphRand(), col:'#d9d2c6' }); } } }
+}
+function sphMeet(a, b){   // a pebble does not put a world off its rail, nor wake it
+  const at = [a, b].map(q=>({ q, rail:q.rail, vx:q.vx, vy:q.vy })); sphHit(a, b);
+  for(const { q, rail, vx, vy } of at){ if(!q.alive) continue; if(rail && Math.hypot(q.vx-vx, q.vy-vy) < 0.06*Math.hypot(vx, vy)+0.4*S){ q.rx = q.x; q.ry = q.y; q.rvx = q.vx; q.rvy = q.vy; continue; } if(rail || q.pace==null) sphWake(q, 0.3); q.tug = q.calm = false; q.stir = Math.max(q.stir||0, 0.3); q.calmAt = (spheres.clock||0)+8; }
+}
+/* left in peace: the clock slows to the year of where it is, and the path grows round. Then it drifts home to its own orbit, or to the one a hand last set it on; a world made of two stays where it is */
+function sphSettle(b, h, r){
+  const GM = spheres.GM, x = b.x-CX, y = b.y-CY, way = x*b.vy-y*b.vx < 0 ? -1 : 1, en = (b.vx*b.vx+b.vy*b.vy)/2-GM*b.pace*b.pace/r, a = en < 0 ? Math.min(TABLE_R*0.9, Math.max(r*0.5, -GM*b.pace*b.pace/en/2)) : r, n = sphPaceAt(a), k = Math.exp((Math.log(n)-Math.log(b.pace))*(1-Math.exp(-h/6)));
+  b.pace *= k; b.vx *= k; b.vy *= k; const c = b.pace*Math.sqrt(GM/r), u = 1-Math.exp(-h/5), home = b.orbitR||0, lim = TABLE_R*0.95-b.r, to = home || (r > lim ? lim : 0), go = to ? Math.max(-22*S, Math.min(22*S, (to-r)/4))*h : 0;
+  b.vx += (-way*y/r*c-b.vx)*u; b.vy += (way*x/r*c-b.vy)*u; b.x += x/r*go; b.y += y/r*go;
+  if(Math.abs(Math.log(b.pace/sphPaceAt(r))) < 0.05 && Math.abs((b.vx*x+b.vy*y)/r) < 0.06*c+0.3 && (!home || Math.abs(r-home) < 1.5)) sphRail(b, home || r);
+}
+/* one step along. Towards the edge the distances are squeezed without end: what flies out is drawn slower and slower and smaller and smaller, is stopped by the Sun far
+   out in the dark, and comes back. Hardly anything is thrown hard enough to be lost */
+function sphMove(b, h){
+  const x = b.x-CX, y = b.y-CY, r = Math.hypot(x, y)||1, nx = x/r, ny = y/r, lim = TABLE_R-b.r-2, r0 = TABLE_R*SPH_FAR, vr = b.vx*nx+b.vy*ny, c = Math.sqrt(spheres.GM/r0);
+  b.small = b.far ? 1+((0.3+0.7*Math.max(0, Math.min(1, (lim-r)/(lim-r0))))-1)*Math.min(1, b.far.s = (b.far.s||0)+h/0.25) : b.small < 0.99 ? b.small+(1-b.small)*(1-Math.exp(-h/0.15)) : 1;
+  if(b.leaving){ b.x += b.vx*h; b.y += b.vy*h; if(r > TABLE_R*1.5) b.alive = false; return; }
+  if(!b.far && r > r0 && vr > 0.4*c){
+    const th = Math.atan2(ny, nx), v = Math.hypot(b.vx, b.vy); if(b.debris ? sphRand() < 0.25 : !b.heat && v > 700*S && sphRand() < 0.07){   // one in fourteen of the hardest throws is lost to interstellar space; rubble goes more readily, and a world still glowing from a collision never: she is watching it cool
+      b.leaving = true; b.gone = spheres.clock; if(!REDUCED) b.trail = { t0:spheres.clock, dur:4, col:b.col, pts:[] }; if(!b.debris){ sphFx({ k:'rim', th, half:SPH.FLASH*0.42*Math.min(W, H)/TABLE_R, col:b.col, a:0.85, w:3, dur:0.9 }); spheres.note = { txt:(b.n.split("'")[0].split('+')[0]).toUpperCase()+' HAS LEFT THE SOLAR SYSTEM', t:3 }; if(audio) holstLeave(0.6, sphBig(b)); } return; }
+    b.far = { out:vr/1.1, back:0.75*c, side:(b.vx*-ny+b.vy*nx) < 0 ? -1 : 1 }; if(!b.debris){ sphFx({ k:'rim', th, half:SPH.FLASH*0.3*Math.min(W, H)/TABLE_R, col:'#a9dcea', a:0.6, w:1.5, dur:0.45 }); if(vr > 3*c) spheres.note = { txt:(b.n.split("'")[0].split('+')[0]).toUpperCase()+' IS FAR, FAR AWAY', t:2.2 }; }
+  }
+  if(!b.far){ b.x += b.vx*h; b.y += b.vy*h; const q = Math.hypot(b.x-CX, b.y-CY); if(q > lim){ const k = lim/q, w = (b.vx*(b.x-CX)+b.vy*(b.y-CY))/q; b.x = CX+(b.x-CX)*k; b.y = CY+(b.y-CY)*k; if(w > 0){ b.vx -= w*nx; b.vy -= w*ny; } } return; }
+  /* far out: the way in and out goes by the squeezed scale, and round it slows to what will bring it in past the Sun and not into it */
+  const F = b.far, g = Math.max(0, Math.min(1, (lim-r)/(lim-r0))), vt = b.vx*-ny+b.vy*nx, keep = 0.8*c*F.side, w = vr-h*(vr > 0 ? F.out : vr > -0.6*c ? F.back : 0), t = vt+(keep-vt)*(1-Math.exp(-h/0.3));
+  const q = Math.min(lim, r+w*(w > 0 ? g : Math.max(0.5, g))*h), a = Math.atan2(y, x)+t*Math.max(0.15, g)*h/r, k = Math.cos(a), l = Math.sin(a); b.x = CX+k*q; b.y = CY+l*q; b.vx = w*k-t*l; b.vy = w*l+t*k; b.grace = Math.max(b.grace||0, (spheres.clock||0)+0.05); b.calmAt = (spheres.clock||0)+5; b.pace = 1;
+  if(w < 0 && q < r0) b.far = null;
 }
 const sphBig = b => Math.min(1, b.r/sphPlanetR(11.2));   // how big a world is to the ear: 1 is Jupiter
 /* ---- when worlds meet ----
@@ -8920,7 +9014,7 @@ function sphPose(b){   // where a world is drawn, and how large: it slides to it
   let x = b.x, y = b.y, r = b.r; const c = spheres.clock||0, p = b.pop, w = b.grow;
   if(p){ const u = (c-p.t0)/p.dur; if(u >= 1) b.pop = null; else { const e = 1-sphEase(u); x -= p.dx*e; y -= p.dy*e; r -= p.dr*e; } }
   if(w){ const u = (c-w.t0)/w.dur; if(u >= 1) b.grow = null; else r *= Math.max(0, u); }
-  b.sx = x; b.sy = y; b.sr = r*sphSwell(b);
+  b.sx = x; b.sy = y; b.sr = r*sphSwell(b)*(b.small||1);
 }
 function sphPop(b, x, y, r, dur){ if(!REDUCED) b.pop = { dx:b.x-x, dy:b.y-y, dr:b.r-r, t0:spheres.clock, dur }; }
 function sphCrust(b, other, f){ const k = sphKind(b); if(k==='gas') return; b.col = sphMix(sphMix(b.col, other.col, f), k==='ice' ? '#c4d4e2' : '#6a5a50', 0.5); b.hue = sphMix(sphMix(b.hue, other.hue, f), k==='ice' ? '#5b6b7a' : '#3f342e', 0.5); b.crust = true; }   // a world that has melted is a new world, and looks it
@@ -8996,7 +9090,7 @@ const sphParts = n => { const w = Array.from({ length:n }, (_, i)=>Math.pow(0.68
 /* She wants to see what she made. A pair that has met goes on as the two were going; if that would drop the ball into the Sun or fling it off the table while it is
    still glowing, its path is bent towards a circle, as far as it takes and no further */
 function sphKeep(b){
-  const sun = spheres.bodies[0]; if(b.debris || !sun || !sun.sun) return; const x = b.x-sun.x, y = b.y-sun.y, r = Math.hypot(x, y)||1, GM = spheres.GM, h0 = x*b.vy-y*b.vx < 0 ? -1 : 1, c = Math.sqrt(GM/r), ux = b.vx, uy = b.vy;
+  const sun = spheres.bodies[0]; if(b.debris || !sun || !sun.sun) return; const x = b.x-sun.x, y = b.y-sun.y, r = Math.hypot(x, y)||1, h0 = x*b.vy-y*b.vx < 0 ? -1 : 1, ux = b.vx, uy = b.vy; b.pace = Math.max(sphPaceAt(r), Math.min(1, Math.hypot(ux, uy)/Math.sqrt(spheres.GM/r))); const GM = sphSunward(b), c = Math.sqrt(GM/r);   // (at the pace its speed gives it)
   for(let k=0; k<=1; k+=0.1){ b.vx = ux*(1-k)-h0*y/r*c*k; b.vy = uy*(1-k)+h0*x/r*c*k; const h = x*b.vy-y*b.vx, en = (b.vx*b.vx+b.vy*b.vy)/2-GM/r; if(en >= 0) continue; const a = -GM/en/2, e = Math.sqrt(Math.max(0, 1-h*h/(GM*a))); if(a*(1-e) > 0.72*r && a*(1+e) < Math.min(1.3*r, TABLE_R*0.96-b.r)) return; }
 }
 function sphLoose(b){ b.moons.filter(q=>q.major).concat(b.moons.filter(q=>!q.major).slice(0, 6)).forEach(q=>sphFree(b, q)); b.moons = []; }   // (the swarm becomes dust)
@@ -9060,6 +9154,7 @@ function sphCrater(o){
   else { sphWave(o, big, 0.34, 1.7*s); if(!REDUCED){ sphFx({ k:'cone', home:big, ang:o.ang, lean:o.bi > 0.5 ? o.dir*0.35 : 0, s, h:0.8+0.7*hard, ice, hot:o.flash, dur:1.5 }); if(!ice) sphFx({ k:'plume', home:big, ang:o.ang, s:s*0.55, hot:o.flash, dur:0.8 }); } o.bound = sphLobs(big, 10+Math.round(8*hard), { ang:o.ang, wide:1.5, lean:o.bi > 0.5 ? o.dir*0.3 : 0, h0:0.5, h1:1.2+1.2*hard, t0:0.9, t1:2.5, T:3200, col:ice ? '#e8f3ff' : undefined });
     o.free = sphThrow(5, o.x, o.y, big.vx, big.vy, { ang:o.ang, wide:1, v0:o.vt*1.5, v1:o.vt*4, T:4500, sz:0, life:8, col:ice ? '#e8f3ff' : undefined }); sphScar(big, ice ? 'ice' : 'crater', o.ang, s, { hot:o.flash, rays:Array.from({ length:5 }, (_, i)=>[(i/4*2-1)*1.1+(sphRand()-0.5)*0.4, 0.45+0.75*sphRand()]) });
     if(/^(Earth|Venus)/.test(big.n) && !big.crust && !REDUCED){ sphFx({ k:'limb', home:big, ang:o.ang, t0:spheres.clock+0.2, dur:1.3 }); big.veil = spheres.clock+1; } }
+  if(small.stone || small.named) spheres.note = { txt:(small.stone ? 'AN ASTEROID' : small.n.toUpperCase())+' HAS HIT '+sphFirst(big), t:3 };
   if(!small.debris) spheres.note = { txt:lump ? 'A LUMP HAS HIT '+sphFirst(small) : whole ? sphFirst(big)+' HAS SWALLOWED '+sphFirst(small) : sphFirst(small)+' HAS HIT '+sphFirst(big), t:3 };
   if(audio) holstHit(k, small.debris && !gas ? Math.min(size, 0.25) : size);
 }
@@ -9082,7 +9177,7 @@ function sphFree(planet, m){   // a moon set loose becomes a little world of its
   spheres.bodies.push(b); if(!REDUCED && m.major){ b.trail = { t0:c, dur:4, col:'#e9e4d8', pts:[] }; }
 }
 function sphDoomed(b, sun){   // will its path take it into the Sun? (the lowest point of its orbit)
-  const x = b.x-sun.x, y = b.y-sun.y, r = Math.sqrt(x*x+y*y); if(r > sun.r*5 || x*b.vx+y*b.vy > 0) return 0; const GM = spheres.GM, h = x*b.vy-y*b.vx, en = (b.vx*b.vx+b.vy*b.vy)/2-GM/r, ecc = Math.sqrt(Math.max(0, 1+2*en*h*h/(GM*GM))); return (h*h/GM)/(1+ecc) < sun.r ? r/sun.r : 0;
+  const x = b.x-sun.x, y = b.y-sun.y, r = Math.sqrt(x*x+y*y); if(b.rail || r > sun.r*5 || x*b.vx+y*b.vy > 0) return 0; const GM = sphSunward(b), h = x*b.vy-y*b.vx, en = (b.vx*b.vx+b.vy*b.vy)/2-GM/r, ecc = Math.sqrt(Math.max(0, 1+2*en*h*h/(GM*GM))); return (h*h/GM)/(1+ecc) < sun.r ? r/sun.r : 0;
 }
 function sphNear(dt){   // before they touch: two worlds passing close draw each other long, and one that is bound for the Sun grows a tail and glows on the near side
   const sun = spheres.bodies[0], W = spheres.bodies.filter(b=>!b.sun && b.alive); for(const b of W){ b.long = 0; b.sunny = 0; } if(REDUCED) return; const lean = spheres.lean > spheres.clock;
@@ -9162,11 +9257,12 @@ function sphBodyAt(x,y){
   let best=null, bd=1e9;
   for(const b of spheres.bodies){ if(!b.alive) continue;
     const d = Math.hypot(x-b.x, y-b.y) - Math.max(b.sr||b.r, 6*S); if(d < 10*S && d < bd){ bd=d; best={ body:b }; }
-    for(const m of b.moons){ const p=sphMoonPos(b,m); const dm=Math.hypot(x-p.x,y-p.y); if(dm < Math.max(m.r,3*S)+5*S && dm-3*S < bd){ bd=dm-3*S; best={ body:b, moon:m, at:p }; } }
+    const near = Math.hypot(x-b.x, y-b.y)-b.r;
+    for(const m of b.moons){ if(spheres.god && !m.major && near < 10*S) continue; const p=sphMoonPos(b,m); const dm=Math.hypot(x-p.x,y-p.y); if(dm < Math.max(m.r,3*S)+(spheres.god && m.major ? 8 : 5)*S && dm-3*S < bd){ bd=dm-3*S; best={ body:b, moon:m, at:p }; } }   // (in God mode a moon can be picked up, so the large ones reach out further and the swarm lets the planet through)
   }
-  if(best && best.moon && TABLE_R < 260 && Math.hypot(x-best.body.x, y-best.body.y) < best.body.r+9) return { body:best.body };   // on a phone a planet and its moons lie under one fingertip: the planet has it
+  if(best && best.moon && TABLE_R < 260){ const d = Math.hypot(x-best.body.x, y-best.body.y); if(spheres.god ? d < best.body.r || Math.hypot(x-best.at.x, y-best.at.y) > 0.6*d : d < best.body.r+9) return { body:best.body }; }   // on a phone a planet and its moons lie under one fingertip: the planet has it. (In God mode a moon that is clearly the nearer has it, so that it can be picked up)
   if(best) return best;
-  for(const a of spheres.belt){ const p=sphBeltPos(a); if(Math.hypot(x-p.x,y-p.y) < 7*S) return { asteroid:a, at:p }; }
+  { let rock = null, rd = spheres.god ? Math.max(11*S, 9) : 7*S; for(const a of spheres.belt){ if(a.out > spheres.clock) continue; const p=sphBeltPos(a), d=Math.hypot(x-p.x,y-p.y); if(d < rd){ rd = d; rock = { asteroid:a, at:p }; } } if(rock) return rock; }
   for(const s of spheres.ships){ if(Math.hypot(x-s.x,y-s.y) < 12*S) return { ship:s }; }
   return null;
 }
@@ -9179,14 +9275,14 @@ function sphRingBand(b, x, y){   // which of Saturn's ring bands a point is in, 
 function sphRingAt(x, y){ for(const b of spheres.bodies) if(b.rings && b.alive){ const k = sphRingBand(b, x, y); if(k >= 0) return k; } return -1; }   // a giant that has swallowed a world may have rings of its own
 function spheresPointerDown(e, x, y){
   const hit = sphBodyAt(x,y);
-  const f = { x, y, vx:0, vy:0, lx:x, ly:y, lt:performance.now(), hold:null, band:-1, lastMoonKey:null };
+  const f = { x, y, x0:x, y0:y, vx:0, vy:0, lx:x, ly:y, lt:performance.now(), hold:null, band:-1, lastMoonKey:null };
   spheres.fingers.set(e.pointerId, f); skyAwake();
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
   drags.set(e.pointerId, { mode:'sky', finger:f });
   if(hit){
     if(hit.ship){ if(spheres.god){ f.holdShip = hit.ship; } if(audio) holstVisit(0.5, false); return; }
-    if(hit.asteroid){ if(audio) holstAsteroid(hit.asteroid); sphSpark(hit.at.x, hit.at.y, 3, '#c9c2b8'); return; }
-    if(hit.moon){ f.over = skyName(hit.body); if(audio) holstMoon(hit.body, hit.moon); sphSpark(hit.at.x, hit.at.y, 4, '#eaf6ff'); f.lastMoonKey = hit.moon.n; return; }
+    if(hit.asteroid){ if(audio) holstAsteroid(hit.asteroid); sphSpark(hit.at.x, hit.at.y, 3, '#c9c2b8'); if(spheres.god) f.take = ()=>sphRock(hit.asteroid); return; }
+    if(hit.moon){ f.over = skyName(hit.body); if(spheres.god) f.take = ()=>{ if(!hit.body.alive || !hit.body.moons.includes(hit.moon)) return null; const q = sphTakeMoon(hit.body, hit.moon); q.dies = 0; q.named = hit.moon.major; return q; }; /* a tap only plays it: it comes away when the finger moves */ if(audio) holstMoon(hit.body, hit.moon); sphSpark(hit.at.x, hit.at.y, 4, '#eaf6ff'); f.lastMoonKey = hit.moon.n; return; }
     f.world = f.over = skyName(hit.body); if(audio) holstBody(hit.body, 1, false);   // (f.world: held, the music goes on from page to page)
     sphSpark(hit.body.x, hit.body.y, 8, hit.body.col);
     if(spheres.god && !hit.body.sun) f.hold = hit.body;
@@ -9196,7 +9292,8 @@ function spheresPointerDown(e, x, y){
 function spheresPointerMove(e, x, y){
   const dr = drags.get(e.pointerId); if(!dr || dr.mode!=='sky') return;
   const f = dr.finger, now = performance.now(), dtm = Math.max(0.008, (now-f.lt)/1000);
-  f.vx = f.vx*0.5 + ((x-f.lx)/dtm)*0.5; f.vy = f.vy*0.5 + ((y-f.ly)/dtm)*0.5; f.lx=x; f.ly=y; f.lt=now; f.x=x; f.y=y;
+  f.vx = f.vx*0.5 + ((x-f.lx)/dtm)*0.5; f.vy = f.vy*0.5 + ((y-f.ly)/dtm)*0.5; f.lx=x; f.ly=y; f.lt=now; f.x=x; f.y=y; if(Math.hypot(x-f.x0, y-f.y0) > 14*S) f.went = true;
+  if(f.take && Math.hypot(x-f.x0, y-f.y0) > 5*S){ f.hold = f.take(); f.take = null; f.world = null; }
   if(f.holdShip){ f.holdShip.x=x; f.holdShip.y=y; f.holdShip.free=true; f.holdShip.vx=f.vx; f.holdShip.vy=f.vy; }
   // sweeping across moons and rings: tinkles
   const hit = sphBodyAt(x,y);
@@ -9210,7 +9307,7 @@ function spheresPointerMove(e, x, y){
 function spheresPointerUp(e, dr){
   if(!dr || dr.mode!=='sky') return;
   const f = dr.finger;
-  if(f.hold){ const sp=Math.hypot(f.vx,f.vy), cap=900*S, k=sp>cap?cap/sp:1; f.hold.vx = f.vx*0.9*k; f.hold.vy = f.vy*0.9*k; f.hold = null; }   // a flick, but not a bullet
+  if(f.hold){ const sp=Math.hypot(f.vx,f.vy), cap=900*S, k=sp>cap?cap/sp:1; f.hold.vx = f.vx*0.9*k; f.hold.vy = f.vy*0.9*k; sphLetGo(f.hold, f); f.hold = null; }   // a flick, but not a bullet
   if(f.holdShip){ f.holdShip.free = true; f.holdShip.vx = f.vx*0.9; f.holdShip.vy = f.vy*0.9; f.holdShip = null; }
   spheres.fingers.delete(e.pointerId);
 }
@@ -9227,8 +9324,9 @@ function skyBlocks(){
 function spheresTick(dt){
   if(!spheres.on) return;
   const o = spheres.puck; spheres.yearS = o ? spheresYearS(o) : 16;
+  sphFit();
   spheres.t += dt/spheres.yearS; spheres.clock = (spheres.clock||0) + dt;
-  if(spheres.god) spheresPhysics(Math.min(dt, 0.05)); else spheresPlaceOrrery();
+  if(spheres.god){ spheresPhysics(Math.min(dt, 0.05)); sphScatter(); } else spheresPlaceOrrery();
   for(const b of spheres.bodies) if(b.debris && b.dies && spheres.clock > b.dies) b.alive=false;   // dust settles
   if(spheres.god) spheres.bodies = spheres.bodies.filter(b=>b.alive);
   sphFxTick(dt); sphShipTick(dt);
@@ -9340,7 +9438,7 @@ function spheresDraw(){
     g.beginPath(); g.arc(CX+Math.cos(st.a)*st.r*TABLE_R, CY+Math.sin(st.a)*st.r*TABLE_R, (0.5+st.s*0.5)*S, 0, TAU); g.fill(); }
   if(!spheres.god){ g.strokeStyle='rgba(160,190,230,0.14)'; g.lineWidth=1; for(const p of SPHERES_PLANETS){ g.beginPath(); g.arc(CX,CY,sphOrbitR(p.au),0,TAU); g.stroke(); } }
   g.fillStyle='rgba(200,190,175,0.55)';
-  for(const a of spheres.belt){ const p=sphBeltPos(a); g.beginPath(); g.arc(p.x,p.y,a.r,0,TAU); g.fill(); }
+  for(const a of spheres.belt){ const k = a.out ? Math.min(1, (spheres.clock-a.out)/2) : 1; if(k <= 0) continue; const p=sphBeltPos(a); g.beginPath(); g.arc(p.x,p.y,a.r*k,0,TAU); g.fill(); }
   /* the way back to her blocks, at the bottom of the sky and under the worlds: one that passes over it stays in sight and in reach */
   const pill = sphBackBtn(), fs = sphFont();
   if(pill){ const b = pill;
@@ -9361,13 +9459,13 @@ function spheresDraw(){
       g.fillStyle='#fff6d8'; glow('#ffd27a', 24); g.beginPath(); g.arc(b.x,b.y,b.r*pulse,0,TAU); g.fill(); noGlow();
       continue;
     }
-    if(b.trail && b.trail.pts.length > 3){ const L = b.trail, P = L.pts, n = P.length, a = 0.3*(1-(spheres.clock-L.t0)/L.dur); g.strokeStyle = L.col; g.lineWidth = 1; for(let i=0; i<n; i+=2){ if(Math.hypot(b.sx-P[i], b.sy-P[i+1]) > 34*S) continue; g.globalAlpha = Math.max(0, a*(i+2)/n); g.beginPath(); g.moveTo(P[i], P[i+1]); g.lineTo(i+2 < n ? P[i+2] : b.x, i+2 < n ? P[i+3] : b.y); g.stroke(); } g.globalAlpha = 1; }
+    if(b.trail && b.trail.pts.length > 3){ const L = b.trail, P = L.pts, n = P.length, a = (b.tug ? 0.75 : 0.3)*(1-(spheres.clock-L.t0)/L.dur); g.strokeStyle = L.col; g.lineWidth = b.tug ? 1.6*S : 1; for(let i=0; i<n; i+=2){ if(Math.hypot(b.sx-P[i], b.sy-P[i+1]) > 34*S) continue; g.globalAlpha = Math.max(0, a*(i+2)/n); g.beginPath(); g.moveTo(P[i], P[i+1]); g.lineTo(i+2 < n ? P[i+2] : b.x, i+2 < n ? P[i+3] : b.y); g.stroke(); } g.globalAlpha = 1; }
     const away = b.leaving && b.gone!=null ? spheres.clock-b.gone : 0; if(away) g.globalAlpha = Math.max(0.4, 1-away*1.2);
     if(b.rings) sphRings(b, Math.PI, TAU);   // Saturn's rings, behind the planet on the far side
     sphPaint(b); if(b.rings) sphRings(b, 0, Math.PI);
     for(const m of b.moons){ const p=sphMoonPos(b,m), age = m.bornAt ? spheres.clock-m.bornAt : 9; g.fillStyle = age < 8 ? sphHot(2400-1500*age/8) : m.major ? '#e9e4d8' : 'rgba(210,205,195,0.55)'; if(age < 8){ g.save(); g.globalAlpha *= sphEase(age/0.6); sphDisc(p.x,p.y,m.r); g.fillStyle='#e9e4d8'; g.fill(); g.globalAlpha *= 1-age/8; g.fillStyle=sphHot(2500); g.fill(); g.restore(); continue; } g.beginPath(); g.arc(p.x,p.y,m.r,0,TAU); g.fill(); }
     if(b.flags){ g.fillStyle='#bfe8ff'; for(let k=0;k<Math.min(6,b.flags);k++){ g.fillRect(b.sx-b.sr*0.6+k*b.sr*0.25, b.sy-b.sr-4*S, 1.5*S, 3*S); } }
-    if(!b.debris){ g.font=`600 ${Math.max(11, 9*S)}px "Chakra Petch", sans-serif`; g.textAlign='center'; g.textBaseline='top'; g.lineJoin='round'; g.strokeStyle='rgba(4,7,13,0.8)'; g.lineWidth=3;   // a world's name, under it and under its moons, on a dark edge so a moon passing does not cut a letter (it was 8 px capitals, with the moons drawn across)
+    if(!b.debris || b.named){ g.font=`600 ${Math.max(11, 9*S)}px "Chakra Petch", sans-serif`; g.textAlign='center'; g.textBaseline='top'; g.lineJoin='round'; g.strokeStyle='rgba(4,7,13,0.8)'; g.lineWidth=3;   // a world's name, under it and under its moons, on a dark edge so a moon passing does not cut a letter (it was 8 px capitals, with the moons drawn across)
       const hit = b.heat && b.heat.halo ? spheres.clock-b.heat.t0 : 9; g.globalAlpha = Math.max(0, away ? 1-away/0.4 : hit < 2 ? sphEase((hit-1)/0.8) : 1); const ny = b.sy+b.sr+4*S+sphRoomBelow(b); g.strokeText(b.n, b.sx, ny); g.fillStyle='rgba(214,224,236,0.9)'; g.fillText(b.n, b.sx, ny); }
     g.globalAlpha = 1;
   }
@@ -9392,7 +9490,7 @@ function spheresDraw(){
   g.textAlign='center'; g.textBaseline='middle';
   g.fillStyle='rgba(226,234,243,0.92)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
   const more = !band.knows && band.acts.some(A=>A.kind==='theme' && !A.over && !A.back);   // until she has found out by herself that the music goes on (Jupiter's big tune is his second page)
-  g.fillText(pill ? (spheres.god ? 'Flick a world. Put a finger in its way.' : more ? 'Touch it again for more' : 'Touch a world to hear it') : spheres.god ? 'Put a block in a world\'s way' : 'Put a block on a world to hear it', CX, ty);
+  g.fillText(pill ? (spheres.god ? 'Flick a world, a moon or a rock' : more ? 'Touch it again for more' : 'Touch a world to hear it') : spheres.god ? 'Put a block in a world\'s way' : 'Put a block on a world to hear it', CX, ty);
   if(spheres.note){ g.fillStyle='rgba(255,243,214,'+Math.min(1,spheres.note.t).toFixed(2)+')'; g.font=`600 ${Math.max(11,10*S)}px "Chakra Petch", sans-serif`; g.fillText(spheres.note.txt, CX, ty+fs+8); }
   if(!pill){   // a printed planets block: the way back is to lift it
     g.fillStyle='rgba(226,234,243,0.8)'; g.font=`600 ${fs}px "Chakra Petch", sans-serif`;
