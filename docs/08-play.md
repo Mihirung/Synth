@@ -311,8 +311,9 @@ mode it stands in a world's way. The blocks already lying on the glass when the 
 wait until they are moved. (With hands in the air on, a pinch is a touch, as everywhere.)
 
 **The orchestra** is made in the page, not recorded: 23 sections, from ten violins that do
-not quite agree with one another to a tam-tam, each bounced once into a few short pieces
-of sound away from the page's own thread, when the Play shelf is open. No more than 48
+not quite agree with one another to a tam-tam, and ten more for what a collision is made
+of, each bounced once into a few short pieces of sound away from the page's own thread,
+when the Play shelf is open (32 MB in all). No more than 48
 notes sound at once, however many worlds are touched and whatever falls on them; whoever
 would be missed least makes room. `tests/spheres.test.js`
 holds every note to the score (`tests/planets-score.json`) and every world to its level.
@@ -335,11 +336,13 @@ touched keeps to its own clock, and one that has been touched falls by Newton's 
   slower and smaller the farther it gets, and after four or five seconds it is back. Only
   the very hardest throws can lose a world for good, and then one in fourteen does, with
   Neptune's last chords. (It was one in five of all that got there. In five minutes of
-  wild flicking 36 worlds were lost; now it is one.)
-- **Moons and rocks** can be taken too. A tap still plays them; a pull takes them away.
-  Thrown, a rock leaves a crater. A moon let go gently beside another planet becomes its
-  moon; let go in the open it goes round the Sun. A world on the loose knocks rocks out of
-  the belt and moons off other planets. New rocks drift in after half a minute.
+  wild flicking 36 worlds were lost; now it is two or three.)
+- **Moons and rocks** can be taken too. A tap still plays them, and a tap on a world
+  moves nothing; a pull takes them away. In the hand they are drawn larger, with the name
+  over the finger. Thrown, a rock leaves a crater. A moon let go gently beside another
+  planet becomes its moon; let go in the open it goes round the Sun. A world on the loose
+  knocks rocks out of the belt and moons off other planets, and so does a printed block
+  drawn across the sky of the real table. New rocks drift in after half a minute.
 - **A finger** in a planet's path is a wall it bounces off, unless there is something in it.
 - **Set down** gently somewhere else, a world goes round there. Turning back to ORRERY
   brings all ten back, each from where it is.
@@ -368,9 +371,32 @@ kept on a path where it can be watched. The moons of a world that is gone become
 worlds of their own. One flick is one event: a minute after Mars is thrown at Earth at
 least six worlds still have their names.
 
-Each meeting is heard as hard and as large as it is seen: the chord Mars ends on for a
-blow, Mercury's two keys melting into Venus's chord for a merging, the organ's slide from
-Uranus for a fall into the Sun, whose light comes with the chord at the end of the slide.
+Each meeting is heard as hard and as large as it is seen, and a great one is great because
+it is deep, wide and long, not because it is loud. Whatever was playing holds its breath;
+the rock cracks; a tone falls out of the floor, from 110 Hz to 33 in a second and a half
+for the largest, with a growl above it that a phone can play; the chord Mars ends on comes
+up dark; the ground rolls, pebbles scatter to the sides, and the bronze opens last and
+takes its time to leave. Each kind has its own share of that:
+
+| The meeting | What is heard |
+|---|---|
+| a rock on a world | a thud and a spray of pebbles |
+| a small world into a rocky one | the thud, a middling fall, the chord cut short, the ground |
+| into a giant | no crack at all: it swallows, and a slow wave goes round it from one side to the other |
+| a graze | a scrape that tears past from one side to the other, the chord bending down as it goes |
+| one breaks | all of it, and the chord swells once more when the molten drops come down |
+| both are broken up | the crack, a sixth of a second of nothing, the longest fall there is, and when it has rolled away, glass |
+| a merging | not a blow but a swell: two deep tones sliding into one under Mercury's two keys, which melt into Venus's chord |
+| into the Sun | the organ's slide from Uranus with a roar rising under it; the light comes with the chord at the end, and the lowest pipe is left standing |
+| pieces falling back | pebbles on stone, one handful at a time |
+
+The greatest is no louder than Mars and Jupiter at their own height: its loudest 0.4
+seconds are at -13 dBFS, a world broken at -14, a crater or a graze between -20 and -16.5,
+a rock between -25 and -20, and no peak is over -1.5. Blows that come on top of one
+another are one storm: each makes room for itself by being less, and the music goes down
+once and waits until they have done. No two are quite alike. And one meeting is one stroke and its tail: there is no
+drumming after it. (Each blow used to be followed by Mars's rhythm on the drums and a
+drum for every lump that fell back, and a few flicks made a march of it.)
 
 **Nothing in the sky flashes at anyone.** The light of a collision is drawn no wider than
 7.5 % of the screen's short side, nor is a molten world, and no more than two lights begin
