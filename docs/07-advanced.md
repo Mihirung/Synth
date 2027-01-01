@@ -49,7 +49,9 @@ WARM (a soft saturation stage before the compressor) and LOUD (hard limiting wit
 gain).
 
 "Sits by" means the block binds to the nearest suitable object within the control reach,
-exactly as the LFO and sequencer already do; a dashed purple line shows the binding.
+exactly as the LFO and sequencer already do; a dashed purple line shows the binding. These
+are the blocks each was made for; beside anything else it has a simpler answer, listed under
+*Any block beside any other* in [10-blocks.md](10-blocks.md).
 The "anywhere" blocks are global and need no line.
 
 ### Tuning
@@ -73,7 +75,9 @@ Web Audio voices ramp and settle per note, and the analogue models take attack, 
 sustain and release per voice inside the DSP. The faces are shapes: PLUCK (no sustain),
 KEYS, PAD, SWELL (a four-times-longer attack). By a **filter** it becomes a filter
 envelope: every note the table plays kicks the cutoff up (by velocity) and lets it
-fall back, which is the sound of every classic mono synth and was missing here.
+fall back, which is the sound of every classic mono synth and was missing here. With only a
+loop or a held tone going through the filter there are no notes, and it opens on the beat. By
+anything else it shapes the level of each note that block plays.
 
 ### Velocity and expression
 
@@ -108,6 +112,8 @@ step (FILL, so the pattern grows), or jump ahead a few steps (SKIP). Humanise ad
 to ±15 ms of timing and a little level variation. **Chain** walks a sequencer through
 two to six of its six patterns every N bars, as a loop, a ping-pong, at random, in a fixed
 song order, once through or shuffled, which gives the table an arrangement without a timeline.
+
+Any of the four beside a sound that no tune is playing brings a tune of its own and plays it.
 
 Every sequencer now carries a bank of six patterns (A–F) selected by its face; edits
 go into the current one and the bank persists with the scene.

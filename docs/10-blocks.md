@@ -505,9 +505,11 @@ is shown it. It is never shown unasked: the sentence under the tone does the ask
   sideways. There a table too small for the seating rules still takes blocks, anywhere they
   are whole on the disc, until it really is full.
 - **A block with nothing to work on says so.** A green block that no sound reaches reads
-  *Put me next to a sound* under its name; a purple one names the block it wants (*Put me
-  next to a tone block*, or in Synth words *an osc block*). While such a block is dragged, a dashed circle shows its reach:
-  the link forms when the other block's centre is inside it.
+  *Put me next to a sound* under its name, and so does a purple one (a mover or an air knob,
+  which turn anything with a ring, say *a block*). A purple block that is waiting also shows
+  the way: a row of dots runs from it to the nearest thing on the table it would work on. While such a block is dragged, a dashed
+  circle shows its reach: the link forms when the other block's centre is inside it. Beside
+  drum pads, harp strings, rods or a theremin's glow, near enough is standing at their edge.
 - **A touch goes to the nearest block**, measured from its centre in proportion to its
   size, not to the newest one; where two rings overlap, each block keeps its own side. The
   block touched last is drawn on top.
@@ -553,6 +555,41 @@ is shown it. It is never shown unasked: the sentence under the tone does the ask
 On the real table, with printed blocks under a camera, turning is relative (a block keeps
 its value however you put it down), a covered block stays in the music, and every control
 is drawn at real size outside the block: see `docs/04-hardware-build.md`.
+
+## Any block beside any other
+
+Nothing on this table is put beside something else and ignored. Each purple block has the
+things it was made for, and one plain answer for everything else:
+
+| put this | beside | and |
+| --- | --- | --- |
+| a green block | any sound, a tune or rhythm block that is playing itself, the song | the sound goes through it |
+| wobble | a tone, a filter, an echo | its ring swings: pitch, cutoff, echo time |
+| wobble | any other sound or green block | its level swings, down from where it is set and back |
+| envelope | a tone, a filter, a voice | its notes, its cutoff, its words are shaped |
+| envelope | any other sound or green block | each note it plays is shaped |
+| express, warp | any sound or green block | they work on the sound as it comes out |
+| tune | any sound | it plays it: drum pads, harp strings, rods, the theremin, a marble flicked for each note; beside a hum, hum anything and the tune comes out |
+| euclid, chain, steps, chance | a tune | it changes that tune |
+| euclid, chain, steps, chance | a sound that a tune is playing | it changes the tune that is playing it |
+| euclid, chain, steps, chance | a sound with no tune | it plays the sound with a tune of its own. A loop is cut to the rhythm, each piece in its own place; beside a loop, steps sets where the bar starts instead |
+| euclid, chain, steps, chance | nothing it can play | it plucks its own tune, as a tune block does |
+| motion, air knob | anything with a ring | it turns it |
+| a purple block | another purple block, and no sound in reach | it joins in on what that one is working on |
+| send | a green block anywhere | the nearest one, however far |
+
+The nearest wins. What a block was made for counts as a little nearer than it is (by a fifth),
+so a wobble between a tone and a loop goes to the tone. Key, tuning, speed, mover, scenes,
+master, stems and the conductor work on the whole table from anywhere. The planets have the
+table to themselves while they are out.
+
+**An envelope with no notes to follow follows the beat.** A loop, or a tone that holds, goes
+through a filter without ever playing a note, so an envelope beside that filter had nothing to
+open it. Now it opens on every beat, until somebody plays.
+
+Until January 2027 each purple block worked on two or three kinds of block and did nothing
+beside the rest, and a tune playing itself went straight to the middle past any filter or echo
+beside it. `tests/pairs.test.js` puts every kind beside every other and holds this table.
 
 ## Three gestures from the original table
 
@@ -831,9 +868,9 @@ a set of offbeat stabs, so the bank covers a fuller arrangement before you edit 
 whichever is playing.
 
 A sequencer beside an oscillator plays it, beside a loop slices it, beside a mic gates and
-retunes the voice. **With nothing to play it plays itself**: it plucks its pattern on a small
-string of its own, from the home note of the key, and sends it to the middle along a line
-that can be cut and mended like any other (a tap anywhere on the cut line mends it, on the
+retunes the voice, and beside an instrument plays it as a hand would. **With nothing to play it plays itself**: it plucks its pattern on a small
+string of its own, from the home note of the key, and sends it through the green block beside
+it, or to the middle, along a line that can be cut and mended like any other (a tap anywhere on the cut line mends it, on the
 block's own steps and dots too: there the line is mended before anything of the tune is
 changed). Put it beside something it can play and that
 takes the tune over. (Alone it used to go round in silence.)
@@ -939,7 +976,16 @@ ways to move a sound.
 
 ### lfo
 
-Wobbles the nearest oscillator, filter or delay. Rate on the ring, depth on the slider.
+Wobbles the nearest oscillator, filter or delay, and the level of anything else. Rate on the
+ring, depth on the slider.
+
+**You see what it does.** The handle of the setting it works swings with the sound: a filter's
+ring handle goes up and down exactly as the filter opens and shuts, a tone's as its pitch
+bends, a level's along its curve. A purple arc shows how far it goes and a hollow ring marks
+where you set it, which is still what a finger turns; the number under the block is the
+setting and does not move. An echo's time is its face and not its ring, so there its picture
+swings. A tone bending another tone does it too fast to see: a pale arc shows its reach. Under
+reduced motion the handle stands still and the arc shows the reach.
 
 **Eight faces**, which is why it is a truncated octahedron in the printed kit and not a cube:
 the four shapes free-running (0.05 to 16 Hz) and then the same four locked to the beat (four

@@ -125,6 +125,12 @@ string). A marble plays and never edits: it flips no face, sets no step, changes
 no note of the scale, no line and no tempo, and nothing it does is a step for Undo. The
 hints under the blocks stay too, since the table played them, not a hand.
 
+It does jostle what it bumps. The block gives a little the way it was hit, and one setting
+rocks and settles in half a second: a filter's cutoff, a tone's pitch, an echo's gap, a loop's
+speed, and for anything else its level. The handle rocks with it, harder for a harder knock, and
+ends exactly where it was set; a loop comes back onto the beat. A printed block rocks in sound
+only, since the marble is light and the block is not.
+
 The rim is still a tone circle, a note of the key for every place on it, but it only ticks:
 a short struck-glass sound, over in a quarter of a second, 10 dB and more under whatever
 the same marble plays on an instrument (`tests/play.test.js` holds it at least 6 dB under),
