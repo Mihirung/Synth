@@ -142,7 +142,7 @@ readily than a puck when nudged. Hollow it to 3 mm walls (about 125 cm³ of resi
 light enough; a felt dot in the middle of each face stops the sliding. The 60 mm cube is
 steadier and cheaper (65 cm³ hollowed) but holds six faces, not twelve.
 
-## The bodies kit: every function on 32 bodies (`print/bodies/`)
+## The bodies kit: every function on 34 bodies (`print/bodies/`)
 
 ![the bodies kit](bodies.png)
 
@@ -194,6 +194,8 @@ page, then run `node export_glyphs.js`, `python3 make_kit.py --bodies` and
 |---|---|---|---|---|
 | **osc** ×2 | cube | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE | pitch | level |
 | **loops** | cube | KICK · BEAT · HATS · BASS · CHORD · ARP | pitch: up and down the scale, or the drums' tuning | level |
+| **beats** | cube | HOUSE · HIP HOP · ROCK · LATIN · BREAKS · ELECTRO | how busy the beat is | level |
+| **note wheel** | cube | PIANO · MUSIC BOX · ORGAN · STRINGS · FLUTE · BASS | its note | level |
 | **rec and stems** | cube | 1 · 2 · 4 · 8 · 16 bars · STEMS | the take's pitch | level |
 | **mic and hum** | cube | LIVE · TUNED · FOLLOW · NOTES · HARMONY · OCTAVES | octave (hum) | level |
 | **air drums** | cube | FREE · ON THE GRID · BIG KIT · TOMS · ELECTRO · WOOD | kit pitch | level |
@@ -225,10 +227,12 @@ page, then run `node export_glyphs.js`, `python3 make_kit.py --bodies` and
 | **tempo and conductor** | cube | TEMPO · SWING · CLICK · conductor: TEMPO · DYNAMICS (one face blank) | BPM / swing / click pitch | click level |
 | **song** | cube | POP SONG · LITTLE SONG · BLUES · AABA · BUILD · FREE | which part to loop | song level |
 
-Thirty-two bodies, thirty-four with the two duplicates: 28 cubes, three truncated octahedra
-and one puck, for 191 code faces. Ids stay within the eight dots: the first four faces of
+Thirty-four bodies, thirty-six with the two duplicates: 30 cubes, three truncated octahedra
+and one puck, for 203 code faces. Ids stay within the eight dots: the first four faces of
 every type keep their old ids (type × 4 + face), and the faces beyond four are numbered on
-from 156 in type order, up to 208 (`markerType()` / `markerId()` in the instrument, and the
+from 156 in type order, up to 208. The note wheel (209 to 214) and the beats block (215 to 220)
+came after the first kit was printed, so all their faces are numbered after those and no older
+block changes its number (`markerType()` / `markerId()` in the instrument, and the
 same `marker_id()` here, both read from the `KIT` table).
 
 **What was added to make the faces whole.** Grouping by modes showed the gaps, so these

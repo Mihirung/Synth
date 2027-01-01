@@ -48,6 +48,9 @@ excluded, with reason.
 | **Relative rotation** | **done** | As on the original, turning moves a value from where it is and stops at the ends; an object keeps its value however it is put down. Circular parameters go round. |
 | **Rotation triggers the envelope** | **done** | An oscillator with an *envelope* block beside it sounds when it arrives and re-articulates on every new note you turn to, which is the original's built-in envelope with ours as a separate object. Turning a cube is the one thing a camera reads perfectly |
 | **Tonality edited note by note** | **done** | Twelve fields around the *key* block, tapped in and out, override the scale presets for the whole table. The same rim-tap pattern the sequencer's sixteen pads already use |
+| **Turning a block to play a tune** | **done** | The *note wheel*. On the original this was the Sampler: putting it down or turning it played a note, over twelve note slots and eight octave slots with no letters on them. Ours has the letters round it, follows the *key* block when there is one, and holds or rings according to its instrument |
+| **A grid of steps beside a block** | **done** | The *beats* block: eight named sounds by sixteen steps, six styles. The original's Sequencer opened a two-dimensional grid beside itself on its many-notes face; the named rows, the styles and the density control are from the company's later drum machine, SNAP (2017) |
+| **A tune drawn in one sweep** | **done** | A finger going round the *seq* block's pads sets every step it crosses |
 | Locking a finger parameter | **out of scope** | The original locked the touch parameter because a hand sweeping a multi-touch table knocks the value it just set. We have a camera over a screen, not a surface hands rest on, so we do not have that problem, and a slider that silently ignores you is a hidden mode not worth its cost |
 | Hold a finger on a connection to mute it | **out of scope** | We already swipe to cut and tap to mend, which is visible, deliberate and reliable through hand tracking. A third gesture on the same target would add an accidental-mute failure mode to buy a momentary variant |
 | Object subtype menu (drag the icon left) | **out of scope** | Ours is a tap on the block, which flips to the next face; the same job with one fewer step |
@@ -127,8 +130,8 @@ excluded, with reason.
   physical, many hands on one surface, which the Phase B table delivers; a networked variant
   is a one-flag change for anyone who wants org-internal collaboration instead of open sharing.
 
-The short version: every sound object and interaction the original Reactable had now exists
-here, plus the recorder, mic, and tangible tempo it had that we previously lacked, plus modern
+The short version: every sound object of the original Reactable now exists here, and the
+interactions that suit a table watched by a camera, plus the recorder, mic, and tangible tempo it had that we previously lacked, plus modern
 sharing, import, recording and MIDI, plus fifteen advanced blocks on the More shelf for the serious
 player. What remains is either polish, or belongs to the physical table, whose parts are now in
 `hardware/`.

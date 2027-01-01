@@ -102,9 +102,8 @@ it to come back.
 
 ## Why not a grid?
 
-The FruityLoops step grid (instruments × steps, each a button) is a fine way to write a
-pattern, and the table already has it in the round: the **seq** block's sixteen pads,
-pulled out for higher notes. What the grid never gave a child is the *shape* of a song.
+The step grid (sounds × steps, each a button) is a fine way to write a pattern, and the
+**beats** block is one. What a grid never gave a child is the *shape* of a song.
 The rim does: the parts are visible, named and the right length, and the whole thing is
 one lap of the table. That is the thing worth learning first.
 

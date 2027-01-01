@@ -1,4 +1,4 @@
-// Lumatable: the bodies kit. Every function on 32 bodies: a face is a mode, the turn the control, the slider the level. Ids for up to eight faces, every type through every face, the new faces doing what they say, a flipped body keeping its state, old scenes migrating, the sheets by body; and the resin kit's pictures: hardware/glyphs.json is the page's PICTO table as it stands, every picture can be cut at 1 mm, and the printed STL files are read back (every face by the page's own detector, every corner picture against the page's).   node tests/kit.test.js
+// Lumatable: the bodies kit. Every function on 34 bodies: a face is a mode, the turn the control, the slider the level. Ids for up to eight faces, every type through every face, the new faces doing what they say, a flipped body keeping its state, old scenes migrating, the sheets by body; and the resin kit's pictures: hardware/glyphs.json is the page's PICTO table as it stands, every picture can be cut at 1 mm, and the printed STL files are read back (every face by the page's own detector, every corner picture against the page's).   node tests/kit.test.js
 let pw; try{ pw = require('playwright'); }catch(e){ pw = require('/opt/node22/lib/node_modules/playwright'); }
 const { chromium } = pw;
 const fs=require('fs'), path=require('path'); const ROOT=path.resolve(__dirname,'..');
@@ -19,16 +19,16 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
       if(id<0 || id>255 || !mt || mt.type!==t || mt.variant!==v) bad.push(t+v+':'+id); if(seen.has(id)) bad.push('dup '+id); seen.set(id, 1);
       if(v >= nOptions(t)) bad.push('no such face '+t+v); }
     const shapes = {}; for(const b of bodies) shapes[b.shape] = (shapes[b.shape]||0)+1;
-    const every = TUIO_TYPES.filter(t=>!Object.keys(BODY_OF).includes(t));
+    const every = [...TUIO_TYPES, ...LATER_TYPES].filter(t=>!Object.keys(BODY_OF).includes(t));
     return { n: bodies.length, faces: seen.size, max: Math.max(...seen.keys()), extra: EXTRA_FACES.length, shapes, bad, unplaced: every, base: TUIO_TYPES.length*4, none: markerType(250) };
   });
-  check('32 bodies (28 cubes, 3 truncated octahedra, 1 two-sided puck) carry every type; 191 faces, ids unique, round-trip, within 8 bits; ids past the kit decode to nothing', k.n===32 && k.shapes.cube===28 && k.shapes.to===3 && k.shapes.puck===1 && k.faces===191 && k.max<=255 && k.bad.length===0 && k.unplaced.length===0 && k.none===null, JSON.stringify(k));
+  check('34 bodies (30 cubes, 3 truncated octahedra, 1 two-sided puck) carry every type; 203 faces, ids unique, round-trip, within 8 bits; ids past the kit decode to nothing', k.n===34 && k.shapes.cube===30 && k.shapes.to===3 && k.shapes.puck===1 && k.faces===203 && k.max<=255 && k.bad.length===0 && k.unplaced.length===0 && k.none===null, JSON.stringify(k));
 
   // 2. every type through every face by tapping (rec and stems arm on a double tap, so their faces are set directly), then everything sounds at once
   const all = await page.evaluate(async()=>{
     for(const o of [...objects]) destroyObject(o);   // the demo patch goes
     const bad = []; let i = 0;
-    for(const t of TUIO_TYPES){
+    for(const t of [...TUIO_TYPES, ...LATER_TYPES]){
       const o = spawn(t, CX + Math.cos(i)*TABLE_R*0.55, CY + Math.sin(i)*TABLE_R*0.55); i += 0.9;
       const n = nOptions(t), names = new Set();
       for(let f=0; f<n; f++){
@@ -42,7 +42,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     }
     await new Promise(r=>setTimeout(r, 1200));
     let lv = 0; for(const o of objects) lv = Math.max(lv, o.lv||0);
-    return { n: objects.length, types: TUIO_TYPES.length, bad, lv };
+    return { n: objects.length, types: TUIO_TYPES.length+LATER_TYPES.length, bad, lv };
   });
   check('every type steps through all its faces by tapping and wraps; the readout names each face; the whole kit on the table sounds', all.n===all.types && all.bad.length===0 && all.lv>0.02, JSON.stringify(all));
   await page.screenshot({ path:path.join(SHOTS,'kit-all.png') });
@@ -231,14 +231,14 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     return { gone, cleared, kept, none, ok, mig, heads, nIds: ids.length, maxId: Math.max(...ids), hasTO: /truncated octahedron/.test(sheet), cards: cardsHTML().includes('NOISE') };
   });
   check('camera: the same body on another face takes over the state (slots, slider), the old face goes; a different type does not; a v5 scene migrates ring choices to faces (HATS, 1/4, 4 bars, send and master swapped, key scale from the slider, octave +1)', cam.gone && cam.cleared && cam.kept && cam.none===null && cam.ok && cam.mig.sampler==='HATS' && cam.mig.delay==='1/4' && Math.abs(cam.mig.fb-0.425)<0.01 && cam.mig.rec===4 && cam.mig.sendLevel===0.25 && cam.mig.sendReach===0.6 && cam.mig.scale==='minor' && cam.mig.oct===12, JSON.stringify(cam));
-  check('the marker sheet is 32 bodies, 191 discs, ids within 8 bits, the truncated octahedra named; the cards know the new faces', cam.heads===32 && cam.nIds===191 && cam.maxId<=255 && cam.hasTO && cam.cards, JSON.stringify({heads:cam.heads, nIds:cam.nIds, maxId:cam.maxId, hasTO:cam.hasTO, cards:cam.cards}));
+  check('the marker sheet is 34 bodies, 203 discs, ids within 8 bits, the truncated octahedra named; the cards know the new faces', cam.heads===34 && cam.nIds===203 && cam.maxId<=255 && cam.hasTO && cam.cards, JSON.stringify({heads:cam.heads, nIds:cam.nIds, maxId:cam.maxId, hasTO:cam.hasTO, cards:cam.cards}));
 
   // 11. the resin kit cuts the page's own pictures. hardware/export_glyphs.js writes hardware/glyphs.json from PICTO, make_kit.py cuts it, and the printed files are read back here
   {
     const EX = require(path.join(ROOT, 'hardware', 'export_glyphs.js')), HW = path.join(ROOT, 'hardware');
     const built = EX.build(), have = fs.existsSync(path.join(HW, 'glyphs.json')) ? fs.readFileSync(path.join(HW, 'glyphs.json'), 'utf8') : '';
     const doc = have ? JSON.parse(have) : { glyphs:{} };
-    const live = await page.evaluate(()=>({ picto: Object.fromEntries(TUIO_TYPES.map(t=>[t, PICTO[t]])), types: TUIO_TYPES, bodies: kitBodies().map(b=>({ body:b.body, shape:b.shape, ids:b.faces.map(([t,v])=>markerId(t,v)), types:b.faces.map(f=>f[0]) })) }));
+    const live = await page.evaluate(()=>({ picto: Object.fromEntries([...TUIO_TYPES, ...LATER_TYPES].map(t=>[t, PICTO[t]])), types: [...TUIO_TYPES, ...LATER_TYPES], bodies: kitBodies().map(b=>({ body:b.body, shape:b.shape, ids:b.faces.map(([t,v])=>markerId(t,v)), types:b.faces.map(f=>f[0]) })) }));
     const differ = live.types.filter(t => !doc.glyphs[t] || doc.glyphs[t].d !== live.picto[t]), tight = built.report.filter(r=>r.spots.length).map(r=>r.type), redrawn = built.report.filter(r=>r.redrawn).map(r=>r.type);
     check('hardware/glyphs.json is the page\'s picture table as it stands: every block\'s entry is the PICTO the page is running, and the exporter run again writes the same file', have === built.text && differ.length===0 && Object.keys(doc.glyphs).length===live.types.length, JSON.stringify({ same: have===built.text, differ, pictures: Object.keys(doc.glyphs).length }));
     check('every picture can be cut at 1 mm in 9 mm: no gap between two ridges under 0.4 mm closes up by more than 0.1 mm2, with eight pictures changed by a rule for the relief, each still the picture its rule was written for', tight.length===0 && redrawn.length===0 && built.report.filter(r=>r.rule).length===8, JSON.stringify({ tight, redrawn, ruled: built.report.filter(r=>r.rule).map(r=>r.type+' '+r.before+'>'+r.worst), worst: Math.max(...built.report.map(r=>r.worst)) }));
@@ -336,7 +336,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
       }
     }
     const want = files.reduce((n, F)=>n+F.ids.length, 0), each = new Set(seen);
-    check('the printed files read: every code face of the 32 bodies, the two dice and the four-face cube, painted as after the wipe and seen by the page\'s own detector at 1.4 and 1.0 px/mm, is one marker with an id of its body and the disc at its true size; 219 faces, every id once', wrong.length===0 && codeFaces===want && each.size===want && want===219, JSON.stringify({ want, codeFaces, distinct: each.size, wrong: wrong.slice(0, 6) }));
+    check('the printed files read: every code face of the 34 bodies, the two dice and the four-face cube, painted as after the wipe and seen by the page\'s own detector at 1.4 and 1.0 px/mm, is one marker with an id of its body and the disc at its true size; 219 faces, every id once', wrong.length===0 && codeFaces===want && each.size===want && want===219, JSON.stringify({ want, codeFaces, distinct: each.size, wrong: wrong.slice(0, 6) }));
     const ruled = new Set(built.report.filter(r=>r.rule).map(r=>r.type)), list = live.types.filter(t=>t!=='send');
     const low = list.filter(t => !pics[t] || pics[t].iou < (ruled.has(t) ? 0.5 : 0.8)), flipped = list.filter(t => pics[t] && pics[t].self < 0.7 && pics[t].mirror > pics[t].iou-0.05);
     check('the picture standing in every corner of a face is the page\'s picture of that face\'s block: laid over the PICTO entry as the browser draws it (stroke a ninth of the box), they share four fifths of their ink (half, for the eight a rule changed), upright toward the corner, and none is its mirror image', low.length===0 && flipped.length===0 && list.every(t=>pics[t]), JSON.stringify({ low: low.map(t=>t+' '+(pics[t] ? pics[t].iou.toFixed(2) : 'none')), flipped, least: list.map(t=>[t, pics[t] ? +pics[t].iou.toFixed(2) : 0]).sort((a,b)=>a[1]-b[1]).slice(0, 10).map(x=>x.join(' ')), faces: list.reduce((n,t)=>n+(pics[t] ? pics[t].n : 0), 0) }));

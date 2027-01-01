@@ -155,6 +155,7 @@ On the table the picture is the state wherever it can be:
 | envelope, euclid | the envelope's own shape; the rhythm as dots on a ring |
 | waterphone | the bowl, with the water in it |
 | drums, conductor | the drum jumps when a pad is hit; the baton flicks on the beat |
+| note wheel | three piano keys, with the note it is on under them |
 
 Key, steps, chance, chain and scene also keep their one changing value in the body (the note,
 the count, the per cent, the pattern), under the picture. No block shows a letter code any
@@ -180,6 +181,7 @@ table, in what a waiting block says and in the help. There are two sets of words
 | wobble | LFO |
 | speed | tempo |
 | drums | air drums |
+| beats | drum grid |
 
 Loops, song, filter, harp, marbles, planets, waterphone, theremin, hum and everything else
 under More have one name in both. A face that would only say the name again is left out
@@ -210,6 +212,9 @@ in the block's colour), **what it is at**, with its unit (large), and **what tha
 | a tone's ring | Pitch / A3 / A below middle C | Pitch / A3 / 220 Hz |
 | a bass loop's ring | Pitch / 2 notes down / now G1 | Transpose / −2 scale steps / to G1 |
 | a drum loop's, a take's or a voice's ring | Pitch / 3 semitones up / higher | Transpose / +3 semitones / higher |
+| a note wheel's ring | Note / C#4 / or D flat | Note / C#4 / or D flat |
+| a beats block's ring | How busy / 6 more / 30 hits a bar | Density / 6 more / 30 hits a bar |
+| a tune's step beside the drums | Step 5 / Snare / pad 2 of 4 | the same |
 | a filter's ring | Brightness / 226 Hz / muffled | Cutoff / 226 Hz |
 | a filter's level | Edge / 50% / it rings | Resonance / Q 2.6 / +8.2 dB peak |
 | an echo's face, ring, level | Echo gap / 268 ms / half a beat; Repeats / 43% / about 5 echoes; Echo level / 50% | Time / 268 ms / 1/8 note; Feedback / 43% / about 5 echoes; Mix / 50% |
@@ -571,6 +576,8 @@ things it was made for, and one plain answer for everything else:
 | express, warp | any sound or green block | they work on the sound as it comes out |
 | tune | any sound | it plays it: drum pads, harp strings, rods, the theremin, a marble flicked for each note; beside a hum, hum anything and the tune comes out |
 | euclid, chain, steps, chance | a tune | it changes that tune |
+| chain, steps, chance | a beats block | it changes the beat: which style, how long the bar and which way round, how much is left to luck |
+| tune, euclid | a beats block | it plays the beat's synth, up and down the scale, over the beat |
 | euclid, chain, steps, chance | a sound that a tune is playing | it changes the tune that is playing it |
 | euclid, chain, steps, chance | a sound with no tune | it plays the sound with a tune of its own. A loop is cut to the rhythm, each piece in its own place; beside a loop, steps sets where the bar starts instead |
 | euclid, chain, steps, chance | nothing it can play | it plucks its own tune, as a tune block does |
@@ -582,6 +589,14 @@ The nearest wins. What a block was made for counts as a little nearer than it is
 so a wobble between a tone and a loop goes to the tone. Key, tuning, speed, mover, scenes,
 master, stems and the conductor work on the whole table from anywhere. The planets have the
 table to themselves while they are out.
+
+**A purple block lands already doing something you can hear.** An express block arrives a third
+of the way up, a warp an octave up, which is in tune with everything; turn either back to
+nothing if nothing is what you want.
+
+**The handle moves with the sound.** While a wobble, an envelope or a passing marble is working
+on a ring or a level, that ring's handle swings exactly as the sound does, and a hollow ring
+stays where you set it.
 
 **An envelope with no notes to follow follows the beat.** A loop, or a tone that holds, goes
 through a filter without ever playing a note, so an envelope beside that filter had nothing to
@@ -627,6 +642,8 @@ already had an equivalent we kept ours.
 |---|---|---|---|
 | **osc** (tone) | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE, then the wave drawn beside it, if there is one | pitch, in key (turning plays it, with an envelope beside it) | level |
 | **loops** | KICK · BEAT · HATS · BASS · CHORD · ARP | pitch: up and down the scale (bass, chord, arp), or the drums' tuning (kick, beat, hats) | level |
+| **beats** (drum grid) | HOUSE · HIP HOP · ROCK · LATIN · BREAKS · ELECTRO | how busy: half way as it was made | level |
+| **note wheel** | PIANO · MUSIC BOX · ORGAN · STRINGS · FLUTE · BASS | its note, and past the top the next octave | level |
 | **rec** (record) | 1 · 2 · 4 · 8 · 16 bars | the pitch of the take, an octave either way | level |
 | **mic** (voice) | LIVE · TUNED | the pitch of the voice, an octave either way | level |
 | **seq** (tune) | patterns A · B · C · D · E · F | the step it starts on (shift) | note length (gate) |
@@ -793,6 +810,54 @@ to the top at once.
 
 Imported audio appears as extra faces on screen (a loop of your own is fitted to the bar).
 
+### beats (drum grid)
+
+A whole beat in one block. Tap it in the tray and it is playing. Its grid opens beside it: eight
+rows, a sound each, by the sixteen steps of a bar. Tap a square and that row's sound plays at that
+point of the bar; tap it again and it is gone; drag along a row for a run of them.
+
+| row | its four sounds |
+| --- | --- |
+| kick | Kick · Boom · Thud · Knock |
+| snare | Snare · Snap · Clap · Rim |
+| hat | Hat · Soft hat · Tick · Shaker |
+| open hat | Open hat · Ride · Splash · Sizzle |
+| tom | High tom · Mid tom · Low tom · Zoom |
+| percussion | Cowbell · Conga · Clave · Jingle |
+| effect | Zap · Whoosh · Scratch · Crash |
+| synth hit | Stab · Chord · Bass · Blip, in the key of the table |
+
+Touch a row's name to hear it. The arrow beside the name goes on to the next of its four.
+
+**Six styles, one a face**: House, Hip hop, Rock, Latin, Breaks, Electro. Each has its own sounds
+and its own beat, and keeps what you change on it. Choose one along the top of the grid, tap the
+middle of the block, or turn the cube. **Clear** empties the style that is up, and then offers to
+bring it back as it was made.
+
+**The ring is how busy the beat is.** Half way is the beat as it stands. Back, and hits drop out,
+the least important first, down to a single kick. On, and quiet ones join in. Neither touches
+what you drew: a hit the ring has left out shows as an outline, one it has put in as a small dot.
+
+On a tablet or a desktop the grid opens by itself when there is a clear place for it. On a phone
+it waits to be asked, and shows two beats at a time so that the squares stay a finger wide. Tap
+the block's ring of sixteen dots to open it and to put it away; drag it by its edge to move it.
+On the real table a pinch over a square is a tap.
+
+### note wheel
+
+A piano bent into a ring: twelve letters round the block like the hours of a clock, C at the top.
+Turn it to a G, then a C, a D, an A, a D flat, and it plays them. It sounds the note it **arrives**
+at: notes passed in a quick turn stay silent, and a slow turn plays every one. Past the top is the
+next octave, three in all. Or touch the letters, and slide along them.
+
+All twelve play until a **key** block is on the table. Then only the notes of the key do; the
+others go dim, and touching one gives its nearest neighbour.
+
+Six faces, six instruments. A piano, a music box and a bass ring on; an organ, strings and a flute
+sound for as long as you hold them (a printed block, which nobody can be seen to let go of, holds
+for two and a half seconds). Put a **tune** block beside it and the tune plays it from the note it
+is on, so turning the wheel moves the tune.
+
 ### rec
 
 Records the whole table for a number of bars, then loops it. **The face is the length**: 1, 2,
@@ -859,7 +924,9 @@ again to clear it. **A sequencer that is touched opens**: its pads reach out as 
 little piano's keys, so that a step is a finger wide; each is a spoke as long as its note
 is high, with a dot at its end, and a hand sweeps round with the tune. It closes three
 seconds after the last touch. (Not on the real table, where nothing on the glass is
-touched.) With an **express** block anywhere on the table the pads gain a third
+touched.) **Sweep a finger round the pads to draw a whole tune in one go**: every step it
+crosses comes on, as high as the finger is far out. In and out along one spoke still sets only
+that step. With an **express** block anywhere on the table the pads gain a third
 state, so the cycle becomes off, on, accented, off, and the accents drive the velocity.
 
 **Six patterns now, one per face** (A to F, where there were four). E is a bass line and F is
@@ -868,7 +935,9 @@ a set of offbeat stabs, so the bank covers a fuller arrangement before you edit 
 whichever is playing.
 
 A sequencer beside an oscillator plays it, beside a loop slices it, beside a mic gates and
-retunes the voice, and beside an instrument plays it as a hand would. **With nothing to play it plays itself**: it plucks its pattern on a small
+retunes the voice, and beside an instrument plays it as a hand would. A step that is being
+set says what it will play, and plays it: a note on a tone, *Snare* beside the drums, *string 4 of
+11* beside the harp. **With nothing to play it plays itself**: it plucks its pattern on a small
 string of its own, from the home note of the key, and sends it through the green block beside
 it, or to the middle, along a line that can be cut and mended like any other (a tap anywhere on the cut line mends it, on the
 block's own steps and dots too: there the line is mended before anything of the tune is

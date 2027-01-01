@@ -62,6 +62,8 @@ under any of it.
 |---|---|---|---|---|---|
 | **theremin** | drag a finger in its field: nearer the block is higher | on the table, the block is the antenna: a hand closer to it is higher, a second hand's height is the volume; at a webcam, pitch runs left to right | range, 1–4 octaves | level | FREE · IN KEY · GLIDE |
 | **air drums** | tap the four pads around it; slide onto another pad for a roll | strike downward over a pad; the depth of the strike is the velocity | drum pitch, 6 semitones down to 6 up | level | FREE · ON THE GRID · BIG KIT · TOMS · ELECTRO · WOOD |
+| **beats** | tap the squares of its grid: eight sounds by the sixteen steps of a bar | pinch over a square | how busy the beat is | level | HOUSE · HIP HOP · ROCK · LATIN · BREAKS · ELECTRO |
+| **note wheel** | turn it to a letter, or touch and slide along the letters | a fingertip on a letter | its note, three octaves | level | PIANO · MUSIC BOX · ORGAN · STRINGS · FLUTE · BASS |
 | **harp** | sweep across the strings that fan out from it, or tap one string to pluck it | sweep a fingertip across them in the air | its lowest string, the root (C2–C4 in C) | level | HARP · NYLON · STEEL · BELL · GLASS · KOTO |
 | **marbles** | flick from the ring around it to launch a marble; it plays whatever it rolls over | pinch on the ring and flick | marble speed, and how many blocks one can bounce off | level of its own voice (the rim's tick) | FLICK · ONE A BAR · TWO A BAR · EVERY BEAT |
 | **hum** | hum or sing into the microphone | — | pitch, 2 octaves down to 2 up | level | FOLLOW · NOTES · HARMONY · OCTAVES |
@@ -127,7 +129,8 @@ hints under the blocks stay too, since the table played them, not a hand.
 
 It does jostle what it bumps. The block gives a little the way it was hit, and one setting
 rocks and settles in half a second: a filter's cutoff, a tone's pitch, an echo's gap, a loop's
-speed, and for anything else its level. The handle rocks with it, harder for a harder knock, and
+speed, a wobble's depth, and for anything else that sounds its level. The other purple blocks
+only give. The handle rocks with it, harder for a harder knock, and
 ends exactly where it was set; a loop comes back onto the beat. A printed block rocks in sound
 only, since the marble is light and the block is not.
 

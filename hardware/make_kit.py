@@ -39,7 +39,7 @@ Run:  python3 make_kit.py                 writes print/kit/*.stl (deboss)
       python3 make_kit.py --cube osc      a 60 mm cube: faces 1-4 of one object in relief, two blank
       python3 make_kit.py --hex key       a hexagonal puck for an advanced object
       python3 make_kit.py --round rec     a plain round puck for any object
-      python3 make_kit.py --bodies        the bodies kit, 32 bodies, to print/bodies
+      python3 make_kit.py --bodies        the bodies kit, 34 bodies, to print/bodies
       python3 make_kit.py --body lfo,send one or two bodies of it
 """
 import math, os, re, sys, json, hashlib, argparse
@@ -67,6 +67,18 @@ def tuio_types():
 
 
 TYPES = tuio_types()
+
+
+def later_types():
+    """the kinds added after the first kit was printed: all their faces are numbered after everything else, so that no printed block changes its number"""
+    try:
+        html = open(os.path.join(HERE, '..', 'prototype', 'index.html'), encoding='utf-8').read()
+        return re.findall(r"'([a-z]+)'", re.search(r"const LATER_TYPES = \[(.*?)\];", html, re.S).group(1))
+    except Exception:
+        return ['wheel', 'beat']
+
+
+LATER = later_types()
 
 
 def kit_table():
@@ -97,12 +109,13 @@ FACES = {}
 for _b in KIT:
     for _t, _v in _b['faces']:
         FACES[_t] = max(FACES.get(_t, 0), _v + 1)
-EXTRA = [(t, v) for t in TYPES for v in range(4, FACES.get(t, 1))]   # ids from len(TYPES)*4 up, as in the instrument
+EXTRA = [(t, v) for t in TYPES for v in range(4, FACES.get(t, 1))] \
+    + [(t, v) for t in LATER for v in range(FACES.get(t, 1))]   # ids from len(TYPES)*4 up, as in the instrument
 
 
 def marker_id(type_, variant=0):
     """the instrument's marker id: four faces of every type first, the faces beyond four numbered on from there"""
-    if variant < 4:
+    if variant < 4 and type_ not in LATER:
         return TYPES.index(type_) * 4 + variant
     return len(TYPES) * 4 + EXTRA.index((type_, variant))
 

@@ -165,8 +165,8 @@ most of Phase 2 of the plan:
   relief on top, so a wipe of paint colours the code. An experimental set puts twelve objects on
   one 100 mm dodecahedron, the object's glyph in every corner of its face, so two dice hold the
   whole kit. The **bodies kit** ([`hardware/print/bodies/`](hardware/print/bodies/)) puts every
-  function on 32 bodies, the faces of each body being the modes of one thing: 28 cubes, three
-  truncated octahedra (the LFO, the key, the tuning) and a two-sided send puck, 191 code faces,
+  function on 34 bodies, the faces of each body being the modes of one thing: 30 cubes, three
+  truncated octahedra (the LFO, the key, the tuning) and a two-sided send puck, 203 code faces,
   each read back out of its mesh by `check_kit.py`. The picture in the corners of a resin face
   is the block's own pictogram from the instrument: `hardware/export_glyphs.js` writes the
   page's table out for the kit, so screen, paper and resin cannot drift apart. See

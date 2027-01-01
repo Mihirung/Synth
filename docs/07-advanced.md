@@ -122,7 +122,8 @@ go into the current one and the bank persists with the scene.
 
 Six snapshots of the whole table, one per face. Placing the block stores what is
 playing into the face that is up; the small dot above it (on screen) or lifting the
-block and setting it straight back down (physical) stores again. Turning the block
+block and setting it straight back down (physical) stores again. A snapshot keeps the twelve
+notes chosen on the **key** block and the squares of a **beats** block too. Turning the block
 **morphs** from what is live toward the snapshot: every object's turn and arc glide,
 discrete things (a loop choice, a waveform, a pattern) switch at the halfway point.
 Turn it back to zero and the table returns to where it was before the morph started.
@@ -247,13 +248,14 @@ generator (`hardware/make_parts.py`) is pure Python and checks each mesh is wate
 `hardware/markers-60mm.html` and `markers-52mm.html` are the marker sheets, one body at
 a time in face order; `hardware/cards.html` prints a card per object with what turning,
 sliding and flipping does. See `hardware/README.md` for print settings and assembly, and
-for the **bodies kit**: every function of the table on 32 bodies (28 cubes, three
+for the **bodies kit**: every function of the table on 34 bodies (30 cubes, three
 truncated octahedra for the LFO, the key and the tuning, and a two-sided send puck), the
 faces of each body being the modes of one thing.
 
 Markers carry eight ID dots at 45° (256 ids). The first four faces of every type keep
 their ids (type × 4 + face); the faces beyond four are numbered on from 156 in type
-order, 191 faces in all, the highest id 208. The detector, the sheet and the kit
+order, and the twelve of the two newest blocks (note wheel 209 to 214, beats 215 to 220)
+after those, so no block printed earlier changes its number: 203 faces in all. The detector, the sheet and the kit
 generator read the same table, and the round-trip tests render each marker and read it
 back, on paper (`tests/faces.test.js`) and out of the printed meshes
 (`hardware/check_kit.py`).

@@ -28,7 +28,7 @@ if __name__ == '__main__':
     W, H = cols * cw, rows * ch + 44
     body = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W, H, W, H),
             '<rect width="100%" height="100%" fill="#0b1220"/>',
-            '<text x="%d" y="26" fill="#8a97a8" font-family="sans-serif" font-size="13" text-anchor="middle" letter-spacing="3">THE BODIES KIT · EVERY FUNCTION ON 32 BODIES · A FACE IS A MODE, THE TURN IS THE CONTROL, THE SLIDER IS THE LEVEL</text>' % (W // 2)]
+            '<text x="%d" y="26" fill="#8a97a8" font-family="sans-serif" font-size="13" text-anchor="middle" letter-spacing="3">THE BODIES KIT · EVERY FUNCTION ON 34 BODIES · A FACE IS A MODE, THE TURN IS THE CONTROL, THE SLIDER IS THE LEVEL</text>' % (W // 2)]
     for i, e in enumerate(K.KIT):
         m = K.body_of(e)
         cx, cy = (i % cols) * cw + cw // 2, 44 + (i // cols) * ch + ch // 2 - 14

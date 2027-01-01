@@ -62,7 +62,8 @@ function pageTable(html){
   const picto = new Function(m[0] + '\nreturn PICTO;')();
   const tm = html.match(/const TUIO_TYPES = \[([\s\S]*?)\];/);
   if(!tm) throw new Error('TUIO_TYPES not found in the page');
-  const types = tm[1].match(/'([a-z]+)'/g).map(s => s.slice(1, -1));
+  const later = html.match(/const LATER_TYPES = \[([\s\S]*?)\];/);
+  const types = (tm[1] + ',' + (later ? later[1] : '')).match(/'([a-z]+)'/g).map(s => s.slice(1, -1));
   /* the table's fingerprint, the same sum check_kit.py takes without running any script: comments and white space do not count */
   const plain = m[0].split('\n').map(l => l.replace(/\s*\/\/.*$/, '')).join('').replace(/\s+/g, '');
   return { picto, types, hash: crypto.createHash('sha256').update(plain).digest('hex').slice(0, 16) };
