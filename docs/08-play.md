@@ -330,13 +330,21 @@ touched keeps to its own clock, and one that has been touched falls by Newton's 
   a thousandth of the Sun. So the world in her hand, or just thrown or struck, weighs as
   much as it looks (Jupiter about a seventh of the Sun). Drag it about and the others lean
   and swing towards it with a bright trail, and the belt bunches up as it goes by. One
-  that is only drawn never falls into the Sun. Left alone for some ten seconds, the worlds
-  drift home and the sky is whole again.
-- **The edge.** The squeezing goes on without end, so a world thrown outwards is drawn
-  slower and smaller the farther it gets, and after four or five seconds it is back. Only
-  the very hardest throws can lose a world for good, and then one in fourteen does, with
-  Neptune's last chords. (It was one in five of all that got there. In five minutes of
-  wild flicking 36 worlds were lost; now it is two or three.)
+  that is only drawn never falls into the Sun, and left alone it drifts home.
+- **Passing by.** Every world bends the path of whatever passes it: a throw that goes by
+  Jupiter at two and a half times his radius is turned some thirty degrees, by Earth ten
+  or so. The bend comes mostly once it is past, so what she aims at she still hits. A world
+  that comes close to another pulls its moons' orbits long and lopsided, and they are round
+  again after a minute. Slower and closer still, it takes them: *Jupiter has taken the Moon
+  from Earth*. A moon or a rock that drifts slowly by a planet is caught.
+- **The edge.** A world thrown out is not put back where it was. It climbs until the Sun has
+  stopped it, and falls back on the path it was thrown on: thrown gently it is gone for two
+  or three seconds, hurled for eight or nine, and then it comes in faster; thrown out at a
+  slant it comes in on another side of the sky. Nearing the Sun it grows a tail. It goes
+  round like a comet, once more out and in if it was thrown hard, and its path settles into
+  an orbit of its own, farther out the harder it was thrown. Turning to ORRERY puts all ten
+  back. Only the very hardest throws can lose a world for good, and then one in fourteen
+  does, with Neptune's last chords.
 - **Moons and rocks** can be taken too. A tap still plays them, and a tap on a world
   moves nothing; a pull takes them away. In the hand they are drawn larger, with the name
   over the finger. Thrown, a rock leaves a crater. A moon let go gently beside another
@@ -362,7 +370,10 @@ touched keeps to its own clock, and one that has been touched falls by Newton's 
 
 A world that has melted stays hot for half a minute and only ever cools: white, yellow,
 orange, red, then a crust that closes over it plate by plate. Mass and momentum are what
-the two brought. Debris that flies free feels the Sun and nothing else; debris bound to a
+the two brought, and so is size: what the eye sees of the two is added, less a little for
+the crush of the greater weight. Two equal worlds make one 37 % wider, Mars makes Earth a
+quarter wider, and the order does not matter. (As balls of rock they would add up to 26 %
+and 17 %, which looks like nothing.) Debris that flies free feels the Sun and nothing else; debris bound to a
 world orbits it or falls back. While it is the event a world is drawn larger, up to three
 and a half times, because Earth is nine pixels across on a phone: it swells as it melts
 and shrinks again as it cools. The physics keeps its real size, and a finger can take hold
@@ -396,7 +407,9 @@ a rock between -25 and -20, and no peak is over -1.5. Blows that come on top of 
 another are one storm: each makes room for itself by being less, and the music goes down
 once and waits until they have done. No two are quite alike. And one meeting is one stroke and its tail: there is no
 drumming after it. (Each blow used to be followed by Mars's rhythm on the drums and a
-drum for every lump that fell back, and a few flicks made a march of it.)
+drum for every lump that fell back, and a few flicks made a march of it.) In God mode the
+themes leave out their beat as well, Mars's five in a bar above all, and keep their tunes;
+and the theme of a world that is gone goes with it.
 
 **Nothing in the sky flashes at anyone.** The light of a collision is drawn no wider than
 7.5 % of the screen's short side, nor is a molten world, and no more than two lights begin
