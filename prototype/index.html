@@ -274,6 +274,7 @@
   body.tray-side .shelf .lbl{height:18px;box-sizing:border-box;line-height:14px}
   body.tray-side .srow.lone #handsBtn{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px;height:60px;padding-top:0}   /* a switch, not a block: its picture and its words side by side, across the shelf */
   body.tray-side .srow.lone #handsBtn .chipico{width:44px;height:44px}
+  body.tray-side .srow.lone.share #handsBtn{grid-column:span var(--free,2);height:var(--rh)}   /* (beside the last blocks, where they leave it room) */
   body.tray-side #tray.vscroll .spawn{touch-action:pan-y}
   /* a shelf taller than the screen (More, on a tablet and on a phone held sideways) fades at whichever end has more beyond it */
   body.tray-side #tray.vscroll #shelves{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
@@ -331,6 +332,9 @@
   #beatGrid b.on::after{background:var(--gen)} #beatGrid b.v1::after{opacity:.6} #beatGrid b.v3::after{background:#ffd28c} #beatGrid b.out::after{background:none;border:1.5px solid rgba(255,184,77,.5)} #beatGrid b.add::after{inset:28%;background:rgba(255,184,77,.75)}
   #beatGrid b.now::after{background:rgba(199,211,224,.26)} #beatGrid b.on.now::after{background:#fff6e4;opacity:1}
   .bsweep{position:absolute;top:0;bottom:0;left:0;width:var(--cw);border-radius:7px;background:rgba(255,255,255,.09);pointer-events:none;opacity:0}
+  /* on the real table everything in it is measured in printed blocks (--u, 26 mm), not in the phone's points: what matters is how big it is on the TV */
+  #beatGrid.tbl button,#beatGrid.tbl.half .bbar button{font-size:calc(.38*var(--u))} #beatGrid.tbl .bbar button{height:calc(1.1*var(--u));padding:0 calc(.25*var(--u))} #beatGrid.tbl .bx{width:calc(1.1*var(--u));padding:0}
+  #beatGrid.tbl .bpad{width:calc(var(--head) - .8*var(--u))} #beatGrid.tbl .bsnd{width:calc(.8*var(--u))}
   @media (prefers-reduced-motion:reduce){ #beatGrid.in{animation:none} }
   #syncPanel{position:fixed;top:78px;right:16px;z-index:5;width:300px;padding:14px 16px;border-radius:14px;
     background:rgba(10,17,30,.72);border:1px solid rgba(255,255,255,.1);
@@ -1588,7 +1592,7 @@ function trayFit(){
     let cols = 2; while(!fits(cols) && cols < 4 && tileOf(cols+1) >= (low ? 78 : 84)) cols++;
     tray.style.setProperty('--trayW', (cols*tileOf(cols)+12)+'px'); sh.style.removeProperty('height');
     for(const el of shelves){ const p = sidePlan(el, cols, room, small, big, low); dress(el, p.rh, Math.max(44, Math.min(low ? 60 : 64, Math.floor(p.rh-nameH-10))));
-      for(const { row, lines, lone } of p.rows){ row.classList.remove('scrolls','end'); row.classList.toggle('lone', lone); row.style.setProperty('--cols', cols); row.style.removeProperty('--cw');
+      for(const { row, lines, lone, free } of p.rows){ row.classList.remove('scrolls','end'); row.classList.toggle('lone', lone); row.classList.toggle('share', !!free); row.style.setProperty('--free', free||2); row.style.setProperty('--cols', cols); row.style.removeProperty('--cw');
         for(const l of lines) for(const b of l.tiles){ b.classList.toggle('airT', !!l.airT); b.classList.toggle('airB', !!l.airB); } } }
   } else {
     const pad = phone ? 9 : 12, room = h - top - 10 - 2*(above+6) - safe - (phone ? sw.offsetHeight : 6) - pad;   // all of the height the disc has no use for; at the least, what the tray always had
@@ -1596,7 +1600,7 @@ function trayFit(){
     for(const el of shelves){ const rows = [...el.querySelectorAll('.srow')], n = !phone && rows.length===1 ? 2 : lines, rh = Math.min(phone ? 88 : 112, Math.floor(tall/n*2)/2); let least = 150;
       rows.forEach((row, i)=>{ const kids = kidsOf(row), avail = row.clientWidth, cell = +row.dataset.cell || TRAY.cell, per = Math.ceil(kids.length/(rows.length===1 || !phone ? n : i===0 ? lines-1 : 1)); let cw = Math.min(150, Math.floor(avail/per*10)/10); const scrolls = cw < cell;
         if(scrolls) cw = Math.floor(avail/(Math.max(1, Math.floor(avail/cell-0.5))+0.5)*10)/10; least = Math.min(least, cw);
-        row.classList.remove('lone'); row.classList.toggle('scrolls', scrolls); if(!scrolls) row.classList.remove('end'); for(const b of kids) b.classList.remove('airT','airB');
+        row.classList.remove('lone','share'); row.classList.toggle('scrolls', scrolls); if(!scrolls) row.classList.remove('end'); for(const b of kids) b.classList.remove('airT','airB');
         row.style.setProperty('--cols', per); row.style.setProperty('--cw', cw+'px'); });
       dress(el, rh, Math.max(44, Math.floor(Math.min(phone ? 60 : 72, rh-nameH-(phone || rh < 84 ? 6 : 10), least-12)))); }
   }
@@ -1604,13 +1608,14 @@ function trayFit(){
   trayScrollLook(); handsFit();
 }
 /* One shelf down the side, in `cols` columns with `room` px of height. Where a new kind of block begins on a new row (data-g) there is a little more air, given half
-   to the row above and half to the row below, so that the tiles still meet. The hands switch is a switch and not a block: it has a row to itself. */
+   to the row above and half to the row below, so that the tiles still meet. The hands switch is a switch and not a block: it has a row to itself, or
+   what is left of the last row where that is two tiles or more. */
 function sidePlan(el, cols, room, small, big, low){
   const AIR = 5, HANDS = 60, HEAD = low ? 0 : 18; let y = 12, n = 0; const heads = el.querySelectorAll('.lbl').length;
-  const rows = [...el.querySelectorAll('.srow')].map(row=>{ const kids = kidsOf(row), at = kids.findIndex(b=>b.id==='handsBtn'), lone = at >= 0, lines = [];
-    kids.forEach((b, i)=>{ if(lone && i===at){ lines.push({ tiles:[b], hands:true }); return; } if((lone && i > at ? i-at-1 : i)%cols===0) lines.push({ tiles:[] }); lines[lines.length-1].tiles.push(b); });
+  const rows = [...el.querySelectorAll('.srow')].map(row=>{ const kids = kidsOf(row), at = kids.findIndex(b=>b.id==='handsBtn'), lone = at >= 0, left = lone && at%cols ? cols-at%cols : 0, free = left > 1 ? left : 0, lines = [];
+    kids.forEach((b, i)=>{ if(lone && i===at){ if(free) lines[lines.length-1].tiles.push(b); else lines.push({ tiles:[b], hands:true }); return; } if((lone && i > at ? i-at-1 : i)%cols===0) lines.push({ tiles:[] }); lines[lines.length-1].tiles.push(b); });
     lines.forEach((l, i)=>{ if(i && !l.hands && l.tiles[0].hasAttribute('data-g')) l.airT = lines[i-1].airB = AIR; });
-    for(const l of lines){ if(l.hands) y += HANDS; else n++; y += (l.airT||0)+(l.airB||0); } return { row, lines, lone }; });
+    for(const l of lines){ if(l.hands) y += HANDS; else n++; y += (l.airT||0)+(l.airB||0); } return { row, lines, lone, free }; });
   y += heads*HEAD; const most = (room-y)/n; if(most >= small) return { rows, rh:Math.floor(Math.min(big, most)*2)/2, slides:false };
   const cut = rh => { let t = 6; for(const { lines } of rows){ if(heads) t += HEAD; for(const l of lines){ const tall = (l.hands ? HANDS : rh)+(l.airT||0)+(l.airB||0); if(t+tall > room) return (room-t)/rh; t += tall; } } return 1; };   // how much of a row shows at the foot
   let rh = small; while(rh < big+6 && !(cut(rh) >= 0.48 && cut(rh) <= 0.62)) rh += 0.5;
@@ -4950,7 +4955,8 @@ function beatPlayIdx(o){ if(!audio || !o.playQ) return -1; const now = visNow();
 function beatSide(nx, ny){ return Math.round((((Math.atan2(ny, nx)+Math.PI/2)/TAU)%1+1)%1*8)%8; }
 
 /* ---- the grid itself: a sheet beside the block, with a line to it. It belongs to the page and not to the picture, so its squares are crisp and a finger's own ----
-   Wide screens show the whole bar. On a phone sixteen squares across would be 20 px each, so it shows half a bar at a time. */
+   Wide screens show the whole bar. On a phone sixteen squares across would be 20 px each, so it shows half a bar at a time. On the real table it does too, in squares
+   of 22 mm: that narrow it stands on the glass beside the disc, where no block is, and inside the part of a phone's wide picture that the TV shows. */
 const BG = { o:null, at:-1, key:'', cw:0, ch:0, head:0, cols:16, page:0, x:0, y:0, w:0, h:0, cells:[], pads:[], paint:new Map(), seen:'' };
 const SVG_NEXT = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
 function beatGridMake(){
@@ -4969,26 +4975,28 @@ function beatGridMake(){
    other blocks than over the tray */
 function beatPlace(o){
   const rects = chromeRects(), top = Math.max(6, ...rects.filter(r=>r.top < 4 && r.width > W*0.6).map(r=>r.bottom+6)), tall = H-top-8, wide = W-12, u = TABLE.on && TABLE.unit ? TABLE.unit : 0, small = wide < 560;
-  BG.head = Math.round(u ? Math.max(120, 2.6*u) : small ? 96 : 116); BG.cols = (wide-BG.head-22)/16 < (TOUCH.matches ? 27 : 20) ? 8 : 16; if(BG.cols===16) BG.page = 0;
-  BG.cw = Math.floor(Math.min(u ? Math.max(38, 0.95*u) : BG.cols===8 ? 40 : 37, (wide-BG.head-22)/BG.cols)); const bar = u ? 52 : 46;
-  BG.ch = Math.floor(Math.max(22, Math.min(u ? Math.max(38, 0.95*u) : 36, (tall*(small ? 0.56 : 0.66)-bar-10)/8)));
+  const cut = u ? Math.max(0, (W-H*16/9)/2) : 0, x0 = cut+6, x1 = W-cut-6; let bar = 46;
+  if(u){ BG.head = Math.round(3.1*u); BG.cols = 8; BG.cw = Math.floor(0.86*u); BG.ch = Math.floor(Math.min(0.9*u, (tall-1.2*u-10)/8)); bar = Math.round(1.2*u); }
+  else { BG.head = small ? 96 : 116; BG.cols = (wide-BG.head-22)/16 < (TOUCH.matches ? 27 : 20) ? 8 : 16; BG.cw = Math.floor(Math.min(BG.cols===8 ? 40 : 37, (wide-BG.head-22)/BG.cols)); BG.ch = Math.floor(Math.max(22, Math.min(36, (tall*(small ? 0.56 : 0.66)-bar-10)/8))); }
+  if(BG.cols===16) BG.page = 0;
   BG.w = BG.head+BG.cols*BG.cw+(BG.cols/4-1)*4+16; BG.h = bar+BG.ch*8+10; BG.bar = bar;
   OFF = offOf(o); const own = R_ARC1()+30*S; OFF = OFF_BASE;
   const lap = (x, y, l, t, r, b)=>Math.max(0, Math.min(x+BG.w, r)-Math.max(x, l))*Math.max(0, Math.min(y+BG.h, b)-Math.max(y, t)); let best = null;
-  for(let y=top; y<=Math.max(top, H-BG.h-6); y+=12) for(let x=6; x<=Math.max(6, W-BG.w-6); x+=12){
-    const mine = lap(x, y, o.x-own, o.y-own, o.x+own, o.y+own), tray = rects.filter(r=>r.top > 4 || r.width <= W*0.6).reduce((s, r)=>s+lap(x, y, r.left, r.top, r.right, r.bottom), 0); let c = 5*mine+1.6*tray;
+  const disc = (x, y)=>{ if(!u) return 0; let n = 0; for(let i=0;i<5;i++) for(let j=0;j<5;j++) if(Math.hypot(x+BG.w*i/4-CX, y+BG.h*j/4-CY) < TABLE_R) n++; return n/25*BG.w*BG.h; };   // how much of the playing disc it takes: printed blocks stand there
+  for(let y=top; y<=Math.max(top, H-BG.h-6); y+=12) for(let x=x0; x<=Math.max(x0, x1-BG.w); x+=12){
+    const mine = lap(x, y, o.x-own, o.y-own, o.x+own, o.y+own), tray = rects.filter(r=>r.top > 4 || r.width <= W*0.6).reduce((s, r)=>s+lap(x, y, r.left, r.top, r.right, r.bottom), 0); let c = 5*mine+1.6*tray+0.9*disc(x, y);
     for(const q of objects) if(q!==o && !q.away) c += lap(x, y, q.x-50*S, q.y-50*S, q.x+50*S, q.y+50*S);
     c += 30*Math.hypot(Math.max(x-o.x, 0, o.x-x-BG.w), Math.max(y-o.y, 0, o.y-y-BG.h)); if(!best || c < best.c) best = { x, y, c, mine, tray }; }
   best.hides = objects.filter(q=>q!==o && !q.away && lap(best.x, best.y, q.x-20*S, q.y-20*S, q.x+20*S, q.y+20*S) > 0).length;
-  BG.x = Math.min(best.x, Math.max(6, W-BG.w-6)); BG.y = best.y; return best;
+  BG.x = Math.min(best.x, Math.max(x0, x1-BG.w)); BG.y = best.y; BG.u = u; return best;
 }
 function beatLay(){
-  const el = $('beatGrid'), o = BG.o; if(!o) return; el.style.cssText = `left:${BG.x}px;top:${BG.y}px;width:${BG.w}px;--cw:${BG.cw}px;--ch:${BG.ch}px;--head:${BG.head}px;--bar:${BG.bar}px;transform-origin:${o.x-BG.x}px ${o.y-BG.y}px`;
-  el.classList.toggle('half', BG.cols===8); BG.cells.forEach((b, i)=>{ b.hidden = BG.cols===8 && ((i%16) >> 3)!==BG.page; }); BG.seen = '';
+  const el = $('beatGrid'), o = BG.o; if(!o) return; el.style.cssText = `left:${BG.x}px;top:${BG.y}px;width:${BG.w}px;--cw:${BG.cw}px;--ch:${BG.ch}px;--head:${BG.head}px;--bar:${BG.bar}px;--u:${BG.u||26}px;transform-origin:${o.x-BG.x}px ${o.y-BG.y}px`;
+  el.classList.toggle('half', BG.cols===8); el.classList.toggle('tbl', !!BG.u); el.querySelectorAll('.bpages button').forEach((b, i)=>{ b.textContent = BG.u ? ['1, 2','3, 4'][i] : ['Beats 1, 2','Beats 3, 4'][i]; }); BG.cells.forEach((b, i)=>{ b.hidden = BG.cols===8 && ((i%16) >> 3)!==BG.page; }); BG.seen = '';
 }
 function beatOpen(o, quiet){
   if(o.gridOn || !o.amp && audio) return false; for(const q of objects) q.gridOn = false;
-  const el = beatGridMake(), p = beatPlace(o); if(quiet && (p.mine > 0 || p.tray > 0 || p.hides > 1 || BG.cols===8)) return false;   // it opens by itself only where it hides neither its own block, nor the tray, nor the blocks she is playing
+  const el = beatGridMake(), p = beatPlace(o); if(quiet && (p.mine > 0 || p.tray > 0 || p.hides > 1 || BG.cols===8 && !BG.u)) return false;   // it opens by itself only where it hides neither its own block, nor the tray, nor the blocks she is playing
   o.gridOn = true; if(!quiet) o.used = true; BG.o = o; BG.at = -1; BG.page = 0; beatLay(); el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); beatShow(); stir(); return true;
 }
 function beatShut(){ const o = BG.o; if(o) o.gridOn = false; BG.o = null; BG.paint.clear(); const el = $('beatGrid'); if(el) el.hidden = true; stir(); }
@@ -7859,7 +7867,7 @@ function camFrame(meta){
       c.x=s.x; c.y=s.y; c.t=tnow; if(++c.n<3) continue;
       cam.cand.splice(cam.cand.indexOf(c),1);
       const {type,variant}=s.mt, lost=cam.lost.get(m.id), back = !!lost && tnow-lost.t<4000, kin = back ? null : camKin(m.id, tnow, s);   // the same body, turned to another face: it keeps its state
-      const o=spawn(type,s.x,s.y); o.body=true; o.bornAt=tnow; o.pops=true; if(audio && earWaits(o)) micListen(o);   // its rings open out from it over a quarter of a second (they used to be there, whole, between two frames)   // a printed voice block: putting it down is the asking
+      const o=spawn(type,s.x,s.y); o.body=true; o.bornAt=tnow; o.pops=true; if(audio && earWaits(o)) micListen(o); if(type==='beat') setTimeout(()=>{ if(objects.includes(o) && TABLE.on && TABLE.unit && !BG.o && !spheres.on) beatOpen(o, true); }, 600);   // its rings open out from it over a quarter of a second (they used to be there, whole, between two frames)   // a printed voice block: putting it down is the asking
       if(back){ restoreObjectState(o, lost.state); cam.lost.delete(m.id); }
       else if(kin){ restoreObjectState(o, kin); const f = variant % nOptions(type); setOption(o, drawable(o) && o.customWave && o.waveOn===f ? DRAWN[type] : f); }   // (a wave drawn beside this body stays with the face it was drawn over: turned to another face it plays that face, turned back it has its wave again)
       else setOption(o, variant % nOptions(type));

@@ -125,7 +125,16 @@ const HELP = ()=>{
     const pg=document.querySelector('#beatGrid [data-a="page"][data-i="1"]'), m=MID(pg.getBoundingClientRect()); TAP(4,m.x,m.y,pg); r.second=[...BG.cells].filter(b=>!b.hidden).every(b=>+b.dataset.s>=8); const x=document.querySelector('#beatGrid .bx'), q=MID(x.getBoundingClientRect()); TAP(5,q.x,q.y,x); r.shut=$('beatGrid').hidden && !o.gridOn; return r; });
   check('on a phone the grid waits to be asked for, then shows half a bar at a time with squares a finger can hit (30 px and more), all of it on the glass and no word cut short; the cross puts it away',
     !p1.byItself && p1.open && p1.cols===8 && p1.cell[0]>=30 && p1.cell[1]>=30 && p1.inside && !p1.cut.length && p1.second && p1.shut, p1);
+  // ---- on the real table: a phone's picture on a TV, a block 61 mm across, a disc 530 mm
+  const tv = await open({ viewport:{ width:932, height:430 } }); const tv1 = await tv.evaluate(async()=>{ CLR(); setTable(true); await WT(300); TABLE.unit=26*(TABLE_R*2)/530; resize(); const mm=530/(2*TABLE_R), cut=(innerWidth-innerHeight*16/9)/2, r=[];
+    for(const [x,y] of [[-0.5,-0.4],[0.5,0.4],[-0.6,0.3],[0,0.6]]){ CLR(); const o=spawn('beat',CX+TABLE_R*x,CY+TABLE_R*y), w=spawn('wheel',CX-TABLE_R*x*0.8,CY-TABLE_R*y*0.8); for(const q of [o,w]) q.body=true; computePatch(); const opened=beatOpen(o,true); await WT(350); const g=$('beatGrid').getBoundingClientRect(), b=$('beatGrid').querySelector('b:not([hidden])').getBoundingClientRect(), half=31/mm;
+      r.push({ opened, square:+(b.width*mm).toFixed(1), seen:g.left>=cut && g.right<=innerWidth-cut && g.top>=0 && g.bottom<=innerHeight, covers:[o,w].filter(q=>q.x+half>g.left && q.x-half<g.right && q.y+half>g.top && q.y-half<g.bottom).length, chips:[...document.querySelectorAll('header .chip')].filter(c=>c.offsetParent).some(c=>{ const k=c.getBoundingClientRect(); return k.right>g.left && k.left<g.right && k.bottom>g.top && k.top<g.bottom; }) }); } return r; });
+  check('on the real table the grid is measured in printed blocks: squares of 20 to 25 mm, wherever the block stands it opens by itself inside the part of a phone\'s wide picture that the TV shows, and covers neither a printed block nor the buttons (it was sized in the phone\'s points, 48 mm to a square, over its own block and off the edge of the TV)',
+    tv1.length===4 && tv1.every(q=>q.opened && q.square>=20 && q.square<=25 && q.seen && !q.covers && !q.chips), JSON.stringify(tv1));
+  await tv.context().close();
+
   await browser.close();
+
   console.log(res.join('\n')); if(errors.length) console.log('ERRORS\n'+[...new Set(errors)].join('\n'));
   process.exit(errors.length || res.some(r=>r.startsWith('FAIL')) ? 1 : 0);
 })().catch(e=>{ console.error('FAILED', e); process.exit(1); });

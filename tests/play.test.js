@@ -21,7 +21,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   // drawer
   await page.click('#playBtn');
   const dr = await page.evaluate(()=>({ play: !$('dock3').hidden && getComputedStyle($('dock3')).display!=='none', n: $('dock3').querySelectorAll('.spawn[data-type]').length, shown:[...$('dock3').querySelectorAll('.spawn[data-type]')].filter(b=>!b.hidden).length, hands:!!$('dock3').querySelector('#handsBtn'), adv: $('dock2').hidden }));
-  check('the play shelf holds ten instruments: eight show (my voice is the eighth) with the hands switch after them, and the conductor and the air knob wait until hands are on', dr.play && dr.n===10 && dr.shown===8 && dr.hands && dr.adv, JSON.stringify(dr));
+  check('the play shelf holds twelve instruments: ten show (my voice is the tenth) with the hands switch after them, and the conductor and the air knob wait until hands are on', dr.play && dr.n===12 && dr.shown===10 && dr.hands && dr.adv, JSON.stringify(dr));
 
   // drum kit and touch pads
   const drums = await page.evaluate(async()=>{
