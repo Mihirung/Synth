@@ -205,7 +205,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     const sr = audio.ctx.sampleRate; mic.humBuf = new Float32Array(2048); mic.humAn = { getFloatTimeDomainData(b){ for(let i=0;i<b.length;i++) b[i] = 0.4*Math.sin(2*Math.PI*225*i/sr); } };
     micTuneTick(mic); micTuneTick(mic); mic.micState = 'live'; const tune = mic.tuneSemis, note = mic.micNote, ro = readout(mic)[1];
     mic.voice = null; destroyObject(mic);
-    return { kits, durs, sent: sent.map(m=>m.face+':'+m.size).join(' '), wanted, names, tune, note, ro, cfgTune: msgs.length ? msgs[msgs.length-1].cfg.tune : null };
+    return { kits, durs, sent: sent.filter(m=>m.face!=null).map(m=>m.face+':'+m.size).join(' '), wanted, names, tune, note, ro, cfgTune: msgs.length ? msgs[msgs.length-1].cfg.tune : null };
   });
   check('DRUMS: ELECTRO and WOOD kits; HARP: BELL, GLASS, KOTO ring for different times; WATER: RAIN and DEEP (a bigger bowl) reach the model; VOICE: the TUNED face wants the processor and pulls 225 Hz toward A (57) by a fraction of a semitone', play.kits.join('|')==='EKICK/ESNARE/EHAT/CLAP|BLOCK/BONGO/SHAKER/COWBELL' && play.durs[1]>play.durs[0] && play.durs[2]<play.durs[0] && play.sent==='4:1 5:1.7' && play.wanted && play.names==='tuned' && play.note===57 && play.tune<0 && play.tune>-1 && Math.abs(play.cfgTune-play.tune)<1e-9 && /A3/.test(play.ro), JSON.stringify(play));
 

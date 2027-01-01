@@ -315,6 +315,23 @@
   .recDot{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:currentColor;margin-right:.55em;vertical-align:-.02em}
   .recDot.sq{border-radius:1px}
   #camWrap.mirror video,#camWrap.mirror canvas{transform:scaleX(-1)}
+  /* the beat grid: a sheet beside its block. Eight rows, a sound each, by sixteen steps in fours */
+  #beatGrid{position:fixed;z-index:4;box-sizing:border-box;padding:0 8px 8px;border-radius:14px;background:#0a101c;border:1px solid rgba(255,184,77,.42);box-shadow:0 10px 34px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+  #beatGrid.in{animation:bgIn .2s cubic-bezier(.2,.9,.3,1.1)} @keyframes bgIn{from{transform:scale(.3);opacity:0}}
+  #beatGrid button{font:600 12.5px/1 "Chakra Petch",sans-serif;color:var(--text);background:none;border:0;padding:0;margin:0;border-radius:9px;cursor:pointer;white-space:nowrap}
+  #beatGrid svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .bbar{display:flex;align-items:center;gap:4px;height:var(--bar)} .bsts{display:flex;gap:2px;flex:1 1 auto;min-width:0}
+  #beatGrid .bbar button{height:38px;padding:0 10px} #beatGrid .bst[aria-pressed="true"],#beatGrid .bpages button[aria-pressed="true"]{background:rgba(255,184,77,.2);color:var(--gen)}
+  #beatGrid .bnext,.bpages{display:none} #beatGrid .bclr{color:var(--dim)} #beatGrid .bx{width:42px;padding:0;display:grid;place-items:center} #beatGrid .bx svg{width:15px;height:15px}
+  #beatGrid.half .bsts{display:none} #beatGrid.half .bnext{display:flex;align-items:center;gap:7px;color:var(--gen);background:rgba(255,184,77,.14);margin-right:auto} #beatGrid.half .bnext svg{width:7px;height:12px} #beatGrid.half .bpages{display:flex;gap:2px} #beatGrid.half .bbar button{padding:0 7px;font-size:12px}
+  .brows{position:relative} .brow{display:flex;height:var(--ch)}
+  #beatGrid .bpad{width:calc(var(--head) - 28px);text-align:left;padding-left:7px;border-radius:7px;overflow:hidden;text-overflow:ellipsis;background:rgba(255,184,77,calc(.07 + .6*var(--f,0)));margin:2px 0} #beatGrid .bsnd{width:28px;display:grid;place-items:center;color:var(--dim)} #beatGrid .bsnd svg{width:7px;height:12px}
+  #beatGrid b{flex:0 0 var(--cw);position:relative;cursor:pointer} #beatGrid b[hidden]{display:none} #beatGrid b.four{margin-left:4px} #beatGrid b[data-s="0"],#beatGrid.half b[data-s="8"]{margin-left:0}
+  #beatGrid b::after{content:"";position:absolute;inset:2px;border-radius:6px;box-sizing:border-box;background:rgba(199,211,224,.13)} #beatGrid b.alt::after{background:rgba(199,211,224,.07)}
+  #beatGrid b.on::after{background:var(--gen)} #beatGrid b.v1::after{opacity:.6} #beatGrid b.v3::after{background:#ffd28c} #beatGrid b.out::after{background:none;border:1.5px solid rgba(255,184,77,.5)} #beatGrid b.add::after{inset:28%;background:rgba(255,184,77,.75)}
+  #beatGrid b.now::after{background:rgba(199,211,224,.26)} #beatGrid b.on.now::after{background:#fff6e4;opacity:1}
+  .bsweep{position:absolute;top:0;bottom:0;left:0;width:var(--cw);border-radius:7px;background:rgba(255,255,255,.09);pointer-events:none;opacity:0}
+  @media (prefers-reduced-motion:reduce){ #beatGrid.in{animation:none} }
   #syncPanel{position:fixed;top:78px;right:16px;z-index:5;width:300px;padding:14px 16px;border-radius:14px;
     background:rgba(10,17,30,.72);border:1px solid rgba(255,255,255,.1);
     backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
@@ -735,7 +752,9 @@
   <div class="shelf" id="dock3" role="tabpanel" aria-label="play: instruments for hands and voice">
     <div class="srow" data-cell="72">
     <button class="spawn" data-type="drums" title="air drums: hit the pads with your hands or fingers"><span class="chipico"></span><span class="nm">Drums</span></button>
+    <button class="spawn" data-type="beat" title="a beat in a grid: tap squares on and off, and choose every sound"><span class="chipico"></span><span class="nm">Beats</span></button>
     <button class="spawn" data-type="harp" title="a harp: sweep across its strings"><span class="chipico"></span><span class="nm">Harp</span></button>
+    <button class="spawn" data-type="wheel" title="a piano bent into a ring: turn it to a letter and it plays that note"><span class="chipico"></span><span class="nm">Note wheel</span></button>
     <button class="spawn" data-type="marbles" title="flick marbles that play whatever they roll over"><span class="chipico"></span><span class="nm">Marbles</span></button>
     <button class="spawn" data-type="spheres" title="the solar system on the disc, and the music of the spheres"><span class="chipico"></span><span class="nm">Planets</span></button>
     <button class="spawn" data-type="water" title="a waterphone: bow or strike its rods, tilt the water"><span class="chipico"></span><span class="nm">Waterphone</span></button>
@@ -798,6 +817,7 @@
   <div class="row"><button id="handsYes">Watch my hands</button><button id="handsNo">Not now</button></div>
 </div>
 <div id="calOut" hidden><p id="calMsg"></p><button id="calBack">Back to playing</button></div>
+<div id="beatGrid" role="group" aria-label="the beat, in a grid" hidden></div>
 <div id="syncPanel" hidden>
   <div class="lbl">picture and sound</div>
   <input type="range" id="syncRange" min="-400" max="400" step="5" value="0">
@@ -847,14 +867,14 @@ const FAMILY = { osc:'gen', sampler:'gen', rec:'gen', mic:'gen',
                  lfo:'ctl', seq:'ctl', tempo:'ctl',
                  key:'ctl', tune:'ctl', env:'ctl', xpress:'ctl', steps:'ctl', euclid:'ctl', chance:'ctl', chain:'ctl',
                  scene:'ctl', motion:'ctl', warp:'ctl', send:'ctl', space:'ctl', master:'ctl', stems:'ctl',
-                 theremin:'gen', drums:'gen', harp:'gen', marbles:'gen', hum:'gen', vox:'gen', conduct:'ctl', air:'ctl', water:'gen', spheres:'gen', song:'ctl' };
+                 theremin:'gen', drums:'gen', harp:'gen', marbles:'gen', hum:'gen', vox:'gen', conduct:'ctl', air:'ctl', water:'gen', spheres:'gen', song:'ctl', wheel:'gen', beat:'gen' };
 /* the play shelf: instruments for hands (camera) and voice, all playable by touch too */
-const PLAY = new Set(['theremin','drums','harp','marbles','hum','vox','conduct','air','water','spheres']);
+const PLAY = new Set(['theremin','drums','beat','harp','wheel','marbles','hum','vox','conduct','air','water','spheres']);
 const HANDY = new Set(['theremin','drums','harp','conduct','air','water']);   // these ask for hand tracking
 /* the advanced blocks: hexagonal, on the More shelf, so the first two shelves stay a child's */
 const ADV = new Set(['key','tune','env','xpress','steps','euclid','chance','chain','scene','motion','warp','send','space','master','stems']);
 const GLOBAL_ADV = new Set(['key','tune','scene','space','master','stems']);          // work anywhere on the table
-const BIND = { env:['osc','filter','mic'], xpress:['osc','filter','mic'], steps:['seq','sampler','rec'], euclid:['seq'], chance:['seq'], chain:['seq'],
+const BIND = { env:['osc','filter','mic'], xpress:['osc','filter','mic'], steps:['seq','sampler','rec','beat'], euclid:['seq'], chance:['seq','beat'], chain:['seq','beat'],
                motion:'any', warp:['sampler','rec','mic'], send:['delay','reverb','chorus','dist','crush','mod','filter'], air:'any' };
 /* One name for each block, in two sets of words. The tray, the label under a block, the sentences a waiting block says and the help all read this table, so a
    block is called the same thing from the tray to the table. Simple (the default) is for a child; Synth is a synthesiser's words, for whoever wants them
@@ -867,6 +887,7 @@ const NAMES = {
   chorus:{ simple:'shimmer', synth:'chorus' }, crush:{ simple:'robot', synth:'crush' },     mod:{ simple:'ring', synth:'mod' },
   drums:{ simple:'drums', synth:'air drums' }, harp:{ simple:'harp', synth:'harp' },        marbles:{ simple:'marbles', synth:'marbles' }, spheres:{ simple:'planets', synth:'planets' },
   water:{ simple:'waterphone', synth:'waterphone' }, theremin:{ simple:'theremin', synth:'theremin' }, hum:{ simple:'hum', synth:'hum' }, vox:{ simple:'my voice', synth:'sample' },
+  beat:{ simple:'beats', synth:'drum grid' },  wheel:{ simple:'note wheel', synth:'note wheel' },
   conduct:{ simple:'conductor', synth:'conductor' }, air:{ simple:'air knob', synth:'air knob' },
   key:{ simple:'key', synth:'key' },           tune:{ simple:'tuning', synth:'tuning' },    env:{ simple:'envelope', synth:'envelope' }, xpress:{ simple:'express', synth:'express' },
   warp:{ simple:'warp', synth:'warp' },        send:{ simple:'send', synth:'send' },        space:{ simple:'space', synth:'space' },    master:{ simple:'master', synth:'master' },
@@ -890,6 +911,8 @@ const PICTO = {
   rec:     OVAL(12,12,7.5)+'|'+OVAL(12,12,3),                                                                     // the record light
   mic:     'M9 6.5a3 3 0 0 1 6 0v4.5a3 3 0 0 1-6 0zM5.8 11a6.2 6.2 0 0 0 12.4 0M12 17.2v3.3M8.8 20.5h6.4', // a microphone on its stand
   drums:   'M4.5 11.5v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5.5M19.5 11.5c0 1.7-3.4 3-7.5 3s-7.5-1.3-7.5-3 3.4-3 7.5-3 7.5 1.3 7.5 3zM6.5 2.5l3.8 5M17.5 2.5l-3.8 5',
+  beat:    'M8.2 4.6h3.4V8H8.2zM17.6 4.6H21V8h-3.4zM3.5 10.3h3.4v3.4H3.5zM12.9 10.3h3.4v3.4h-3.4zM8.2 16h3.4v3.4H8.2z|M3.5 4.6h3.4V8H3.5zM12.9 4.6h3.4V8h-3.4zM8.2 10.3h3.4v3.4H8.2zM17.6 10.3H21v3.4h-3.4zM3.5 16h3.4v3.4H3.5zM12.9 16h3.4v3.4h-3.4zM17.6 16H21v3.4h-3.4z',   // the grid: some squares on
+  wheel:   'M3.5 5h17v14h-17zM9.2 14v5M14.8 14v5|M7.3 5h3.8v8.6H7.3zM12.9 5h3.8v8.6h-3.8z',   // three keys of a piano
   harp:    'M6 3.5v17l12.5-4.8C17 9.5 12.5 5 6 3.5zM9.2 6v13.2M12.4 8.2v9.8M15.6 11.5v5.3',
   marbles: OVAL(8.5,14.5,4.2)+OVAL(16.8,8,3)+OVAL(17.5,17.5,1.9),
   spheres: OVAL(12,12,4.4)+'M7.9 13.6C5 15 3.4 16.3 3.9 17.1c.7 1.2 5-.1 9.5-2.7s7.6-5.7 6.9-6.9c-.4-.7-2.2-.5-4.6.4',   // Saturn
@@ -964,6 +987,8 @@ function pictoPaths(type){
 const PLAY_LEGEND = {
   theremin:{ turn:'range, 1–4 octaves', slide:'level', faces:['FREE','IN KEY','GLIDE'] },
   drums:   { turn:'drum pitch, 6 semitones down to 6 up', slide:'level', faces:['FREE','ON THE GRID','BIG KIT','TOMS','ELECTRO','WOOD'] },
+  beat:    { turn:'how busy: half way as it was made, back for fewer hits, on for more', slide:'level', faces:['HOUSE','HIP HOP','ROCK','LATIN','BREAKS','ELECTRO'] },
+  wheel:   { turn:'its note: twelve round the ring, C at the top, and past the top the next octave', slide:'level', faces:['PIANO','MUSIC BOX','ORGAN','STRINGS','FLUTE','BASS'] },
   harp:    { turn:'its lowest string (the root), C2–C4', slide:'level', faces:['HARP','NYLON','STEEL','BELL','GLASS','KOTO'] },
   marbles: { turn:'marble speed, and how many blocks one bounces off', slide:'level', faces:['FLICK','ONE A BAR','TWO A BAR','EVERY BEAT'] },
   hum:     { turn:'pitch, 2 octaves down to 2 up', slide:'level', faces:['FOLLOW','NOTES','HARMONY','OCTAVES'] },
@@ -1638,6 +1663,7 @@ function resize(){
     o.y = CY + (o.y - oCY)/oR * TABLE_R;
   }
   if(had && !TABLE.on && !spheres.on && (Math.abs(W-oW) > 1 || Math.abs(H-oH) > 1)){ let slid = false; for(const o of objects) if(!o.body && parkIn(o, true)) slid = true; if(slid) computePatch(); }   // the screen has changed (a phone turned on its side): what is now off the glass slides in
+  if(BG.o){ beatPlace(BG.o); beatLay(); }   // the open grid finds its place on the new screen
 }
 const R_BODY  = () => 26*S + OFF;
 const R_RING0 = () => 30*S + OFF, R_RING1 = () => 42*S + OFF;
@@ -1657,7 +1683,7 @@ const ARC_START = 0.75*Math.PI, ARC_SPAN = 1.5*Math.PI;
    band reaches past the drawn arc by ARC_SLOP: 12 px under a finger, 6 under a mouse. */
 const R_SPLIT = () => TABLE.on ? R_RING1() : 44*S + OFF;
 const ARC_SLOP = () => TOUCH.matches && !TABLE.on ? 12 : 6;
-const hitR = o => { const k=OFF; OFF=offOf(o); const r=(o.type==='seq' || o.type==='marbles' || o.type==='conduct' || o.type==='key') ? Math.max(R_PAD1()+4, seqOpenR(o)+4) : R_ARC1()+ARC_SLOP(); OFF=k; return r; };
+const hitR = o => { const k=OFF; OFF=offOf(o); const r=padded(o.type) ? Math.max(R_PAD1()+4, seqOpenR(o)+4) : R_ARC1()+ARC_SLOP(); OFF=k; return r; };
 /* a block counts as on the table while its body is inside the rim (it was while its centre was within 8 px of it: a block parked there had its ring and its
    name under the header or the tray). On the real table the blocks are real, and the line stays where it was. */
 const rimIn = () => TABLE.on ? 8 : Math.max(8, R_BODY());
@@ -1668,7 +1694,8 @@ const PLAY_R1 = () => R_ARC1() + ARC_SLOP() + 3 + Math.max(40, 32*S);
    pitch. It closes three seconds after the last touch. (Closed, a pad was 6 by 6 mm on a tablet and its pitch moved its mark 1.4 px a note.) Not on the real
    table, where nothing on the glass is touched. */
 const SEQ_OPEN_MS = 3000;
-function seqOpenR(o){ const k = o && o.type==='seq' && !TABLE.on ? (o.openK||0) : 0; return k > 0 ? R_PAD1() + (Math.max(R_PAD1()+16*S, PLAY_R1()) - R_PAD1())*k : R_PAD1(); }
+const opens = o => o.type==='seq' || o.type==='wheel';   // a tune's steps and a note wheel's letters reach further out while a finger is there
+function seqOpenR(o){ const k = o && opens(o) && !TABLE.on ? (o.openK||0) : 0; return k > 0 ? R_PAD1() + (Math.max(R_PAD1()+16*S, PLAY_R1()) - R_PAD1())*k : R_PAD1(); }
 /* the kit's bodies in marker radii. rise: how far the top face stands above the screen; reach: the body's widest half-width seen from above
    (its controls are drawn outside that); touch: the half-width that meets a neighbour when two bodies are pushed together */
 const BODYDIM = { cube:{ rise:2.35, reach:1.66, touch:1.17 }, to:{ rise:3.38, reach:2.12, touch:1.9 }, puck:{ rise:0.65, reach:1.38, touch:1.38 } };
@@ -1697,7 +1724,7 @@ function defaults(type){
            key:{arc:0.34}, tune:{arc:1}, env:{arc:0.51}, xpress:{arc:0.5}, steps:{arc:0.4}, euclid:{arc:0},
            chance:{arc:0.2}, chain:{arc:0.2}, scene:{arc:0.25}, motion:{arc:0.3}, warp:{arc:0.3}, send:{arc:0.5},
            space:{arc:0.3}, master:{arc:0.4}, stems:{arc:0.5},
-           theremin:{arc:0.6}, drums:{arc:0.8}, harp:{arc:0.7}, marbles:{arc:0.6}, hum:{arc:0.7}, vox:{arc:0.75}, conduct:{arc:0.5}, air:{arc:0.5}, water:{arc:0.75}, spheres:{arc:0.8}, song:{arc:0.9} }[type];
+           theremin:{arc:0.6}, drums:{arc:0.8}, harp:{arc:0.7}, marbles:{arc:0.6}, hum:{arc:0.7}, vox:{arc:0.75}, conduct:{arc:0.5}, air:{arc:0.5}, water:{arc:0.75}, spheres:{arc:0.8}, song:{arc:0.9}, beat:{arc:0.75}, wheel:{arc:0.75} }[type];
 }
 function spawn(type, x, y, away){
   const o = { id:nextId++, type, x, y, angle:0, arc:defaults(type).arc,
@@ -1735,6 +1762,8 @@ function spawn(type, x, y, away){
   if(type==='theremin') o.angle = 0.35*TAU;        // two octaves
   if(type==='drums'){ o.angle = 0.5*TAU; o.padFlash=[-9,-9,-9,-9]; }
   if(type==='harp'){ o.angle = 0.5*TAU; o.strFlash=[]; }
+  if(type==='beat'){ o.angle = 0.5*TAU; o.beats = []; }        // the beat as it was made
+  if(type==='wheel'){ o.angle = wheelAng(state.key); o.oct = 1; }   // on the home note of the table, in the octave of middle C
   if(type==='marbles') o.angle = 0.5*TAU;
   if(type==='hum'){ o.angle = 0.5*TAU; o.humState='ask'; }
   if(type==='vox'){ o.angle = TAU/2; o.voxState = ear.ok ? 'ready' : 'ask'; }   // the ring in the middle: her sound as she made it
@@ -1896,11 +1925,11 @@ function loopRoot(o){ return noteName((LOOP_BASE[LOOPS[samplerLoop(o)]]||60)+sta
 function loopSaid(o){ const t = loopTune(o); return loopKind(o)==='tonal' ? loopRoot(o) : (t>0 ? '+' : '')+t; }
 /* where in the loop the bar starts, in sixteenths: set by a steps block standing beside the loop, its ring's sixteen places being the sixteen steps. With none, the top of the bar */
 function loopShift(o){ const sp = objects.find(q=>q.type==='steps' && q.hop===o.id && !q.away); return sp ? stepsLen(sp) % 16 : 0; }
-function seqOffset(o){ return Math.round((o.angle/TAU)*16) % 16; }
+function seqOffset(o){ return o.type==='beat' ? 0 : Math.round((o.angle/TAU)*16) % 16; }
 /* A ring that sets something which goes round (a pattern's shift, the key) goes round. Every other ring stops at
    its ends: turning a filter past fully open does not slam it shut. Returns what was actually turned. */
-const TURN_ROUND = { seq:1, key:1 }, TURN_MAX = TAU*0.9995;
-function turnBy(o, d){ const a0=o.angle; o.angle = TURN_ROUND[o.type] ? ((a0+d)%TAU+TAU)%TAU : Math.max(0, Math.min(TURN_MAX, a0+d)); return o.angle-a0; }
+const TURN_ROUND = { seq:1, key:1, wheel:1 }, TURN_MAX = TAU*0.9995;
+function turnBy(o, d){ const a0=o.angle, w = o.type==='wheel' ? wheelIdx(o) : 0; if(o.type==='wheel' && o.whNote===undefined) o.whNote = wheelMidi(o); o.angle = TURN_ROUND[o.type] ? ((a0+d)%TAU+TAU)%TAU : Math.max(0, Math.min(TURN_MAX, a0+d)); if(o.type==='wheel') wheelTurned(o, d, w); return o.angle-a0; }
 function fmtHz(v){ return v>=1000 ? (v/1000).toFixed(1)+' kHz' : Math.round(v)+' Hz'; }
 /* ---- the advanced pucks' mappings ---- */
 const seg = (o,n) => Math.floor((o.angle/TAU)*n) % n;
@@ -1987,7 +2016,7 @@ function numsShown(o){
 /* What to do with a block that is played by hand, said under it in its own colour until it has been done once: then the hint goes and the block is left with its
    name. (These were tacked on to the numbers, "water 50% · hold a rod to bow · tap to strike · move it to slosh": a line twice as wide as the block, and in simple
    words it showed only once the block had been touched.) A recorder that is not recording says how to start it. */
-const HINTS = { drums:'Tap the pads', harp:'Sweep the strings', marbles:'Flick a marble from the ring', theremin:'Slide a finger in the glow', water:'Tap a rod, or hold it', conduct:'Tap the ring in time' };
+const HINTS = { drums:'Tap the pads', beat:'Tap my ring for the grid', wheel:'Turn me to a letter', harp:'Sweep the strings', marbles:'Flick a marble from the ring', theremin:'Slide a finger in the glow', water:'Tap a rod, or hold it', conduct:'Tap the ring in time' };
 function hintOf(o){
   if(o.type==='rec') return o.recState!=='idle' ? '' : o.body ? 'Lift me and put me back to record' : song.puck ? 'Double-tap: a blob for the song' : 'Double-tap to record';
   if(o.type==='motion') return o.hop!=='C' && !o.motionHas ? 'Move the block beside me' : '';
@@ -2041,7 +2070,7 @@ function readout0(o){
     case 'mod': case 'dist': case 'reverb': case 'chorus': case 'crush': case 'xpress': case 'euclid': case 'chance': case 'chain': case 'warp': case 'send': case 'space':
       return [titleOf(o, fn), lineUp(ring, lev, o.type==='xpress' || o.type==='warp' ? mic : '')];
     case 'master': return [titleOf(o, fn), lineUp(lev, ring)];
-    case 'theremin': case 'drums': case 'harp': case 'marbles': case 'hum': case 'conduct': case 'air': case 'water': case 'spheres': case 'song': return playReadout(o);
+    case 'theremin': case 'drums': case 'beat': case 'wheel': case 'harp': case 'marbles': case 'hum': case 'conduct': case 'air': case 'water': case 'spheres': case 'song': return playReadout(o);
     case 'vox': return [titleOf(o, o.option%VOX_FACES ? fn : ''),   // "My voice" is the first face: it is not said twice
                         o.voxState==='rec' || o.voxState==='keep' ? 'Listening…' : o.voxState==='wait' ? 'Allow the microphone…' : o.voxState==='denied' ? 'The microphone is blocked'
                       : o.voxMsg && performance.now()-(o.voxMsgAt||0) < 2800 ? o.voxMsg : o.vox ? lineUp(ring, lev) : 'no sound yet'];
@@ -2058,6 +2087,7 @@ function playReadout(o){
     case 'theremin': return [titleOf(o, PLAY_LEGEND.theremin.faces[o.option%3]), lineUp(o.thActive && o.thMidi!=null ? noteName(Math.round(o.thMidi)) : '', ring, lev, hz)];
     case 'drums': return [titleOf(o, PLAY_LEGEND.drums.faces[o.option%6]), lineUp(ring, lev, hz)];
     case 'harp': return [titleOf(o, PLAY_LEGEND.harp.faces[o.option%6]), lineUp(ring, lev, hz)];
+    case 'beat': case 'wheel': return [titleOf(o, PLAY_LEGEND[o.type].faces[o.option%6]), lineUp(ring, lev)];
     case 'marbles': return [titleOf(o, PLAY_LEGEND.marbles.faces[o.option%4]), lineUp(balls.length+' rolling', ring)];
     case 'hum': return [titleOf(o, PLAY_LEGEND.hum.faces[o.option%4]), o.humState==='ask' ? 'Tap to let me listen' : o.humState==='wait' ? 'allow microphone…' : o.humState==='denied' ? 'mic blocked' : lineUp(o.humNote!=null ? noteName(o.humNote) : 'sing…', ring, lev)];
     case 'conduct': return [titleOf(o, PLAY_LEGEND.conduct.faces[o.option%2]), lineUp((o.bpmT ? Math.round(o.bpmT) : state.bpm)+wd(' beats a minute',' BPM')+(o.bpmT ? ' felt' : ''), air ? 'beat time in the air' : '')];
@@ -2176,7 +2206,7 @@ function ringTag(o){
     case 'env': { const a = envAttack(o); return { n:wd('Fade in','Attack'), v:fmtMs(a), a:wd(bandOf(a, 0.012,'at once', 0.04,'quick', 0.15,'soft', 0.6,'slow', 'very slow'), '') }; }
     case 'xpress': return { n:wd('Loud and soft','Velocity depth'), k:wd('loud and soft','velocity'), v:pctOf(turn), a:wd(bandOf(turn, 0.05,'all the same', 0.4,'a small difference', 'a big difference'), '') };
     case 'steps': { const l = stepsLen(o), k = l%16; if(stepsLoop(o)) return { n:wd('Loop starts on','Start'), v:'step '+(k+1), a:stepSay(k), s:k ? 'from step '+(k+1) : 'from the top of the bar' };
-      return { n:wd('Tune length','Length'), v:manyOf(l, 'step'), a:beatsSay(l/4/stepsRate(o).r), s:manyOf(l, 'step') }; }
+      return { n:wd((byId(o.hop)||{}).type==='beat' ? 'Beat length' : 'Tune length','Length'), v:manyOf(l, 'step'), a:beatsSay(l/4/stepsRate(o).r), s:manyOf(l, 'step') }; }
     case 'euclid': { const q = tuneOf(o), len = q ? seqSpec(q).len : 16, h = Math.min(len, euclidHits(o)); return { n:wd('How many hits','Hits'), v:manyOf(h, 'hit'), a:'in '+manyOf(len, 'step'), s:manyOf(h, 'hit')+' in '+len }; }
     case 'chance': { const p = chanceAmt(o), i = f%6; return { n:wd(['Notes that play','Notes that stutter','Gaps filled in','Notes that skip','Notes that echo','Bars left out'][i], ['Probability','Ratchets','Fills','Skips','Ghosts','Drops'][i]), v:pctOf(p), a:oddsSay(p), s:pctOf(p)+[' play',' stutter',' of gaps filled',' skip',' echo',' of bars out'][i] }; }
     case 'chain': { const n = chainEvery(o); return { n:'Changes every', v:manyOf(n, 'bar'), a:secsSay(n*barDur()), s:'every '+manyOf(n, 'bar') }; }
@@ -2192,6 +2222,8 @@ function ringTag(o){
     case 'stems': { const n = stemBars(o); return { n:wd('Records for','Length'), v:manyOf(n, 'bar'), a:secsSay(n*barDur()) }; }
     case 'theremin': { const lo = 45+state.key, hi = lo+12*thereminOct(o), q = m=>noteName(f%3===1 ? quantMidi(m) : m); return { n:'Range', v:manyOf(thereminOct(o), 'octave'), a:q(lo)+' to '+q(hi), s:manyOf(thereminOct(o), 'octave') }; }
     case 'drums': { const n = 12*Math.log2(drumRate(o)), r = Math.round(n), v = wd(upDown(r, 'semitone'), signOf(+n.toFixed(1))+Math.abs(n).toFixed(1)+' semitones'); return { n:wd('Drum pitch','Kit tuning'), v, a:wd(hiLo(r), ''), s:r ? v : '' }; }
+    case 'beat': { const c = beatCells(o), b = beatBusy(o); return { n:wd('How busy','Density'), k:wd('busy','density'), v:!b ? wd('as it was made','as written') : b < 0 ? c.less+' fewer' : c.plus+' more', a:manyOf(c.n, 'hit')+' a bar', s:!b ? '' : manyOf(c.n, 'hit')+' a bar' }; }
+    case 'wheel': { const m = wheelMidi(o), fl = FLATS[((m%12)+12)%12]; return { n:'Note', v:noteName(m), a:fl ? 'or '+fl+' flat' : wd(noteSay(m), fmtHz(pitchHz(m))), s:noteName(m) }; }
     case 'harp': { const m = harpRoot(o); return { n:wd('Lowest string','Root'), v:noteName(m), a:wd(noteSay(m), fmtHz(pitchHz(m))) }; }
     case 'marbles': { const e = 0.4+turn*0.8; return { n:wd('Marble speed','Energy'), k:'speed', v:pctOf(e), a:f%4 ? 'across in '+secsSay(-Math.log(1-0.24/(1.1*e))/0.12) : 'of your flick' }; }   // (launchBall: a flick's own speed times this. A face that flicks by itself sets off at 1.1 radii a second times this, and a marble slows by 12 % a second)
     case 'hum': { const n = humOct(o); return { n:wd('Pitch','Transpose'), v:upDown(n, 'octave'), a:n>0 ? 'higher than you' : n<0 ? 'lower than you' : 'the note you hum', s:n ? upDown(n, 'octave') : 'same as you' }; }
@@ -2207,7 +2239,7 @@ function ringTag(o){
 /* one control's part of the line under a block: "brightness 849 Hz", "edge 50%". Nothing for one that does nothing */
 function partOf(o, which){ const t = tagOf(o, which); if(!t || t.none) return ''; if(t.s!=null) return t.s; const v = /^[A-Z][a-z]/.test(t.v) ? t.v[0].toLowerCase()+t.v.slice(1) : t.v; return (t.k || (/^[A-Z][a-z]/.test(t.n) ? t.n[0].toLowerCase()+t.n.slice(1) : t.n))+' '+v; }
 /* a face just turned up by a tap says what it is in the same three: "Wave / Saw", "Echo gap / 375 ms / half a beat", "Length / 4 bars / 8 seconds" */
-const FACE_IS = { osc:['Wave'], lfo:['Wobble shape','Shape'], sampler:['Loop'], seq:['Pattern'], rec:['Length'], delay:['Echo gap','Time'], drums:['Kit'], harp:['Strings'], key:['Notes','Scale'], env:['Shape'], water:['Mood'], song:['Shape'], steps:['Walks','Direction'], chain:['Order'], tune:['Tuning'] };
+const FACE_IS = { osc:['Wave'], lfo:['Wobble shape','Shape'], sampler:['Loop'], seq:['Pattern'], rec:['Length'], delay:['Echo gap','Time'], drums:['Kit'], beat:['Style'], wheel:['Sound'], harp:['Strings'], key:['Notes','Scale'], env:['Shape'], water:['Mood'], song:['Shape'], steps:['Walks','Direction'], chain:['Order'], tune:['Tuning'] };
 function faceTag(o){
   const w = FACE_IS[o.type], n = w ? wd(w[0], w[1]||w[0]) : capital(nameOf(o.type)), v = faceSay(o);
   if(o.type==='delay') return { n, v:fmtMs(delayTime(o)), a:wd(beatsSay(delayDiv(o).b), v+(v==='1 BAR' ? '' : ' note')) };
@@ -2997,7 +3029,7 @@ function buildNodes(o){
     o.src.start(); o.src2.start(); o.vib.start();
   } else if(o.type==='drums' || o.type==='spheres'){
     o.amp = ctx.createGain(); o.amp.gain.value = playLevel(o); o.amp.connect(o.out);
-  } else if(o.type==='harp' || o.type==='marbles'){   // plucked strings pile up under a fast hand: a soft ceiling on the block itself keeps a sweep from flattening everything else in the limiter
+  } else if(o.type==='harp' || o.type==='marbles' || o.type==='beat' || o.type==='wheel'){   // plucked strings pile up under a fast hand: a soft ceiling on the block itself keeps a sweep from flattening everything else in the limiter
     o.amp = ctx.createGain(); o.amp.gain.value = playLevel(o);
     o.clip = ctx.createWaveShaper(); o.clip.curve = softCeil(); o.amp.connect(o.clip); o.clip.connect(o.out);
   } else if(o.type==='water'){
@@ -3075,7 +3107,8 @@ const SEQ_OWN = 2;
 const byId = id => id==='C' || id==null ? null : objects.find(q=>q.id===id) || null;
 const stepsOnLoop = o => o.type==='steps' && ['sampler','rec'].includes((byId(o.hop)||{}).type);   // beside a loop a steps block sets where its bar starts, and plays nothing
 /* a rhythm block that has no tune to change plays one of its own: on the sound beside it, or, like a tune, on a small string if there is none */
-const isHost = o => { if(!RHYTHM.includes(o.type) || o.away) return false; const t = byId(o.hop); return !t || FAMILY[t.type]==='fx' || (SOUNDS.includes(t.type) && !stepsOnLoop(o)); };
+const onBeat = o => o.type!=='euclid' && RHYTHM.includes(o.type) && (byId(o.hop)||{}).type==='beat';   // beside a beat grid, steps, chance and chain work on the beat itself
+const isHost = o => { if(!RHYTHM.includes(o.type) || o.away) return false; const t = byId(o.hop); return !t || FAMILY[t.type]==='fx' || (SOUNDS.includes(t.type) && !stepsOnLoop(o) && !onBeat(o)); };
 const isPlayer = o => o.type==='seq' || isHost(o);
 const played = id => objects.some(q=>q.hop===id && isPlayer(q));       // a tune has it
 const ownSound = o => seqAlone(o) || (o.type==='song' && o.hop!=='C' && !o.away);   // a purple block whose line carries a sound
@@ -3324,7 +3357,7 @@ function voxEvery(o){   // left to itself: how many sixteenths between one sayin
    knocks out of a block that has no sound of its own: the trim puts that note level with a harp string plucked by the same marble, and the tick (MARBLE.rim)
    well under both. (The trim was 7.6, to bring one bounce off the rim to -18 dBFS like a whole strummed harp: the rim was then 7 dB over the harp string a
    marble plucked, where it had been 5 dB under, and as loud as a waterphone's rod, where it had been 11 dB under.) */
-const PLAY_TRIM = { harp:2.8, marbles:3.0, drums:1.6, theremin:1.85, water:1.4, spheres:1, vox:2.5 };
+const PLAY_TRIM = { beat:1, wheel:1, harp:2.8, marbles:3.0, drums:1.6, theremin:1.85, water:1.4, spheres:1, vox:2.5 };
 const playLevel = o => o.arc*(PLAY_TRIM[o.type]||1);
 let softCurve = null;
 function softCeil(){   // straight up to 0.6, then leaning over to 1
@@ -3508,7 +3541,7 @@ function applyParams(o){
       }
       o.amp.gain.setTargetAtTime(oscAmp(o), t, 0.02);
     }
-  } else if(o.type==='sampler' || o.type==='rec' || o.type==='mic' || o.type==='drums' || o.type==='harp' || o.type==='marbles' || o.type==='hum' || o.type==='spheres' || o.type==='vox'){
+  } else if(o.type==='sampler' || o.type==='rec' || o.type==='mic' || o.type==='drums' || o.type==='beat' || o.type==='wheel' || o.type==='harp' || o.type==='marbles' || o.type==='hum' || o.type==='spheres' || o.type==='vox'){
     o.amp.gain.setTargetAtTime(o.type==='vox' ? o.arc : playLevel(o), t, 0.02);
     if(o.type==='vox' && o.angle!==o.ringAng){   // the ring is its note: turned to the next one, it says so at once
       o.ringAng = o.angle; const m = voxMidi(o);
@@ -3689,6 +3722,8 @@ function setOption(o, i){
     applyParams(o); tonalSoon();
   } else if(o.type==='mic'){
     micFxSync(o);
+  } else if(o.type==='beat'){ if(was!==i && audio && !o.away) o.flashAt = audio.ctx.currentTime; saveSoon();   // a new style is heard on the next step, where the bar is
+  } else if(o.type==='wheel'){ if(was!==i){ if(audio && o.whV) o.whV.release(audio.ctx.currentTime); wheelStrike(o); }   // a new instrument says the note it is on
   } else if(o.type==='song'){
     songStop();   // a new shape for the song: the blobs keep their bars
   } else if(o.type==='reverb'){
@@ -4191,13 +4226,14 @@ function launchBall(o, dx, dy, speed){
 /* What is on the glass for a marble, looked up once a tick: every block's body at the size it is drawn (bigger on an emptier table; on the real table the size
    of the printed block that stands there), and round it the strings, rods, pads, glow and keys as they are drawn. */
 function ballField(){
-  const F = { bodies:[], harps:[], waters:[], drums:[], glows:[], pianos:[] }, k0 = OFF;
+  const F = { bodies:[], harps:[], waters:[], drums:[], wheels:[], glows:[], pianos:[] }, k0 = OFF;
   for(const q of objects){
     if(q.away) continue;                                   // held past the rim, or still flying in from the tray: not on the table
     OFF = offOf(q); F.bodies.push({ q, R:R_BODY() });
     if(q.type==='harp'){ const st = harpStrings(q); let far = 0; for(const s of st) far = Math.max(far, Math.hypot(s.x2-q.x, s.y2-q.y)); F.harps.push({ q, st, far }); }
     else if(q.type==='water'){ const rods = waterRods(q); F.waters.push({ q, rods, far:rods[0].r1 }); }
     else if(q.type==='drums') F.drums.push({ q, r0:R_ARC1()+4, r1:drumPadR() });
+    else if(q.type==='wheel') F.wheels.push({ q, r0:R_ARC1()+4, r1:seqOpenR(q) });
     else if(q.type==='theremin') F.glows.push({ q, r0:R_ARC1()+4, r1:thereminField(), best:null });
     else if(pianoHas(q) && q.piano) F.pianos.push({ q, off:OFF, far:pianoGeo(q).r2+8 });
   }
@@ -4279,6 +4315,10 @@ function ballStep(b, h, F, owner, at, now){
     if(pad >= 0 && was!==undefined && pad!==was && at-q.padFlash[pad] >= 0.05){ let same = 0; for(const tf of q.padFlash) if(Math.abs(at-tf) < 0.04) same++;   /* marbles on several pads at one moment share the blow: four full hits at once reached the limiter */
       const used = q.used; drumHit(q, pad, vel/(1+0.6*same), at); q.used = used; b.hitAt = now; }   // (a marble that starts on a pad has not come onto it; two that come onto one pad in the same instant are one hit)
   }
+  for(const Wl of F.wheels){   // a letter of a note wheel sounds as the marble comes onto it, like a key of the little piano; the block's own note stays where it was turned
+    const q = Wl.q, d = Math.hypot(x1-q.x, y1-q.y), i = d > Wl.r0 && d <= Wl.r1 ? wheelAt(q, x1, y1) : -1, id = 'w'+q.id, was = b.on[id]; b.on[id] = i;
+    if(i >= 0 && was!==undefined && i!==was && audio && q.amp && wheelLive()(i)){ wheelVoice(q, wheelMidi(q, i), at, vel, 0.25); q.keyHit = { i, at:now }; q.flashAt = at; b.hitAt = now; }
+  }
   for(const Th of F.glows){   // in a theremin's glow it is a finger sliding there: the nearest marble sings (see ballSings)
     const d = Math.hypot(x1-Th.q.x, y1-Th.q.y); if(d > Th.r0 && d <= Th.r1 && (!Th.best || d < Th.best.d)) Th.best = { d, x:x1, y:y1, vel };
   }
@@ -4307,6 +4347,8 @@ function ballPlays(q, owner, vel, t, hit){
   else if(q.type==='vox'){ if(q.vox) voxNote(q, Math.floor(Math.random()*scaleSteps().length), t, 0.12, vel); }
   else if(q.type==='sampler' || q.type==='rec'){ sliceOn(q, Math.floor(Math.random()*scaleSteps().length*2), t, 0.22, vel); }
   else if(q.type==='drums'){ drumHit(q, hit ? (hit.ny < 0 ? (hit.nx < 0 ? 2 : 3) : (hit.nx < 0 ? 0 : 1)) : Math.floor(Math.random()*4), vel, t); }   // the pad on the side it struck
+  else if(q.type==='beat'){ beatHit(q, hit ? beatSide(hit.nx, hit.ny) : Math.floor(Math.random()*8), vel, t); }   // eight sounds round it, like the hours of a clock: the one on the side it struck
+  else if(q.type==='wheel'){ if(q.amp) wheelVoice(q, wheelMidi(q), t, vel, 0.3); }   // the note it is turned to
   else if(q.type==='harp'){ const k0 = OFF; OFF = offOf(q); const s = harpStrings(q); OFF = k0; let k = Math.floor(Math.random()*s.length);
     if(hit){ let best = 9; s.forEach((z, i)=>{ const a = Math.atan2(z.y2-z.y1, z.x2-z.x1) - Math.atan2(hit.ny, hit.nx), da = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if(da < best){ best = da; k = i; } }); }   // the string rooted nearest where it struck
     q.strFlash[s[k].k] = t; ksPluck(q, pitchHz(s[k].midi), q.option%6, vel, t); }
@@ -4345,6 +4387,8 @@ function ballAim(o){
     if(q.type==='harp'){ const st = harpStrings(q); C.push({ q, w:3, pt:()=>{ const s = st[Math.floor(rnd()*st.length)], f = 0.25+0.65*rnd(); return { x:s.x1+(s.x2-s.x1)*f, y:s.y1+(s.y2-s.y1)*f, k:s.k }; } }); }
     else if(q.type==='water'){ const rods = waterRods(q); C.push({ q, w:3, pt:()=>{ if(rnd() < 0.3) return { x:q.x, y:q.y, k:-1 }; const r = rods[Math.floor(rnd()*rods.length)], f = 0.3+0.6*rnd(); return { x:r.x1+(r.x2-r.x1)*f, y:r.y1+(r.y2-r.y1)*f, k:r.k }; } }); }
     else if(q.type==='drums'){ const r = (R_ARC1()+4+drumPadR())/2; C.push({ q, w:3, pt:()=>{ const k = Math.floor(rnd()*4), a = [Math.PI*0.75, Math.PI*0.25, -Math.PI*0.75, -Math.PI*0.25][k]+(rnd()-0.5)*0.9; return { x:q.x+Math.cos(a)*r, y:q.y+Math.sin(a)*r, k }; } }); }
+    else if(q.type==='wheel'){ const r = (R_PAD0()+R_PAD1())/2, live = wheelLive(); C.push({ q, w:3, pt:()=>{ let i = Math.floor(rnd()*12); for(let n=0;n<12 && !live(i);n++) i = (i+1)%12; const a = wheelAng(i); return { x:q.x+Math.cos(a)*r, y:q.y+Math.sin(a)*r, k:i }; } }); }
+    else if(q.type==='beat') C.push({ q, w:2, pt:()=>({ x:q.x, y:q.y, k:Math.floor(rnd()*8) }) });
     else if(q.type==='theremin'){ const r1 = thereminField(); C.push({ q, w:2, pt:()=>{ const a = rnd()*TAU, r = r1*(0.4+0.45*rnd()); return { x:q.x+Math.cos(a)*r, y:q.y+Math.sin(a)*r, k:Math.floor(a*2) }; } }); }
     else if((q.type==='osc' && (q.src||q.ana)) || (q.type==='vox' && q.vox) || q.type==='sampler' || (q.type==='rec' && q.ownLoop)){
       if(pianoHas(q) && q.piano) C.push({ q, w:2, pt:()=>{ OFF = off; const n = pianoKeys(q).length, k = Math.floor(rnd()*Math.max(1, n)), p = pianoKeyPos(q, k); return { x:p.x, y:p.y, k }; } });
@@ -4667,6 +4711,7 @@ function scheduleStep(stepAbs, t){
       if((o.type==='sampler' || o.type==='rec') && !o.gated) scheduleBar(o, t, barAbs);
   }
   for(const o of objects) if(o.type==='vox' && o.vox && o.amp && !o.gated && !o.away && !o.voxRec && !o.piano && stepAbs % voxEvery(o) === 0) voxMono(o, voxMidi(o), t, 0.8);   // left to itself it comes round in time, like a loop (not while its keys are out: then a hand is playing it)
+  if(!spheres.on) for(const o of objects) if(o.type==='beat' && o.amp && !o.away) beatStep(o, stepAbs, t);
   const sw = (s16%2) ? swingAmt()*stepDur() : 0;
   if(s16%4===0) beatEnvs(t);
   for(const b of objects) if(isPlayer(b)){
@@ -4712,12 +4757,295 @@ function scheduleStep(stepAbs, t){
     }
   }
 }
+/* ================= the note wheel =================
+   A piano bent into a ring. Twelve letters stand round the block like the hours of a clock, C at the top, and the block plays the note it is turned to: to a G, then
+   a C, a D, an A, a D flat. It sounds the note it arrives at; the ones it only passes on the way are not heard, unless it is turned slowly enough to mean them.
+   Past the top is the next octave. With no key block on the table all twelve play; a key block leaves the ones in its key. Its faces are six instruments. */
+const WHEEL_TRIM = [1.75, 1.3, 0.85, 0.48, 0.65, 0.29], WHEEL_LATE = 60;   // the faces at one loudness; ms a note must stay under the handle before it sounds
+const isSharp = m => [1,3,6,8,10].includes(((m%12)+12)%12), FLATS = { 1:'D', 3:'E', 6:'G', 8:'A', 10:'B' };
+const wheelIdx = o => { const p = (((o.angle+Math.PI/2)/TAU)%1+1)%1*12, h = o.whI; let i = Math.round(p)%12; if(h!=null && h!==i){ const d = Math.abs(p-h); if(Math.min(d, 12-d) < 0.62) i = h; } return o.whI = i; };   // it keeps the letter it is on until it is clearly past half way to the next: a printed block's angle trembles
+const wheelAng = i => ((i/12*TAU-Math.PI/2)%TAU+TAU)%TAU;
+function wheelMidi(o, idx){ const m = (o.option%6===5 ? 24 : 48)+12*(o.oct==null ? 1 : o.oct)+(idx==null ? wheelIdx(o) : idx); return activeKeyPuck() ? quantMidi(m) : m; }   // C3 to B5; the bass two octaves under
+/* over the top, one way or the other, is the next octave. At the last one it stays there, and goes round */
+function wheelTurned(o, d, was){ const i = wheelIdx(o), n = d > 0 && i < was ? 1 : d < 0 && i > was ? -1 : 0; if(n) o.oct = Math.max(0, Math.min(2, (o.oct==null ? 1 : o.oct)+n)); wheelLook(o); }
+const wheelLive = () => { const k = activeKeyPuck(), st = scaleSteps(); return i => !k || st.includes(((i-state.key)%12+12)%12); };   // the letters that play
+const wheelBufs = new Map();
+/* a struck string: partials a little sharp of whole numbers, the high ones dying first, each in two stages; and a comb of little tuned bars. Made once for each note */
+function wheelBuf(f, box){
+  const sr = audio.ctx.sampleRate, key = (box ? 'b' : 'p')+Math.round(f*10)+'|'+sr; if(wheelBufs.has(key)) return wheelBufs.get(key);
+  const dur = box ? 2.2 : Math.max(1.6, Math.min(4.2, 2.2+180/f*2)), L = Math.floor(sr*dur), b = audio.ctx.createBuffer(1, L, sr), d = b.getChannelData(0), part = (fr, amp, a1, a2, mix)=>{
+    if(fr > sr*0.45) return; const w = TAU*fr/sr, c = 2*Math.cos(w), k1 = Math.exp(-a1/sr), k2 = Math.exp(-a2/sr); let y1 = -Math.sin(w), y2 = -Math.sin(2*w), e1 = amp*mix, e2 = amp*(1-mix);
+    for(let i=0;i<L;i++){ const y = c*y1-y2; y2 = y1; y1 = y; d[i] += y*(e1+e2); e1 *= k1; e2 *= k2; } };
+  if(box) for(const [r, a, k] of [[1,1,2.4],[2.01,0.16,4],[6.27,0.3,13],[17.5,0.05,34]]) part(f*r, a, k, k*0.5, 0.6);
+  else { const N = Math.min(20, Math.floor(8500/f)), B = 0.00035*Math.pow(f/262, 1.1); for(let n=1;n<=N;n++){ const fr = n*f*Math.sqrt(1+B*n*n), a = Math.pow(n, -1.05)*(0.25+Math.abs(Math.sin(Math.PI*n/7.6)))*Math.exp(-n*f/5200), k = 1.5+fr/750; part(fr, a, k, k*0.3, 0.72); if(n < 6) part(fr*1.0007, a*0.5, k*0.8, k*0.25, 0.6); } }
+  let lp = 0; for(let i=0;i<sr*0.02;i++){ lp += ((Math.random()*2-1)-lp)*(box ? 0.9 : 0.25); d[i] += lp*Math.exp(-i/sr*(box ? 700 : 260))*(box ? 0.25 : 0.5); }   // the hammer, or the pin
+  const at = Math.floor(sr*(box ? 0.0008 : 0.002)), end = Math.floor(sr*0.2); let m = 0; for(let i=0;i<L;i++){ if(i < at) d[i] *= i/at; if(i > L-end) d[i] *= (L-i)/end; m = Math.max(m, Math.abs(d[i])); } for(let i=0;i<L;i++) d[i] *= 0.8/m;
+  if(wheelBufs.size > 80) wheelBufs.delete(wheelBufs.keys().next().value); wheelBufs.set(key, b); return b;
+}
+function wheelWave(kind){ const k = '_wh'+kind; if(audio[k]) return audio[k]; const h = kind==='organ' ? { 1:0.6, 2:1, 3:0.5, 4:0.7, 6:0.28, 8:0.35, 12:0.12, 16:0.14 } : { 1:1, 2:0.3, 3:0.1, 4:0.03 }, re = new Float32Array(17), im = new Float32Array(17); for(const n in h) im[n] = h[n]; return audio[k] = audio.ctx.createPeriodicWave(re, im); }
+/* one note. It rings until it is let go of, at a time of its own (len) or by whoever holds it (release) */
+function wheelVoice(o, m, t, vel, len){
+  const ctx = audio.ctx, face = o.option%6, f = pitchHz(m), g = ctx.createGain(), rel = ctx.createGain(), pk = WHEEL_TRIM[face]*velGain(o, vel)*(0.35+0.65*vel), src = []; g.connect(rel); rel.connect(o.amp);
+  const os = (type, fr, det, to)=>{ const s = ctx.createOscillator(); if(typeof type==='string') s.type = type; else s.setPeriodicWave(type); s.frequency.value = fr; s.detune.value = det||0; s.connect(to||g); s.start(t); src.push(s); return s; };
+  const lfo = (hz, cents, late)=>{ const l = ctx.createOscillator(), a = ctx.createGain(); l.frequency.value = hz; a.gain.setValueAtTime(0, t); a.gain.setTargetAtTime(cents, t+late, 0.25); l.connect(a); for(const s of src.slice()) a.connect(s.detune); l.start(t); src.push(l); };
+  const up = (a, to)=>{ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to==null ? pk : to, t+a); }; let tau = 0.09;
+  if(face < 2){ const s = ctx.createBufferSource(); s.buffer = wheelBuf(face ? f*2 : f, face===1); g.gain.value = pk; s.connect(g); try{ s.start(onFrame(t)); }catch(e){} src.push(s); tau = face ? 0.5 : 0.14; }
+  else if(face===2){ os(wheelWave('organ'), f/2, 0); lfo(5.8, 5, 0.1); up(0.012); tau = 0.035; }
+  else if(face===3){ const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6; lp.frequency.setValueAtTime(Math.min(9000, f*3), t); lp.frequency.setTargetAtTime(Math.min(11000, f*6.5), t, 0.12); lp.connect(g); os('sawtooth', f, -8, lp); os('sawtooth', f, 1, lp); os('sawtooth', f, 9, lp); lfo(5.2, 9, 0.25); up(0.09); tau = 0.14; }
+  else if(face===4){ os(wheelWave('flute'), f, 0); lfo(4.9, 11, 0.3); const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain(); if(!audio._whAir){ const b = audio._whAir = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = b.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1; }
+    n.buffer = audio._whAir; n.loop = true; bp.type = 'bandpass'; bp.frequency.value = Math.min(9000, f*2.5); bp.Q.value = 1.2; ng.gain.setValueAtTime(0.5, t); ng.gain.setTargetAtTime(0.09, t+0.02, 0.05); n.connect(bp); bp.connect(ng); ng.connect(g); n.start(t); src.push(n); up(0.055); tau = 0.07; }
+  else { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3; lp.frequency.setValueAtTime(Math.min(5000, f*14), t); lp.frequency.setTargetAtTime(f*3.2, t, 0.11); lp.connect(g); os('sawtooth', f, -4, lp); os('square', f, 5, lp); os('sine', f, 0, g); up(0.005); g.gain.setTargetAtTime(pk*0.6, t+0.01, 0.25); tau = 0.06; }
+  src[0].onended = ()=>{ try{ rel.disconnect(); }catch(e){} };
+  const v = { m, end:null, release(at){ at = Math.max(at, t+0.03); if(v.end!=null && at >= v.end) return; v.end = at; try{ rel.gain.cancelScheduledValues(at); rel.gain.setValueAtTime(1, at); rel.gain.setTargetAtTime(0, at, tau); for(const s of src) s.stop(at+tau*7); }catch(e){} } };
+  if(len!=null) v.release(t+len); return v;
+}
+const wheelHeld = o => { for(const d of drags.values()) if(d.obj===o && d.mode!=='move') return true; return false; };
+/* the wheel has come to a note: that note sounds. A piano rings on until the next one; an organ, a string or a flute sounds for as long as the hand is on it. On the
+   real table nobody can be seen to let go, so there it is held for a couple of seconds, or until the next twist */
+function wheelStrike(o, vel){
+  clearTimeout(o.whT); o.whT = 0; o.whNote = wheelMidi(o); if(!audio || !o.amp || o.away || played(o.id)) return;   // (a tune is playing it: the turn moves the tune)
+  const t = audio.ctx.currentTime+0.005, m = o.whNote; if(o.whV) o.whV.release(t);
+  o.whV = wheelVoice(o, m, t, vel==null ? 0.8 : vel); if(o.option%6 > 1 && !wheelHeld(o)) o.whV.release(t+(o.body ? 2.5 : 0.45));
+  o.whAt = performance.now(); o.flashAt = t; o.used = true; kickFilterEnvs(t, 0.8, 0.4, o); stir();
+}
+function wheelLook(o){ const m = wheelMidi(o); if(o.whNote===undefined){ o.whNote = m; return; } if(m===o.whNote) return; o.whNote = m; clearTimeout(o.whT); o.whT = setTimeout(()=>{ o.whT = 0; if(objects.includes(o)) wheelStrike(o); }, WHEEL_LATE); }
+function wheelLet(o){ if(o.whT) wheelStrike(o); else if(audio && o.whV && o.option%6 > 1) o.whV.release(audio.ctx.currentTime+0.12); }   // the hand has lifted: a note it had only just come to is played
+function wheelAt(o, x, y){ return Math.round((((pAngle(o,x,y)+Math.PI/2)/TAU)%1+1)%1*12)%12; }
+function wheelTo(o, i){ o.angle = wheelAng(i); applyParams(o); wheelStrike(o, 0.85); saveSoon(); }   // straight to a letter, by touching it
+function wheelDraw(o, A, col){
+  const ok = TABLE.on ? 0 : (o.openK||0), r1 = seqOpenR(o), r0 = R_PAD0()-2*S, rm = (r0+r1)/2+1*S, live = wheelLive(), at = ((wheelMidi(o)%12)+12)%12, fl = Math.max(0, 1-(performance.now()-(o.whAt||-1e9))/320), big = Math.min((r1-r0)*0.62, rm*0.42);
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.globalAlpha = A*(0.34+0.4*ok); g.fillStyle = '#0b1424'; g.beginPath(); g.arc(o.x,o.y,r1,0,TAU); g.arc(o.x,o.y,r0,TAU,0,true); g.fill(); g.globalAlpha = A*0.3; g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath(); g.arc(o.x,o.y,r1,0,TAU); g.stroke();
+  for(let i=0;i<12;i++){ const a = wheelAng(i), x = o.x+Math.cos(a)*rm, y = o.y+Math.sin(a)*rm, on = i===at, sh = isSharp(i), fpx = Math.max(sh ? 10 : 12.5, big*(sh ? 0.56 : 0.78));
+    if(!on && o.keyHit && o.keyHit.i===i){ const k = 1-(performance.now()-o.keyHit.at)/260; if(k > 0 && k <= 1){ g.globalAlpha = A*0.5*k; g.fillStyle = col; g.beginPath(); g.arc(x, y, Math.max(fpx*0.86, 9), 0, TAU); g.fill(); } }
+    if(on){ const r = Math.max(fpx*0.9, 10)*(1+0.14*fl); g.fillStyle = '#2b2110'; g.strokeStyle = col; g.lineWidth = 2+1.5*fl; g.globalAlpha = A; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); glow(col, 4+12*fl); g.stroke(); noGlow(); }
+    g.globalAlpha = A*(on ? 1 : !live(i) ? 0.2 : sh ? 0.62 : 0.95); g.fillStyle = on ? '#ffffff' : sh ? col : COL.text; g.font = `600 ${fpx}px "Chakra Petch", sans-serif`; g.fillText(NOTE_NAMES[i], x, y+0.5); }
+  g.restore();
+}
+/* ================= the beat grid =================
+   One block that holds a whole beat: eight rows, a sound each, by sixteen steps. Tap a square and that row's sound plays at that point of the bar. Its six faces are
+   six styles, each with its own sounds and a beat that plays as soon as the block is down; what is changed on a face stays on that face. The ring is how busy the
+   beat is: half way round it is the beat as it was made, one way leaves hits out (the least important first, down to the kick), the other adds quiet ones, and
+   neither touches what was drawn. The grid opens beside the block. Every sound is made here, the first time it is wanted. */
+const BEAT_ROWS = [
+  { n:'kick',     s:['Kick','Boom','Thud','Knock'],             g:0.86 },
+  { n:'snare',    s:['Snare','Snap','Clap','Rim'],              g:0.86 },
+  { n:'hat',      s:['Hat','Soft hat','Tick','Shaker'],         g:0.46 },
+  { n:'open hat', s:['Open hat','Ride','Splash','Sizzle'],      g:0.42 },
+  { n:'tom',      s:['High tom','Mid tom','Low tom','Zoom'],    g:0.72 },
+  { n:'percussion', s:['Cowbell','Conga','Clave','Jingle'],     g:0.56 },
+  { n:'effect',   s:['Zap','Whoosh','Scratch','Crash'],         g:0.56 },
+  { n:'synth hit', s:['Stab','Chord','Bass','Blip'],            g:0.72 },
+];
+const BEAT_SYN = 7, BEAT_CELLS = 128;
+/* a style: its sounds (one of four for each row), its level, how far its off-beats lean back, and its bar. o a soft hit, x a hit, X a loud one */
+const BEAT_STYLES = [
+  { s:[0,2,0,0,1,1,1,0], lv:1.15, sw:0.05, g:['X...X...X...X...','....x.......x...','o.o.o.o.o.o.o.oo','..x...x...x...x.','................','.......o..o.....','................','...x..x....o....'] },   // HOUSE
+  { s:[1,0,1,0,2,3,2,2], lv:0.8, sw:0.2,  g:['X......x..x.....','....X.......X..o','x.o.x.o.x.o.x.oo','................','................','......o.......o.','................','x......x..x.....'] },   // HIP HOP
+  { s:[2,0,0,1,0,0,3,1], lv:1.5, sw:0,    g:['X......xX.x.....','....X.......X...','x.o.x.o.x.o.x.o.','................','................','................','................','................'] },   // ROCK
+  { s:[0,3,3,0,0,1,1,1], lv:1.15, sw:0,    g:['X...x...X...x...','...x..x....x..x.','xoxoxoxoxoxoxoxo','................','................','..o.o.xx..o.o.xx','................','................'] },   // LATIN
+  { s:[0,0,0,1,1,3,2,2], lv:1, sw:0.04, g:['X.x.......xx....','....X..o.o..X..o','x.x.x.x.x.x.x.x.','................','................','................','................','x.........x.....'] },   // BREAKS
+  { s:[3,1,2,0,3,0,0,3], lv:0.9, sw:0,    g:['X.....x...x.....','....X.......X...','xoxoxoxoxoxoxoxo','..............x.','................','...x..x.....x...','..............o.','x..x..x.x..x..x.'] },   // ELECTRO
+];
+const BEAT_VEL = [0, 0.42, 0.78, 1];
+function beatFresh(f){ const st = BEAT_STYLES[f], d = { g:new Uint8Array(BEAT_CELLS), s:st.s.slice(), ed:false }; st.g.forEach((row, r)=>{ for(let i=0;i<16;i++) d.g[r*16+i] = '.oxX'.indexOf(row[i]); }); return d; }
+function beatData(o){ const f = o.option%6; if(!o.beats) o.beats = []; return o.beats[f] || (o.beats[f] = beatFresh(f)); }   // the face that is up
+function beatTouched(o){ beatData(o).ed = true; o.bver = (o.bver||0)+1; saveSoon(); }
+function beatsPack(o){ const a = [0,1,2,3,4,5].map(f=>{ const d = (o.beats||[])[f]; return d && d.ed ? [d.g.join(''), d.s.join('')] : 0; }); return a.some(Boolean) ? a : undefined; }   // only what she has changed: the rest is as it was made
+function beatsUnpack(o, a){ o.beats = []; o.bver = (o.bver||0)+1; if(!Array.isArray(a)) return;
+  a.slice(0, 6).forEach((p, f)=>{ if(!Array.isArray(p) || !/^[0-3]{128}$/.test(p[0]) || !/^[0-3]{8}$/.test(p[1])) return; o.beats[f] = { g:Uint8Array.from(p[0], Number), s:[...p[1]].map(Number), ed:true }; }); }
+const beatBusy = o => { const a = (o.angle/TAU-0.5)*2; return Math.abs(a) < 0.07 ? 0 : Math.max(-1, Math.min(1, (a-Math.sign(a)*0.07)/0.92)); };   // -1 the bare kick, 0 as it was made, 1 as busy as it goes
+/* The bar as it will be played: what was drawn, thinned or filled out by the ring. Which hits go and which come is decided by where they stand in the bar and what
+   plays them, so the same turn of the ring always gives the same beat. out: drawn, and left out for now. add: put there by the ring */
+function beatCells(o){
+  const d = beatData(o), a = beatBusy(o), key = (o.option%6)+'|'+(o.bver||0)+'|'+Math.round(a*40); if(o.bcells && o.bcells.key===key) return o.bcells;
+  const c = { key, v:Uint8Array.from(d.g), add:new Uint8Array(BEAT_CELLS), out:new Uint8Array(BEAT_CELLS), n:0, plus:0, less:0 }, at = i => i%16, used = Array.from({ length:8 }, (_, r)=>d.g.subarray(r*16, r*16+16).some(Boolean));
+  if(a < 0){ const R = [4,3.2,1,1,0.8,0.9,0.6,1.2], hits = []; for(let i=0;i<BEAT_CELLS;i++) if(d.g[i]){ const s = at(i); hits.push([R[i>>4]+(s===0 ? 5 : s===8 ? 4 : s%4===0 ? 3 : s%2===0 ? 1.5 : 0.5)+d.g[i]*0.6+hash01(i*7+3)*0.2, i]); }
+    hits.sort((p, q)=>p[0]-q[0]); const drop = Math.min(hits.length-1, Math.round(-a*(hits.length-1))); for(let k=0;k<drop;k++){ c.v[hits[k][1]] = 0; c.out[hits[k][1]] = 1; c.less++; } }
+  else if(a > 0 && (used[0] || used[1] || used[2])){ const can = [], put = (r, s, p)=>{ const i = r*16+s; if(!d.g[i]) can.push([p+hash01(i*13+5)*0.3, i]); };
+    for(let s=0;s<16;s++) if(!d.g[3*16+s]) put(2, s, s%2 ? 3.5 : 5);
+    if(used[1]) for(const s of [7,9,15,2]) put(1, s, 3);
+    if(used[0]) for(const s of [10,7,3,11]) put(0, s, 2.7);
+    if(used[3]) for(const s of [2,6,10,14]) put(3, s, 2.5);
+    if(used[5]) for(let s=1;s<16;s+=2) put(5, s, 2.2);
+    for(const s of [13,14,15]) put(4, s, 1.5);
+    can.sort((p, q)=>q[0]-p[0]); const n = Math.round(a*Math.min(can.length, 26)); for(let k=0;k<n;k++){ const i = can[k][1]; c.v[i] = 1; c.add[i] = 1; c.plus++; } }
+  for(let i=0;i<BEAT_CELLS;i++) if(c.v[i]) c.n++;
+  c.col = Array.from({ length:16 }, (_, s)=>{ let n = 0; for(let r=0;r<8;r++) if(c.v[r*16+s]) n++; return n; });
+  return o.bcells = c;
+}
+/* the sounds, by name: how long each is, and how it is made */
+const swept = (d, sr, f0, f1, k, dec, amp, sat)=>{ let ph = 0; for(let i=0;i<d.length;i++){ const t = i/sr; ph += TAU*(f1+(f0-f1)*Math.exp(-t*k))/sr; let y = Math.sin(ph)*Math.exp(-t*dec)*Math.min(1, t*900); if(sat) y = Math.tanh(y*sat)/Math.tanh(sat); d[i] += y*amp; } };
+const hissed = (d, sr, dec, amp, hp, lp)=>{ let a = 0, b = 0; for(let i=0;i<d.length;i++){ const n = Math.random()*2-1; a += (n-a)*(lp==null ? 1 : lp); b += (a-b)*(hp==null ? 0.4 : hp); d[i] += (a-b)*Math.exp(-i/sr*dec)*amp; } };
+const METAL = [263, 400, 421, 474, 587, 845].map(f=>f*9.1);
+const metal = (d, sr, dec, amp, at)=>{ let lo = 0, l2 = 0; for(let i=0;i<d.length;i++){ const t = i/sr; let y = 0; for(const f of METAL) y += (f*t%1 < 0.5 ? 1 : -1); y = y/6+(Math.random()*2-1)*0.35; lo += (y-lo)*0.55; const h = y-lo; l2 += (h-l2)*0.5; d[i] += (h-l2)*Math.exp(-t*dec)*Math.min(1, t*(at||2000))*amp; } };
+const BEAT_MAKE = {
+  'Kick':[0.42,(d,sr)=>{ swept(d,sr,165,50,34,8.5,0.95,1.4); hissed(d,sr,420,0.25,0.3,0.5); }], 'Boom':[1.0,(d,sr)=>{ swept(d,sr,128,43,30,3.6,1,1.8); }],
+  'Thud':[0.34,(d,sr)=>{ swept(d,sr,120,66,46,15,1,1.2); hissed(d,sr,90,0.35,0.05,0.22); }], 'Knock':[0.3,(d,sr)=>{ swept(d,sr,310,56,62,13,1,2.6); }],
+  'Snare':[0.3,(d,sr)=>{ swept(d,sr,240,186,60,20,0.55); swept(d,sr,360,332,60,28,0.25); hissed(d,sr,17,0.8,0.22); }], 'Snap':[0.24,(d,sr)=>{ swept(d,sr,320,235,80,26,0.5); hissed(d,sr,24,1.1,0.45); }],
+  'Clap':[0.34,(d,sr)=>{ drumClap(d.subarray(0, Math.floor(sr*0.3)),0,sr); }], 'Rim':[0.09,(d,sr)=>{ swept(d,sr,1750,1650,90,75,0.6); swept(d,sr,520,470,90,60,0.6); hissed(d,sr,500,0.5); }],
+  'Hat':[0.11,(d,sr)=>metal(d,sr,48,2.4)], 'Soft hat':[0.12,(d,sr)=>hissed(d,sr,42,0.75,0.55)], 'Tick':[0.05,(d,sr)=>hissed(d,sr,120,1.2,0.6)], 'Shaker':[0.14,(d,sr)=>{ for(let i=0,b=0;i<d.length;i++){ const t = i/sr, n = Math.random()*2-1; b += (n-b)*0.5; d[i] += (n-b)*Math.exp(-Math.abs(t-0.035)*48)*0.9; } }],
+  'Open hat':[0.6,(d,sr)=>metal(d,sr,7.5,2.3)], 'Ride':[1.1,(d,sr)=>{ metal(d,sr,4.2,1.1); swept(d,sr,2960,2950,20,6,0.16); swept(d,sr,4380,4370,20,7,0.1); }], 'Splash':[1.0,(d,sr)=>{ metal(d,sr,5,1.5); hissed(d,sr,6.5,0.6,0.5); }], 'Sizzle':[0.5,(d,sr)=>{ hissed(d,sr,9,1,0.62); }],
+  'High tom':[0.42,(d,sr)=>{ swept(d,sr,300,196,18,9,0.9); hissed(d,sr,130,0.25,0.1,0.4); }], 'Mid tom':[0.5,(d,sr)=>{ swept(d,sr,215,138,16,7.5,0.95); hissed(d,sr,120,0.25,0.1,0.4); }], 'Low tom':[0.62,(d,sr)=>{ swept(d,sr,150,90,14,6,1); hissed(d,sr,110,0.25,0.1,0.35); }], 'Zoom':[0.5,(d,sr)=>{ swept(d,sr,760,110,9,6,0.85); }],
+  'Cowbell':[0.34,(d,sr)=>{ let a = 0, b = 0; for(let i=0;i<d.length;i++){ const t = i/sr, y = (587*t%1 < 0.5 ? 1 : -1)+(845*t%1 < 0.5 ? 1 : -1); a += (y-a)*0.35; b += (a-b)*0.06; d[i] += (a-b)*0.42*(0.65*Math.exp(-t*34)+0.35*Math.exp(-t*9)); } }],
+  'Conga':[0.36,(d,sr)=>{ swept(d,sr,258,205,40,11,0.9); hissed(d,sr,210,0.4,0.12,0.5); }], 'Clave':[0.1,(d,sr)=>{ swept(d,sr,2510,2490,50,48,0.8); }], 'Jingle':[0.22,(d,sr)=>{ metal(d,sr,20,1.5); hissed(d,sr,34,0.35,0.6); }],
+  'Zap':[0.3,(d,sr)=>{ swept(d,sr,3200,70,17,9,0.75); }], 'Whoosh':[0.8,(d,sr)=>{ let a = 0, b = 0; for(let i=0;i<d.length;i++){ const f = i/d.length, e = Math.sin(Math.PI*Math.pow(f, 0.7)), c = 0.03+0.42*e*e, n = Math.random()*2-1; a += (n-a)*c; b += (a-b)*c*0.35; d[i] += (a-b)*e*2; } }],
+  'Scratch':[0.26,(d,sr)=>{ let ph = 0, lp = 0, bp = 0; for(let i=0;i<d.length;i++){ const t = i/sr, v = Math.abs(Math.sin(TAU*t*5.8)), f = 180+1500*v; ph += f/sr; const y = (ph%1*2-1)*0.5+(Math.random()*2-1)*0.6; lp += (y-lp)*(0.06+0.5*v); bp += (lp-bp)*0.04; d[i] += (lp-bp)*v*Math.min(1, (d.length-i)/sr*40)*1.3; } }],
+  'Crash':[1.9,(d,sr)=>{ metal(d,sr,2.6,1.5); hissed(d,sr,3.4,0.55,0.45); }],
+};
+function beatBuf(name){
+  const bank = audio.beatBufs || (audio.beatBufs = {}); if(bank[name]) return bank[name];
+  const sr = audio.ctx.sampleRate, [sec, fn] = BEAT_MAKE[name], b = audio.ctx.createBuffer(1, Math.ceil(sr*sec), sr), d = b.getChannelData(0); fn(d, sr);
+  const most = () => { let m = 0; for(const v of d) m = Math.max(m, Math.abs(v)); return m || 1; };
+  if(!/Kick|Boom|Thud|tom|Zoom|Whoosh/.test(name)){ const m = most(); for(let i=0;i<d.length;i++) d[i] = Math.tanh(d[i]/m*2.4); }   // noise is all peaks: pressed down, a snare has the body to stand beside a kick
+  const k = 0.92/most(), tail = Math.min(d.length, Math.floor(sr*0.012)); for(let i=0;i<d.length;i++) d[i] *= k*(i > d.length-tail ? (d.length-i)/tail : 1);
+  return bank[name] = b;
+}
+/* the last row is pitched: two chords, a bass note and a blip, in the key of the table. deg: how far up the scale from home (a tune beside the block plays it) */
+function beatSynth(o, i, vel, t, deg){
+  const ctx = audio.ctx, D = deg||0, root = 48+state.key, hz = (k, up)=>pitchHz(root+(up||0)+degSemis(D+k)), third = scaleSteps().length > 5 ? 2 : 1, fifth = scaleSteps().length > 5 ? 4 : 3;
+  const S0 = [ { f:[hz(0,12),hz(third,12),hz(fifth,12)], w:'sawtooth', c:[3800,700,0.05], a:0.003, d:0.07, l:0.34, g:0.34 }, { f:[hz(0,12),hz(third,12),hz(fifth,12)], w:'triangle', c:[2600,1400,0.3], a:0.012, d:0.22, l:1.1, g:0.5 },
+               { f:[hz(0,-12),hz(0,-12)], w:'sawtooth', c:[1100,260,0.09], a:0.004, d:0.16, l:0.6, g:0.72 }, { f:[hz(0,24)], w:'square', c:[5200,2400,0.05], a:0.002, d:0.045, l:0.22, g:0.42 } ][i], g = ctx.createGain(), lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.Q.value = i===2 ? 4 : 1.2; lp.frequency.setValueAtTime(S0.c[0], t); lp.frequency.setTargetAtTime(S0.c[1], t, S0.c[2]);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(S0.g*vel, t+S0.a); g.gain.setTargetAtTime(0, t+S0.a+0.02, S0.d); lp.connect(g);
+  let last = null; S0.f.forEach((f, k)=>{ const os = ctx.createOscillator(); os.type = S0.w; os.frequency.value = f; os.detune.value = i===2 ? (k ? 7 : -7) : (k-1)*5; os.connect(lp); os.start(t); os.stop(t+S0.l); last = os; }); last.onended = ()=>{ try{ g.disconnect(); }catch(e){} };
+  return g;
+}
+function beatHit(o, r, vel, t, deg){
+  if(!audio || !o.amp) return;
+  t = Math.max(t || 0, audio.ctx.currentTime); const d = beatData(o), i = d.s[r], v = velGain(o, vel==null ? 0.8 : vel)*(vel==null ? 0.8 : vel), k = BEAT_ROWS[r].g*BEAT_STYLES[o.option%6].lv; let out;   // lv: a full bar and a bare one are as loud as each other
+  if(r===BEAT_SYN){ out = beatSynth(o, i, v*k, t, deg); }
+  else { const src = audio.ctx.createBufferSource(); out = audio.ctx.createGain(); out.gain.value = v*k; src.buffer = beatBuf(BEAT_ROWS[r].s[i]); src.connect(out); try{ src.start(onFrame(t)); }catch(e){} src.onended = ()=>{ try{ out.disconnect(); }catch(e){} }; }
+  out.connect(o.amp);
+  if(r===2 && o.openG){ o.openG.gain.setTargetAtTime(0, t, 0.012); o.openG = null; }   // the hat shuts: an open one stops ringing
+  if(r===3) o.openG = out;
+  (o.rowAt || (o.rowAt = []))[r] = t; if(r < 2 || vel==null) o.flashAt = t; kickFilterEnvs(t, vel==null ? 0.8 : vel, 0.2, o);
+}
+/* one sixteenth of the table's clock. A steps block beside it says how the bar is walked, a chance block what is left to luck, as they do for a tune */
+function beatStep(o, stepAbs, t){
+  const sp = seqSpec(o), ch = chanceFor(o), c = beatCells(o); if(sp.rate < 1 && stepAbs % Math.round(1/sp.rate) !== 0) return;
+  const sub = sp.rate >= 1 ? sp.rate : 1, sd = stepDur(), lean = (stepAbs%2) ? Math.max(swingAmt(), BEAT_STYLES[o.option%6].sw)*sd : 0;
+  for(let k=0;k<sub;k++){
+    const n = sp.rate >= 1 ? stepAbs*sp.rate+k : Math.round(stepAbs*sp.rate), tk = t+lean+k*sd/sub, idx = seqPosAt(o, n);
+    (o.playQ || (o.playQ = [])).push({ t:tk, i:idx }); if(o.playQ.length > 24) o.playQ.shift();
+    const p = ch ? chanceProb(ch) : 1, f = ch ? ch.option%6 : -1; if(f===5 && hash01(Math.floor(stepAbs/16)*7919+ch.id*13) > p) continue;   // whole bars drop out
+    if(f===3 && Math.random() > p) o.jump = (o.jump||0)+1+Math.floor(Math.random()*3);
+    for(let r=0;r<8;r++){ let v = BEAT_VEL[c.v[r*16+idx]], times = 1, at = tk;
+      if(f===0 && v && r && Math.random() > p) v = 0;
+      if(f===1 && v && Math.random() > p) times = Math.random() < 0.5 ? 2 : 3;
+      if(f===2 && !v && r && r < 6 && r!==4 && Math.random() < (1-p)*0.12) v = 0.4;
+      if(ch && v && ch.arc > 0){ at += (Math.random()-0.5)*ch.arc*0.03; v *= 1-ch.arc*0.35*Math.random(); }
+      if(!v) continue;
+      for(let j=0;j<times;j++) beatHit(o, r, v*(j ? 0.75 : 1), at+j*sd/sub/times);
+      if(f===4 && Math.random() > p) beatHit(o, r, v*0.4, at+sd/sub*0.5); } }
+}
+function beatPlayIdx(o){ if(!audio || !o.playQ) return -1; const now = visNow(); let i = -1; for(const q of o.playQ){ if(q.t > now) break; i = q.t > now-1.2 ? q.i : -1; } return i; }   // the step that is sounding, as the eye should see it
+/* what a marble plays when it runs into the block, and what a tune beside it plays */
+function beatSide(nx, ny){ return Math.round((((Math.atan2(ny, nx)+Math.PI/2)/TAU)%1+1)%1*8)%8; }
+
+/* ---- the grid itself: a sheet beside the block, with a line to it. It belongs to the page and not to the picture, so its squares are crisp and a finger's own ----
+   Wide screens show the whole bar. On a phone sixteen squares across would be 20 px each, so it shows half a bar at a time. */
+const BG = { o:null, at:-1, key:'', cw:0, ch:0, head:0, cols:16, page:0, x:0, y:0, w:0, h:0, cells:[], pads:[], paint:new Map(), seen:'' };
+const SVG_NEXT = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
+function beatGridMake(){
+  const el = $('beatGrid'); if(BG.cells.length) return el;
+  const styles = PLAY_LEGEND.beat.faces.map((n, i)=>`<button type="button" class="bst" data-a="style" data-i="${i}">${capital(n.toLowerCase())}</button>`).join('');
+  el.innerHTML = `<div class="bbar"><div class="bsts">${styles}</div><button type="button" class="bst bnext" data-a="next"><span></span>${SVG_NEXT}</button><div class="bpages"><button type="button" data-a="page" data-i="0">Beats 1, 2</button><button type="button" data-a="page" data-i="1">Beats 3, 4</button></div><button type="button" class="bclr" data-a="clear">Clear</button><button type="button" class="bx" data-a="close" aria-label="Put the grid away"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div><div class="brows"><i class="bsweep"></i>`
+    +BEAT_ROWS.map((row, r)=>`<div class="brow"><button type="button" class="bpad" data-a="pad" data-i="${r}"></button><button type="button" class="bsnd" data-a="sound" data-i="${r}" aria-label="Another ${row.n} sound">${SVG_NEXT}</button>${Array.from({ length:16 }, (_, i)=>`<b data-c="${r*16+i}" data-s="${i}" role="checkbox" aria-checked="false"${i%4 ? '' : ' class="four"'}></b>`).join('')}</div>`).join('')+'</div>';
+  BG.cells = [...el.querySelectorAll('b')]; BG.pads = [...el.querySelectorAll('.bpad')]; BG.sweep = el.querySelector('.bsweep');
+  el.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); beatDown(e); });
+  el.addEventListener('pointermove', e=>beatDrag(e)); for(const k of ['pointerup','pointercancel']) el.addEventListener(k, e=>beatLift(e));
+  el.addEventListener('click', e=>{ if(e.detail===0){ const b = e.target.closest('[data-a]'); if(b) beatAct(b.dataset.a, +b.dataset.i, e); } });   // from a keyboard
+  el.addEventListener('contextmenu', e=>e.preventDefault());
+  return el;
+}
+/* how big, and where: beside the block if there is room there, clear of the header, never over the block it belongs to if that can be helped, and rather over
+   other blocks than over the tray */
+function beatPlace(o){
+  const rects = chromeRects(), top = Math.max(6, ...rects.filter(r=>r.top < 4 && r.width > W*0.6).map(r=>r.bottom+6)), tall = H-top-8, wide = W-12, u = TABLE.on && TABLE.unit ? TABLE.unit : 0, small = wide < 560;
+  BG.head = Math.round(u ? Math.max(120, 2.6*u) : small ? 96 : 116); BG.cols = (wide-BG.head-22)/16 < (TOUCH.matches ? 27 : 20) ? 8 : 16; if(BG.cols===16) BG.page = 0;
+  BG.cw = Math.floor(Math.min(u ? Math.max(38, 0.95*u) : BG.cols===8 ? 40 : 37, (wide-BG.head-22)/BG.cols)); const bar = u ? 52 : 46;
+  BG.ch = Math.floor(Math.max(22, Math.min(u ? Math.max(38, 0.95*u) : 36, (tall*(small ? 0.56 : 0.66)-bar-10)/8)));
+  BG.w = BG.head+BG.cols*BG.cw+(BG.cols/4-1)*4+16; BG.h = bar+BG.ch*8+10; BG.bar = bar;
+  OFF = offOf(o); const own = R_ARC1()+30*S; OFF = OFF_BASE;
+  const lap = (x, y, l, t, r, b)=>Math.max(0, Math.min(x+BG.w, r)-Math.max(x, l))*Math.max(0, Math.min(y+BG.h, b)-Math.max(y, t)); let best = null;
+  for(let y=top; y<=Math.max(top, H-BG.h-6); y+=12) for(let x=6; x<=Math.max(6, W-BG.w-6); x+=12){
+    const mine = lap(x, y, o.x-own, o.y-own, o.x+own, o.y+own), tray = rects.filter(r=>r.top > 4 || r.width <= W*0.6).reduce((s, r)=>s+lap(x, y, r.left, r.top, r.right, r.bottom), 0); let c = 5*mine+1.6*tray;
+    for(const q of objects) if(q!==o && !q.away) c += lap(x, y, q.x-50*S, q.y-50*S, q.x+50*S, q.y+50*S);
+    c += 30*Math.hypot(Math.max(x-o.x, 0, o.x-x-BG.w), Math.max(y-o.y, 0, o.y-y-BG.h)); if(!best || c < best.c) best = { x, y, c, mine, tray }; }
+  best.hides = objects.filter(q=>q!==o && !q.away && lap(best.x, best.y, q.x-20*S, q.y-20*S, q.x+20*S, q.y+20*S) > 0).length;
+  BG.x = Math.min(best.x, Math.max(6, W-BG.w-6)); BG.y = best.y; return best;
+}
+function beatLay(){
+  const el = $('beatGrid'), o = BG.o; if(!o) return; el.style.cssText = `left:${BG.x}px;top:${BG.y}px;width:${BG.w}px;--cw:${BG.cw}px;--ch:${BG.ch}px;--head:${BG.head}px;--bar:${BG.bar}px;transform-origin:${o.x-BG.x}px ${o.y-BG.y}px`;
+  el.classList.toggle('half', BG.cols===8); BG.cells.forEach((b, i)=>{ b.hidden = BG.cols===8 && ((i%16) >> 3)!==BG.page; }); BG.seen = '';
+}
+function beatOpen(o, quiet){
+  if(o.gridOn || !o.amp && audio) return false; for(const q of objects) q.gridOn = false;
+  const el = beatGridMake(), p = beatPlace(o); if(quiet && (p.mine > 0 || p.tray > 0 || p.hides > 1 || BG.cols===8)) return false;   // it opens by itself only where it hides neither its own block, nor the tray, nor the blocks she is playing
+  o.gridOn = true; if(!quiet) o.used = true; BG.o = o; BG.at = -1; BG.page = 0; beatLay(); el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); beatShow(); stir(); return true;
+}
+function beatShut(){ const o = BG.o; if(o) o.gridOn = false; BG.o = null; BG.paint.clear(); const el = $('beatGrid'); if(el) el.hidden = true; stir(); }
+/* the squares as they stand. ring: drawn and left out by the ring; faint: put there by it */
+function beatShow(){
+  const o = BG.o; if(!o) return; const c = beatCells(o), d = beatData(o), key = c.key+'|'+WORDS+'|'+BG.page+'|'+state.key; if(BG.seen===key) return; BG.seen = key;
+  const el = $('beatGrid'), none = !d.g.some(Boolean); BG.cells.forEach((b, i)=>{ const on = d.g[i], v = c.v[i]; b.className = (i%16%4 ? '' : 'four ')+(((i%16) >> 2)%2 ? 'alt ' : '')+(c.out[i] ? 'out' : c.add[i] ? 'on add' : v ? 'on v'+v : ''); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.setAttribute('aria-label', BEAT_ROWS[i>>4].s[d.s[i>>4]]+', step '+(i%16+1)); });
+  BG.pads.forEach((p, r)=>{ p.textContent = BEAT_ROWS[r].s[d.s[r]]; p.setAttribute('aria-label', 'Hear '+BEAT_ROWS[r].s[d.s[r]]); });
+  for(const b of el.querySelectorAll('[data-a="style"]')) b.setAttribute('aria-pressed', +b.dataset.i===o.option%6 ? 'true' : 'false');
+  for(const b of el.querySelectorAll('[data-a="page"]')) b.setAttribute('aria-pressed', +b.dataset.i===BG.page ? 'true' : 'false');
+  el.querySelector('.bnext span').textContent = faceSay(o); el.querySelector('.bclr').textContent = none ? 'Bring it back' : 'Clear';
+}
+function beatAct(a, i, e){
+  const o = BG.o; if(!o) return; const t = audio ? audio.ctx.currentTime+0.005 : 0, kb = !!e && e.type==='click'; if(kb) undoArm('kb');   // (a finger's step is armed as it lands)
+  if(a==='close') beatShut();
+  else if(a==='page'){ BG.page = i; beatLay(); }
+  else if(a==='style' || a==='next'){ const was = o.option; setOption(o, a==='next' ? (o.option+1)%6 : i); flipShow(o, was); }
+  else if(a==='pad') beatHit(o, i, 0.85, t);
+  else if(a==='sound'){ const d = beatData(o); d.s[i] = (d.s[i]+1)%BEAT_ROWS[i].s.length; beatTouched(o); beatHit(o, i, 0.85, t); }
+  else if(a==='clear'){ const f = o.option%6, d = beatData(o); if(d.g.some(Boolean)){ d.g.fill(0); beatTouched(o); } else { o.beats[f] = beatFresh(f); o.bver = (o.bver||0)+1; saveSoon(); } }
+  o.used = true; if(kb) undoSettle('kb'); if(BG.o) beatShow(); stir();
+}
+function beatCellAt(x, y){ const b = document.elementFromPoint(x, y), c = b && b.closest ? b.closest('#beatGrid b') : null; return c ? +c.dataset.c : -1; }
+function beatDown(e){
+  const o = BG.o, x = e.clientX, y = e.clientY; if(!o) return; touched(o);
+  const i = beatCellAt(x, y), el = $('beatGrid'); undoArm(e.pointerId); try{ if(e.target && e.target.closest && e.target.closest('#beatGrid')) el.setPointerCapture(e.pointerId); }catch(err){}
+  if(i >= 0){ const d = beatData(o), on = !d.g[i]; BG.paint.set(e.pointerId, { on, r:i>>4, last:i }); beatSet(o, i, on); if(on) beatHit(o, i>>4, 0.55, audio ? audio.ctx.currentTime+0.005 : 0); o.used = true; return; }   // a square switched on is heard, so which row it is needs no reading
+  const b = document.elementFromPoint(x, y), a = b && b.closest ? b.closest('#beatGrid [data-a]') : null;
+  if(a) beatAct(a.dataset.a, +a.dataset.i, e); else BG.paint.set(e.pointerId, { move:true, dx:BG.x-x, dy:BG.y-y });   // by its edge the sheet is moved out of the way
+}
+function beatSet(o, i, on){ const d = beatData(o); if(!!d.g[i]===on) return; d.g[i] = on ? 2 : 0; beatTouched(o); beatShow(); }
+function beatDrag(e){
+  const p = BG.paint.get(e.pointerId), o = BG.o; if(!p || !o) return; const x = e.clientX, y = e.clientY;
+  if(p.move){ BG.x = Math.max(6-BG.w*0.5, Math.min(W-BG.w*0.5, x+p.dx)); BG.y = Math.max(6, Math.min(H-BG.bar, y+p.dy)); const el = $('beatGrid'); el.style.left = BG.x+'px'; el.style.top = BG.y+'px'; stir(); return; }
+  const i = beatCellAt(x, y); if(i < 0 || i===p.last) return; const a = Math.min(i%16, p.last%16), b = Math.max(i%16, p.last%16), row = p.r; for(let s=a;s<=b;s++) if(s!==p.last%16) beatSet(o, row*16+s, p.on); p.last = row*16+i%16;   // along the row it began on: a run of the same
+}
+function beatLift(e){ BG.paint.delete(e.pointerId); undoSettle(e.pointerId); }
+function beatTick(){   // once a picture: the column that is sounding, the pads that have just been struck
+  const o = objects.find(q=>q.type==='beat' && q.gridOn && !q.away); if(!o){ if(BG.o) beatShut(); return; } if(spheres.on){ beatShut(); return; }
+  if(o!==BG.o){ BG.o = o; BG.seen = ''; } beatShow();   // (an Undo lays the table out again: it is the same block, made afresh)
+  const i = hush.on ? -1 : beatPlayIdx(o), now = visNow(); if(i!==BG.at){ for(let r=0;r<8;r++){ if(BG.at >= 0) BG.cells[r*16+BG.at].classList.remove('now'); if(i >= 0) BG.cells[r*16+i].classList.add('now'); } BG.at = i;
+    const k = BG.cols===8 ? i-8*BG.page : i, show = i >= 0 && k >= 0 && k < BG.cols; BG.sweep.style.opacity = show ? 1 : 0; if(show) BG.sweep.style.transform = `translateX(${BG.head+k*BG.cw+Math.floor(k/4)*4}px)`; }
+  else if(i >= 0) for(let r=0;r<8;r++) if(!BG.cells[r*16+i].classList.contains('now')) BG.cells[r*16+i].classList.add('now');
+  BG.pads.forEach((p, r)=>{ const f = Math.max(0, 1-(now-((o.rowAt||[])[r]||-9))*6), q = now < ((o.rowAt||[])[r]||-9) ? 0 : Math.round(f*10)/10; if(p._f!==q){ p._f = q; p.style.setProperty('--f', q); } });
+}
+const beatOver = (x, y) => !!BG.o && x >= BG.x && x <= BG.x+BG.w && y >= BG.y && y <= BG.y+BG.h;
+/* on the table: its ring is the bar, a dot for each sixteenth, as big as what is struck there; and a line to the grid while it is open */
+function beatDraw(o, A, col){
+  const r = (R_PAD0()+R_PAD1())/2, c = beatCells(o), i0 = hush.on ? -1 : beatPlayIdx(o);
+  if(o===BG.o){ const nx = Math.max(BG.x, Math.min(BG.x+BG.w, o.x)), ny = Math.max(BG.y, Math.min(BG.y+BG.h, o.y)), d = Math.hypot(nx-o.x, ny-o.y)||1; if(d > R_PAD1()){ g.save(); g.globalAlpha = A*0.5; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(o.x+(nx-o.x)/d*R_PAD1(), o.y+(ny-o.y)/d*R_PAD1()); g.lineTo(nx, ny); g.stroke(); g.restore(); } }
+  g.save(); g.globalAlpha = A*(o===BG.o ? 0.26 : 0.14); g.strokeStyle = col; g.lineWidth = R_PAD1()-R_PAD0()-4*S; g.beginPath(); g.arc(o.x, o.y, r, 0, TAU); g.stroke();
+  for(let i=0;i<16;i++){ const a = -Math.PI/2+i/16*TAU, on = i===i0, n = c.col[i]; g.globalAlpha = A*(on ? 1 : n ? 0.9 : 0.35); g.fillStyle = on ? '#ffffff' : n ? col : COL.rim; if(on && n) glow(col, 10);
+    g.beginPath(); g.arc(o.x+Math.cos(a)*r, o.y+Math.sin(a)*r, (n ? 2.4+Math.min(4, n)*1.25 : 1.6)*S*(on ? 1.2 : 1), 0, TAU); g.fill(); noGlow(); }
+  g.restore();
+}
 /* A tune beside an instrument plays it, as a hand would: pads, strings, rods, the theremin's sweep, a marble flicked for each note. Beside a hum it holds the note
    while somebody hums. What only takes an order for now is given it when the note is due. */
 const whenDue = (t, f) => setTimeout(()=>{ if(audio) f(); }, Math.max(0, (t-audio.ctx.currentTime)*1000));
 function tunePlays(q, deg, t, len, vel){
   const used = q.used, n = Math.max(0, Math.round(deg)), here = f => whenDue(t, ()=>{ if(objects.includes(q) && !q.away){ f(); q.used = used; } });
   if(q.type==='drums'){ drumHit(q, n%4, vel, t); q.used = used; }
+  else if(q.type==='beat'){ beatHit(q, BEAT_SYN, vel, t, n); q.used = used; }   // its synth hit, up and down the scale, over the beat
+  else if(q.type==='wheel'){ if(q.amp){ const m = quantMidi(wheelMidi(q)+degSemis(n)), long = q.option%6 < 2; wheelVoice(q, m, t, vel, q.option%6===1 ? 1.4 : long ? Math.max(0.3, len*1.6) : len); q.keyHit = { i:((m%12)+12)%12, at:performance.now()+(t-audio.ctx.currentTime)*1000 }; q.flashAt = t; kickFilterEnvs(t, 0.7*vel, 0.3, q); } }   // from the note it is turned to: turn it, and the tune moves
   else if(q.type==='harp'){ const st = harpStrings(q), s = st[n%st.length]; if(s){ q.strFlash[s.k] = t; ksPluck(q, pitchHz(s.midi), q.option%6, vel, t); kickFilterEnvs(t, 0.7*vel, 0.3, q); } }
   else if(q.type==='water') here(()=>waterStrike(q, n%10, vel*0.8));
   else if(q.type==='marbles') here(()=>{ const a = -Math.PI/2+(n/(scaleSteps().length*2))*TAU; launchBall(q, Math.cos(a), Math.sin(a), TABLE_R*(0.7+0.5*vel)); });
@@ -4839,7 +5167,7 @@ function micTuneTick(o){
 function micGate(mic, t, dur, deg){ if(mic.voice) mic.voice.send({ type:'gate', t, dur, semis: degSemis(deg) - 12 }); }   // a seq step on a mic: open the gate, retune the voice
 /* the chain puck walks a sequencer through its bank every N bars */
 function chainTick(c, barAbs){
-  const q = tuneOf(c); if(!q) return;
+  const t0 = byId(c.hop), q = t0 && t0.type==='beat' ? t0 : tuneOf(c); if(!q) return;
   const every = chainEvery(c), count = chainCount(c);
   if(barAbs % every !== 0 || c.lastBar===barAbs) return;
   c.lastBar = barAbs;
@@ -4851,7 +5179,7 @@ function chainTick(c, barAbs){
   else if(face===3){ const song = [0,0,1,0,2,2,1,3]; i = song[c.pos % 8] % count; }
   else if(face===4) i = Math.min(count-1, c.pos);                                                      // ONCE: through the patterns, then stay on the last
   else { i = Math.floor(hash01(c.pos*131+7)*count); if(i===q.option) i = (i+1)%count; }                // SHUFFLE: never the same twice running
-  if(i!==q.option){ seqSelect(q, i); q.flashAt = audio.ctx.currentTime; }
+  if(i!==q.option){ if(q.type==='beat'){ const was = q.option; setOption(q, i); flipShow(q, was); } else seqSelect(q, i); q.flashAt = audio.ctx.currentTime; }
 }
 /* the euclid puck writes a Bjorklund rhythm into the sequencer it sits by */
 function bjorklund(hits, len){   // Bjorklund's algorithm, canonical form (E(5,8) = x.xx.xx.)
@@ -5355,7 +5683,7 @@ function patchPlan(here){
   for(const q of here) if(q.type==='seq'){ if(!held(q)){ const t = nearest(q, here.filter(x=>SOUNDS.includes(x.type)), LC, W1(q)); plan.set(q.id, t!=='C' ? t : nearest(q, fx, L)); } tunes.add(q.id); has.set(plan.get(q.id), q.id); }
   /* then what changes a tune: the nearest tune, or the tune of the sound it stands beside, or, if that has none, a tune of its own */
   for(const kind of RHYTHM) for(const r of here) if(r.type===kind){ const fast = held(r);
-    const t = fast ? plan.get(r.id) : nearest(r, here.filter(x=>x.type==='seq' || tunes.has(x.id) || pull(kind, x) > 0), LC, x=>tunes.has(x.id) ? 1 : pull(kind, x)), q = at(t), loop = kind==='steps' && q && (q.type==='sampler' || q.type==='rec'), snd = q && FAMILY[q.type]!=='fx';
+    const t = fast ? plan.get(r.id) : nearest(r, here.filter(x=>x.type==='seq' || tunes.has(x.id) || pull(kind, x) > 0), LC, x=>tunes.has(x.id) ? 1 : pull(kind, x)), q = at(t), loop = !!q && ((kind==='steps' && (q.type==='sampler' || q.type==='rec')) || (kind!=='euclid' && q.type==='beat')), snd = q && FAMILY[q.type]!=='fx';
     if(snd && !tunes.has(t) && !loop && has.has(t)) plan.set(r.id, has.get(t));
     else { if(!fast) plan.set(r.id, t!=='C' ? t : nearest(r, fx, L)); if(!tunes.has(t) && !loop){ tunes.add(r.id); if(snd) has.set(t, r.id); } } }
   const self = id => tunes.has(id) && (plan.get(id)==='C' || isFx(plan.get(id))), can = (a, t) => tunes.has(t.id) || RHYTHM.includes(t.type) ? ['lfo','env','xpress','warp'].includes(a.type) ? self(t.id) : pull(a.type, t) > 0 : pull(a.type, t) > 0;
@@ -5458,7 +5786,8 @@ function sceneSnapshot(all){   // all: the table as it was before a picture was 
     if(q.type==='scene') continue;
     snap[q.id] = { angle:q.angle, arc:q.arc, option:q.option, muted:!!q.muted, held: q.heldN ? [q.heldN, q.heldV] : undefined,
                    wave: drawnUp(q) ? q.customWave : undefined, ws: drawnUp(q) && q.waveSync ? 1 : undefined, cw: all ? q.customWave : undefined, cws: all && q.waveSync ? 1 : undefined,   // the wave that was up, itself: she may have drawn another by the time the picture is turned to again
-                   steps: q.steps ? q.steps.map(s=>({on:s.on,deg:s.deg,acc:!!s.acc})) : undefined };
+                   steps: q.steps ? q.steps.map(s=>({on:s.on,deg:s.deg,acc:!!s.acc})) : undefined,
+                   notes: q.type==='key' && q.notes ? q.notes.slice() : undefined, bt: q.type==='beat' ? JSON.stringify(beatsPack(q)||0) : undefined, oct: q.oct };   // the twelve fields of the key as they were set by hand: six pictures are six chords of her own
   }
   return snap;
 }
@@ -5510,6 +5839,10 @@ function sceneApply(snap, m, ease, o){   // m: how far toward snap; ease: how mu
       if(q.type==='lfo' && q.src) lfoShape(q.src, q);
       changed = true;
     }
+    const kn = q.type!=='key' ? null : Array.isArray(disc.notes) ? disc.notes : changed && q.notes ? stepsToNotes(SCALES[q.option%SCALES.length].steps) : null;   // (a picture taken before they kept the twelve notes: the scale of its face)
+    if(kn && String(kn)!==String(q.notes)){ q.notes = kn.slice(); tonalSoon(); for(const x of objects) if(x.type==='osc') applyParams(x); }
+    if(q.type==='beat' && typeof disc.bt==='string' && disc.bt!==JSON.stringify(beatsPack(q)||0)) beatsUnpack(q, JSON.parse(disc.bt)||null);
+    if(q.type==='wheel'){ if(disc.oct!=null) q.oct = disc.oct; if(changed) wheelLook(q); }
     if(!!disc.muted !== !!q.muted) setMuted(q, !!disc.muted);
     if(changed) applyParams(q);
   }
@@ -5539,7 +5872,7 @@ function motionTick(o){
   const s = o.motionBuf[i]; if(!s) return;
   const k = 1 - o.arc*0.85;   // smoothing
   let changed = false;
-  if(face===0 || face===3){ const na = lerpAngle(q.angle, s.angle, k); if(Math.abs(na-q.angle)>1e-4){ q.angle = na; changed = true; } }
+  if(face===0 || face===3){ const na = lerpAngle(q.angle, s.angle, k); if(Math.abs(na-q.angle)>1e-4){ if(q.type==='wheel') turnBy(q, Math.atan2(Math.sin(na-q.angle), Math.cos(na-q.angle))); else q.angle = na; changed = true; } }   // (a wheel turned by a motion block plays the tune again)
   if(face===1 || face===3){ const nr = q.arc + (s.arc-q.arc)*k; if(Math.abs(nr-q.arc)>1e-4){ q.arc = nr; changed = true; } }
   if(face===2 || face===3){
     const tx = CX+s.x*TABLE_R, ty = CY+s.y*TABLE_R;
@@ -5618,11 +5951,13 @@ function uiPlop(){
   os.connect(gn); gn.connect(audio.uiBus); os.start(t); os.stop(t+0.45);
 }
 function audition(o, flown){
+  if(o.type==='beat' && !o.away && !spheres.on) beatOpen(o, true);
   if(!audio || hush.on || o.away || (spheres.on && o!==spheres.puck)) return;
   const t = audio.ctx.currentTime, sd = stepDur(), g0 = Math.ceil((t+0.04-transport.anchor)/sd), fam = FAMILY[o.type];
   const mine = fn => at => { const u = o.used; fn(at); o.used = u; };   // the table played it, not the child
   if(o.type==='osc'){ if(flown && o.amp && !o.gated){ const p = o.amp.gain; p.cancelScheduledValues(t); p.setValueAtTime(0.0001, t); p.linearRampToValueAtTime(oscAmp(o), t+0.3); } }   // a tone comes in over a third of a second, not as a switch thrown
   else if(o.type==='harp') harpStrings(o).forEach((s,k)=>audAt(t+0.04+k*0.05, o, at=>{ o.strFlash[s.k] = at; ksPluck(o, pitchHz(s.midi), o.option%6, 0.55, at); }));
+  else if(o.type==='wheel'){ const m = wheelMidi(o), u = o.used; [0,2,4,scaleSteps().length].forEach((d, k)=>audAt(t+0.04+k*0.13, o, at=>{ if(o.amp && !wheelHeld(o)) wheelVoice(o, quantMidi(m+degSemis(d)), at, 0.6, 0.3); })); o.used = u; }
   else if(o.type==='drums'){ for(const [n,pad,vel] of DRUM_FILL) audAt(transport.anchor+(g0+n)*sd, o, mine(at=>drumHit(o, pad, vel, at))); }
   else if(o.type==='marbles'){ const p = ballAim(o);   // at something on the table that can be played. With nothing there, at the rim beside it and on the slant: the first tick comes at once, and the marble comes back across the table (straight out, it went to and fro between the rim and its own block until it was spent)
     if(p) launchBall(o, p.x-o.x, p.y-o.y, TABLE_R*1.4); else { const a = (distC(o) > 8 ? Math.atan2(o.y-CY, o.x-CX) : -Math.PI/2) + (Math.random() < 0.5 ? -1 : 1)*(0.85+0.3*Math.random()); launchBall(o, Math.cos(a), Math.sin(a), TABLE_R*0.9); } }
@@ -5634,7 +5969,7 @@ function audition(o, flown){
   else if(o.type==='vox'){ if(o.vox) voxMono(o, voxMidi(o), t+0.03, 0.8); else uiPlop(); }   // a second one arrives with the first one's sound (trayDress), and says it
   else if(fam==='fx'){ if(o.inG && !fxFed(o)) fxPluck(o, t+0.03); }
   else if(o.type==='tempo'){ const b0 = Math.ceil((t+0.04-transport.anchor)/(4*sd)); for(let i=0;i<4;i++) audAt(transport.anchor+(b0+i)*4*sd, o, at=>clickTick(o, at, i===0)); }
-  else if(!(o.type==='sampler' || o.type==='spheres' || o.type==='seq')) uiPlop();
+  else if(!(o.type==='sampler' || o.type==='spheres' || o.type==='seq' || o.type==='beat')) uiPlop();
 }
 /* The second block of a kind is not the first one over again. A second loops block arrives on the first loop that is not on the table yet (beat, bass, arp, hats,
    chord, kick): three taps used to give three BEATs in step, which was louder and nothing else. A tone arrives on a saw, which a filter can bite on; the next
@@ -5646,6 +5981,7 @@ function trayDress(o){
     const n = i => objects.filter(q=>q!==o && q.type==='sampler' && samplerLoop(q)===i).length; let best = LOOP_ORDER[0];
     for(const i of LOOP_ORDER) if(n(i) < n(best)) best = i;
     if(best!==o.option) setOption(o, best);
+  } else if(o.type==='beat'){ const n = i => objects.filter(q=>q!==o && q.type==='beat' && q.option===i).length; for(let i=1;i<6;i++) if(n(i) < n(o.option)) o.option = i;   // a second one in another style
   } else if(o.type==='osc'){
     const others = objects.filter(q=>q!==o && q.type==='osc'), last = others[others.length-1];
     if(!last){ setOption(o, WAVE_ORDER[0]); return; }
@@ -5852,7 +6188,7 @@ function turnShow(fn, how){
   for(const { o, sig, e, moved } of pairs){
     o.pulseAt = 0;
     if(!e){ o.bornAt = now+(n++)*45; o.pops = true; o.linkAt = o.bornAt; o.linkWas = null; continue; }           // it arrives: a few at a time
-    for(const k of ['lab','used','openT','openK','touchT','bornAt','dimK']) if(e.o[k]!==undefined) o[k] = e.o[k];  // it was here and is here: it carries on as it was
+    for(const k of ['lab','used','openT','openK','touchT','bornAt','dimK','gridOn','playQ']) if(e.o[k]!==undefined) o[k] = e.o[k];  // it was here and is here: it carries on as it was
     if(linkKey(o)===e.link){ o.linkAt = -1e9; o.linkWas = null; }
     if(moved) o.glide = { x:e.x, y:e.y, t:now };
     if(how==='undo' && (moved || e.sig!==sig)){ o.flashAt = visNow(); o.pulseAt = now; }                           // the block the Undo changed
@@ -5917,6 +6253,26 @@ function connAt(x,y){   // the nearest audio line within a finger's width of the
   return best;
 }
 const pAngle = (o,x,y) => Math.atan2(y-o.y, x-o.x);
+/* a step as a finger draws it: on, and as high as the finger is where it crosses the step's spoke */
+function stepDraw(o, i, d){ const st = o.steps[i], r0 = R_PAD0()+6*S, r1 = Math.max(R_PAD1()+16*S, PLAY_R1())-4*S, top = scaleSteps().length*2-1; st.on = true; st.deg = Math.max(0, Math.min(top, Math.round((d-r0)/(r1-r0)*top))); }
+/* a step that is being set is heard as the tune will play it: a note on a tone, a pad of the drums, a string of the harp, its own small string with nothing beside it */
+function stepHear(o, deg){
+  if(!audio || hush.on) return; const q = byId(o.hop), t = audio.ctx.currentTime+0.005;
+  if(!q || FAMILY[q.type]==='fx'){ if(o.amp) ksPluck(o, pitchHz(60+state.key+degSemis(deg)), 1, 0.8, t); }
+  else if(q.type==='osc') noteOn(q, deg, t, 0.18, 0.8);
+  else if(q.type==='vox') voxNote(q, deg, t, 0.18, 0.8);
+  else if(['drums','beat','harp','wheel','water'].includes(q.type)) tunePlays(q, deg, t, 0.18, 0.8);
+}
+/* what a step says it is: a note, or the drum, the string or the rod it plays */
+function stepSays(o, n){
+  const q = byId(o.hop), t = q && q.type;
+  if(t==='drums') return { v:capital(drumSample(q, n%4).replace(/^[BE](?=KICK|SNARE|HAT)/,'').replace(/^O(?=HAT)/,'').toLowerCase()), a:'pad '+(n%4+1)+' of 4' };
+  if(t==='water') return { v:'Rod '+(n%10+1), a:'of 10' };
+  if(t==='harp'){ const k0 = OFF; OFF = offOf(q); const st = harpStrings(q); OFF = k0; const s = st[n%st.length]; if(s) return { v:noteName(s.midi), a:'string '+(n%st.length+1)+' of '+st.length }; }
+  if(t==='wheel') return { v:noteName(quantMidi(wheelMidi(q)+degSemis(n))), a:n ? manyOf(n, 'note')+' up' : 'its own note' };
+  if(t==='sampler' || t==='rec') return null;
+  return { v:NOTE_NAMES[((state.key+degSemis(n))%12+12)%12], a:n ? manyOf(n, 'note')+' above home' : 'home note' };
+}
 function padIndexAt(o,x,y){
   const a = ((pAngle(o,x,y) + Math.PI/2) % TAU + TAU) % TAU;
   return Math.round(a/TAU*16) % 16;
@@ -6047,7 +6403,8 @@ function twistMove(dr){
 }
 canvas.addEventListener('pointerdown', e=>{
   if(cam.calib){ calibOutShow(''); return; }   // the screen is black and looking for the camera: a touch asks for the way out
-  const x=e.clientX, y=e.clientY; touchAt.set(e.pointerId, { x, y });
+  const x=e.clientX, y=e.clientY; if(beatOver(x, y)){ beatDown(e); return; }   // a pinch in the air over the open grid: it is the grid's (a finger on the glass is there already)
+  touchAt.set(e.pointerId, { x, y });
   if(twistStart(e, x, y)) return;
   if(spheres.on){   // the sky takes every touch that is not on the planets puck itself or on the way back
     if(sphBackAt(x,y) && !sphBodyAt(x,y)){ spheresLeave(); return; }   // a world passing over the way back is still a world: the touch is for it
@@ -6101,7 +6458,7 @@ canvas.addEventListener('pointerdown', e=>{
   if(hit && onDot && !spheres.on){ const k0 = OFF; OFF = offOf(hit.o); if(hit.d > ringsR(hit.o)+1) hit = null; OFF = k0; }
   if(hit){
     const { o, d } = hit; OFF = offOf(o); undoArm(e.pointerId); touched(o);
-    if(o.type==='seq') o.openT = performance.now();
+    if(opens(o)) o.openT = performance.now();
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
     if(o.type==='key' && d > R_ARC1()+4 && d <= R_PAD1()+4){    // build a scale note by note: a field is tapped in or out when the finger lifts, like a sequencer's pad
       drags.set(e.pointerId, { mode:'note', obj:o, idx:noteIndexAt(o,x,y), sx:x, sy:y, far:0 });
@@ -6110,6 +6467,10 @@ canvas.addEventListener('pointerdown', e=>{
     if(o.type==='seq' && d > R_ARC1()+4 && d <= seqOpenR(o)+4){
       drags.set(e.pointerId, { mode:'pad', obj:o, idx:padIndexAt(o,x,y), sx:x, sy:y, moved:false });
       return;
+    }
+    if(o.type==='beat' && d > R_ARC1()+4 && d <= R_PAD1()+4){ if(o.gridOn) beatShut(); else beatOpen(o); addRipple(x, y, 0.3); return; }   // its ring of steps is the way in to the grid, and out of it
+    if(o.type==='wheel' && d > R_ARC1()+4 && d <= seqOpenR(o)+4){   // straight to a letter, and along them: every one a finger comes to plays
+      const i = wheelAt(o, x, y); drags.set(e.pointerId, { mode:'letter', obj:o, i, sx:x, sy:y }); wheelTo(o, i); return;
     }
     if(o.type==='marbles' && d > R_ARC1()+4 && d <= R_PAD1()+4){   // flick a marble from the ring
       drags.set(e.pointerId, { mode:'flick', obj:o, pts:[{x,y,t:performance.now()}] });
@@ -6321,6 +6682,7 @@ canvas.addEventListener('pointermove', e=>{
     if(obj.type==='water'){ let da=obj.angle-oa; if(da>Math.PI) da-=TAU; if(da<-Math.PI) da+=TAU; waterSlosh(obj, da*4); }
     applyParams(obj);
     if(obj.type==='osc') oscTurnTrigger(obj);
+  } else if(dr.mode==='letter'){ const i = wheelAt(obj, x, y); if(i!==dr.i){ dr.i = i; wheelTo(obj, i); }
   } else if(dr.mode==='arc'){
     const a = pAngle(obj,x,y); let da = a-dr.la; if(da>Math.PI) da-=TAU; if(da<-Math.PI) da+=TAU; dr.la = a;
     dr.far = Math.max(dr.far||0, Math.hypot(x-dr.sx, y-dr.sy));
@@ -6349,6 +6711,8 @@ canvas.addEventListener('pointermove', e=>{
   } else if(dr.mode==='pad'){
     /* a pad's pitch is pulled out along its spoke, so only travel towards or away from the block is a pull. Any other wobble is still a tap (it used to be read
        as a pull, which forces the step on: a wobbly tap on a lit pad left it lit) */
+    if(!dr.sweep && !TABLE.on){ let da = Math.atan2(y-obj.y, x-obj.x)-Math.atan2(dr.sy-obj.y, dr.sx-obj.x); da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da))); if(da > TAU/16*0.8 && da*Math.hypot(x-obj.x, y-obj.y) > TAP_PX*1.5){ dr.sweep = dr.moved = true; dr.at = dr.idx; if(dr.deg0==null) stepDraw(obj, dr.idx, Math.hypot(dr.sx-obj.x, dr.sy-obj.y)); } }   // round the block: the finger draws the tune, one step after another
+    if(dr.sweep){ const d = Math.hypot(x-obj.x, y-obj.y), i = padIndexAt(obj, x, y); if(i===dr.at || d < R_ARC0()) return; const n = ((i-dr.at+24)%16)-8, d0 = dr.dl==null ? d : dr.dl; for(let k=1;k<=Math.abs(n);k++) stepDraw(obj, (dr.at+Math.sign(n)*k+16)%16, d0+(d-d0)*k/Math.abs(n)); stepHear(obj, obj.steps[i].deg); dr.at = dr.idx = i; dr.dl = d; saveSoon(); return; }
     if(Math.abs(Math.hypot(x-obj.x,y-obj.y) - Math.hypot(dr.sx-obj.x,dr.sy-obj.y)) > TAP_PX) dr.moved = true;
     if(dr.moved){
       const st = obj.steps[dr.idx], maxDeg = scaleSteps().length*2 - 1;
@@ -6358,7 +6722,7 @@ canvas.addEventListener('pointermove', e=>{
       // it gave under 2 px a note), and every note is heard as it is passed
       const was = st.deg, d = Math.hypot(x-obj.x, y-obj.y);
       st.deg = Math.max(0, Math.min(maxDeg, dr.deg0 + Math.round((d-dr.d0)/Math.max(7, 9*S))));
-      if(st.deg!==was || !dr.heard){ dr.heard = true; const tg = objects.find(q=>q.id===obj.hop); if(audio && tg && tg.type==='osc') noteOn(tg, st.deg, audio.ctx.currentTime+0.005, 0.18, 0.8); }
+      if(st.deg!==was || !dr.heard){ dr.heard = true; stepHear(obj, st.deg); }
       saveSoon();
     }
   } else if(dr.mode==='stroke'){
@@ -6494,6 +6858,7 @@ function endDrag0(e){
   if(ownCut){ /* mended, above */ }
   else if(dr.mode==='arc' && dr.pips && (dr.far||0) <= TAP_PX && e.type!=='pointercancel') stepFace(dr.obj, dr.sx < dr.obj.x ? -1 : 1);   // the dots step the face at once. A double tap to record belongs to the middle of the block: two quick taps on a Record block's dots used to arm it, and it recorded over its take
   else if(dr.mode==='arc' && (dr.far||0) <= TAP_PX && e.type!=='pointercancel'){ const c = connAt(dr.sx, dr.sy); if(c && c.muted){ setMuted(c, false); snip(c); addRipple(dr.sx, dr.sy, 0.3); } }   // a tap on the curve changes nothing of the block's; where a cut line passes under it, the tap mends the line (a bigger block's curve covers more of its lines)
+  if(dr.obj && dr.obj.type==='wheel' && dr.mode!=='move') wheelLet(dr.obj);
   if(dr.mode==='theremin'){ dr.obj.thTouch=false; if(!dr.obj.thHand) thereminSet(dr.obj, null); }
   if(dr.mode==='bow'){
     waterBow(dr.obj, dr.rod, false, 0, 0, 'p'+e.pointerId);
@@ -6543,6 +6908,8 @@ function endDrag0(e){
     } else if(dr.wave && e.type!=='pointercancel') waveLetGo(dr);   // a line drawn beside a block that can use one becomes that block's wave, or (too short, too flat) nothing at all. A swipe that began anywhere else never rewrites a sound
   }
 }
+canvas.addEventListener('pointermove', e=>{ if(BG.paint.has(e.pointerId)) beatDrag(e); });   // (a pinch in the air paints the grid through the canvas)
+for(const k of ['pointerup','pointercancel']) canvas.addEventListener(k, e=>{ if(BG.paint.has(e.pointerId)) beatLift(e); });
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('contextmenu', e=>e.preventDefault());
 canvas.addEventListener('pointercancel', endDrag);
@@ -6550,7 +6917,7 @@ canvas.addEventListener('wheel', e=>{
   const hit = objectAt(e.clientX, e.clientY);
   if(!hit) return;
   e.preventDefault();
-  hit.o.angle = ((hit.o.angle + e.deltaY*0.0025) % TAU + TAU) % TAU; hit.o.touchT = performance.now(); tagNote(hit.o, 'ring');
+  if(hit.o.type==='wheel') turnBy(hit.o, e.deltaY*0.0025); else hit.o.angle = ((hit.o.angle + e.deltaY*0.0025) % TAU + TAU) % TAU; hit.o.touchT = performance.now(); tagNote(hit.o, 'ring');
   applyParams(hit.o);
 }, { passive:false });
 
@@ -6595,6 +6962,7 @@ function trayTap(btn, snap){
   seatMoves(seat);   // the others make room first, if they have to: one Undo takes the new block away and puts them back
   const flies = motionOn && !REDUCED && !document.hidden;   // it flies from its button to its seat; where nothing moves (reduced motion), it fades in where it stands
   const o = traySpawn(type, seat.x, seat.y, flies); trayDress(o); o.seated = true; if(seat.forced){ o.pin = seat.k; GROW.cap = Math.min(GROW.cap, seat.k); }
+  if(beatOver(o.x, o.y)) beatShut();   // it lands where the grid is: the grid gives way
   o.touchT = performance.now(); undoPush(snap); saveSoon();
   if(roomFor){ roomFor = flies ? o : null; if(!flies) computePatch(); }
   if(flies) flyStart(o, btn); else { o.bornAt = performance.now(); arrive(o, true); }
@@ -6701,7 +7069,7 @@ function onTap(el, fn){
    clear of the header, the trays and the edge of the window; it does not stand on another block. Seats are taken round an outer ring first,
    one beside the last (so an effect lands in reach of the sound before it), then round an inner ring. While there is room no label lies
    under a neighbour; when that room runs out the labels may touch; when there is no room at all the answer is null: the table is full. */
-const padded = type => type==='seq' || type==='marbles' || type==='conduct' || type==='key';
+const padded = type => type==='seq' || type==='marbles' || type==='conduct' || type==='key' || type==='beat' || type==='wheel';
 /* How near is near enough. Between two plain blocks it is LINK or CTL_LINK, middle to middle. What a hand plays round a block (pads, strings, rods, a glow) goes out as
    far as that or farther, so beside one of those near enough is standing at its edge: a wobble set down against the drum pads works on the drums. (It had to be put
    down in among them, and beside the harp on top of its strings.) In the size of a block at its biggest, as LINK is: see there. */
@@ -6825,7 +7193,7 @@ const CTL_ON = { lfo:['osc','filter','delay'], seq:['osc','sampler','rec','mic',
    a wobble swings the level, an envelope shapes it, express and warp work on the sound as it comes out, a tune plays any instrument, and a rhythm block beside a
    sound that has no tune brings a tune of its own. pull: 1 for what it was made for, a little over 1 for the rest (the nearest wins, with what it was made for
    ahead by a nose), 0 for what it cannot work on. */
-const SOUNDS = ['osc','sampler','rec','mic','vox','theremin','drums','harp','marbles','hum','water'], RHYTHM = ['euclid','chain','steps','chance'];   // every sound but the planets, which have the table to themselves
+const SOUNDS = ['osc','sampler','rec','mic','vox','theremin','drums','beat','harp','wheel','marbles','hum','water'], RHYTHM = ['euclid','chain','steps','chance'];   // every sound but the planets, which have the table to themselves
 const native = (type, t) => { const a = CTL_ON[type] || BIND[type]; return !!a && (a==='any' ? !(ADV.has(t) || PLAY.has(t)) : a.includes(t)); };
 function pull(type, t){
   if(native(type, t.type)) return ['motion','air'].includes(t.type) ? 0 : 1;
@@ -6982,6 +7350,7 @@ function ctlSeat(type, T){
 const TUIO_TYPES = ['osc','sampler','seq','filter','delay','mod','lfo','dist','reverb','rec','mic','tempo','chorus','crush',
                     'key','tune','env','xpress','steps','euclid','chance','chain','scene','motion','warp','send','space','master','stems',
                     'theremin','drums','harp','marbles','hum','conduct','air','water','spheres','song'];
+const LATER_TYPES = ['wheel','beat'];   // the kinds added after the first kit was printed: all their faces are numbered after everything else (see EXTRA_FACES), so that no printed block changes its number
 /* ================= the physical kit =================
    Every function of the table on the fewest bodies. A face is a mode (the discrete choice), the turn is the
    continuous control, the on-screen slider is the level or intensity. The faces of one body are modes of one
@@ -6997,6 +7366,8 @@ const KIT = [
   { body:'voice',    shape:'cube', runs:[['mic',2],['hum',4]],         theme:'a microphone and a singer' },
   { body:'drums',    shape:'cube', runs:[['drums',6]],                 theme:'a drum' },
   { body:'harp',     shape:'cube', runs:[['harp',6]],                  theme:'strings' },
+  { body:'wheel',    shape:'cube', runs:[['wheel',6]],                 theme:'the keys of a piano' },
+  { body:'beat',     shape:'cube', runs:[['beat',6]],                  theme:'a grid of squares' },
   { body:'water',    shape:'cube', runs:[['water',6]],                 theme:'a bowl and its rods' },
   { body:'balls',    shape:'cube', runs:[['marbles',4],['spheres',2]], theme:'marbles and a ringed planet' },
   { body:'air',      shape:'cube', runs:[['theremin',3],['air',3]],    theme:'a theremin and an air knob' },
@@ -7032,6 +7403,7 @@ for(const b of KIT) for(const [t,n] of b.runs){ FACES[t] = n; BODY_OF[t] = b.bod
 const bodyName = b => b.runs.map(r=>nameOf(r[0], 'synth')).join(' and ');
 const EXTRA_FACES = [];                               // (type, face) for ids from TUIO_TYPES.length*4 up
 for(const t of TUIO_TYPES) for(let v=4; v<(FACES[t]||1); v++) EXTRA_FACES.push([t,v]);
+for(const t of LATER_TYPES) for(let v=0; v<(FACES[t]||1); v++) EXTRA_FACES.push([t,v]);
 function kitBodies(){ return KIT.map(b => Object.assign({}, b, { faces: b.runs.flatMap(([t,n]) => Array.from({length:n}, (_,v) => [t,v])) })); }
 const tuioObjs = new Map();
 function tuioConnect(url){
@@ -7065,13 +7437,13 @@ function oscParse(v, off, end){
     const [,sid,cid,x,y,ang] = args;
     let o = tuioObjs.get(sid);
     if(!o){
-      o = spawn(TUIO_TYPES[Math.floor(cid/8)%TUIO_TYPES.length] || 'osc',
+      o = spawn([...TUIO_TYPES, ...LATER_TYPES][Math.floor(cid/8)%(TUIO_TYPES.length+LATER_TYPES.length)] || 'osc',
                 CX + (x-0.5)*2*TABLE_R, CY + (y-0.5)*2*TABLE_R);
       tuioObjs.set(sid, o);
     }
     o.x = CX + (x-0.5)*2*TABLE_R;
     o.y = CY + (y-0.5)*2*TABLE_R;
-    o.angle = ((ang)%TAU+TAU)%TAU;
+    o.angle = ((ang)%TAU+TAU)%TAU; if(o.type==='wheel') wheelLook(o);
     computePatch(); applyParams(o);
   } else if(cmd==='alive'){
     const alive = new Set(args.slice(1));
@@ -7146,7 +7518,7 @@ function objectState(o){
            slots: o.slots ? o.slots.map(s=>s && JSON.parse(JSON.stringify(s))) : undefined,
            wave: o.customWave || undefined, waveSync: o.waveSync || undefined, waveOn: o.waveOn, ownLoop: o.ownLoop || undefined, loopId: o.loopId || undefined,   // the take, and its name in the kept table: a record cube picked up and put down elsewhere played on, but the kept table no longer named its take, and after a reload it was gone
            held: o.heldN ? [o.heldN, o.heldV] : undefined,   // and the place a ring is resting on between two (see ringHeld)
-           notes: o.notes ? o.notes.slice() : undefined };
+           notes: o.notes ? o.notes.slice() : undefined, bt: o.type==='beat' ? beatsPack(o) : undefined, oct: o.oct };
 }
 function padBank(o){ while(o.bank.length < SEQ_PATTERNS.length) o.bank.push(SEQ_PATTERNS[o.bank.length].map(x => x ? {on:true,deg:x[0]} : {on:false,deg:0})); }   // an older bank of four gets E and F
 function restoreObjectState(o, s){
@@ -7160,6 +7532,8 @@ function restoreObjectState(o, s){
   if(audio && o.type==='osc'){ if(o.ana) o.ana.send({type:'wave', wave:anaWave(o), custom:anaCustom(o)}); if(o.src && o.option!==5){ setOscWave(o.src, o); if(o.src2) setOscWave(o.src2, o); } }   // and it sounds as it is set: the wave of its face, its drawn wave included (a block lifted and put back said saw, or drawn, and played the sine it was born with)
   if(audio && o.type==='lfo' && o.src) lfoShape(o.src, o);
   if(s.notes) o.notes = s.notes.slice();
+  if(o.type==='beat') beatsUnpack(o, s.bt);
+  if(o.type==='wheel'){ if(s.oct!=null) o.oct = s.oct; o.whI = o.whNote = undefined; }
   if(s.ownLoop && o.type==='rec'){ o.ownLoop = s.ownLoop; o.recState = 'play'; o.loopId = s.loopId || null;
     if(o.loopId && !LOOP_BANK.has(o.loopId)) LOOP_BANK.set(o.loopId, { id:o.loopId, sr:s.ownLoop.buffer.sampleRate, beats:s.ownLoop.beats, ph:s.ownLoop.ph||0, entry:s.ownLoop }); }   // (while the cube was in the air nothing on the table named its take, and the bank may have let it go)
   if(s.held){ o.heldN = s.held[0]; o.heldV = s.held[1]; }
@@ -7174,7 +7548,7 @@ function markerType(id){
 }
 function markerId(type, variant){
   variant = variant|0;
-  if(variant < 4) return TUIO_TYPES.indexOf(type)*4 + variant;
+  if(variant < 4 && !LATER_TYPES.includes(type)) return TUIO_TYPES.indexOf(type)*4 + variant;
   const k = EXTRA_FACES.findIndex(e=>e[0]===type && e[1]===variant);
   return k < 0 ? -1 : TUIO_TYPES.length*4 + k;
 }
@@ -7781,7 +8155,7 @@ function airHands(o){
   let hd = hands.list[0];
   if(hands.mode==='table'){ hd = [...hands.list].sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y))[0]; if(Math.hypot(hd.x-o.x,hd.y-o.y) > CTL_LINK()) return; }
   const face = o.option%3; let changed = false;
-  if(face===0 || face===2){ const na = lerpAngle(q.angle, hd.h*TAU*0.97, 0.35); if(Math.abs(na-q.angle)>1e-3){ q.angle=na; changed=true; } }
+  if(face===0 || face===2){ const na = lerpAngle(q.angle, hd.h*TAU*0.97, 0.35); if(Math.abs(na-q.angle)>1e-3){ if(q.type==='wheel') turnBy(q, Math.atan2(Math.sin(na-q.angle), Math.cos(na-q.angle))); else q.angle=na; changed=true; } }
   if(face===1){ const nr = q.arc + (hd.h-q.arc)*0.35; if(Math.abs(nr-q.arc)>1e-3){ q.arc=nr; changed=true; } }
   if(face===2){ const ax = Math.max(0,Math.min(1,(hd.x-(CX-TABLE_R))/(2*TABLE_R))); const nr = q.arc + (ax-q.arc)*0.35; if(Math.abs(nr-q.arc)>1e-3){ q.arc=nr; changed=true; } }
   if(changed){ q.camMoving = performance.now(); applyParams(q); tagNote(q, face===0 ? 'ring' : face===1 ? 'arc' : 'both'); }
@@ -7886,7 +8260,7 @@ function cardsHTML(){
   h3{margin:0 0 2mm;font-size:13pt;letter-spacing:.04em;line-height:9mm} h3 span{float:right;font-size:7pt;letter-spacing:.2em;color:#777;font-weight:normal} h3 small{font-size:7pt;letter-spacing:.15em;color:#777;font-weight:normal;margin-left:2.5mm}
   .pic{float:left;width:9mm;height:9mm;margin:0 2.5mm 1mm 0} .pic .in{stroke-width:1;opacity:.5} dl{clear:both}
   dl{margin:0 0 2mm;display:grid;grid-template-columns:12mm 1fr;gap:.6mm 2mm} dt{color:#777;text-transform:uppercase;font-size:7pt;letter-spacing:.15em;padding-top:.6mm} dd{margin:0}
-  p{margin:0;color:#444;line-height:1.35;font-size:8.5pt}</style></head><body><main>${TUIO_TYPES.map(card).join('')}</main></body></html>`;
+  p{margin:0;color:#444;line-height:1.35;font-size:8.5pt}</style></head><body><main>${[...TUIO_TYPES, ...LATER_TYPES].map(card).join('')}</main></body></html>`;
 }
 /* ({osc} is that block's name in the words in use, {a osc} the same with its article: a card names its neighbours as the page does) */
 const CARD_TEXT = {
@@ -7915,6 +8289,8 @@ const CARD_TEXT = {
   stems:'Records every block on the table, plus the master, into one multichannel WAV for the DAW.',
   theremin:'Touch or wave a hand in its field: nearer the block is higher (or, at a webcam, left to right). A second hand\'s height is the volume. Faces: free pitch, in key, or a slow glide.',
   drums:'Four pads around the block: kick and snare below, hat and clap above. Tap them, or strike downward in the air over one. Faces snap hits to the grid, swap in a big kit, or make the pads toms.',
+  beat:'A whole beat on a grid: eight rows, a sound each, by sixteen steps. Six styles, one a face, each with its own sounds. Turn for a barer or a busier beat. {steps}, {chance} and {chain} blocks beside it work on the beat; a tune beside it plays its synth.',
+  wheel:'A piano bent into a ring: turn it to a letter and it plays that note, C at the top, and past the top the next octave. Six instruments. {a key} block leaves only the notes in the key; a tune beside it plays from the note it is on.',
   harp:'Strings fan out from the block. Sweep a finger or a hand across them; every string is a note in key. Faces are string types, from nylon to bell.',
   marbles:'Flick from the ring to launch a marble. A marble is a rolling finger: it plucks each harp string it rolls across, strikes a waterphone\'s rods, hits the drum pad it rolls onto and plays any block it bumps into. The rim only ticks. Faces flick marbles by themselves, at something to play.',
   hum:'Hum or sing into the microphone and a synth follows your voice. Faces: follow every slide, snap to notes, add a harmony, or add octaves.',
@@ -8042,6 +8418,8 @@ function sceneJSON(){
       slots: o.slots ? o.slots.map(s=>s && Object.fromEntries(Object.entries(s).map(([id,v])=>[objects.findIndex(x=>x.id===+id), v]).filter(([i])=>i>=0))) : undefined,
       wave: o.customWave || undefined, ws: o.customWave && o.waveSync ? 1 : undefined, wo: o.customWave && o.body && o.waveOn!=null ? o.waveOn : undefined,   // the wave drawn beside it (kept while another face is up), whether a drawn wobble keeps time, and the face a printed block's wave was drawn over
       notes: o.notes || undefined,
+      bt: o.type==='beat' ? beatsPack(o) : undefined,   // the styles she has changed
+      oct: o.type==='wheel' ? o.oct : undefined,
       hard: o.hard!=null ? (objects.findIndex(x=>x.id===o.hard) >= 0 ? objects.findIndex(x=>x.id===o.hard) : undefined) : undefined,
       sk: o.seated ? (o.pin || 9) : undefined,   // the table seated it, and no hand has moved it since; under 9, the size it holds the table at (see growFor)
       vp: o.type==='mic' ? 1 : undefined,   // its ring is the voice's pitch (a table kept before that has its ring anywhere: see loadSceneFrom)
@@ -8127,6 +8505,8 @@ function loadSceneFrom(sc, bodies){
     if(Array.isArray(so.wave) && so.wave.length===WAVE_N && drawable(o)){ o.customWave = so.wave.map(Number); o.waveSync = !!so.ws; o.waveOn = so.wo!=null ? +so.wo : undefined; }
     if(DRAWN[o.type]!=null && o.option===DRAWN[o.type] && !o.customWave) o.option = 0;   // a drawn face with no wave to show
     if(Array.isArray(so.notes) && so.notes.length===12) o.notes = so.notes.map(Boolean);
+    if(o.type==='beat'){ o.option %= 6; beatsUnpack(o, so.bt); }
+    if(o.type==='wheel'){ o.oct = [0,1,2].includes(so.oct) ? so.oct : 1; o.whI = o.whNote = undefined; }
     if(o.type==='spheres' && spheres.puck===o) spheresSetGod(o.option%2===1);   // (the sky opened while the block still lay on its first face)
     if(so.hard!=null) o._hardRaw = so.hard;
     if(so.hp!=null) o._hopRaw = so.hp;
@@ -10598,10 +10978,11 @@ function songBus(){
   return audio.songBus;
 }
 function songWire(){   // out through the limiter (and so into the header recording and onto the meter), never into the rec tap; or, with a green block beside the song, through that
-  const g = audio && audio.songBus, p = song.puck; if(!g) return; try{ g.disconnect(); }catch(e){}
-  const taking = [...audio.captures].some(c=>c.obj.type==='rec'), fx = p && p.out && !p.away && !taking && inputOf(byId(p.hop) || {}); if(!p || !p.an || p.away){ g.connect(audio.outBus); return; }   // (while a take is recorded the song goes round the green block: through it, it would be on the take as well)
-  const up = audio.songUp || (audio.songUp = audio.ctx.createGain()); try{ up.disconnect(); p.an.disconnect(); }catch(e){} up.gain.value = fx ? 1/Math.max(0.3, audio.master.gain.value) : 1;   // (the way through the table has the table's master level on it)
-  g.connect(up); up.connect(p.out); p.an.connect(fx || audio.outBus);
+  const g = audio && audio.songBus, p = song.puck; if(!g) return; for(const [a, b] of audio.songLinks||[]) try{ a.disconnect(b); }catch(e){}   // only what was joined here: whatever else is listening goes on listening
+  const taking = [...audio.captures].some(c=>c.obj.type==='rec'), fx = p && p.out && !p.away && !taking && inputOf(byId(p.hop) || {}), L = audio.songLinks = [], join = (a, b)=>{ a.connect(b); L.push([a, b]); };   // (while a take is recorded the song goes round the green block: through it, it would be on the take as well)
+  if(!p || !p.an || p.away){ join(g, audio.outBus); return; }
+  const up = audio.songUp || (audio.songUp = audio.ctx.createGain()); up.gain.value = fx ? 1/Math.max(0.3, audio.master.gain.value) : 1;   // (the way through the table has the table's master level on it)
+  join(g, up); join(up, p.out); join(p.an, fx || audio.outBus);
 }
 /* ---- blobs ---- */
 function songAddBlob(rec, buf, bars){
@@ -11017,7 +11398,7 @@ const labPx2 = () => (TABLE.on && TABLE.unit) ? 9.5*S : Math.max(11, Math.min(13
 const labFont = (wt, px) => `${wt} ${px}px "Chakra Petch", sans-serif`;
 const fixedLabels = () => !!(TABLE.on && TABLE.unit);   // the real table: a label stands under its block, turned to the nearest edge, and is not moved about
 const LAB_SIDES = ['below','above','right','left'], LAB_ANG = { below:Math.PI/2, above:-Math.PI/2, right:0, left:Math.PI };
-const ringsR = o => o.type==='seq' ? seqOpenR(o) : padded(o.type) ? R_PAD1() : R_ARC1();   // as far as a block's rings are drawn
+const ringsR = o => opens(o) ? seqOpenR(o) : padded(o.type) ? R_PAD1() : R_ARC1();   // as far as a block's rings are drawn
 /* how far a block's own drawing reaches towards one side: its rings, and whatever else it draws that way (drum pads, a harp's strings, a waterphone's rods, the
    little buttons of a tone block and a scene, an open piano). Its label stands clear of all of it: the air drums' pad names used to share a line with the label,
    three strings crossed the harp's, a rod the waterphone's */
@@ -11080,7 +11461,7 @@ function labelLines(o){
    room for it and a name keeps the place it always had; in synth words they are always there and have both rows kept for them. */
 function numRows(t){ if(!t) return []; g.font = labFont(500, labPx2()); const p = t.split(' · '), wide = (WORDS==='simple' ? 1.5 : 2)*R_ARC1(); if(p.length < 2 || g.measureText(t).width <= wide) return [t];
   let k = 1; while(k < p.length-1 && g.measureText(p.slice(0,k+1).join(' · ')).width <= wide) k++; return [p.slice(0,k).join(' · '), p.slice(k).join(' · ')]; }
-let labRects = null, labRectsAt = -1e9;
+let labRectsG = null, labRects = null, labRectsAt = -1e9;
 /* ---- the tag beside a finger: three short lines on a dark plate ----
    The name small in the block's colour, the value large and white (its number biggest, its unit beside it), what that means small under it. The plate is as wide as
    the widest thing that ring or curve can say, found by running it through its whole dial once when the finger lands, the numbers are written with every figure
@@ -11104,7 +11485,7 @@ function tagWide(o, which){   // what it says now, and the room for anything it 
   e.w = Math.max(e.w, now.w); e.three = e.three || now.three; return { t, w:e.w, three:e.three };
 }
 function padTag(o, i){   // a step of a tune being pulled out: its note
-  const st = o.steps[i], n = st ? st.deg : 0, z = tagSize({ n:'Step '+(i+1), v:NOTE_NAMES[((state.key+degSemis(n))%12+12)%12], a:n ? n+' note'+(n===1 ? '' : 's')+' above home' : 'home note' }); g.font = labFont(600, tagPx().s); z.w = Math.max(z.w, g.measureText('10 notes above home').width, g.measureText('Step 16').width); return z; }
+  const st = o.steps[i], n = st ? st.deg : 0, w = stepSays(o, n) || { v:NOTE_NAMES[((state.key+degSemis(n))%12+12)%12], a:n ? manyOf(n, 'note')+' above home' : 'home note' }, z = tagSize({ n:'Step '+(i+1), v:w.v, a:w.a }); g.font = labFont(600, tagPx().s); z.w = Math.max(z.w, g.measureText('10 notes above home').width, g.measureText('Step 16').width); return z; }
 /* A turn that no finger on this glass is making. */
 function tagNote(o, which){ const now = performance.now(), t = o.tagHold; o.tagHold = { which:t && now < t.until && t.which!==which && !t.p ? 'both' : which, from:t && now < t.until ? t.from : now, until:now+TAG_MS, p:null }; stir(); }
 /* Where the tag stands: above its block (a hand comes from below), else at a corner or a side away from the finger, else further off, and under the block last of all.
@@ -11152,7 +11533,7 @@ function tagDraw(o, cols, R, p, alpha, slot, hand){
 function labelsPass(nowMs, dt){
   const g0 = g; g = wg;   // the drawing helpers write on the sheet of words while this runs
   try{
-    if(!labRects || nowMs-labRectsAt > 400){ labRects = chromeRects(); labRectsAt = nowMs; }
+    if(!labRects || nowMs-labRectsAt > 400 || labRectsG!==BG.o){ labRectsG = BG.o; labRects = chromeRects(); if(BG.o) labRects.push({ left:BG.x, top:BG.y, right:BG.x+BG.w, bottom:BG.y+BG.h, width:BG.w, height:BG.h }); labRectsAt = nowMs; }
     REST.labels = false;
     const list = objects.filter(o=>(!spheres.on || o===spheres.puck) && !o.fly && !(o.bornAt && nowMs < o.bornAt)).sort((a,b)=>a.id-b.id), placed = [];   // a block in the air, or still waiting its turn to pop in, has no name on the table yet
     const rings = list.map(o=>{ OFF = offOf(o); return { o, x:o.x, y:o.y, r:ringsR(o) }; });
@@ -11573,6 +11954,8 @@ function drawObject0(o){
     }
     g.globalAlpha = A;
   }
+  if(o.type==='beat') beatDraw(o, A, col);
+  if(o.type==='wheel') wheelDraw(o, A, col);
   // the play objects' zones
   if(o.type==='drums'){
     const r0=R_ARC1()+8*S, r1=drumPadR();
@@ -11935,6 +12318,7 @@ function drawGlyph(o, col, rb, alpha){
         g.fillStyle=on?col:COL.rim; g.beginPath(); g.arc(x+Math.cos(a)*r, y+Math.sin(a)*r, (on?2.2:1.2)*S, 0, TAU); g.fill(); }
       break; }
     case 'key': value(NOTE_NAMES[state.key]); break;
+    case 'wheel': value(noteName(wheelMidi(o))); break;
     case 'steps': value(String(stepsLoop(o) ? stepsLen(o)%16+1 : stepsLen(o))); break;   // beside a loop: the step its bar starts on
     case 'chance': value(pctOf(chanceAmt(o))); break;
     case 'chain': { const q = o.hop!=='C' && tuneOf(o); if(q) value('ABCDEF'[q.option%SEQ_PATTERNS.length]); else drawPicto(t, x, y, gs, col); break; }
@@ -12052,13 +12436,14 @@ function frameBody(){ OFF = OFF_BASE; growTick(performance.now()); motionOn = tr
       else if(avg<13 && RES_SCALE<1){ RES_SCALE=Math.min(1,RES_SCALE+0.25); resize(); lastResChange=nowMs; }
     }
   }
-  for(const o of objects) if(o.type==='seq'){   // a sequencer under a finger opens, and closes three seconds after the last touch
+  for(const o of objects) if(opens(o)){   // a sequencer under a finger opens, and closes three seconds after the last touch
     let want = 0; if(!TABLE.on){ if(nowMs-(o.openT||-1e9) < SEQ_OPEN_MS) want = 1; for(const dr of drags.values()) if(dr.obj===o){ want = 1; o.openT = nowMs; } }
     o.openK = REDUCED ? want : (o.openK||0) + (want-(o.openK||0))*(1-Math.exp(-dt/0.06)); if(Math.abs(want-o.openK) < 0.01) o.openK = want; }
   if(audio) for(const o of objects){ if(o.type==='scene') sceneTick(o, dt); else if(o.type==='motion') motionTick(o); else if(o.type==='hum' && (frameN&1)===0) humTick(o); else if(o.type==='mic' && o.option%2===1 && (frameN&1)===0) micTuneTick(o); }
   for(const o of objects) if(o.type==='water') waterTick(o, dt);
   if(spheres.on) spheresTick(dt);
   if(song.puck) songTick(dt);
+  beatTick();
   frameN++;
   hushTick(dt); diveTick(dt);
   if(audio) ballsTick(dt);
