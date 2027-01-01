@@ -330,7 +330,8 @@ touched keeps to its own clock, and one that has been touched falls by Newton's 
   a thousandth of the Sun. So the world in her hand, or just thrown or struck, weighs as
   much as it looks (Jupiter about a seventh of the Sun). Drag it about and the others lean
   and swing towards it with a bright trail, and the belt bunches up as it goes by. One
-  that is only drawn never falls into the Sun, and left alone it drifts home.
+  that is only drawn never falls into the Sun, and left alone it drifts home. A hand that
+  only rests on a world, to hear its music go on, pulls a quarter as hard after three seconds.
 - **Passing by.** Every world bends the path of whatever passes it: a throw that goes by
   Jupiter at two and a half times his radius is turned some thirty degrees, by Earth ten
   or so. The bend comes mostly once it is past, so what she aims at she still hits. A world
@@ -340,9 +341,10 @@ touched keeps to its own clock, and one that has been touched falls by Newton's 
 - **The edge.** A world thrown out is not put back where it was. It climbs until the Sun has
   stopped it, and falls back on the path it was thrown on: thrown gently it is gone for two
   or three seconds, hurled for eight or nine, and then it comes in faster; thrown out at a
-  slant it comes in on another side of the sky. Nearing the Sun it grows a tail. It goes
-  round like a comet, once more out and in if it was thrown hard, and its path settles into
-  an orbit of its own, farther out the harder it was thrown. Turning to ORRERY puts all ten
+  slant it comes in on another side of the sky. Nearing the Sun it grows a tail. It clears
+  the Sun, goes round like a comet, once more out and in if it was thrown hard, and its path
+  settles into an orbit of its own, farther out the harder it was thrown. Three times in four
+  it also steers between the worlds at rest; the fourth time it may hit one. Turning to ORRERY puts all ten
   back. Only the very hardest throws can lose a world for good, and then one in fourteen
   does, with Neptune's last chords.
 - **Moons and rocks** can be taken too. A tap still plays them, and a tap on a world
@@ -408,7 +410,8 @@ another are one storm: each makes room for itself by being less, and the music g
 once and waits until they have done. No two are quite alike. And one meeting is one stroke and its tail: there is no
 drumming after it. (Each blow used to be followed by Mars's rhythm on the drums and a
 drum for every lump that fell back, and a few flicks made a march of it.) In God mode the
-themes leave out their beat as well, Mars's five in a bar above all, and keep their tunes;
+themes leave out their beat as well, Mars's five in a bar above all (and with it his last
+page, which is nothing else), and keep their tunes;
 and the theme of a world that is gone goes with it.
 
 **Nothing in the sky flashes at anyone.** The light of a collision is drawn no wider than
