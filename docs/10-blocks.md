@@ -841,7 +841,9 @@ what you drew: a hit the ring has left out shows as an outline, one it has put i
 On a tablet or a desktop the grid opens by itself when there is a clear place for it. On a phone
 it waits to be asked, and shows two beats at a time so that the squares stay a finger wide. Tap
 the block's ring of sixteen dots to open it and to put it away; drag it by its edge to move it.
-On the real table a pinch over a square is a tap.
+On the real table it opens when the cube is put
+down, on the glass beside the disc where no block stands, in squares of 22 mm, two beats at a
+time; a pinch over a square is a tap.
 
 ### note wheel
 
