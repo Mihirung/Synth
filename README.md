@@ -132,7 +132,7 @@ most of Phase 2 of the plan:
   lengths; a tempo block with a continuous swing and a click; a mic that tunes itself to
   the key), the turn is the continuous control, and the on-screen slider is the level. A tap
   flips to the next face; the record bodies arm on a double tap.
-- **The play shelf**: ten instruments for hands and voice, the first thing the tray shows. A
+- **The play shelf**: twelve instruments for hands and voice, the first thing the tray shows. A
   theremin, air drums, a beat grid (eight rows of sounds by sixteen steps, six styles), a note wheel
   (turn it to a letter and it plays that note), a Karplus–Strong harp, marbles that play every string, rod and pad they
   roll over, a hum-to-synth voice follower, **my voice** (hold the block, make a sound for up to two
