@@ -8882,7 +8882,7 @@ function spheresPhysics(dt){
     for(const b of bodies){
       if(b.sun || !b.alive || b.far || held.has(b)) continue;   // (far out, sphMove does it all)
       const rx = b.x-CX, ry = b.y-CY, r2 = rx*rx+ry*ry||1, r = Math.sqrt(r2), free = !b.rail && !b.tug && !b.calm; let ax = 0, ay = 0;
-      if(free) sphBend(b, h, r);
+      if(free && (!sphRub(b) || b.stone || b.free0)) sphBend(b, h, r);   // (the drops of a collision feel the Sun and nothing else: there may be fifty of them)
       for(const c of heavy){ if(c===b || !c.alive) continue; const dx = c.x-b.x, dy = c.y-b.y, soft = (c.r+b.r)*0.5, d2 = dx*dx+dy*dy+soft*soft, d = Math.sqrt(d2), f = GM*sphWeight(c)*c.stir/d2; ax += f*dx/d; ay += f*dy/d; }
       const tug = Math.hypot(ax, ay)*r2/GM;   // beside what the Sun's pull would be here
       if(b.rail){ if(tug < 0.1) continue; sphWake(b, 0); } else if(tug > 0.1) b.calmAt = Math.max(b.calmAt||0, clock+2.5);
