@@ -2767,6 +2767,11 @@ const HELP = ()=>{
     /* the first table laid so far into a bar of the loops' two-bar round; the share above 1 kHz of the first whole bar after that and of the same bar of the round two bars on */
     window.FIRST9=async(bar, how)=>{ const bl=16*stepDur(), top=LINE9(2, 0.3, bar); await AT(top+bl*0.35); if(how) await how(); else { CLR(); demoScene(); computePatch(); growSet(); } const a=await TAPE9(audio.outEnd, top+bl, 3*bl), n=Math.round(bl*audio.ctx.sampleRate); return { first:HI9(a.subarray(0,n)).hi, later:HI9(a.subarray(2*n,3*n)).hi }; }; };
   for(const p of [page, fone9, land9, desk9]){ await p.evaluate(HS); await p.evaluate(HI9); }
+  /* The pages a check is not looking at stand still while it listens. All five drew the whole time, without a graphics card, and took the cores from the one under test:
+     a pitch that is in 0.16 s after the last notch on a page by itself was not in after a second and a half */
+  for(const p of [fone9, land9, desk9]) await p.evaluate(()=>{ const real=window.requestAnimationFrame.bind(window); let held=null; window.requestAnimationFrame=f=>held ? (held.push(f), 0) : real(f); window.STILL9=on=>{ if(on) held=held||[]; else if(held){ const fs=held; held=null; fs.forEach(f=>real(f)); } }; });
+  const still9 = async on=>{ for(const p of [fone9, land9, desk9]) await p.evaluate(on=>STILL9(on), on); await page.waitForTimeout(300); };
+  await still9(true);
 
   // ---- S1 the ring of a long take does not stop the page, and the sound goes on in its bar while the new pitch is made (open-1, takes-1) ---------------------------------------
   const sLong = await page.evaluate(async()=>{ await EMPTY9(); const out={ rows:[] }, sr=audio.ctx.sampleRate;
@@ -2926,6 +2931,7 @@ const HELP = ()=>{
     Math.abs(sPark.at[1]-453)<=14 && sPark.at[0]>=267 && sPark.at[0]<=sParkA.tray+sPark.open+14 && sPark.clear>=0 && sPark.off===0 && sPark.again===null, { letGo:[267,453], rests:sPark.at, slid:Math.round(Math.hypot(sPark.at[0]-267, sPark.at[1]-453)), trayEnds:sParkA.tray, openSteps:sPark.open, bodyClear:sPark.clear });
 
   // ---- S11 a block that could only land by taking a sound from the effect it has is refused (patch-4) -------------------------------------------------------------------------------
+  await still9(false);
   const sFull = await land9.evaluate(async()=>{ const rows=[], chain=o=>{ const out=[]; for(let q=o,n=0;q.hop!=='C' && n<12;n++){ q=objects.find(z=>z.id===q.hop); if(!q) break; out.push(q.type); } return out.join('>')||'middle'; };
     for(const order of [['seq','sampler','lfo','xpress','delay','chance','crush'],['delay','motion','tune','vox','filter','dist','harp','reverb']]){ QFIRST9(); await WT(60); const row={ order:order.join(), landed:0, lost:[] };
       for(const t of order){ const before=objects.filter(o=>FAMILY[o.type]==='gen').map(o=>({ o, c:chain(o) })), idle0=objects.filter(o=>wants(o)).length, n0=objects.length, btn=document.querySelector('.spawn[data-type="'+t+'"]'); btn.classList.remove('shake'); QUICK9(t); await WT(30);
@@ -2981,6 +2987,7 @@ const HELP = ()=>{
     sNote.untouched && sNote.written===10 && !sNote.marked && sNote.back===9 && sNote.old.bass===0.48 && sNote.old.notes===9, sNote);
 
   // ---- S15 a table laid while the sound is running: nothing from the tone before its first note, and a wobble that stands still until its bar line (first-6) ---------------------
+  await still9(true);
   const sLaid = await page.evaluate(async()=>{ const rows=[], sd=stepDur(), bl=16*sd, lay=async how=>{ const top=LINE9(2, 0.3); let t=top+bl*0.25+sd*0.12; await AT(t);   // just after a sixteenth, a quarter of the way into a bar: the tune's next note is a tenth of a second off, the bar line a second and a half
       const t0=audio.ctx.currentTime; how(); const osc=objects.find(o=>o.type==='osc'), lfo=objects.find(o=>o.type==='lfo'), line=top+bl, tone=TAPE9(osc.an, t0, 0.09), wob=TAPE9(lfo.depthG, t0, line-t0+0.5), a=await tone, w=await wob, sr=audio.ctx.sampleRate;
       const before=Math.round((line-t0-0.02)*sr); let still=0, moves=0; for(let i=0;i<before;i++) still=Math.max(still, Math.abs(w[i])); for(let i=before+Math.round(0.04*sr); i<w.length; i++) moves=Math.max(moves, Math.abs(w[i]));
@@ -3008,6 +3015,7 @@ const HELP = ()=>{
   const ASKS9 = async more=>{ const heard=ear.ok; ear.ok=false; QFIRST9(); await WT(60); for(const t of ['drums','harp','marbles','spheres','water','theremin','hum','vox'].concat(more||[])){ QUICK9(t); await WT(40); } ear.ok=heard; await WT(2800);   // (the microphone not yet allowed, whatever an earlier check on this page has done: a hum block then asks before it listens)
     return { n:objects.length, rows:objects.filter(o=>o.lab && o.lab.say && !o.lab.hid && !o.away && /listen|sing/.test(o.lab.l2.join(' '))).map(o=>{ const L=o.lab, nx=Math.max(L.x, Math.min(L.x+L.w, o.x)), ny=Math.max(L.y, Math.min(L.y+L.h, o.y));
       return { t:o.type, says:L.l2.join(' '), fromItsRings:Math.round(Math.hypot(o.x-nx, o.y-ny)-ringsR(o)), height:Math.round(L.h), onGlass:L.x>=0 && L.y>=0 && L.x+L.w<=innerWidth && L.y+L.h<=innerHeight, at:[Math.round(L.x), Math.round(L.y)] }; }) }; };
+  await still9(false);
   const sAsks = { phone:await fone9.evaluate(ASKS9), sideways:await land9.evaluate(ASKS9), sidewaysFull:await land9.evaluate(ASKS9, ['sampler','osc','mic','rec','seq','song']), tablet:await page.evaluate(ASKS9) };
   for(const p of [fone9, land9, page]) await p.evaluate(async()=>{ await EMPTY9(); });
   check('what a block asks for stands beside that block and on the glass: the Play shelf tapped through on a phone, on a phone held sideways (and then on as far as Song, fifteen blocks) and on a tablet: "Tap to let me listen" and "Hold my middle and sing" are each wholly on the screen and no further from their own block\'s rings than about their own height (on a phone they stood 141 and 221 px away, beside the filter and above the tune block: a child told to hold "my middle" there holds the wrong block; on the full sideways phone one was off the top of the glass)',
