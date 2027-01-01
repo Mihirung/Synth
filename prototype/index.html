@@ -9027,7 +9027,7 @@ function sphShatter(o){   // the pair is broken: the larger keeps what the blow 
   o.free = sphJets(o, 10); o.free += sphThrow(26, o.x, o.y, o.vx, o.vy, { ang:o.go, wide:1.5, v0:o.vt*0.6, v1:o.vt*4.5, T:4500, off:small.r });
   sphCloud(o, 0.3); if(o.bi > 0.3 && f > 0.5) o.bound = sphArm(o, big, 26, Math.max(1.2*S, Math.min(2.6*S, 0.3*small.r)));   // sideways enough for some of it to orbit
   o.bound += sphLobs(big, 6, { ang:o.ang, wide:2.4, h0:0.5, h1:1.4, t0:1, t1:3.5, T:3500 })+sphLobs(big, 6, { ang:o.ang, wide:1.6, h0:0.9, h1:1.7, t0:1.4, t1:1.6, at:beat, T:4000, sz:2 });   // (after a great blow these six come down together, on the last of his da-da-da DUM)
-  if(audio) holstHit(k, size);
+  if(audio) holstHit(k, size, 'break');
 }
 function sphDestroy(o){   // nothing is left but drops, and a cloud that goes on the way the two were going
   const { big, small } = o, n = 5+Math.floor(3*sphRand()), size = Math.max(sphBig(big), sphBig(small)), part = sphParts(n), two = [big, small].filter(b=>!b.debris).map(sphFirst); let px = 0, py = 0; const mine = [];
@@ -9036,7 +9036,7 @@ function sphDestroy(o){   // nothing is left but drops, and a cloud that goes on
   for(let i=0; i<n; i++){ const mb = o.m*0.6*part[i], rb = Math.max(1.8*S, Math.cbrt(o.V*0.6*part[i])), a = o.go+(((i*3)%n)/(n-1)*2-1)*2.4+(sphRand()-0.5)*0.4, s = o.vt*(0.8+1.6*((i*0.38)%1)+0.3*sphRand()), b = sphBlob(o, o.cx+Math.cos(a)*(big.r*0.6), o.cy+Math.sin(a)*(big.r*0.6), o.vx+Math.cos(a)*s, o.vy+Math.sin(a)*s, mb, rb); mine.push(b); px += (b.vx-o.vx)*mb; py += (b.vy-o.vy)*mb; if(!big.debris){ b.of = skyName(big); b.ofM = big.m; } }
   for(const b of mine){ b.vx -= px/(o.m*0.6); b.vy -= py/(o.m*0.6); }
   o.free = sphJets(o, 12, 0.5); o.free += sphThrow(48, o.cx, o.cy, o.vx, o.vy, { ang:o.go, wide:2.6, v0:o.vt*0.5, v1:o.vt*5, T:4500, off:big.r }); sphCloud(o, 0.42);
-  spheres.note = { txt:two.length > 1 ? two.join(' AND ')+' HAVE BROKEN UP' : (two[0]||'A LUMP')+' HAS BROKEN UP', t:3 }; if(audio) holstHit(1, size);
+  spheres.note = { txt:two.length > 1 ? two.join(' AND ')+' HAVE BROKEN UP' : (two[0]||'A LUMP')+' HAS BROKEN UP', t:3 }; if(audio) holstHit(1, size, 'destroy');
 }
 function sphGraze(o){   // it strikes at the edge and goes on: both live, both marked, and a string of beads is drawn out between them
   const { big, small } = o, V0 = Math.pow(small.r, 3), s = Math.min(0.6, 0.15+0.35*o.Q), m1 = small.m, lost = s*m1, n = s > 0.3 ? 2 : 1, mb = lost*2/3/n, rb = Math.max(1.8*S, Math.cbrt(V0*s*2/3/n)), nx = Math.cos(o.ang), ny = Math.sin(o.ang), rx = small.vx-big.vx, ry = small.vy-big.vy, un = rx*nx+ry*ny, tx = rx-un*nx, ty = ry-un*ny, B = { vx:big.vx, vy:big.vy }, c = spheres.clock;
@@ -9047,7 +9047,7 @@ function sphGraze(o){   // it strikes at the edge and goes on: both live, both m
   sphScar(big, 'gouge', o.ang, 0.5); sphGrand(big, 4, 5, 2.4); sphGrand(small, 6, 7); sphHeat(small, 0.6, o.flash, true); small.heat.T0 = Math.min(small.heat.T0, 5000); small.heat.half = o.ang+Math.PI; sphWave(Object.assign({}, o, { ang:o.ang+Math.PI }), small, 0.55+0.4*sphBig(small)); small.spinRate = -o.dir*2.5; if(sphKind(small)!=='gas'){ small.col = sphMix(small.col, '#6a5a50', 0.35); small.crust = true; }
   o.free = sphThrow(12, o.x, o.y, B.vx, B.vy, { ang:Math.atan2(ty, tx), wide:0.3, v0:o.v*0.5, v1:o.v*1.3, T:6000, sz:0, life:4 });
   const N = sphRoom(12); for(let i=0; i<N; i++){ const f = (i+0.5)/N, w = 1+0.06*(sphRand()-0.5); spheres.grit.push({ k:0, x:o.x+nx*f*2*S, y:o.y+ny*f*2*S, vx:(B.vx+(small.vx-B.vx)*f)*w, vy:(B.vy+(small.vy-B.vy)*f)*w, t0:c, T0:4500, sz:2, life:16+4*sphRand() }); } o.free += N;
-  o.bound = sphLobs(big, 5, { ang:o.ang+o.dir*0.4, wide:0.9, lean:o.dir*0.5, h0:0.4, h1:1, t0:0.8, t1:2, T:3000 }); if(audio) holstHit(0.3+0.35*Math.min(1, o.q/5), Math.max(sphBig(big), sphBig(small)));
+  o.bound = sphLobs(big, 5, { ang:o.ang+o.dir*0.4, wide:0.9, lean:o.dir*0.5, h0:0.4, h1:1, t0:0.8, t1:2, T:3000 }); if(audio) holstHit(0.3+0.35*Math.min(1, o.q/5), Math.max(sphBig(big), sphBig(small)), 'graze');
 }
 /* A meteorite, or a small world into a large one. The large one is not moved, not renamed and not broken: on rock and ice it is left with a crater, on a giant with a
    fireball over the edge and a dark bruise that the winds pull out, as Jupiter was in July 1994. */
@@ -9061,7 +9061,7 @@ function sphCrater(o){
     o.free = sphThrow(5, o.x, o.y, big.vx, big.vy, { ang:o.ang, wide:1, v0:o.vt*1.5, v1:o.vt*4, T:4500, sz:0, life:8, col:ice ? '#e8f3ff' : undefined }); sphScar(big, ice ? 'ice' : 'crater', o.ang, s, { hot:o.flash, rays:Array.from({ length:5 }, (_, i)=>[(i/4*2-1)*1.1+(sphRand()-0.5)*0.4, 0.45+0.75*sphRand()]) });
     if(/^(Earth|Venus)/.test(big.n) && !big.crust && !REDUCED){ sphFx({ k:'limb', home:big, ang:o.ang, t0:spheres.clock+0.2, dur:1.3 }); big.veil = spheres.clock+1; } }
   if(!small.debris) spheres.note = { txt:lump ? 'A LUMP HAS HIT '+sphFirst(small) : whole ? sphFirst(big)+' HAS SWALLOWED '+sphFirst(small) : sphFirst(small)+' HAS HIT '+sphFirst(big), t:3 };
-  if(audio) holstHit(k, small.debris && !gas ? Math.min(size, 0.25) : size);
+  if(audio) holstHit(k, small.debris && !gas ? Math.min(size, 0.25) : size, gas ? 'gas' : small.debris ? 'rock' : 'crater');
 }
 function sphWave(o, b, dur, to){ if(!REDUCED) b.wave = { ang:o.ang, t0:spheres.clock, dur, to:to||2.1, part:!!to, hot:o.flash, col:b.col, hue:b.hue, crust:b.crust }; }   // the front of white heat, from the place they touched to the far side
 /* Into the Sun. The orchestra slides down for 0.7 to 1.2 s and then the Sun's chord comes: the world goes under during the slide, drawn long and melting, and the light,
@@ -9118,7 +9118,7 @@ function sphShipTick(dt){
     if(s.free){   // thrown by a finger in God mode: a tiny body under gravity
       const dx=CX-s.x, dy=CY-s.y, d2=dx*dx+dy*dy+100, d=Math.sqrt(d2), f=spheres.GM/d2;
       s.vx += f*dx/d*dt; s.vy += f*dy/d*dt; s.x += s.vx*dt; s.y += s.vy*dt;
-      for(const b of spheres.bodies) if(b.alive && Math.hypot(b.x-s.x,b.y-s.y) < b.r+3*S){ sphPing(b, s.x, s.y); if(audio && !skyAsleep()) holstHit(0.3, 0.05); spheres.ships.splice(i,1); s.dead=true; break; }
+      for(const b of spheres.bodies) if(b.alive && Math.hypot(b.x-s.x,b.y-s.y) < b.r+3*S){ sphPing(b, s.x, s.y); if(audio && !skyAsleep()) holstHit(0.3, 0.05, 'rock'); spheres.ships.splice(i,1); s.dead=true; break; }
       if(s.dead) continue;
       if(Math.hypot(s.x-CX,s.y-CY) > TABLE_R*1.3) spheres.ships.splice(i,1);
       continue;
@@ -9144,7 +9144,7 @@ function sphShipTick(dt){
     if(f>=1){
       const ok = s.kind==='rocket' ? true : sphRand() < 0.7;
       if(ok){ s.landed = true; if(audio) holstLand(0.5, s.kind==='rocket' ? 0.02 : 0.1); to.flags = (to.flags||0)+1; sphSpark(s.x, s.y, 6, '#bfe8ff'); }
-      else { sphPing(to, s.x, s.y); if(audio && !skyAsleep()) holstHit(0.28, 0.05); }
+      else { sphPing(to, s.x, s.y); if(audio && !skyAsleep()) holstHit(0.28, 0.05, 'rock'); }
       spheres.ships.splice(i,1);
     }
   }
@@ -9491,14 +9491,64 @@ function orchKit(){
     const F = Math.floor(0.04*sr); for(let i=0; i<F; i++) d[N-1-i] *= i/F;
     level(d, sr); return { y:d, sr };
   }
+  /* ---- worlds meeting ----
+     One long take of each thing a collision is made of, most of them wide (two channels): a blow then costs a dozen players and not sixty. What carries them lies under
+     1500 Hz, where a tablet still has a voice and nothing can hurt an ear held against it. There is nothing high in them, so they are made at half the rate they are kept
+     at and played an octave down: a take that rests on C1 is filed as C2. */
+  const ping = (Y, sr, at, f, sec, a, pan) => {   // a stone, a splinter or a skin: one damped tone, sec to fall by 60 dB
+    const i0 = Math.round(at*sr), N = Math.min(Y[0].length-i0, Math.round(sec*1.25*sr)), w = TAU*f/sr, r = Math.pow(0.001, 1/(sec*sr)), c = 2*r*Math.cos(w), q = r*r, p = ((pan||0)+1)*Math.PI/4, gl = Math.cos(p), gr = Math.sin(p); let y2 = 0, y1 = a*r*Math.sin(w);
+    for(let i=1; i<N; i++){ Y[0][i0+i] += y1*gl; Y[1][i0+i] += y1*gr; const y = c*y1-q*y2; y2 = y1; y1 = y; } };
+  const puff = (Y, sr, at, lo, hi, sec, a, pan, up) => {   // a breath of falling earth between lo and hi: each ear hears its own
+    const i0 = Math.round(at*sr), N = Math.min(Y[0].length-i0, Math.round(sec*7*sr)), g = a*1.7*Math.sqrt(sr/2/(hi-lo)), p = ((pan||0)+1)*Math.PI/4; if(N > 8) [Math.cos(p), Math.sin(p)].forEach((v, c)=>noise(Y[c].subarray(i0, i0+N), sr, lo, hi, t=>g*v*Math.exp(-t/sec)*(1-Math.exp(-t/(up||0.002))))); };
+  /* a deep tone and the growl that goes with it. hz(t): its pitch. sub(t), rasp(t): how strong the tone is and its growl. hue(t): where the growl is brightest. The growl is the
+     tone's own overtones, 250 Hz and up: a speaker that has nothing at 40 Hz still tells the ear that something very large is falling */
+  const deep = (Y, sr, hz, sub, rasp, hue) => {
+    const N = Y[0].length, B = 32, H = 30, A = new Float64Array(H+1), D = new Float64Array(H+1), P = Array.from({ length:H+1 }, ()=>[gs()*0.7, gs()*0.7].flatMap(q=>[Math.cos(q), Math.sin(q)])); let ph = 0, e = 0, w = 0;
+    for(let i=0; i<N; i+=B){ const t = i/sr, f = hz(t), c = hue(t), T = []; let s = 1e-9; for(let h=2; h<=H; h++){ const x = Math.log2(h*f/c)/0.75, a = h*f > 1500 ? 0 : Math.exp(-x*x)*Math.pow(h, -0.3); T[h] = a; s += a*a/2; }
+      w += (gs()-w)*0.12; const r = rasp(t)*(1+0.5*w)/Math.sqrt(s), de = (sub(t)-e)/B; for(let h=2; h<=H; h++) D[h] = (T[h]*r-A[h])/B;
+      for(let j=i; j<i+B && j<N; j++){ ph += TAU*f/sr; e += de; const c1 = Math.cos(ph), s1 = Math.sin(ph); let cs = c1, sn = s1, l = e*1.41*(s1+0.5*s1*c1), rr = l; for(let h=2; h<=H; h++){ const n = cs*c1-sn*s1; sn = sn*c1+cs*s1; cs = n; const a = A[h] += D[h]; if(a < 1e-5) continue; const q = P[h]; l += a*(sn*q[0]+cs*q[1]); rr += a*(sn*q[2]+cs*q[3]); } Y[0][j] += l; Y[1][j] += rr; } } };
+  const slide = (f0, f1, T) => t => f1*Math.pow(f0/f1, Math.pow(1-Math.min(1, t/T), 1.5)), soft = (t, up) => 1-Math.exp(-t/up), after = (t, T, sec) => t < T ? 1 : Math.exp(-(t-T)/sec);
+  const FALL = {
+    /* the drop: for a small world, a middling one and a great one; it lands on C2, G1, C1 */
+    dr:{ hot:0.42, r:[48,43,36], sec:[1.3,2.7,3.7], sr:12000, make(Y, sr, i, f){ const T = [0.42,1.05,1.6][i], to = f/2, from = to*[2.3,2.7,3.36][i];
+      deep(Y, sr, slide(from, to, T), t=>soft(t, 0.006)*(1-0.55*Math.min(1, t/T))*after(t, T, [0.16,0.3,0.42][i]), t=>0.95*soft(t, 0.01)*(1-0.35*Math.min(1, t/T))*after(t, T, 0.28), t=>300+330*Math.exp(-2.2*t/T)); for(const [h, a] of [[1.9,0.5],[2.9,0.25]]) ping(Y, sr, 0, to*h, 0.3, a, 0); } },
+    /* the crack: rock giving way, here and then there, all of it within a tenth of a second */
+    ck:{ hot:0.45, r:[72,72.1,72.2], sec:[0.5,0.5,0.5], sr:16000, make(Y, sr){ let at = 0; for(let n=0; n<9; n++){ const a = (n ? 0.3+0.45*rnd() : 1)*Math.exp(-at/0.07), pan = n ? rnd()*1.4-0.7 : 0; puff(Y, sr, at, 120, 900, 0.016+0.014*rnd(), 1.1*a, pan, 0.003); for(let j=0; j<4; j++) ping(Y, sr, at, 170*Math.pow(8, rnd()), 0.05+0.1*rnd(), 0.5*a, pan); at += 0.005+0.022*rnd(); }
+      ping(Y, sr, 0, 92, 0.34, 0.8, 0); ping(Y, sr, 0.004, 138, 0.22, 0.6, 0); } },
+    /* the ground: boulders rolling down and coming to rest, in uneven lumps, with the small stones they carry; a long fall and a short one */
+    rm:{ hot:0.42, r:[72,72.1], sec:[5,2.8], sr:12000, make(Y, sr, i){ const L = [5,2.8][i], tau = L*0.3; puff(Y, sr, 0, 24, 75, L*0.24, 0.5, 0, 0.25); let at = 0.02; while(at < L-0.5){ const u = at/L, a = (0.35+0.65*rnd())*Math.exp(-at/tau), s = rnd(), pan = (rnd()*2-1)*(0.3+0.6*u);
+      puff(Y, sr, at, 30, 75+150*s, 0.05+0.11*(1-s), 0.9*a, pan, 0.014); ping(Y, sr, at, 44+50*s, 0.35, 0.5*a, pan*0.5); puff(Y, sr, at, 240, 620, 0.03+0.05*rnd(), 1*a, pan, 0.008); for(let j=0; j<3; j++) ping(Y, sr, at+0.12*rnd(), 260*Math.pow(3, rnd()), 0.05+0.05*rnd(), 0.8*a*rnd(), pan+0.3*gs()*0.5); at += (0.05+0.1*rnd()*rnd()*3)*(1+1.6*u); } } },
+    /* the tail: bronze the size of a house. It opens after it is struck, the deep first and the upper parts later, and is in no hurry to leave */
+    bl:{ r:[72], sec:[7.6], sr:12000, make(Y, sr){ for(let p=0; p<76; p++){ const f = 43*Math.pow(26, p/75)*(1+0.03*gs()), a = (0.35+0.65*rnd())*roll(f, 320, 0.75), late = 0.16+0.85*Math.sqrt(f/1100)*(0.6+0.8*rnd()), sec = 10.5*Math.pow(60/f, 0.24), k = Math.pow(0.001, 1/(sec*sr)), up = 1-Math.exp(-1/(late*sr)); for(const y of Y){ const w = TAU*(f+(rnd()-0.5)*0.5)/sr, q = k*k, c = 2*k*Math.cos(w), p0 = rnd()*TAU; let y2 = a*Math.sin(p0), y1 = a*Math.sin(p0+w)*k, e = 0; for(let i=0; i<y.length; i++){ e += (1-e)*up; y[i] += y2*e*e; const n = c*y1-q*y2; y2 = y1; y1 = n; } } } } },
+    /* the pieces: pebbles, each let fall and bouncing, nearer and nearer together; they spread to the sides as they thin out */
+    db:{ hot:0.5, r:[72], sec:[3.6], sr:16000, make(Y, sr){ for(let n=0; n<40; n++){ let at = 0.01+2.9*Math.pow(rnd(), 1.7), gap = 0.07+0.13*rnd(), a = (0.25+0.75*rnd()*rnd())*Math.exp(-at/1.3); const f = 480*Math.pow(3.6, rnd()), pan = (rnd()*2-1)*(0.35+0.65*Math.min(1, at/0.9)), sec = 0.03+0.05*rnd();
+      for(let b=0; b<7 && at < 3.3; b++){ [[1,1],[1.58,0.55],[2.31,0.28]].forEach(([q, v])=>ping(Y, sr, at, f*q*(1+0.02*gs()), sec/q, a*v*roll(f*q, 1700, 2), pan)); puff(Y, sr, at, 300, 1500, 0.006, 0.2*a, pan); at += gap; gap *= 0.74; a *= 0.66; } } } },
+    /* a giant swallows: the tone goes down softly with what fell in, and something very large closes over it and comes up again */
+    gl:{ hot:0.42, r:[36], sec:[2.7], sr:12000, make(Y, sr, i, f){ const to = f/2, hz = t=>t < 0.62 ? to*Math.pow(3, Math.pow(1-t/0.62, 1.4)) : to*(1+0.75*Math.pow(Math.min(1, (t-0.62)/1.1), 1.3)), lip = t=>Math.exp(-Math.pow((t-0.2)/0.24, 2))+0.55*Math.exp(-Math.pow((t-1.15)/0.3, 2));
+      deep(Y, sr, hz, t=>(Math.exp(-Math.pow((t-0.24)/0.3, 2))+0.62*Math.exp(-Math.pow((t-1.1)/0.42, 2)))*soft(t, 0.03), t=>0.62*lip(t)*soft(t, 0.03), t=>t < 0.62 ? 460-250*t : 280+230*Math.min(1, (t-0.62)/0.9)); } },
+    /* and the wave goes round it: one long slow breaker, from one side to the other, highest after 1.6 s */
+    wv:{ r:[72], sec:[5], sr:12000, make(Y, sr){ Y.forEach((y, c)=>{ const tp = c ? 1.85 : 1.4; let lo = 0, bp = 0, d = 0, d2 = 0; for(let i=0; i<y.length; i++){ const t = i/sr, e = Math.pow(t/tp*Math.exp(1-t/tp), 3.2), x = rnd()*2-1, F = 2*Math.sin(Math.PI*(150+640*e)/sr), hi = x-lo-0.9*bp; bp += F*hi; lo += F*bp; d += (x-d)*0.03; d2 += (d-d2)*0.03; y[i] = e*(bp*0.8+d2*3.4); } }); } },
+    /* a graze: rock dragged over rock, catching and slipping, slower and lower as it goes by */
+    sc:{ hot:0.5, r:[72], sec:[1.5], sr:16000, one:true, make(Y, sr){ const y = Y[0], R = [[210,0.9,16],[335,1,20],[540,0.75,22],[830,0.5,24],[1240,0.18,26]].map(r=>[...r, 0, 0]); let next = 0, g = 0, s = 1, was = 0; for(let i=0; i<y.length; i++){ const t = i/sr, e = soft(t, 0.03)*Math.exp(-Math.pow(Math.max(0, t-0.3)/0.55, 2)); if(t >= next){ next = t+(0.011+0.02*t)*(0.5+rnd()); g = 0.5+rnd(); s = 0.0025+0.004*rnd(); } g *= Math.exp(-1/(s*sr)); const x = (rnd()*2-1)*(g+0.12)*e; let o = 0;
+      for(const r of R){ const w = TAU*r[0]*(1.16-0.36*Math.min(1, t/0.9))/sr, k = 1-w/r[2]*2; const v = x+2*k*Math.cos(w)*r[3]-k*k*r[4]; r[4] = r[3]; r[3] = v; o += v*r[1]*w; } y[i] = o-0.85*was; was = o; } } },
+    /* two become one: B flat comes up and E comes down until both are E flat, and the octave under it opens */
+    me:{ hot:0.5, r:[51], sec:[4.6], sr:12000, make(Y, sr, i, f){ const to = f/2, sw = (t, a, b, c)=>Math.pow(Math.sin(Math.PI/2*Math.min(1, t/a)), 2)*after(t, b, c), one = wideOf(sr, 4.6), two = wideOf(sr, 4.6), low = wideOf(sr, 4.6), T = 0.95, go = u=>{ u = Math.min(1, u/T); return u*u*(3-2*u); };
+      deep(one, sr, t=>to*Math.pow(2, -5/12*(1-go(t))), t=>0.55*sw(t, 0.5, 1.5, 0.75), t=>0.45*sw(t, 0.5, 1.3, 0.8), t=>330+120*go(t)); deep(two, sr, t=>to*1.003*Math.pow(2, 1/12*(1-go(t))), t=>0.55*sw(t, 0.5, 1.5, 0.75), t=>0.45*sw(t, 0.5, 1.3, 0.8), t=>520-70*go(t)); deep(low, sr, ()=>to/2, t=>0.9*sw(Math.max(0, t-0.45), 0.9, 1.1, 0.8), t=>0.12*sw(Math.max(0, t-0.45), 0.9, 1, 0.7), ()=>300);
+      for(let j=0; j<Y[0].length; j++){ const u = 0.5*(1-go(j/sr)); Y[0][j] = one[0][j]*(0.7+u)+two[0][j]*(0.7-u)+low[0][j]; Y[1][j] = one[1][j]*(0.7-u)+two[1][j]*(0.7+u)+low[1][j]; } } },
+    /* what is left when both are gone: splinters of glass turning in the light, on the notes of his chord, fewer and fewer */
+    gz:{ r:[84], sec:[6.4], sr:16000, make(Y, sr, i, f){ const N = [7,8,12,13,19,20,24,25,31]; for(let n=0; n<64; n++){ const at = 5.6*Math.pow(rnd(), 1.25), h = f/2*Math.pow(2, N[Math.floor(rnd()*N.length)]/12)*(1+0.002*gs()), a = (0.2+0.8*rnd()*rnd())*(0.12+0.88*Math.exp(-at/2.3)), pan = (rnd()*2-1)*(0.5+0.5*Math.min(1, at)), sec = 0.7+1.5*rnd(); ping(Y, sr, at, h, sec, a*roll(h, 1900, 1.2), pan); ping(Y, sr, at, Math.min(6500, h*2.76), sec*0.22, a*0.1, pan); } } },
+  };
+  const wideOf = (sr, sec) => [0, 1].map(()=>new Float32Array(Math.round(sec*sr)));
+  function fall(k, m){ const o = FALL[k], i = o.r.indexOf(m), sr = o.sr, Y = wideOf(sr, o.sec[i]); o.make(Y, sr, i, hz(m)); if(o.one) Y.pop(); const N = Y[0].length, F = Math.floor(0.12*N), W = Math.round(0.12*sr), Q = new Float64Array(N+1); for(const y of Y){ for(let j=0; j<F; j++) y[N-1-j] *= j/F; for(let j=0; j<12; j++) y[j] *= j/12; }
+    for(let j=0; j<N; j++){ let s = 0; for(const y of Y) s += y[j]*y[j]; Q[j+1] = Q[j]+s/Y.length; } let best = 1e-9; for(let j=0; j+W<N; j+=W>>2) best = Math.max(best, (Q[j+W]-Q[j])/W); const g = 0.2/Math.sqrt(best), h = o.hot; for(const y of Y) for(let j=0; j<N; j++) y[j] = h ? h*Math.tanh(y[j]*g/h) : y[j]*g; return { y:Y[0], y2:Y[1], sr:sr*2 }; }   // (every take as loud as the next, where it is loudest. hot: where its points are rounded off, so that it is thick and not sharp)
   /* the hall: a stage with walls near it, then three and a half seconds of a big dark room, the high notes dying first */
   function hall(sr){ const N = Math.floor(3.6*sr), out = []; for(let ch=0; ch<2; ch++){ const d = new Float32Array(N); sd = 77+ch*991; const a1 = 1-Math.exp(-TAU*420/sr), a2 = 1-Math.exp(-TAU*3000/sr); let l1 = 0, l2 = 0;
       for(let i=0; i<N; i++){ const t = i/sr, x = rnd()*2-1; l1 += (x-l1)*a1; l2 += (x-l2)*a2; const up = 1-Math.exp(-t/0.018); d[i] = up*(l1*2.6*Math.exp(-6.9*t/3.5)+(l2-l1)*1.25*Math.exp(-6.9*t/2.9)+(x-l2)*0.5*Math.exp(-6.9*t/1.3)); }
       for(let k=0; k<9; k++){ const at = Math.floor((0.009+0.0075*k+0.006*rnd())*sr); d[at] += (rnd()<0.5 ? -1 : 1)*3.2*Math.pow(0.8, k); }
       const F = Math.floor(0.25*sr); for(let i=0; i<F; i++) d[N-1-i] *= i/F; out.push(d); } return out; }
-  const ORDER = ['ch','st','hp','ti','le','bd','tm','hn','bn','tp','tb','tu','fl','ce','ob','pz','be','or','cl','sv','cy','xy','sp'];
-  const jobs = []; for(const k of ORDER) for(const m of (HELD[k]||HIT[k]).r) jobs.push([k, m]);
-  const make = ([k, m]) => { sd = 1+m*7919+k.charCodeAt(0)*131+k.charCodeAt(1)*17; const r = HELD[k] ? held(HELD[k], m) : hit(HIT[k], m); return { k, m, y:r.y, sr:r.sr, a:r.a||0, b:r.b||0 }; };
+  const ORDER = ['ch','st','hp','ti','le','bd','tm','hn','bn','tp','tb','tu','fl','ce','ob','pz','be','or','cl','sv','cy','xy','sp','dr','ck','rm','bl','db','gl','wv','sc','me','gz'];
+  const jobs = []; for(const k of ORDER) for(const m of (HELD[k]||HIT[k]||FALL[k]).r) jobs.push([k, m]);
+  const make = ([k, m]) => { sd = 1+m*7919+k.charCodeAt(0)*131+k.charCodeAt(1)*17; const r = HELD[k] ? held(HELD[k], m) : HIT[k] ? hit(HIT[k], m) : fall(k, m); return { k, m, y:r.y, y2:r.y2, sr:r.sr, a:r.a||0, b:r.b||0 }; };
   return { jobs, make, hall };
 }
 /* ---- the desks: how each section speaks and stops (up, off: seconds), where it sits (left to right), how much of it is the hall, its level. op: a bowed or blown
@@ -9510,18 +9560,21 @@ const ORCH = {
   ch:{ up:0.2, off:0.9, pan:0, hall:1.5, dry:0.3, g:0.9 }, or:{ up:0.25, off:0.6, pan:0, hall:0.5, g:0.9 },
   hp:{ pan:-0.55, hall:0.5, g:0.8, damp:1, ring:1.6 }, ce:{ pan:-0.45, hall:0.6, g:0.55, damp:1, ring:1.4 }, xy:{ pan:0.5, hall:0.4, g:0.6 }, be:{ pan:0.55, hall:0.8, g:1.5, damp:1, ring:4 },
   ti:{ pan:0.12, hall:0.4, g:0.7, damp:1, ring:1.1 }, le:{ pan:-0.2, hall:0.28, g:0.75 }, pz:{ pan:0.2, hall:0.4, g:0.9 }, bd:{ pan:0.2, hall:0.5, g:0.75, ring:1 }, tm:{ pan:0.35, hall:0.7, g:0.8, ring:5 }, cy:{ pan:0.35, hall:0.5, g:0.45, ring:2 },
+  /* worlds meeting. raw: has no note, the key of the table does not move it. most: how many of them ring at once before the oldest gives way */
+  dr:{ pan:0, hall:0.16, g:1, fall:1, most:2 }, ck:{ pan:0, hall:0.5, g:1, fall:1, raw:1, op:[700,5200] }, rm:{ pan:0, hall:0.3, g:1, fall:1, raw:1, most:2 }, bl:{ pan:0, hall:0.5, g:1, fall:1, raw:1, most:1 }, db:{ pan:0, hall:0.4, g:1, fall:1, raw:1, most:3 },
+  gl:{ pan:0, hall:0.3, g:1, fall:1, most:1 }, wv:{ pan:0, hall:0.4, g:1, fall:1, raw:1, most:1 }, sc:{ pan:0, hall:0.5, g:1, fall:1, raw:1, most:2 }, me:{ pan:0, hall:0.4, g:1, fall:1, most:1 }, gz:{ pan:0, hall:0.9, g:1, fall:1, most:1 },
 };
 const ROLE = { m:4, b:2.2, o:2, x:1.5, c:1 };   // what is noticed if it goes missing: the tune first, the inside of a chord last
 const orch = { on:false, kit:{}, hall:null, left:-1 };
-/* The players are made off the page's own thread, once, when the planets are about to be wanted (about 26 MB; well under a second on a laptop). The hall and the
+/* The players are made off the page's own thread, once, when the planets are about to be wanted (about 32 MB; well under a second on a laptop). The hall and the
    sections that open the sky come first, and until a section has arrived the nearest one plays for it. */
 function orchMake(){
   if(orch.on || !audio) return; orch.on = true;
   const ctx = audio.ctx, sr = ctx.sampleRate, buf = (chs, rate) => { const b = ctx.createBuffer(chs.length, chs[0].length, rate); chs.forEach((c,i)=>b.copyToChannel(c, i)); return b; };
-  let n = 0; const put = r => { if(r.hall){ orch.hall = buf(r.hall, sr); const p = spheres.puck; if(p && p.bus) p.bus.conv.buffer = orch.hall; } else { n++; (orch.kit[r.k] = orch.kit[r.k]||[]).push({ m:r.m, hz:midiToF(r.m), b:buf([r.y], r.sr), a:r.a, z:r.b }); } orch.left = r.left; };
+  let n = 0; const put = r => { if(r.hall){ orch.hall = buf(r.hall, sr); const p = spheres.puck; if(p && p.bus) p.bus.conv.buffer = orch.hall; } else { n++; (orch.kit[r.k] = orch.kit[r.k]||[]).push({ m:r.m, hz:midiToF(r.m), b:buf(r.y2 ? [r.y, r.y2] : [r.y], r.sr), a:r.a, z:r.b }); } orch.left = r.left; };
   const here = () => { const K = orchKit(); let i = n; if(!orch.hall) put({ hall:K.hall(sr), left:K.jobs.length }); const go = () => { const t = performance.now(); while(i < K.jobs.length && performance.now()-t < 8){ const r = K.make(K.jobs[i++]); r.left = K.jobs.length-i; put(r); } if(i < K.jobs.length) setTimeout(go, 24); }; go(); };
   try{
-    const w = new Worker(URL.createObjectURL(new Blob(['const K=('+orchKit+')(),h=K.hall('+sr+');let n=K.jobs.length;postMessage({hall:h,left:n},h.map(c=>c.buffer));for(const j of K.jobs){const r=K.make(j);r.left=--n;postMessage(r,[r.y.buffer]);}'], { type:'application/javascript' })));
+    const w = new Worker(URL.createObjectURL(new Blob(['const K=('+orchKit+')(),h=K.hall('+sr+');let n=K.jobs.length;postMessage({hall:h,left:n},h.map(c=>c.buffer));for(const j of K.jobs){const r=K.make(j);r.left=--n;postMessage(r,r.y2?[r.y.buffer,r.y2.buffer]:[r.y.buffer]);}'], { type:'application/javascript' })));
     w.onmessage = e => { put(e.data); if(!orch.left) w.terminate(); }; w.onerror = () => { w.terminate(); here(); };
   }catch(e){ here(); }
 }
@@ -9837,7 +9890,7 @@ function skyPage(who, no){
    Everything the sky plays goes through here: it looks a little way ahead, gives each note a player, and writes down what it gave (band.log), so that a check can
    read it. One theme stands in front. A touch on another world brings that one forward, and the one before falls back into the hall, without its chords, and
    finishes its phrase from there; if the new one ends first it comes forward again. A third sends the oldest home. */
-const band = { acts:[], voices:[], log:[], next:{}, MAX:48, taken:0, left:0, woke:0 };   // taken: how many made room, left: how many found none
+const band = { acts:[], voices:[], log:[], next:{}, MAX:48, taken:0, left:0, woke:0, storm:0, stormT:0 };   // taken: how many made room, left: how many found none. storm: how much has just fallen on the sky, and when
 const skyKey = () => state.key > 6 ? state.key-12 : state.key;   // in C the suite is in Holst's own keys; another key moves all of it together, the short way
 const skyName = b => b.sun ? 'Sun' : (b.n||'').split("'")[0].split('+')[0];
 function bandAct(who, no, o){
@@ -9868,14 +9921,15 @@ function bandCut(V, p){   // silent by p, or a fiftieth of a second from now if 
   const now = audio.ctx.currentTime; if(V.t > now && V.t > p-0.03){ try{ V.src.stop(V.t); }catch(e){} V.z = V.rel = V.t; } else { bandHush(V, Math.max(now, p-0.02), 0.012); V.z = Math.min(V.z, p); }
   if(V.e) V.e.cut = V.z; }
 function bandNote(A, inst, m, t, d, v, role, how){
-  const ctx = audio.ctx, I = ORCH[inst], at = Math.max(t, ctx.currentTime+0.003), key = skyKey(), K = orchPick(inst, m+key), hz = pitchHz(m+key); if(!(v > 0.004)) return null;
-  const all = K ? K.b.duration*K.hz/hz : 0.6, ring = Math.max(d, 0.1)+(I.ring||all), off = how && how.off || I.off, rel = I.up ? at+d : at+Math.max(0.06, Math.min(all, d))*0.6, z = I.up ? rel+off*1.8 : ring < all ? at+ring+0.2 : at+all;
-  const V = { t:at, rel, z, A, w:v*I.g*A.v*(ROLE[role]||1), inst, m };
+  const ctx = audio.ctx, I = ORCH[inst], at = Math.max(t, ctx.currentTime+0.003), key = I.raw ? 0 : skyKey(), took = I.fall && orch.kit[inst], K = took ? took[how.take%took.length] : orchPick(inst, m+key), hz = I.raw ? midiToF(m) : pitchHz(m+key); if(!(v > 0.004) || (I.fall && !took)) return null;
+  const all = K ? K.b.duration*K.hz/hz : 0.6, ring = Math.max(d, 0.1)+(I.ring||all), off = how && how.off || I.off, rel = I.up ? at+d : I.fall ? at+0.7*all : at+Math.max(0.06, Math.min(all, d))*0.6, z = I.up ? rel+off*1.8 : ring < all ? at+ring+0.2 : at+all;
+  const V = { t:at, rel, z, A, w:v*I.g*A.v*(I.fall ? 3 : ROLE[role]||1), inst, m };   // (one take of a collision does the work of many)
   if(I.damp) for(const Q of band.voices) if(Q.inst===inst && Q.m===m && Q.A===A && Q.t < at-0.004 && Q.z > at) bandHush(Q, at, 0.05);
+  if(I.most){ const L = band.voices.filter(Q=>Q.inst===inst && !Q.sent && Q.z > at+0.3); if(L.length >= I.most){ L[0].sent = true; bandHush(L[0], at, 0.4); } }
   const room = bandRoom(V); if(!room) return null;
   const g = ctx.createGain(), p = g.gain, src = K ? ctx.createBufferSource() : ctx.createOscillator(), amp = v*I.g*A.v*(how && how.g || 1)*(K ? 1 : inst==='or' ? 0.42 : 0.15);
   if(K){ src.buffer = K.b; src.playbackRate.value = hz/K.hz; } else { src.type = inst==='or' ? 'sine' : 'sawtooth'; src.frequency.value = hz; }
-  let out = src; if(I.op){ const f = ctx.createBiquadFilter(), c = I.op[0]+I.op[1]*v*v; f.type = 'lowpass'; f.Q.value = 0.4; if(inst==='st') f.frequency.value = Math.min(16000, Math.max(hz*1.5, c)); else { try{ f.frequency.automationRate = 'k-rate'; }catch(e){} f.frequency.setValueAtTime(Math.min(16000, Math.max(hz*1.2, c*0.2)), at); f.frequency.linearRampToValueAtTime(Math.min(16000, Math.max(hz*1.6, c)), at+I.up*2+0.09); } src.connect(f); out = f; }
+  let out = src; if(I.op){ const f = ctx.createBiquadFilter(), c = I.op[0]+I.op[1]*v*v; f.type = 'lowpass'; f.Q.value = 0.4; if(inst==='st' || !I.up) f.frequency.value = Math.min(16000, Math.max(hz*1.5, c)); else { try{ f.frequency.automationRate = 'k-rate'; }catch(e){} f.frequency.setValueAtTime(Math.min(16000, Math.max(hz*1.2, c*0.2)), at); f.frequency.linearRampToValueAtTime(Math.min(16000, Math.max(hz*1.6, c)), at+I.up*2+0.09); } src.connect(f); out = f; }
   if(I.up){   // held: it speaks, swells a little if it is long, and stops
     const up = Math.min(how && how.up || I.up*(v < 0.45 ? 1.9 : 1), d*0.5); if(K){ src.loop = true; src.loopStart = K.a; src.loopEnd = K.z; } p.setValueAtTime(0, at);
     if(d > 1.1){ p.linearRampToValueAtTime(amp*0.82, at+up); p.linearRampToValueAtTime(amp, at+d*0.55); p.linearRampToValueAtTime(amp*0.86, at+d); } else p.linearRampToValueAtTime(amp, at+up);
@@ -9883,7 +9937,8 @@ function bandNote(A, inst, m, t, d, v, role, how){
   } else {   // struck or plucked: it rings, no longer than it is wanted
     p.setValueAtTime(amp, at); if(ring < all) p.setTargetAtTime(0, at+ring-0.25, 0.09);
   }
-  out.connect(g); g.connect(bandDesk(A, inst)); src.start(at); src.stop(z);
+  out.connect(g); let last = g; if(how && how.pan!=null && ctx.createStereoPanner){ const q = last = ctx.createStereoPanner(), P = q.pan; if(how.pan.length){ P.setValueAtTime(how.pan[0], at); P.linearRampToValueAtTime(how.pan[1], at+how.pan[2]); } else P.value = how.pan; g.connect(q); }   // (pan: a place, or from where to where in how many seconds)
+  last.connect(bandDesk(A, inst)); src.start(at); src.stop(z);
   V.src = src; V.g = g; band.voices.push(V); band.log.push(V.e = { t:at, m:m+key, d, i:inst, v:+v.toFixed(3), r:role, who:A.who, no:A.no, p:how ? how.p : -1, w:how ? how.w : 0, b:how ? how.b : 0 }); if(band.log.length > 6000) band.log.splice(0, 2000); if(room < z) bandCut(V, room);
   return V;
 }
@@ -9910,7 +9965,7 @@ function bandAway(A){ const i = band.acts.indexOf(A); if(i>=0) band.acts.splice(
 function bandFade(A, sec){ const t = audio.ctx.currentTime; A.done = A.over = true; A.end = t; for(const g of [A.near.gain, A.far.gain]){ g.cancelScheduledValues(t); g.setTargetAtTime(0, t, sec/3); } for(const V of band.voices) if(V.A===A){ if(V.t > t){ try{ V.src.stop(t); }catch(e){} V.z = t; } else bandHush(V, t+sec, 0.05); } }
 function bandFront(){   // the newest theme still playing stands in front, the one before it behind, and no more than that
   const L = band.acts.filter(A=>A.kind==='theme' && !A.over).sort((a,b)=>b.from-a.from), T = L.filter((A, i)=>!i || A.who!==L[0].who), t = audio.ctx.currentTime;
-  T.forEach((A, i)=>{ if(i > 1){ bandFade(A, 1); return; } const back = i===1; if(back===A.back) return; A.back = back; A.near.gain.cancelScheduledValues(t); A.near.gain.setTargetAtTime(back ? 0.1 : 1, t, back ? 0.16 : 0.5); A.far.gain.setTargetAtTime(back ? 0.3 : 1, t, back ? 0.2 : 0.5); });
+  T.forEach((A, i)=>{ if(i > 1){ bandFade(A, 1); return; } const back = i===1; if(back===A.back) return; A.back = back; A.near.gain.cancelScheduledValues(t); A.near.gain.setTargetAtTime(back ? 0.1 : 1, t, back ? 0.16 : 0.5); A.far.gain.cancelScheduledValues(t); A.far.gain.setTargetAtTime(back ? 0.3 : 1, t, back ? 0.2 : 0.5); });
   bandAir();
 }
 function bandStop(sec){ if(audio) for(const A of band.acts) if(!A.over) bandFade(A, sec||0.2); spheres.bedT = 2.5; }
@@ -9966,9 +10021,10 @@ function holstRing(band5, speed){ const m = RING_NOTES[band5] || 69, out = [['hp
 const ROCKS = [76,79,81,76,79,81,84,86,81,84,86,81]; let rockN = 0; const skyRock = () => ROCKS[rockN++ % ROCKS.length];
 function holstAsteroid(a){ skyBit('belt', [['xy', skyRock(), 0, 0.12, 0.75], ['le', 60, 0, 0.05, 0.3]], 1.6); }
 /* ---- what happens in the sky ----
-   One call for each kind of event, made at the moment it is seen. k is how hard, 0 to 1: at 0.05 a graze whispers, at 1 the room shakes. size is how big what is hit
+   One call for each kind of event, made at the moment it is seen. k is how hard, 0 to 1: at 0.05 rubble whispers, at 1 the room shakes. size is how big what is hit
    is, 0 a rock, 1 Jupiter. Each has its gesture from the suite, and all of them can fall on top of one another: the conductor's ceiling holds.
-     holstHit(k, size)      two worlds, or a meteorite: the grinding chord Mars ends on, as much of it as the blow is worth, and his rhythm after a great one
+     holstHit(k, size, kind)  two worlds, or a meteorite: the grinding chord Mars ends on, as much of it as the blow is worth, and his rhythm after a great one. What else there is in
+                            it depends on the kind of meeting: see below
      holstMerge(k, size)    two become one: Mercury's two keys at once melt into Venus's chord
      holstSunfall(k, size)  into the Sun: the organ's slide from Uranus, the Sun's chord, and then hardly anything
      holstLeave(k, size)    a world is lost: Neptune's last two chords, going away
@@ -9978,34 +10034,64 @@ function holstAsteroid(a){ skyBit('belt', [['xy', skyRock(), 0, 0.12, 0.75], ['l
 const unit = x => Math.max(0, Math.min(1, x==null || x!==x ? 0.5 : +x)), skyAsleep = () => performance.now()-band.woke > SKY_SLEEP*1000;
 function skyEvent(who, notes, g, dip){
   if(!audio || hush.on || !spheres.on) return []; const A = bandAct('~god', 0, { who, kind:'cue', done:true, P:{ land:[], g:1 } }); if(!A) return []; const t = audio.ctx.currentTime+0.006; let end = t;
-  if(dip > 0.05) for(const Q of band.acts) if(Q.kind==='theme' && !Q.over && !Q.back){ Q.near.gain.setTargetAtTime(1-0.8*dip, t, 0.02); Q.near.gain.setTargetAtTime(1, t+0.5+dip, 0.6); }   // a great blow is heard over whatever was playing
+  /* Whatever was playing holds its breath, and the blow falls into the silence. Struck again before it has come back, it does not go down again: it waits at half, until they have done */
+  if(dip > 0.05) for(const Q of band.acts) if(Q.kind==='theme' && !Q.over && !Q.back){ const again = t < (Q.dipTo||0); if(again && dip < 0.3) continue; [[Q.near.gain, 0.82], [Q.far.gain, 0.6]].forEach(([p, x])=>{ p.cancelScheduledValues(t); p.setTargetAtTime(again ? 1-0.55*x : 1-x*dip, t, again ? 0.3 : 0.018); p.setTargetAtTime(1, t+0.45+0.75*dip, 0.55); }); Q.dipTo = t+1.3+0.75*dip; }
   const out = notes.map(([i, m, at, d, v, how])=>{ end = Math.max(end, t+at+d); return bandNote(A, i, m, t+at, d, v, 'x', Object.assign({ p:-1, w:0, b:0, g }, how)); }); A.end = end; return out;
 }
 function bandGlide(V, m, t, sec){ if(V && V.src.playbackRate){ const p = V.src.playbackRate, k = Math.pow(2, (m-V.m)/12), v = p.value; p.setValueAtTime(v, V.t+t); p.exponentialRampToValueAtTime(v*k, V.t+t+sec); } }
 const GRIND = [['tu',36],['tb',43],['tb',48],['hn',56],['hn',61],['hn',67],['tp',68],['tp',72],['tp',73],['tp',79]];   // C G, and A flat and D flat ground against them
-function holstHit(k, size){
-  k = unit(k); size = unit(size); if(k < 0.3){ const now = performance.now(); if(now-(band.tap||0) < 90) return; band.tap = now; }   // rubble knocks, it does not rattle
-  const v = 0.1+0.9*k, d = 0.22+0.5*k+0.6*size*k, n = [['le', Math.round(67-24*size), 0, 0.1, 0.35+0.6*k], ['ti', size > 0.4 ? 36 : 43, 0, 0.5+size, 0.15+0.85*k]], up = Math.max(0, (k-0.12)/0.88);
-  GRIND.slice(size < 0.2 ? 2 : 0, Math.round(10*up)+(up > 0 ? 2 : 0)).forEach(([i, m])=>n.push([i, m, 0.004, d, v]));
-  if(up <= 0) n.push(['sp', 84, 0, 0.35, 0.3], ['sp', 85, 0.03, 0.35, 0.3]);
-  if(k > 0.3) for(let i=0, at=0.02; i<Math.round(3+9*k*size); i++){ n.push(['bd', 33-5*size, at, 0.4, v*(0.35+0.65*size)*Math.pow(0.8, i)]); at += 0.09+0.07*i*(0.4+0.6*skyRnd()); }   // the ground shakes, and settles
-  if(k > 0.45) n.push(['tm', 48, 0, 2+3*size, 0.9*k*k], ['cy', 60, 0, 1.2, 0.7*k]);
-  if(k > 0.7 && size > 0.3) n.push(['or', 24, 0, 1.2+1.5*size, k]);
-  for(let i=0; i<Math.round(8*k*(1.15-size)); i++) n.push([i%2 ? 'xy' : 'ce', [79,80,84,85,91,92,96,97][Math.floor(skyRnd()*8)], 0.1+skyRnd()*(0.4+0.9*k), 0.2, 0.25+0.35*k*skyRnd()]);   // the pieces
-  if(k > 0.7){ const b = 0.4545, at = 1.05+0.35*size, w = 0.62*v; [0, 1/3, 2/3, 1].forEach((x, i)=>{ const L = i===3 ? 0.7 : 0.11; for(const [who, m] of GRIND.slice(0, size > 0.3 ? 6 : 4)) n.push([who, m, at+x*b, L, w*(i===3 ? 1 : 0.8)]); n.push(['ti', 36, at+x*b, L, w]); }); }   // da-da-da DUM
-  skyEvent('hit', n, 1.05+0.5*k*k*k, k);
-}
 let skyRnd = Math.random;
+/* ---- worlds meeting, heard ----
+   A great blow is not a loud one: it is deep, wide and long, and it comes out of a silence. Whatever was playing holds its breath; the rock cracks; a tone falls out of the
+   floor and lands on the bass of Mars's chord; the chord, dark; the ground rolls, the pieces scatter to the sides, and the bronze opens after all of it and takes its time
+   to leave. What each kind of meeting has of that, and in what order:
+     rock     a stone on a world: a thud and a spray of pebbles
+     crater   a small world into a rocky one: the thud, a middling fall, the chord cut short, the ground
+     gas      into a giant: no crack at all. It swallows, and a slow wave goes round it, highest when the fireball comes back over the edge
+     graze    a scrape that tears past from one side to the other, and the chord bending down as it goes by
+     break    everything, and da-da-da DUM, whose last stroke is when the six lobs of sphShatter and sphCrater come down: both count 1.5+0.35*size seconds from the touch
+     destroy  both are gone. After the crack a sixth of a second of nothing, then the longest fall there is, and when it has all rolled away, glass
+   No kind: rubble on rubble, a knock.   [take or note, when, how hard] and g, in dB at k = 0 and how many more at k = 1, so that they stand in order at the speakers. ---- */
+const BLOW = { rock:[-9,8.3], crater:[-9,6.7], gas:[-12,10.5], graze:[-5.5,6.5], break:[-9.2,7.3], destroy:[-3,1.65] };
+/* One storm and not twelve blows: what has just fallen is remembered for a couple of seconds, and the next ones make room for themselves by being less, and shorter */
+function blowRoom(w){ const t = audio.ctx.currentTime, was = band.storm*Math.exp(-Math.max(0, t-band.stormT)/2.2); band.storm = was+w; band.stormT = t; return was; }
+const sway = x => (skyRnd()*2-1)*x;
+function holstHit(k, size, kind){
+  k = unit(k); size = unit(size); if(k < 0.3){ const now = performance.now(); if(now-(band.tap||0) < 90) return; band.tap = now; }   // rubble knocks, it does not rattle
+  if(!audio || hush.on || !spheres.on) return; if(!kind && k >= 0.3) kind = size < 0.3 ? 'rock' : k > 0.7 ? 'break' : 'crater';
+  if(!kind){ const up = Math.max(0, (k-0.12)/0.88), v = 0.1+0.9*k, n = [['le', Math.round(67-24*size), 0, 0.1, 0.35+0.6*k], ['ti', size > 0.4 ? 36 : 43, 0, 0.5+size, 0.15+0.85*k]]; GRIND.slice(size < 0.2 ? 2 : 0, Math.round(10*up)+(up > 0 ? 2 : 0)).forEach(([i, m])=>n.push([i, m, 0.004, 0.22+0.5*k, v])); if(up <= 0) n.push(['sp', 84, 0, 0.35, 0.3], ['sp', 85, 0.03, 0.35, 0.3]); skyEvent('hit', n, 1.05, k < 0.3 ? 0 : k); return; }
+  const B = BLOW[kind], storm = blowRoom(kind==='rock' ? 0.3*k : k), lite = storm > 0.9, n = [], side = skyRnd() < 0.5 ? -1 : 1, low = size < 0.3 ? 36 : size < 0.62 ? 31 : 24, beat = 1.5+0.35*size;
+  const fx = (i, m, at, v, how) => n.push([i, m, at, 0.1, v, Object.assign({ take:Math.floor(skyRnd()*3) }, how)]), chord = (from, to, at, d, v, how) => GRIND.slice(from, to).forEach(([i, m])=>n.push([i, m, at, d, v, how]));   // (the chord is played softer and carried further: dark, and not shrill)
+  if(kind==='rock'){
+    fx('ck', 65-10*size+sway(1.5), 0, 0.75); fx('dr', size < 0.1 ? 43 : 36, 0.004, 0.55, { take:0 }); n.push(['ti', size < 0.1 ? 48 : 43, 0, 0.5, 0.4]); chord(1, 3, 0.004, 0.16, 0.3); fx('db', 63-8*size+sway(2), 0.05, 0.45+0.35*k, { pan:sway(0.4) }); if(k > 0.45) fx('rm', 62+sway(1.5), 0.12, 0.4*k, { take:1, pan:sway(0.3) });
+  } else if(kind==='crater'){
+    fx('ck', 61-5*size+sway(1.5), 0, 0.85); fx('dr', low, 0.03, 0.85, { take:size < 0.3 ? 0 : 1 }); chord(0, lite ? 4 : 7, 0.02, 0.4+0.35*size, 0.5); n.push(['ti', 36, 0.03, 0.8, 0.6]); fx('rm', 60+sway(1.5), 0.14, 0.65, { take:1, pan:sway(0.25) }); fx('db', 59+sway(2), 0.16, 0.42, { pan:sway(0.35) }); if(!lite) fx('bl', 66-4*size, 0.45, 0.25);
+  } else if(kind==='gas'){
+    const top = k > 0.7 ? beat : 1.6; fx('gl', 28-4*size+5*(1-Math.min(1, k/0.45)), 0, 1.05, { take:0 }); fx('wv', 60+12*Math.log2(1.62/top), 0.02, 0.75, { take:0, pan:0.2*side }); chord(0, 6, 0.1, 1.1+0.5*size, 0.4, { up:0.3, off:0.7 }); if(!lite) fx('bl', 57+sway(0.7), 0.5, 0.5); fx('rm', 55+sway(1), top-0.1, 0.35, { take:1 });
+  } else if(kind==='graze'){
+    fx('sc', 60-5*size+sway(1.2), 0, 1.2, { take:0, pan:[-side, side, 0.7] }); fx('ck', 63, 0, 0.3, { pan:-0.6*side }); fx('dr', low, 0.01, 0.3, { take:size < 0.3 ? 0 : 1 }); chord(1, lite ? 3 : 7, 0.01, 0.45, 0.36); fx('rm', 63, 0.25, 0.3, { take:1, pan:0.5*side }); fx('db', 66+sway(2), 0.4, 0.28, { pan:0.6*side }); if(!lite) fx('bl', 67, 0.25, 0.2);
+  } else {
+    const all = kind==='destroy', big = all || size > 0.62, land = big ? 1.5 : 1, at = all ? 0.18 : 0.05, len = all ? 0.75 : 0.5+0.3*size; fx('ck', 60-3*size+sway(1), 0, 1); fx('dr', all ? 24 : low, at, 1.55, { take:big ? 2 : 1 }); chord(0, 10, at, lite ? 0.5 : len, 0.46, { up:0.05, off:all ? 1.7 : 0.7 }); n.push(['ti', 36, at, 1.2, 0.8]);
+    if(size > 0.3 || all) n.push(['or', 24, at+0.7*land, 1.3+size, 0.18, { up:0.5, off:1.4 }]); fx('rm', 60-2*size+sway(1), at+0.35, all ? 0.64 : 0.6, { take:0, pan:sway(0.2) }); fx('db', 59-2*size+sway(2), at+0.12, 0.5, { pan:sway(0.3) });
+    if(!lite || all){ fx('bl', (all ? 61.5 : 63)-2*size+sway(0.7), at+0.8, all ? 0.48 : 0.4); n.push(['tm', 48, at, 5, 0.4]); }
+    if(all) fx('gz', 72, at+1.1, 0.3, { take:0, pan:sway(0.3) });
+  }
+  if(k > 0.7 && kind!=='graze' && kind!=='rock'){ const b = 0.4545, t0 = beat-b, far = kind==='destroy' ? 0.45 : kind==='gas' ? 0.6 : 1, w = 0.6*far; [0, 1/3, 2/3, 1].forEach((x, i)=>{ const L = i===3 ? 0.7 : 0.11, v = w*(i===3 ? 1 : 0.8); if(!lite) chord(0, far < 1 ? 2 : 6, t0+x*b, L, v); n.push(['ti', 36, t0+x*b, L, v]); }); if(!lite && far===1) fx('dr', 36, t0+b, 0.4, { take:0 }); }   // da-da-da DUM
+  const g = Math.pow(10, (B[0]+B[1]*k)/20)*1.9/Math.sqrt(1+1.3*storm), V = skyEvent('hit', n, g, kind==='rock' ? 0.5*k : k); if(kind==='graze') V.forEach((q, i)=>{ if(q && ORCH[n[i][0]].up) bandGlide(q, q.m-2, 0.06, 0.5); });
+}
+/* Two become one, and nobody is struck: B flat comes up and E comes down until both are E flat, in the floor as in the strings, and the octave below opens under them. A swell, and not a blow */
 function holstMerge(k, size){
-  k = unit(k); size = unit(size); const low = size > 0.45 ? 0 : 12, sec = 1.6+1.4*size, v = 0.45+0.3*k, from = [46,53,58,62,64,68,71], to = [39,51,58,63,67,70,74], lead = 0.28;   // B flat and E together, melting into E flat with a ninth
-  const V = skyEvent('merge', from.map((m, i)=>['st', m+(i<2 ? low : 0), 0, sec, v*(i>4 ? 0.7 : 1), { up:0.09, off:0.9 }]).concat(to.slice(3).map(m=>['ch', m, 0.35, sec-0.1, v*0.9]), [['hp', 51, lead, 1, v], ['hp', 58, lead+0.08, 1, v], ['hp', 63, lead+0.16, 1, v], ['hp', 70, lead+0.24, 1, v], ['ti', 39, lead, 1.4, 0.3+0.5*k], ['be', 63, lead+0.1, 2, 0.3+0.3*size], ['hn', 51+low, lead, sec-0.3, v*0.8]]), 0.75+0.55*k, 0.4*k);
-  from.forEach((m, i)=>bandGlide(V[i], to[i]+(i<2 ? low : 0), lead, 0.42));
+  if(!audio || hush.on || !spheres.on) return; k = unit(k); size = unit(size); const storm = blowRoom(0.6*k), low = size > 0.45 ? 0 : 12, sec = 1.6+1.4*size, v = 0.45+0.3*k, from = [46,53,58,62,64,68,71], to = [39,51,58,63,67,70,74], lead = 0.28;   // B flat and E together, melting into E flat with a ninth
+  const deep = [['me', 39+low, 0, 0.1, 0.95+0.35*k, { take:0 }], ['ck', 53+sway(1), 0, 0.1, 0.22+0.2*k, { take:Math.floor(skyRnd()*3) }], ['bl', 62-3*size+sway(0.8), 0.55, 0.1, 0.3, { take:0 }], ['wv', 65-3*size+sway(1), 0, 0.1, 0.22, { take:0, pan:sway(0.3) }]], V = skyEvent('merge', from.map((m, i)=>['st', m+(i<2 ? low : 0), 0, sec, v*(i>4 ? 0.7 : 1), { up:0.09, off:0.9 }]).concat(to.slice(3).map(m=>['ch', m, 0.35, sec-0.1, v*0.9]), [['hp', 51, lead, 1, v], ['hp', 58, lead+0.08, 1, v], ['hp', 63, lead+0.16, 1, v], ['hp', 70, lead+0.24, 1, v], ['ti', 39, lead, 1.4, 0.3+0.5*k], ['be', 63, lead+0.1, 2, 0.3+0.3*size], ['hn', 51+low, lead, sec-0.3, v*0.8]], deep), (0.6+0.4*k)/Math.sqrt(1+storm), 0.4*k);
+  from.forEach((m, i)=>bandGlide(V[i], to[i]+(i<2 ? low : 0), lead, 0.6));
 }
 function holstSunfall(k, size){
-  k = unit(k); size = unit(size); const f = 0.7+0.5*size, v = 0.4+0.6*k, n = [['or', 48, 0, f+0.1, v], ['st', 72, 0, f, v*0.7], ['st', 60, 0, f, v*0.8], ['tb', 60, 0, f, v*0.6]];
-  for(const [i, m] of [['tu',27],['tb',39],['tb',46],['hn',51],['hn',55],['hn',58]].concat(k > 0.4 ? [['tp',63],['tp',67],['tp',70]] : [])) n.push([i, m, f, 0.8+1.2*size, v]);
+  if(!audio || hush.on || !spheres.on) return; k = unit(k); size = unit(size); const storm = blowRoom(k), f = 0.7+0.5*size, v = 0.4+0.6*k, n = [['or', 48, 0, f+0.1, v], ['st', 72, 0, f, v*0.7], ['st', 60, 0, f, v*0.8], ['tb', 60, 0, f, v*0.6]];
+  for(const [i, m] of [['tu',27],['tb',39],['tb',46],['hn',51],['hn',55],['hn',58]].concat(k > 0.4 ? [['tp',63],['tp',67],['tp',70]] : [])) n.push([i, m, f, 0.8+1.2*size, 0.84*v]);
   n.push(['ti', 39, f, 1.5, v], ['bd', 30, f, 1.5, v*(0.5+0.5*size)], ['tm', 48, f, 3+2*size, v*0.8], ['be', 63, f, 3, v*0.7], ['ch', 67, f+0.1, 1.2+size, v*0.7], ['ch', 70, f+0.1, 1.2+size, v*0.7], ['ch', 75, f+0.1, 1.2+size, v*0.7], ['sp', 88, f+2+size, 2.4, 0.16], ['sp', 95, f+2+size, 2.4, 0.13]);
-  const V = skyEvent('sunfall', n, 0.75+0.8*k, k); for(let i=0; i<4; i++) bandGlide(V[i], V[i] ? V[i].m-24 : 0, 0.05, f-0.05);
+  /* its bloom: the roar comes up under the slide and breaks with the chord, and the bronze and the lowest pipe are left standing when the light has gone */
+  n.push(['wv', 60+12*Math.log2(1.55/f), 0, 0.1, 0.85*v, { take:0 }], ['or', 27, f, 2.2+1.5*size, v*0.8, { up:0.3, off:1.6 }], ['rm', 58+sway(1), f, 0.1, 0.65*v, { take:0, pan:sway(0.2) }], ['bl', 58-2*size+sway(0.6), f+0.1, 0.1, 0.9*v, { take:0 }]);
+  const V = skyEvent('sunfall', n, (0.94+0.26*k)/Math.sqrt(1+storm), k); for(let i=0; i<4; i++) bandGlide(V[i], V[i] ? V[i].m-24 : 0, 0.05, f-0.05);
 }
 function holstLeave(k, size){
   k = unit(k); size = unit(size); const A = [60,63,65,69,72,75,79], B = [59,61,64,68,73,76,80], n = []; [[A,0,1],[B,1.5,0.75],[A,2.7,0.42],[B,4.2,0.2]].forEach(([c, at, v])=>c.forEach(m=>n.push(['ch', m, at, 1.35, v*(0.5+0.3*k)])));

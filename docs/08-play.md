@@ -311,8 +311,9 @@ mode it stands in a world's way. The blocks already lying on the glass when the 
 wait until they are moved. (With hands in the air on, a pinch is a touch, as everywhere.)
 
 **The orchestra** is made in the page, not recorded: 23 sections, from ten violins that do
-not quite agree with one another to a tam-tam, each bounced once into a few short pieces
-of sound away from the page's own thread, when the Play shelf is open. No more than 48
+not quite agree with one another to a tam-tam, and ten more for what a collision is made
+of, each bounced once into a few short pieces of sound away from the page's own thread,
+when the Play shelf is open (32 MB in all). No more than 48
 notes sound at once, however many worlds are touched and whatever falls on them; whoever
 would be missed least makes room. `tests/spheres.test.js`
 holds every note to the score (`tests/planets-score.json`) and every world to its level.
@@ -349,9 +350,30 @@ kept on a path where it can be watched. The moons of a world that is gone become
 worlds of their own. One flick is one event: a minute after Mars is thrown at Earth at
 least six worlds still have their names.
 
-Each meeting is heard as hard and as large as it is seen: the chord Mars ends on for a
-blow, Mercury's two keys melting into Venus's chord for a merging, the organ's slide from
-Uranus for a fall into the Sun, whose light comes with the chord at the end of the slide.
+Each meeting is heard as hard and as large as it is seen, and a great one is great because
+it is deep, wide and long, not because it is loud. Whatever was playing holds its breath;
+the rock cracks; a tone falls out of the floor, from 110 Hz to 33 in a second and a half
+for the largest, with a growl above it that a phone can play; the chord Mars ends on comes
+up dark; the ground rolls, pebbles scatter to the sides, and the bronze opens last and
+takes its time to leave. Each kind has its own share of that:
+
+| The meeting | What is heard |
+|---|---|
+| a rock on a world | a thud and a spray of pebbles |
+| a small world into a rocky one | the thud, a middling fall, the chord cut short, the ground |
+| into a giant | no crack at all: it swallows, and a slow wave goes round it from one side to the other |
+| a graze | a scrape that tears past from one side to the other, the chord bending down as it goes |
+| one breaks | all of it, then da-da-da DUM, whose last stroke is when the molten drops come down |
+| both are broken up | the crack, a sixth of a second of nothing, the longest fall there is, and when it has rolled away, glass |
+| a merging | not a blow but a swell: two deep tones sliding into one under Mercury's two keys, which melt into Venus's chord |
+| into the Sun | the organ's slide from Uranus with a roar rising under it; the light comes with the chord at the end, and the lowest pipe is left standing |
+| rubble on rubble | a knock |
+
+The greatest is no louder than Mars and Jupiter at their own height: its loudest 0.4
+seconds are at -13 dBFS, a world broken at -14, a crater or a graze between -20 and -16.5,
+a rock between -25 and -20, and no peak is over -1.5. Blows that come on top of one
+another are one storm: each makes room for itself by being less, and the music goes down
+once and waits until they have done. No two are quite alike.
 
 **Nothing in the sky flashes at anyone.** The light of a collision is drawn no wider than
 7.5 % of the screen's short side, nor is a molten world, and no more than two lights begin
