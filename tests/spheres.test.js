@@ -343,9 +343,9 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
   const tiny = await browser.newPage({ viewport:{ width:390, height:844 }, hasTouch:true }); tiny.on('pageerror', e=>errors.push('pageerror: '+e.message));
   await tiny.route('http://localhost/**', route=>{ const p=path.join(ROOT,new URL(route.request().url()).pathname); if(!fs.existsSync(p)) return route.fulfill({status:404,body:'nope'}); route.fulfill({status:200,contentType:'text/html',body:fs.readFileSync(p)}); });
   await tiny.goto('http://localhost/prototype/index.html'); await tiny.click('#begin'); await tiny.waitForTimeout(400);
-  const near = await tiny.evaluate(()=>{ for(const o of [...objects]) destroyObject(o); spawn('spheres', CX-0.62*TABLE_R, CY+0.62*TABLE_R); computePatch(); const out={}; for(const w of ['Jupiter','Saturn','Uranus','Neptune']){ let n=0, hit=0;
+  const nearest = await tiny.evaluate(()=>{ for(const o of [...objects]) destroyObject(o); spawn('spheres', CX-0.62*TABLE_R, CY+0.62*TABLE_R); computePatch(); const out={}; for(const w of ['Jupiter','Saturn','Uranus','Neptune']){ let n=0, hit=0;
       for(let t=0;t<12;t++){ spheres.t+=0.037; spheresPlaceOrrery(); const b=spheres.bodies.find(q=>q.n===w); for(let k=0;k<8;k++){ const r=sphBodyAt(b.x+Math.cos(k*TAU/8)*8, b.y+Math.sin(k*TAU/8)*8); n++; if(r && r.body===b && !r.moon) hit++; } } out[w]=+(hit/n).toFixed(2); } return out; });
-  check('a finger that lands 8 px from the middle of a giant planet on a phone plays the planet and not one of its moons (Jupiter, Saturn, Uranus and Neptune nearly always gave a chime and not their theme)', Object.values(near).every(v=>v>=0.95), JSON.stringify(near));
+  check('a finger that lands 8 px from the middle of a giant planet on a phone plays the planet and not one of its moons (Jupiter, Saturn, Uranus and Neptune nearly always gave a chime and not their theme)', Object.values(nearest).every(v=>v>=0.95), JSON.stringify(nearest));
   await tiny.close();
 
   console.log(results.join('\n')); console.log('errors:', errors.length?errors.join('\n'):'none');
