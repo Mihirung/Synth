@@ -832,7 +832,7 @@ Touch a row's name to hear it. The arrow beside the name goes on to the next of 
 **Six styles, one a face**: House, Hip hop, Rock, Latin, Breaks, Electro. Each has its own sounds
 and its own beat, and keeps what you change on it. Choose one along the top of the grid, tap the
 middle of the block, or turn the cube. **Clear** empties the style that is up, and then offers to
-bring it back as it was made.
+bring your beat back. On an empty grid with nothing to bring back it offers the style's own.
 
 **The ring is how busy the beat is.** Half way is the beat as it stands. Back, and hits drop out,
 the least important first, down to a single kick. On, and quiet ones join in. Neither touches
@@ -841,6 +841,8 @@ what you drew: a hit the ring has left out shows as an outline, one it has put i
 On a tablet or a desktop the grid opens by itself when there is a clear place for it. On a phone
 it waits to be asked, and shows two beats at a time so that the squares stay a finger wide. Tap
 the block's ring of sixteen dots to open it and to put it away; drag it by its edge to move it.
+A block you carry across it shows through, and if you let go there the grid moves over, or is put
+away if there is no room for both.
 On the real table it opens when the cube is put
 down, on the glass beside the disc where no block stands, in squares of 22 mm, two beats at a
 time; a pinch over a square is a tap.

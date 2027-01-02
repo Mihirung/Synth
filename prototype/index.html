@@ -318,6 +318,7 @@
   #camWrap.mirror video,#camWrap.mirror canvas{transform:scaleX(-1)}
   /* the beat grid: a sheet beside its block. Eight rows, a sound each, by sixteen steps in fours */
   #beatGrid{position:fixed;z-index:4;box-sizing:border-box;padding:0 8px 8px;border-radius:14px;background:#0a101c;border:1px solid rgba(255,184,77,.42);box-shadow:0 10px 34px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+  #beatGrid{transition:opacity .12s} #beatGrid.thin{opacity:.3} #beatGrid.slide{transition:opacity .12s,left .24s ease-out,top .24s ease-out}
   #beatGrid.in{animation:bgIn .2s cubic-bezier(.2,.9,.3,1.1)} @keyframes bgIn{from{transform:scale(.3);opacity:0}}
   #beatGrid button{font:600 12.5px/1 "Chakra Petch",sans-serif;color:var(--text);background:none;border:0;padding:0;margin:0;border-radius:9px;cursor:pointer;white-space:nowrap}
   #beatGrid svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -335,7 +336,7 @@
   /* on the real table everything in it is measured in printed blocks (--u, 26 mm), not in the phone's points: what matters is how big it is on the TV */
   #beatGrid.tbl button,#beatGrid.tbl.half .bbar button{font-size:calc(.38*var(--u))} #beatGrid.tbl .bbar button{height:calc(1.1*var(--u));padding:0 calc(.25*var(--u))} #beatGrid.tbl .bx{width:calc(1.1*var(--u));padding:0}
   #beatGrid.tbl .bpad{width:calc(var(--head) - .8*var(--u))} #beatGrid.tbl .bsnd{width:calc(.8*var(--u))}
-  @media (prefers-reduced-motion:reduce){ #beatGrid.in{animation:none} }
+  @media (prefers-reduced-motion:reduce){ #beatGrid.in{animation:none} #beatGrid.slide{transition:none} }
   #syncPanel{position:fixed;top:78px;right:16px;z-index:5;width:300px;padding:14px 16px;border-radius:14px;
     background:rgba(10,17,30,.72);border:1px solid rgba(255,255,255,.1);
     backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
@@ -1674,7 +1675,7 @@ function resize(){
     o.y = CY + (o.y - oCY)/oR * TABLE_R;
   }
   if(had && !TABLE.on && !spheres.on && (Math.abs(W-oW) > 1 || Math.abs(H-oH) > 1)){ let slid = false; for(const o of objects) if(!o.body && parkIn(o, true)) slid = true; if(slid) computePatch(); }   // the screen has changed (a phone turned on its side): what is now off the glass slides in
-  if(BG.o){ beatPlace(BG.o); beatLay(); }   // the open grid finds its place on the new screen
+  if(BG.o && (Math.abs(W-oW) > 1 || Math.abs(H-oH) > 1 || Math.hypot(CX-oCX, CY-oCY) > 1 || Math.abs(TABLE_R-oR) > 1 || BG.u!==(TABLE.on && TABLE.unit ? TABLE.unit : 0))) beatAgain(oW, oH);   // the open grid finds its place on the new screen. (Only then: this is also called when the picture is drawn finer or coarser, and the grid leapt out from under a finger that was drawing on it)
 }
 const R_BODY  = () => 26*S + OFF;
 const R_RING0 = () => 30*S + OFF, R_RING1 = () => 42*S + OFF;
@@ -1706,6 +1707,14 @@ const PLAY_R1 = () => R_ARC1() + ARC_SLOP() + 3 + Math.max(40, 32*S);
    table, where nothing on the glass is touched. */
 const SEQ_OPEN_MS = 3000;
 const opens = o => o.type==='seq' || o.type==='wheel';   // a tune's steps and a note wheel's letters reach further out while a finger is there
+/* A note wheel's letters are keys: one that opened off the glass, or over the next block, could be seen and not played. They open as far as there is room, which
+   is never less than where they stand when it is shut. (A tune's steps may pass under a neighbour: they are reached from the middle outwards.) */
+let WHEEL_BY = null;
+function wheelRoom(o){ const r0 = R_PAD1(), full = seqOpenR({ type:'wheel', openK:1 })-r0; if(full < 1) return 1; let r = Math.min(o.x, W-o.x, o.y, H-o.y)-2;
+  for(const q of objects) if(q!==o && !q.away) r = Math.min(r, dist(o, q)-R_BODY()-2*S);
+  const now = performance.now(); if(!WHEEL_BY || now-WHEEL_BY.t > 400) WHEEL_BY = { t:now, r:touchRects() };   // (asked of the page a few times a second, not once a picture)
+  for(const c of WHEEL_BY.r) r = Math.min(r, Math.hypot(o.x-Math.max(c.left, Math.min(c.right, o.x)), o.y-Math.max(c.top, Math.min(c.bottom, o.y)))-2);
+  return Math.max(0, Math.min(1, (r-r0)/full)); }
 function seqOpenR(o){ const k = o && opens(o) && !TABLE.on ? (o.openK||0) : 0; return k > 0 ? R_PAD1() + (Math.max(R_PAD1()+16*S, PLAY_R1()) - R_PAD1())*k : R_PAD1(); }
 /* the kit's bodies in marker radii. rise: how far the top face stands above the screen; reach: the body's widest half-width seen from above
    (its controls are drawn outside that); touch: the half-width that meets a neighbour when two bodies are pushed together */
@@ -1798,6 +1807,8 @@ function spawn(type, x, y, away){
 function teardownNodes(o){
   if(!audio) return;
   if(o.type==='spheres') bandLeave(o);
+  if(o.thActive || (o.rodBow && Object.keys(o.rodBow).length)){ o.thActive = false; if(o.rodBow) o.rodBow = {}; envOff(audio.ctx.currentTime, o); }   // it was sounding: the envelope it was holding open closes
+  clearTimeout(o.whT); o.whT = 0; if(o.whV){ o.whV.release(audio.ctx.currentTime); o.whV = null; }
   if(o.type==='lfo' && o.wire && o.src){ const sr = o.src, d = o.depthG, now = audio.ctx.currentTime; wireOff(o, o.wire, now); try{ sr.stop(now+0.07); }catch(e){} setTimeout(()=>{ try{ sr.disconnect(); d.disconnect(); }catch(e){} }, 120); o.src = o.depthG = o.wire = null; }
   {
     try{ if(o.src) o.src.stop(); }catch(e){}
@@ -2027,7 +2038,7 @@ function numsShown(o){
 /* What to do with a block that is played by hand, said under it in its own colour until it has been done once: then the hint goes and the block is left with its
    name. (These were tacked on to the numbers, "water 50% · hold a rod to bow · tap to strike · move it to slosh": a line twice as wide as the block, and in simple
    words it showed only once the block had been touched.) A recorder that is not recording says how to start it. */
-const HINTS = { drums:'Tap the pads', beat:'Tap my ring for the grid', wheel:'Turn me to a letter', harp:'Sweep the strings', marbles:'Flick a marble from the ring', theremin:'Slide a finger in the glow', water:'Tap a rod, or hold it', conduct:'Tap the ring in time' };
+const HINTS = { drums:'Tap the pads', beat:'Tap the ring of dots', wheel:'Turn me to a letter', harp:'Sweep the strings', marbles:'Flick a marble from the ring', theremin:'Slide a finger in the glow', water:'Tap a rod, or hold it', conduct:'Tap the ring in time' };
 function hintOf(o){
   if(o.type==='rec') return o.recState!=='idle' ? '' : o.body ? 'Lift me and put me back to record' : song.puck ? 'Double-tap: a blob for the song' : 'Double-tap to record';
   if(o.type==='motion') return o.hop!=='C' && !o.motionHas ? 'Move the block beside me' : '';
@@ -2036,7 +2047,7 @@ function hintOf(o){
   if(o.type==='vox') return o.vox || newsOf(o) ? '' : 'Hold my middle and sing';   // until it has a sound of hers
   if(drawable(o)) return waveAsker()===o && !numsShown(o) ? WAVE_SAY : '';   // one block on the table asks for a wave, until she has drawn one (ever). Its numbers come first while it is being touched
   if(o.used || (hands.mode!=='off' && HANDY.has(o.type))) return '';
-  return HINTS[o.type] || '';
+  return o.type==='beat' && o.gridOn ? 'Tap the squares' : HINTS[o.type] || '';
 }
 function fxFed(o, n){ return objects.some(q=>q.hop===o.id && (FAMILY[q.type]==='gen' || q.type==='song' || seqAlone(q) || q.type==='send' || (FAMILY[q.type]==='fx' && (n||0)<8 && fxFed(q, (n||0)+1)))); }
 function wants(o){
@@ -3461,10 +3472,10 @@ function applyMaster(o){
   if(!audio) return;
   const t = audio.ctx.currentTime, c = audio.comp, k = 0.05;
   const warm = v => { if(audio.warmWet){ audio.warmWet.gain.setTargetAtTime(v, t, k); audio.warmDry.gain.setTargetAtTime(1-v, t, k); } };
-  if(!o){ audio.master.gain.setTargetAtTime(0.55, t, k); c.threshold.setTargetAtTime(-16, t, k); c.ratio.setTargetAtTime(8, t, k);
+  if(!o){ masterTo(0.55, t, k); c.threshold.setTargetAtTime(-16, t, k); c.ratio.setTargetAtTime(8, t, k);
           c.attack.setTargetAtTime(0.003, t, k); c.release.setTargetAtTime(0.25, t, k); warm(0); return; }
   const mode = o.option%6, glue = masterGlue(o);   // CLEAN, GLUE, PUMP, LIMIT, WARM, LOUD: the slider is the volume, the ring the glue
-  audio.master.gain.setTargetAtTime((0.05 + masterVol(o)*0.9)*(mode===5 ? 1.5 : 1), t, k);
+  masterTo((0.05 + masterVol(o)*0.9)*(mode===5 ? 1.5 : 1), t, k);
   c.threshold.setTargetAtTime(mode===5 ? -24 - glue*12 : -6 - glue*30, t, k);
   c.ratio.setTargetAtTime(mode===3 || mode===5 ? 20 : 2 + glue*10, t, k);
   c.attack.setTargetAtTime([0.01, 0.02, 0.001, 0.0005, 0.012, 0.002][mode], t, k);
@@ -4328,7 +4339,7 @@ function ballStep(b, h, F, owner, at, now){
   }
   for(const Wl of F.wheels){   // a letter of a note wheel sounds as the marble comes onto it, like a key of the little piano; the block's own note stays where it was turned
     const q = Wl.q, d = Math.hypot(x1-q.x, y1-q.y), i = d > Wl.r0 && d <= Wl.r1 ? wheelAt(q, x1, y1) : -1, id = 'w'+q.id, was = b.on[id]; b.on[id] = i;
-    if(i >= 0 && was!==undefined && i!==was && audio && q.amp && wheelLive()(i)){ wheelVoice(q, wheelMidi(q, i), at, vel, 0.25); q.keyHit = { i, at:now }; q.flashAt = at; b.hitAt = now; }
+    if(i >= 0 && was!==undefined && i!==was && audio && q.amp && wheelLive()(i)){ wheelVoice(q, wheelMidi(q, i), at, vel, 0.25); kickFilterEnvs(at, vel, 0.25, q); q.keyHit = { i, at:now }; q.flashAt = at; b.hitAt = now; }
   }
   for(const Th of F.glows){   // in a theremin's glow it is a finger sliding there: the nearest marble sings (see ballSings)
     const d = Math.hypot(x1-Th.q.x, y1-Th.q.y); if(d > Th.r0 && d <= Th.r1 && (!Th.best || d < Th.best.d)) Th.best = { d, x:x1, y:y1, vel };
@@ -4359,7 +4370,7 @@ function ballPlays(q, owner, vel, t, hit){
   else if(q.type==='sampler' || q.type==='rec'){ sliceOn(q, Math.floor(Math.random()*scaleSteps().length*2), t, 0.22, vel); }
   else if(q.type==='drums'){ drumHit(q, hit ? (hit.ny < 0 ? (hit.nx < 0 ? 2 : 3) : (hit.nx < 0 ? 0 : 1)) : Math.floor(Math.random()*4), vel, t); }   // the pad on the side it struck
   else if(q.type==='beat'){ beatHit(q, hit ? beatSide(hit.nx, hit.ny) : Math.floor(Math.random()*8), vel, t); }   // eight sounds round it, like the hours of a clock: the one on the side it struck
-  else if(q.type==='wheel'){ if(q.amp) wheelVoice(q, wheelMidi(q), t, vel, 0.3); }   // the note it is turned to
+  else if(q.type==='wheel'){ if(q.amp){ wheelVoice(q, wheelMidi(q), t, vel, 0.3); kickFilterEnvs(t, vel, 0.3, q); } }   // the note it is turned to
   else if(q.type==='harp'){ const k0 = OFF; OFF = offOf(q); const s = harpStrings(q); OFF = k0; let k = Math.floor(Math.random()*s.length);
     if(hit){ let best = 9; s.forEach((z, i)=>{ const a = Math.atan2(z.y2-z.y1, z.x2-z.x1) - Math.atan2(hit.ny, hit.nx), da = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if(da < best){ best = da; k = i; } }); }   // the string rooted nearest where it struck
     q.strFlash[s[k].k] = t; ksPluck(q, pitchHz(s[k].midi), q.option%6, vel, t); }
@@ -4493,7 +4504,7 @@ function conductDyn(o, h){
   if(!audio || o.option%2!==1) return;
   const mp = objects.find(q=>q.type==='master');
   const base = mp ? 0.05 + masterVol(mp)*0.9 : 0.55;
-  audio.master.gain.setTargetAtTime(base*(0.25 + 0.85*Math.max(0,Math.min(1,h))), audio.ctx.currentTime, 0.12);
+  masterTo(base*(0.25 + 0.85*Math.max(0,Math.min(1,h))), audio.ctx.currentTime, 0.12);
 }
 
 /* ================= transport & scheduling ================= */
@@ -4821,6 +4832,9 @@ function wheelStrike(o, vel){
 }
 function wheelLook(o){ const m = wheelMidi(o); if(o.whNote===undefined){ o.whNote = m; return; } if(m===o.whNote) return; o.whNote = m; clearTimeout(o.whT); o.whT = setTimeout(()=>{ o.whT = 0; if(objects.includes(o)) wheelStrike(o); }, WHEEL_LATE); }
 function wheelLet(o){ if(o.whT) wheelStrike(o); else if(audio && o.whV && o.option%6 > 1) o.whV.release(audio.ctx.currentTime+0.12); }   // the hand has lifted: a note it had only just come to is played
+/* where it is on its whole three octaves, in semitones and parts of one, and turned to such a place */
+function wheelPos(o){ const i = wheelIdx(o), p = (((o.angle+Math.PI/2)/TAU)%1+1)%1*12; return (o.oct==null ? 1 : o.oct)*12+i+((p-i+18)%12-6); }
+function wheelGo(o, c){ if(o.whNote===undefined) o.whNote = wheelMidi(o); const was = (o.oct==null ? 1 : o.oct)*12+wheelIdx(o), n = Math.max(0, Math.min(35, Math.abs(c-was) < 0.62 ? was : Math.round(c))); o.angle = wheelAng(c); o.oct = Math.floor(n/12); o.whI = n%12; wheelLook(o); }
 function wheelAt(o, x, y){ return Math.round((((pAngle(o,x,y)+Math.PI/2)/TAU)%1+1)%1*12)%12; }
 function wheelTo(o, i){ o.angle = wheelAng(i); applyParams(o); wheelStrike(o, 0.85); saveSoon(); }   // straight to a letter, by touching it
 function wheelDraw(o, A, col){
@@ -4990,6 +5004,9 @@ function beatPlace(o){
   best.hides = objects.filter(q=>q!==o && !q.away && lap(best.x, best.y, q.x-20*S, q.y-20*S, q.x+20*S, q.y+20*S) > 0).length;
   BG.x = Math.min(best.x, Math.max(x0, x1-BG.w)); BG.y = best.y; BG.u = u; return best;
 }
+function beatAgain(oW, oH){ const mine = BG.moved && { x:(BG.x+BG.w/2)/oW, y:(BG.y+BG.h/2)/oH }; beatPlace(BG.o); if(mine){ BG.x = Math.max(6, Math.min(W-BG.w-6, mine.x*W-BG.w/2)); BG.y = Math.max(6, Math.min(H-BG.h-6, mine.y*H-BG.h/2)); } beatLay(); }   // where she has put it herself it stays, as near as the new screen allows
+/* A block let go where the grid is would lie under it, out of sight and out of reach: the grid moves over, or is put away where there is no room for both */
+function beatWay(q){ if(!BG.o || TABLE.on || !objects.includes(q) || !beatOver(q.x, q.y)) return; beatPlace(BG.o); BG.moved = false; if(beatOver(q.x, q.y)){ beatShut(); return; } const el = $('beatGrid'); el.classList.add('slide'); setTimeout(()=>el.classList.remove('slide'), 260); beatLay(); }
 function beatLay(){
   const el = $('beatGrid'), o = BG.o; if(!o) return; el.style.cssText = `left:${BG.x}px;top:${BG.y}px;width:${BG.w}px;--cw:${BG.cw}px;--ch:${BG.ch}px;--head:${BG.head}px;--bar:${BG.bar}px;--u:${BG.u||26}px;transform-origin:${o.x-BG.x}px ${o.y-BG.y}px`;
   el.classList.toggle('half', BG.cols===8); el.classList.toggle('tbl', !!BG.u); el.querySelectorAll('.bpages button').forEach((b, i)=>{ b.textContent = BG.u ? ['1, 2','3, 4'][i] : ['Beats 1, 2','Beats 3, 4'][i]; }); BG.cells.forEach((b, i)=>{ b.hidden = BG.cols===8 && ((i%16) >> 3)!==BG.page; }); BG.seen = '';
@@ -4997,7 +5014,7 @@ function beatLay(){
 function beatOpen(o, quiet){
   if(o.gridOn || !o.amp && audio) return false; for(const q of objects) q.gridOn = false;
   const el = beatGridMake(), p = beatPlace(o); if(quiet && (p.mine > 0 || p.tray > 0 || p.hides > 1 || BG.cols===8 && !BG.u)) return false;   // it opens by itself only where it hides neither its own block, nor the tray, nor the blocks she is playing
-  o.gridOn = true; if(!quiet) o.used = true; BG.o = o; BG.at = -1; BG.page = 0; beatLay(); el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); beatShow(); stir(); return true;
+  o.gridOn = true; if(!quiet) o.used = true; BG.o = o; BG.at = -1; BG.page = 0; BG.moved = false; beatLay(); el.hidden = false; el.classList.remove('slide','thin'); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); beatShow(); stir(); return true;
 }
 function beatShut(){ const o = BG.o; if(o) o.gridOn = false; BG.o = null; BG.paint.clear(); const el = $('beatGrid'); if(el) el.hidden = true; stir(); }
 /* the squares as they stand. ring: drawn and left out by the ring; faint: put there by it */
@@ -5007,7 +5024,7 @@ function beatShow(){
   BG.pads.forEach((p, r)=>{ p.textContent = BEAT_ROWS[r].s[d.s[r]]; p.setAttribute('aria-label', 'Hear '+BEAT_ROWS[r].s[d.s[r]]); });
   for(const b of el.querySelectorAll('[data-a="style"]')) b.setAttribute('aria-pressed', +b.dataset.i===o.option%6 ? 'true' : 'false');
   for(const b of el.querySelectorAll('[data-a="page"]')) b.setAttribute('aria-pressed', +b.dataset.i===BG.page ? 'true' : 'false');
-  el.querySelector('.bnext span').textContent = faceSay(o); el.querySelector('.bclr').textContent = none ? 'Bring it back' : 'Clear';
+  el.querySelector('.bnext span').textContent = faceSay(o); el.querySelector('.bclr').textContent = !none ? 'Clear' : (o.beatWas||[])[o.option%6] ? 'Bring it back' : 'Give me a beat';
 }
 function beatAct(a, i, e){
   const o = BG.o; if(!o) return; const t = audio ? audio.ctx.currentTime+0.005 : 0, kb = !!e && e.type==='click'; if(kb) undoArm('kb');   // (a finger's step is armed as it lands)
@@ -5016,10 +5033,10 @@ function beatAct(a, i, e){
   else if(a==='style' || a==='next'){ const was = o.option; setOption(o, a==='next' ? (o.option+1)%6 : i); flipShow(o, was); }
   else if(a==='pad') beatHit(o, i, 0.85, t);
   else if(a==='sound'){ const d = beatData(o); d.s[i] = (d.s[i]+1)%BEAT_ROWS[i].s.length; beatTouched(o); beatHit(o, i, 0.85, t); }
-  else if(a==='clear'){ const f = o.option%6, d = beatData(o); if(d.g.some(Boolean)){ d.g.fill(0); beatTouched(o); } else { o.beats[f] = beatFresh(f); o.bver = (o.bver||0)+1; saveSoon(); } }
+  else if(a==='clear'){ const f = o.option%6, d = beatData(o); if(d.g.some(Boolean)){ (o.beatWas || (o.beatWas = []))[f] = { g:d.g.slice(), s:d.s.slice() }; d.g.fill(0); beatTouched(o); } else { const w = (o.beatWas||[])[f]; if(w){ d.g.set(w.g); d.s = w.s.slice(); beatTouched(o); } else { o.beats[f] = beatFresh(f); o.bver = (o.bver||0)+1; saveSoon(); } } }   // her own beat comes back as it was; the one it came with, if she had none
   o.used = true; if(kb) undoSettle('kb'); if(BG.o) beatShow(); stir();
 }
-function beatCellAt(x, y){ const b = document.elementFromPoint(x, y), c = b && b.closest ? b.closest('#beatGrid b') : null; return c ? +c.dataset.c : -1; }
+function beatCellAt(x, y){ const b = document.elementFromPoint(x, y), c = b && b.closest ? b.closest('#beatGrid b') : null; if(c) return +c.dataset.c; if(!b || !b.closest || b.closest('button') || !b.closest('.brows')) return -1; const r = document.elementFromPoint(x+5, y), k = r && r.closest ? r.closest('#beatGrid b') : null; return k ? +k.dataset.c : -1; }   // (the thin gap between two beats is the square after it: a stroke begun there used to drag the grid)
 function beatDown(e){
   const o = BG.o, x = e.clientX, y = e.clientY; if(!o) return; touched(o);
   const i = beatCellAt(x, y), el = $('beatGrid'); undoArm(e.pointerId); try{ if(e.target && e.target.closest && e.target.closest('#beatGrid')) el.setPointerCapture(e.pointerId); }catch(err){}
@@ -5030,13 +5047,14 @@ function beatDown(e){
 function beatSet(o, i, on){ const d = beatData(o); if(!!d.g[i]===on) return; d.g[i] = on ? 2 : 0; beatTouched(o); beatShow(); }
 function beatDrag(e){
   const p = BG.paint.get(e.pointerId), o = BG.o; if(!p || !o) return; const x = e.clientX, y = e.clientY;
-  if(p.move){ BG.x = Math.max(6-BG.w*0.5, Math.min(W-BG.w*0.5, x+p.dx)); BG.y = Math.max(6, Math.min(H-BG.bar, y+p.dy)); const el = $('beatGrid'); el.style.left = BG.x+'px'; el.style.top = BG.y+'px'; stir(); return; }
+  if(p.move){ BG.moved = true; BG.x = Math.max(6-BG.w*0.5, Math.min(W-BG.w*0.5, x+p.dx)); BG.y = Math.max(6, Math.min(H-BG.bar, y+p.dy)); const el = $('beatGrid'); el.style.left = BG.x+'px'; el.style.top = BG.y+'px'; stir(); return; }
   const i = beatCellAt(x, y); if(i < 0 || i===p.last) return; const a = Math.min(i%16, p.last%16), b = Math.max(i%16, p.last%16), row = p.r; for(let s=a;s<=b;s++) if(s!==p.last%16) beatSet(o, row*16+s, p.on); p.last = row*16+i%16;   // along the row it began on: a run of the same
 }
 function beatLift(e){ BG.paint.delete(e.pointerId); undoSettle(e.pointerId); }
 function beatTick(){   // once a picture: the column that is sounding, the pads that have just been struck
   const o = objects.find(q=>q.type==='beat' && q.gridOn && !q.away); if(!o){ if(BG.o) beatShut(); return; } if(spheres.on){ beatShut(); return; }
   if(o!==BG.o){ BG.o = o; BG.seen = ''; } beatShow();   // (an Undo lays the table out again: it is the same block, made afresh)
+  let under = false; for(const q of carried) if(!q.away && beatOver(q.x, q.y)) under = true; if(under!==BG.thin){ BG.thin = under; $('beatGrid').classList.toggle('thin', under); }   // a block carried across it can be seen through it
   const i = hush.on ? -1 : beatPlayIdx(o), now = visNow(); if(i!==BG.at){ for(let r=0;r<8;r++){ if(BG.at >= 0) BG.cells[r*16+BG.at].classList.remove('now'); if(i >= 0) BG.cells[r*16+i].classList.add('now'); } BG.at = i;
     const k = BG.cols===8 ? i-8*BG.page : i, show = i >= 0 && k >= 0 && k < BG.cols; BG.sweep.style.opacity = show ? 1 : 0; if(show) BG.sweep.style.transform = `translateX(${BG.head+k*BG.cw+Math.floor(k/4)*4}px)`; }
   else if(i >= 0) for(let r=0;r<8;r++) if(!BG.cells[r*16+i].classList.contains('now')) BG.cells[r*16+i].classList.add('now');
@@ -5651,7 +5669,10 @@ function checkBumps(){   // one bump, one toggle: a pair must part before it can
        nothing is toggled. (A pair pushed together and left touching lost its link on a reload, and blocks stood side by side gained one when the others were
        put away.) */
     if(!(carried.has(a) || carried.has(b) || a.body || b.body)) continue;
-    const src = hardOK(a,b) ? a : hardOK(b,a) ? b : null;
+    /* A pair that is joined is let go, whichever of the two holds the line. Of two green blocks the one further from the middle plays into the other, as it would
+       by standing there: the other way about they fed each other in a ring, and nothing got out to the speakers. */
+    const tied = a.hard===b.id ? a : b.hard===a.id ? b : null, both = FAMILY[a.type]==='fx' && FAMILY[b.type]==='fx' && hardOK(a,b);
+    const src = tied || (both ? (distC(a) >= distC(b) ? a : b) : hardOK(a,b) ? a : hardOK(b,a) ? b : null);
     if(!src) continue;
     const dst = src===a ? b : a;
     src.hard = src.hard===dst.id ? null : dst.id;
@@ -5683,7 +5704,10 @@ function patchPlan(here){
   const held = o => { const t = o.hard && here.find(x=>x.id===o.hard); if(t) plan.set(o.id, t.id); return !!t; };
   const nearest = (o, list, reach, w) => { let best = null, bd = Infinity; for(const t of list){ if(t===o) continue; const d = dist(o,t), e = w ? d*w(t) : d; if(e<bd && (d<reach || d<nearEnough(o, t, reach))){ bd = e; best = t; } } return best ? best.id : 'C'; };
   const fx = here.filter(o=>FAMILY[o.type]==='fx').sort((a,b)=>distC(a)-distC(b));
-  for(const e of fx) if(!held(e)) plan.set(e.id, nearest(e, fx.filter(f=>distC(f) < distC(e)-inward), L));
+  /* no green block plays into one whose own line leads back to it, secured or not: a ring of them would play only to each other */
+  const leads = (f, e) => { for(let id = f.id, k = 0; id && id!=='C' && k < 99; id = plan.get(id), k++) if(id===e.id) return true; return false; }, tight = new Set();
+  for(const e of fx) if(held(e)){ const t = fx.find(x=>x.id===e.hard); if(t && leads(t, e)) plan.delete(e.id); else tight.add(e); }
+  for(const e of fx) if(!tight.has(e)) plan.set(e.id, nearest(e, fx.filter(f=>distC(f) < distC(e)-inward && !leads(f, e)), L));
   for(const o of here) if(FAMILY[o.type]==='gen'){
     if(o.type==='spheres'){ plan.set(o.id, 'C'); continue; }   // while the planets are out every other block is silent, an effect standing next to them included: through one, they would be too
     if(held(o)) continue;
@@ -5738,6 +5762,7 @@ function computePatch(){
      was now in reach of, and kept to it: the new one landed with nothing to do.) A block in a hand is not held. */
   const wait = roomFor && (roomFor===true || (roomFor.away && objects.includes(roomFor))), inHand = wait ? new Set([...drags.values()].map(d=>d.obj)) : null; if(roomFor && !wait) roomFor = null;
   for(const [id, hop] of patchPlan(here)){ const o = here.find(q=>q.id===id); if(wait && !inHand.has(o) && (o.hop==='C' || here.some(q=>q.id===o.hop))) continue; setHop(o, hop); }
+  for(const o of here) if(o.euBackup) releaseEuclid(o);   // a tune put back, or loaded, without the Euclid that had laid its steps over it: its own are there again
   for(const o of here) if(o.hopWas!=null) delete o.hopWas;
   updateSends(); updateSpace();
   // proximity FM between oscillators: the outer one silently modulates the inner
@@ -5881,12 +5906,13 @@ function motionTick(o){
   const ph = ((audio.ctx.currentTime - transport.anchor)/(motionBars(o)*barS)) % 1;
   const i = Math.floor(((ph%1)+1)%1*N) % N;
   const held = [...drags.values()].some(d=>d.obj===q) || (q.camMoving && performance.now()-q.camMoving<120);
-  if(held){ o.motionBuf[i] = { angle:q.angle, arc:q.arc, x:(q.x-CX)/TABLE_R, y:(q.y-CY)/TABLE_R }; o.motionHas = true; o.motionRec = true; return; }
+  if(held){ o.motionBuf[i] = { angle:q.angle, arc:q.arc, w:q.type==='wheel' ? wheelPos(q) : undefined, x:(q.x-CX)/TABLE_R, y:(q.y-CY)/TABLE_R }; o.motionHas = true; o.motionRec = true; return; }
   o.motionRec = false;
   const s = o.motionBuf[i]; if(!s) return;
   const k = 1 - o.arc*0.85;   // smoothing
   let changed = false;
-  if(face===0 || face===3){ const na = lerpAngle(q.angle, s.angle, k); if(Math.abs(na-q.angle)>1e-4){ if(q.type==='wheel') turnBy(q, Math.atan2(Math.sin(na-q.angle), Math.cos(na-q.angle))); else q.angle = na; changed = true; } }   // (a wheel turned by a motion block plays the tune again)
+  if(q.type==='wheel'){ if((face===0 || face===3) && s.w!=null){ const w = wheelPos(q); if(Math.abs(s.w-w) > 1e-3){ wheelGo(q, w+(s.w-w)*k); changed = true; } } }   // (a wheel turned by a motion block plays the tune again, each note in its own octave: by the shortest way round it climbed an octave every time the tune came back to its beginning)
+  else if(face===0 || face===3){ const na = lerpAngle(q.angle, s.angle, k); if(Math.abs(na-q.angle)>1e-4){ q.angle = na; changed = true; } }
   if(face===1 || face===3){ const nr = q.arc + (s.arc-q.arc)*k; if(Math.abs(nr-q.arc)>1e-4){ q.arc = nr; changed = true; } }
   if(face===2 || face===3){
     const tx = CX+s.x*TABLE_R, ty = CY+s.y*TABLE_R;
@@ -6202,7 +6228,7 @@ function turnShow(fn, how){
   for(const { o, sig, e, moved } of pairs){
     o.pulseAt = 0;
     if(!e){ o.bornAt = now+(n++)*45; o.pops = true; o.linkAt = o.bornAt; o.linkWas = null; continue; }           // it arrives: a few at a time
-    for(const k of ['lab','used','openT','openK','touchT','bornAt','dimK','gridOn','playQ']) if(e.o[k]!==undefined) o[k] = e.o[k];  // it was here and is here: it carries on as it was
+    for(const k of ['lab','used','openT','openK','touchT','bornAt','dimK','gridOn','playQ','beatWas']) if(e.o[k]!==undefined) o[k] = e.o[k];  // it was here and is here: it carries on as it was
     if(linkKey(o)===e.link){ o.linkAt = -1e9; o.linkWas = null; }
     if(moved) o.glide = { x:e.x, y:e.y, t:now };
     if(how==='undo' && (moved || e.sig!==sig)){ o.flashAt = visNow(); o.pulseAt = now; }                           // the block the Undo changed
@@ -6252,6 +6278,8 @@ function objectAt(x,y){
     if(o.away) continue;   // on its way from the tray, or already held past the rim by another finger
     if(k <= 1 && k < bk){ bk = k; best = { o, d }; }
   }
+  /* the letters of a note wheel that is being played stand on top of whatever rings they reach over, and a touch on a letter that can be seen is that letter */
+  if(best && !TABLE.on) for(const o of objects) if(o!==best.o && o.type==='wheel' && !o.away && performance.now()-(o.openT||-1e9) < SEQ_OPEN_MS){ const d = Math.hypot(x-o.x, y-o.y); if(d > R_ARC1()+4*S && d <= seqOpenR(o)+2 && best.d > R_BODY()) return { o, d }; }
   return best;
 }
 function connAt(x,y){   // the nearest audio line within a finger's width of the touch
@@ -6798,7 +6826,7 @@ function touchRects(){
 }
 function parkSpot(o, rects){   // where it comes to rest; null: where it is
   if(TABLE.on || o.body || o.away || o.fly || spheres.on) return null;
-  const at = SBIG()/S_LAY, shut = atScale(at, ()=>hitOf(o.type)), wide = o.type==='seq' ? atScale(at, ()=>seqOpenR({ type:'seq', openK:1 })+4) : shut, d = distC(o); rects = rects || touchRects();   // a tune block's steps open out when it is touched: it keeps room for them
+  const at = SBIG()/S_LAY, shut = atScale(at, ()=>hitOf(o.type)), wide = opens(o) ? atScale(at, ()=>seqOpenR({ type:o.type, openK:1 })+4) : shut, d = distC(o); rects = rects || touchRects();   // a tune block's steps and a note wheel's letters open out when it is touched: it keeps room for them
   const glass = (x, y, r) => x >= r && x <= W-r && y >= r && y <= H-r && !rects.some(rc=>Math.hypot(x-Math.max(rc.left, Math.min(rc.right, x)), y-Math.max(rc.top, Math.min(rc.bottom, y))) < r);
   if(d < 1 || glass(o.x, o.y, wide)) return null;
   /* the nearest place with all of it on clear glass and its rings on nobody else's; failing that, its body on nobody's body. It never comes to rest on another
@@ -6839,6 +6867,7 @@ function endDrag0(e){
   drags.delete(e.pointerId); touchAt.delete(e.pointerId);
   if(!dr) return;
   if(dr.obj){ carried.delete(dr.obj); dr.obj.touchT = performance.now(); }   // its numbers stay a moment after the finger has gone
+  if((dr.mode==='twist' || dr.mode==='twist2') && dr.obj && dr.obj.type==='wheel'){ drags.delete(dr.mode==='twist' ? dr.tw.other : dr.main); wheelLet(dr.obj); }   // (a held note goes on until the hand lets go, and this is the hand letting go)
   if(dr.mode==='twist'){ drags.delete(dr.tw.other); saveSoon(); return; }        // either finger lifting ends the grip
   if(dr.mode==='twist2'){ drags.delete(dr.main); saveSoon(); return; }
   if(dr.mode==='sky'){ spheresPointerUp(e, dr); return; }
@@ -6852,7 +6881,7 @@ function endDrag0(e){
     if(dr.rec && !blip){ /* a take, or a wait for the microphone: not a tap */ }
     else if(offTable(dr.obj)) binOut(dr.obj);   // one undo step: the picture taken when the finger went down (undoSettle keeps it)
     else { if(dr.obj.away) setAway(dr.obj, false);
-      if(dr.moved && parkIn(dr.obj)){ computePatch(); saveSoon(); }   // let go at the edge of the glass: it slides in until all of it can be reached
+      if(dr.moved && parkIn(dr.obj)){ computePatch(); saveSoon(); } if(dr.moved) beatWay(dr.obj);   // let go at the edge of the glass: it slides in until all of it can be reached
       if(!dr.moved){ if(earWaits(dr.obj)) micListen(dr.obj);                       // "Tap to let me listen": the first tap on a voice block is the asking
         /* single tap = flip the cube to its next face (shift or the right button: the face before). A press held still for longer than a tap is a hold, not a tap:
            the block lets go of its pressed look and nothing flips. (A child who held a block with one finger, as the help says, and never brought the second,
@@ -7028,7 +7057,7 @@ function trayDown(btn, e){   // a finger on a block in the tray: a tap puts it o
     if(o && (inTray || cancel || off || hidden)){ destroyObject(o); o = null; if(cancel || (!inTray && !hidden && !flick)){ if(fresh()) undoKeep(snap0); return; } }
     if(!o){ if(!cancel) trayTap(btn, fresh()); return; }
     if(o.away){ flyEnd(o); setAway(o, false); }
-    if(parkIn(o)) computePatch();
+    if(parkIn(o)) computePatch(); beatWay(o);
     o.touchT = performance.now(); undoPush(fresh() || sceneWithout(o)); saveSoon(); arrive(o);
   };
   btn.addEventListener('pointermove', move);
@@ -10995,9 +11024,12 @@ function songWire(){   // out through the limiter (and so into the header record
   const g = audio && audio.songBus, p = song.puck; if(!g) return; for(const [a, b] of audio.songLinks||[]) try{ a.disconnect(b); }catch(e){}   // only what was joined here: whatever else is listening goes on listening
   const taking = [...audio.captures].some(c=>c.obj.type==='rec'), fx = p && p.out && !p.away && !taking && inputOf(byId(p.hop) || {}), L = audio.songLinks = [], join = (a, b)=>{ a.connect(b); L.push([a, b]); };   // (while a take is recorded the song goes round the green block: through it, it would be on the take as well)
   if(!p || !p.an || p.away){ join(g, audio.outBus); return; }
-  const up = audio.songUp || (audio.songUp = audio.ctx.createGain()); up.gain.value = fx ? 1/Math.max(0.3, audio.master.gain.value) : 1;   // (the way through the table has the table's master level on it)
+  const up = audio.songUp || (audio.songUp = audio.ctx.createGain()); audio.songFx = !!fx; songEven();   // (the way through the table has the table's master level on it)
   join(g, up); join(up, p.out); join(p.an, fx || audio.outBus);
 }
+/* The song has its own level, and the table's master is not meant to move it: through a green block it is lifted by what the master takes away, as the master moves. */
+function songEven(t, k){ const u = audio && audio.songUp; if(!u) return; const v = audio.songFx ? 1/Math.max(0.3, audio.masterAt==null ? 0.55 : audio.masterAt) : 1; if(t==null) u.gain.cancelScheduledValues(0), u.gain.value = v; else u.gain.setTargetAtTime(v, t, k); }
+function masterTo(v, t, k){ audio.masterAt = v; audio.master.gain.setTargetAtTime(v, t, k); songEven(t, k); }
 /* ---- blobs ---- */
 function songAddBlob(rec, buf, bars){
   const k = song.blobs.filter(b=>!b.placed).length;
@@ -11493,9 +11525,9 @@ function tagWide(o, which){   // what it says now, and the room for anything it 
   const t = tagOf(o, which); if(!t) return null; const now = tagSize(t), P = tagPx();
   const key = [o.type, o.option, which, WORDS, P.v, state.scaleIdx, o.type==='key' ? 0 : state.key, o.type==='tempo' ? 0 : state.bpm, state.soundMode, o.hop, objects.length, o.type==='key' && scaleSteps().length].join();
   const W0 = o.tagW || (o.tagW = {}); let e = W0[which];
-  if(!e || e.key!==key){ e = W0[which] = { key, w:0, three:false }; const a0 = o.angle, r0 = o.arc, hn = o.heldN, hv = o.heldV; SWEEP = true;
+  if(!e || e.key!==key){ e = W0[which] = { key, w:0, three:false }; const a0 = o.angle, r0 = o.arc, hn = o.heldN, hv = o.heldV, wi = o.whI; SWEEP = true;
     try{ const N = 72; for(let i=0;i<=N;i++){ if(which==='arc') o.arc = i/N; else o.angle = Math.min(TURN_MAX, i/N*TAU); o.heldN = undefined; const q = tagOf(o, which); if(q){ const z = tagSize(q); e.w = Math.max(e.w, z.w); e.three = e.three || z.three; } } }
-    finally{ o.angle = a0; o.arc = r0; o.heldN = hn; o.heldV = hv; SWEEP = false; } }
+    finally{ o.angle = a0; o.arc = r0; o.heldN = hn; o.heldV = hv; o.whI = wi; SWEEP = false; } }
   e.w = Math.max(e.w, now.w); e.three = e.three || now.three; return { t, w:e.w, three:e.three };
 }
 function padTag(o, i){   // a step of a tune being pulled out: its note
@@ -12451,7 +12483,7 @@ function frameBody(){ OFF = OFF_BASE; growTick(performance.now()); motionOn = tr
     }
   }
   for(const o of objects) if(opens(o)){   // a sequencer under a finger opens, and closes three seconds after the last touch
-    let want = 0; if(!TABLE.on){ if(nowMs-(o.openT||-1e9) < SEQ_OPEN_MS) want = 1; for(const dr of drags.values()) if(dr.obj===o){ want = 1; o.openT = nowMs; } }
+    let want = 0; if(!TABLE.on){ if(nowMs-(o.openT||-1e9) < SEQ_OPEN_MS) want = 1; for(const dr of drags.values()) if(dr.obj===o){ want = 1; o.openT = nowMs; } if(want && o.type==='wheel') want = wheelRoom(o); }
     o.openK = REDUCED ? want : (o.openK||0) + (want-(o.openK||0))*(1-Math.exp(-dt/0.06)); if(Math.abs(want-o.openK) < 0.01) o.openK = want; }
   if(audio) for(const o of objects){ if(o.type==='scene') sceneTick(o, dt); else if(o.type==='motion') motionTick(o); else if(o.type==='hum' && (frameN&1)===0) humTick(o); else if(o.type==='mic' && o.option%2===1 && (frameN&1)===0) micTuneTick(o); }
   for(const o of objects) if(o.type==='water') waterTick(o, dt);

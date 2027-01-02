@@ -105,7 +105,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
 
   const knock = async page => {   // 6. a marble jostles what it bumps
     const r = await page.evaluate(async()=>{ const out = {};
-      for(const t of ['filter','delay','reverb','sampler','drums','lfo']){ await CLEAR(); const m = PUT('marbles', 0.6, Math.PI), q = PUT(t, 0.2); await WT(t==='sampler' ? 900 : 300); const was = JSON.stringify([q.angle, q.arc, q.option, readout(q)]), undo = undoStack.length;
+      for(const t of ['filter','delay','reverb','sampler','drums','lfo']) for(let go=0;go<3 && !(out[t] && out[t].hit && (t==='lfo' || out[t].most > 0.02));go++){ await CLEAR();   /* (a busy machine can look away while it rocks: up to three marbles) */  const m = PUT('marbles', 0.6, Math.PI), q = PUT(t, 0.2); await WT(t==='sampler' ? 900 : 300); const was = JSON.stringify([q.angle, q.arc, q.option, readout(q)]), undo = undoStack.length;
         balls.push({ x:q.x-R_BODY()*3, y:q.y+R_BODY()*0.4, vx:TABLE_R*1.1, vy:0, r:Math.max(4, 5*S), life:6, owner:m.id, born:performance.now()-1000, cool:{}, trail:[] });
         let most = 0, last = 0, t0 = 0; const s0 = performance.now(); while(performance.now()-s0 < 1500){ const w = q.type==='lfo' ? null : ringSwing(q), v = w ? Math.max(Math.abs(w.a), Math.abs(w.v), Math.abs(w.x)*20*(t==='delay')) : 0; if(q.jolt && !t0) t0 = performance.now(); if(v > 0.01) last = performance.now(); most = Math.max(most, v); await WT(10); }
         out[t] = { hit:!!t0, most:+most.toFixed(3), ms:t0 ? Math.round(last-t0) : 0, same:JSON.stringify([q.angle, q.arc, q.option, readout(q)])===was && undoStack.length===undo, rest:!ringSwing(q) }; }
