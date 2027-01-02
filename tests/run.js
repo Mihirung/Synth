@@ -11,7 +11,7 @@
    then passes is named as one that needs a quiet machine, and one that fails again is a failure. */
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const HERE = path.resolve(__dirname, '..'), args = process.argv.slice(2), ji = args.indexOf('-j'), J = ji < 0 ? 2 : Math.max(1, +args.splice(ji, 2)[1] || 2);
-const SHY = ['kit', 'fixes', 'advanced-camera', 'original', 'micwarp', 'table'];   // one at a time, after the rest
+const SHY = ['kit', 'fixes', 'advanced-camera', 'original', 'micwarp', 'table', 'pairs'];   // one at a time, after the rest
 const list = args.includes('--list'), want = args.filter(a => !a.startsWith('-'));
 
 const tmp = list ? HERE : fs.mkdtempSync(path.join(os.tmpdir(), 'lumatable-run-'));
