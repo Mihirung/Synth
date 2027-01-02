@@ -112,12 +112,12 @@ const SETUP = ()=>{
 
   // 8c. Undo on the real table: a printed block takes its settings back in place and keeps the line it has. A tone plays into a filter; the tempo is nudged; an
   // echo is slid nearer than the filter, but not clearly nearer, so the tone rightly keeps the filter; Undo
-  const un8 = await page.evaluate(()=>{ RIG(55,[1920,1080]); undoStack.length=0; const mm=px=>px*R.scr.k, T=MK('cube','osc',-120,0,0.2), FL=MK('cube','filter',0,0,1.1), EC=MK('cube','delay',0,0,2.0);
-    const L=mm(LINK()); FL.pos[0]=R.c[0]-120+L*0.68; FL.pos[1]=R.c[1]; EC.pos[0]=R.c[0]+R.Rmm*0.6; EC.pos[1]=R.c[1]-R.Rmm*0.55; for(let i=0;i<6;i++) FEED([T,FL,EC]);   // the tone joins the filter: the echo is out of reach
-    EC.pos[0]=R.c[0]-120; EC.pos[1]=R.c[1]+L*0.9; for(let i=0;i<8;i++) FEED([T,FL,EC]);
+  const un8 = await page.evaluate(()=>{ RIG(55,[1920,1080]); undoStack.length=0; const mm=px=>px*R.scr.k, T=MK('cube','osc',-120,0,0.2), FL=MK('cube','filter',0,0,1.1), EC=MK('cube','delay',0,0,2.0), LP=MK('cube','sampler',0,0,0.4);   // the loop keeps the echo busy: one with no sound would take its place in the tone's line
+    const L=mm(LINK()); FL.pos[0]=R.c[0]-120+L*0.68; FL.pos[1]=R.c[1]; EC.pos[0]=R.c[0]+R.Rmm*0.6; EC.pos[1]=R.c[1]-R.Rmm*0.55; LP.pos[0]=R.c[0]-120; LP.pos[1]=R.c[1]+L*1.3; for(let i=0;i<6;i++) FEED([T,FL,EC,LP]);   // the tone joins the filter: the echo is out of reach
+    EC.pos[0]=R.c[0]-120; EC.pos[1]=R.c[1]+L*0.9; for(let i=0;i<8;i++) FEED([T,FL,EC,LP]);
     const o=OF('osc'), f=OF('filter'), d=OF('delay'), into=()=>o.hop===f.id ? 'filter' : o.hop===d.id ? 'echo' : 'the middle', out={ first:into(), bpm0:state.bpm };
-    $('bpmUp').click(); out.bpm1=state.bpm; EC.pos[1]=R.c[1]+L*0.6; for(let i=0;i<8;i++) FEED([T,FL,EC]); out.slid=into(); out.nearer=dist(o,d) < dist(o,f) && dist(o,d) > dist(o,f)*0.86;
-    $('undoChip').click(); out.after=into(); for(let i=0;i<4;i++) FEED([T,FL,EC]); out.later=into(); out.bpm2=state.bpm; out.bodies=objects.length===3 && objects.every(q=>q.body); return out; });
+    $('bpmUp').click(); out.bpm1=state.bpm; EC.pos[1]=R.c[1]+L*0.6; for(let i=0;i<8;i++) FEED([T,FL,EC,LP]); out.slid=into(); out.nearer=dist(o,d) < dist(o,f) && dist(o,d) > dist(o,f)*0.86;
+    $('undoChip').click(); out.after=into(); for(let i=0;i<4;i++) FEED([T,FL,EC,LP]); out.later=into(); out.bpm2=state.bpm; out.bodies=objects.length===4 && objects.every(q=>q.body); return out; });
   check('Undo on the real table gives the tempo back and moves no sound: a tone that kept its filter while an echo was slid a little nearer still plays into the filter after the Undo (it was moved to the echo, though no block had been touched)',
     un8.first==='filter' && un8.bpm1>un8.bpm0 && un8.slid==='filter' && un8.nearer && un8.after==='filter' && un8.later==='filter' && un8.bpm2===un8.bpm0 && un8.bodies, un8);
 
