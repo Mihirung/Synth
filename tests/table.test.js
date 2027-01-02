@@ -151,8 +151,8 @@ const SETUP = ()=>{
         for(let i=0;i<400;i++){ CLK+=1000/240; ballsTick(1/240); least=Math.min(least, Math.hypot(b.x-q.x, b.y-q.y)); if((b.vx*Math.cos(a)+b.vy*Math.sin(a)) > 0) break; }
         out.turn[name]={ mm:+((least-b.r)*R.scr.k).toFixed(1), drawn:+(want*R.scr.k).toFixed(1) }; balls.length=0; }
       // the face that flicks one a bar: the marble leaves the ring drawn round the printed block, towards something to play
-      out.auto=[]; dry=true; hp.strFlash=[]; w.rodFlash=[]; w.domeFlash=-9; d.padFlash=[-9,-9,-9,-9];   /* (nothing is sounded from here on: the sound's clock stands still while this runs, and a string, rod or pad just struck does not answer again within a twentieth of a second) */
-      for(let k=0;k<12;k++){ balls.length=0; heard.length=0; scheduleStep(k*16, audio.ctx.currentTime); if(balls.length!==1){ out.auto.push('none'); continue; } const b=balls[0]; if(k===0) out.from=Math.round(Math.hypot(b.x-m.x, b.y-m.y)-at(m, ()=>R_ARC1()+10*S));
+      out.auto=[]; dry=true; const rested=()=>{ hp.strFlash=[]; w.rodFlash=[]; w.domeFlash=-9; d.padFlash=[-9,-9,-9,-9]; };   /* (nothing is sounded from here on: the sound's clock stands still while this runs, and a string, rod or pad just struck does not answer again within a twentieth of a second) */
+      for(let k=0;k<12;k++){ balls.length=0; heard.length=0; rested();   /* (a bar has gone by: what the marble before it struck answers again) */ scheduleStep(k*16, audio.ctx.currentTime); if(balls.length!==1){ out.auto.push('none'); continue; } const b=balls[0]; if(k===0) out.from=Math.round(Math.hypot(b.x-m.x, b.y-m.y)-at(m, ()=>R_ARC1()+10*S));
         let first=null; for(let i=0;i<60*8 && balls.length && !first;i++){ CLK+=1000/60; ballsTick(1/60); const e=heard[0]; if(e) first=e.fn==='rimTick' ? 'rim' : e.fn==='ksPluck' ? (e.a[0]===hp ? 'string' : 'a block in the way') : e.fn==='drumHit' ? 'pad' : e.a[1]>=0 ? 'rod' : 'bowl'; } out.auto.push(first||'nothing'); }
     } finally{ for(const n in keep) window[n]=keep[n]; balls.length=0; }
     return out; });

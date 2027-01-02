@@ -267,7 +267,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     check('the speed buttons hold when it is a scene that swings the speed', r.nudge===124, r.nudge);
   };
 
-  await Promise.all([lane([matrix, edge, swing, plays, rows, letGo, handles(0)]), lane([alone, works, knock, asPut, held, hands]), lane([handles(1), heard, speed, still])]);
+  await Promise.all([lane([matrix, edge, swing, plays, rows, letGo, handles(0), speed, hands]), lane([alone, works, knock, asPut, held, handles(1), heard, still])]);   // two pages and no more: with three, a machine of four cores was looking away when things happened
   console.log(res.join('\n')); console.log('errors', errors);
   await browser.close(); process.exit(res.some(r=>r.startsWith('FAIL'))||errors.length?1:0);
 })().catch(e=>{ console.error('CRASH',e); process.exit(2); });
