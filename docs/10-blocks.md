@@ -213,7 +213,7 @@ in the block's colour), **what it is at**, with its unit (large), and **what tha
 | a bass loop's ring | Pitch / 2 notes down / now G1 | Transpose / −2 scale steps / to G1 |
 | a drum loop's, a take's or a voice's ring | Pitch / 3 semitones up / higher | Transpose / +3 semitones / higher |
 | a note wheel's ring | Note / C#4 / or D flat | Note / C#4 / or D flat |
-| a beats block's ring | How busy / 6 more / 30 hits a bar | Density / 6 more / 30 hits a bar |
+| a beats block's ring | How busy / 6 more hits / 30 hits a bar | Density / 6 more hits / 30 hits a bar |
 | a tune's step beside the drums | Step 5 / Snare / pad 2 of 4 | the same |
 | a filter's ring | Brightness / 226 Hz / muffled | Cutoff / 226 Hz |
 | a filter's level | Edge / 50% / it rings | Resonance / Q 2.6 / +8.2 dB peak |
