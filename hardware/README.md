@@ -194,7 +194,7 @@ page, then run `node export_glyphs.js`, `python3 make_kit.py --bodies` and
 |---|---|---|---|---|
 | **osc** ×2 | cube | SINE · SAW · SQUARE · TRIANGLE · PULSE · NOISE | pitch | level |
 | **loops** | cube | KICK · BEAT · HATS · BASS · CHORD · ARP | pitch: up and down the scale, or the drums' tuning | level |
-| **beats** | cube | HOUSE · HIP HOP · ROCK · LATIN · BREAKS · ELECTRO | how busy the beat is | level |
+| **drum grid** | cube | HOUSE · HIP HOP · ROCK · LATIN · BREAKS · ELECTRO | how busy the beat is | level |
 | **note wheel** | cube | PIANO · MUSIC BOX · ORGAN · STRINGS · FLUTE · BASS | its note | level |
 | **rec and stems** | cube | 1 · 2 · 4 · 8 · 16 bars · STEMS | the take's pitch | level |
 | **mic and hum** | cube | LIVE · TUNED · FOLLOW · NOTES · HARMONY · OCTAVES | octave (hum) | level |
@@ -230,7 +230,7 @@ page, then run `node export_glyphs.js`, `python3 make_kit.py --bodies` and
 Thirty-four bodies, thirty-six with the two duplicates: 30 cubes, three truncated octahedra
 and one puck, for 203 code faces. Ids stay within the eight dots: the first four faces of
 every type keep their old ids (type × 4 + face), and the faces beyond four are numbered on
-from 156 in type order, up to 208. The note wheel (209 to 214) and the beats block (215 to 220)
+from 156 in type order, up to 208. The note wheel (209 to 214) and the drum grid (215 to 220)
 came after the first kit was printed, so all their faces are numbered after those and no older
 block changes its number (`markerType()` / `markerId()` in the instrument, and the
 same `marker_id()` here, both read from the `KIT` table).
