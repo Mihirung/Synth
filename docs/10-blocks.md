@@ -608,8 +608,9 @@ on a ring or a curve, its handle goes to and fro in step with the sound, and a h
 stays where you set it. That is so for every block a wobble can work, and what you set is what
 the label says, what is kept and what Undo gives back. A tone's vibrato is a quarter of a
 semitone, too small to see on a ring of four octaves, so its picture is drawn larger: twelve
-degrees each way. The conductor, the air knob, the mover and stems have nothing to swing. While a wobble
-works the speed, a loop with notes in it stays in tune, a song plays on, and the speed buttons
+degrees each way. The conductor, the air knob, the mover and stems have nothing to swing. Beside a
+scene, the table goes to and fro between what you have set and the picture; turn or tap any
+block meanwhile, and that is what it goes back to. While a wobble works the speed, a loop with notes in it stays in tune, a song plays on, and the speed buttons
 at the top turn the speed block.
 
 **A tune playing itself keeps to its note length.** Its curve used to do nothing until the tune

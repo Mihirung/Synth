@@ -3546,15 +3546,19 @@ function clockSwing(o){   // the speed block in mid swing: its bounce at once, a
 }
 /* For as long as it takes to write the table down, every block stands where it was set: the blocks a swung scene is carrying, and the steps a swung Euclid has laid. Gives back the way to undo it. */
 function standStill(){
-  const back = [], row = q => q.steps.map(x=>({ on:x.on, deg:x.deg, acc:x.acc }));
+  const back = [], row = r => r.map(x=>({ on:x.on, deg:x.deg, acc:x.acc })), lay = (r, v) => { const kept = row(r); r.forEach((x,i)=>{ if(v[i]) Object.assign(x, v[i]); }); back.push(()=>r.forEach((x,i)=>Object.assign(x, kept[i]))); };
+  for(const c of objects) if(c.type==='scene') sceneHand(c);
   for(const c of objects) if(c.type==='scene' && c.wob && c.morphTarget && c.morphOrigin) for(const q of objects){ const a = c.morphOrigin[q.id], b = c.morphTarget[q.id]; if(!a || !b) continue;
-    const m = c.angle/TAU, d = m >= 0.5 ? b : a, was = { angle:q.angle, arc:q.arc, option:q.option, muted:q.muted, steps:q.steps, notes:q.notes, oct:q.oct, customWave:q.customWave, waveSync:q.waveSync, beats:q.beats };
+    const m = c.angle/TAU, d = m >= 0.5 ? b : a, was = { angle:q.angle, arc:q.arc, option:q.option, muted:q.muted, steps:q.steps, notes:q.notes, oct:q.oct, customWave:q.customWave, waveSync:q.waveSync, beats:q.beats, euBackup:q.euBackup, heldN:q.heldN, heldV:q.heldV };
+    [q.heldN, q.heldV] = !m && a.held || [];   // (between two places, the one it was keeping to when it was set)
     q.angle = m ? lerpAngle(a.angle, b.angle, m) : a.angle; q.arc = a.arc + (b.arc-a.arc)*m; q.muted = !!d.muted; if(d.notes) q.notes = d.notes; if(d.oct!=null) q.oct = d.oct;
     if(q.type!=='rec' && q.type!=='stems') q.option = d.option; if(d===a){ q.customWave = a.cw; q.waveSync = !!a.cws; } else if(d.wave){ q.customWave = d.wave; q.waveSync = !!d.ws; }
     if(q.type==='beat' && typeof d.bt==='string'){ const bv = q.bver; beatsUnpack(q, JSON.parse(d.bt)||null); q.bver = bv; }
-    if(q.type==='seq' && d.steps){ if(q.bank) q.steps = q.bank[d.option%q.bank.length]; const r = q.steps, kept = row(q); r.forEach((x,i)=>{ if(d.steps[i]) Object.assign(x, d.steps[i]); }); back.push(()=>r.forEach((x,i)=>Object.assign(x, kept[i]))); }
+    if(q.type==='seq' && d.steps){ const to = q.bank ? q.bank[d.option%q.bank.length] : q.steps;
+      if(q.euBackup && to!==q.steps){ lay(q.steps, q.euBackup); q.euBackup = row(to); }   // a Euclid lies over the pattern that is up: that one has its own steps back, and the ones under the Euclid are those of the pattern that was set
+      q.steps = to; lay(to, d.steps); }
     back.push(()=>Object.assign(q, was)); }
-  for(const e of objects) if(e.type==='euclid' && e.wob){ const q = tuneOf(e); if(!q || !q.steps) continue; const r = q.steps, kept = row(q); asSet(applyEuclid, e); back.push(()=>r.forEach((x,i)=>Object.assign(x, kept[i]))); }
+  for(const e of objects) if(e.type==='euclid' && e.wob){ const q = tuneOf(e); if(!q || !q.steps) continue; lay(q.steps, []); asSet(applyEuclid, e); }
   return back.length ? ()=>{ while(back.length) back.pop()(); } : null;
 }
 function wobTick(nowMs, dt){
@@ -3573,7 +3577,7 @@ function wobApply(o){   // what reads its setting once has to be told that it ha
     case 'key': { const c = keyOct(); if(c!==o.lastOct){ o.lastOct = c; tones(); } break; }
     case 'tune': tones(); break;
     case 'tempo': clockSwing(o); break;
-    case 'scene': if(!o.morphTarget) sceneMorph(o); break;
+    case 'scene': if(!o.morphTarget || !o.morphOrigin) sceneMorph(o); break;   // (turned to another face while its ring was at rest it has its picture already, and not yet the table to come back to: a wobble did nothing)
     case 'space': updateSpace(); break;
     case 'master': applyMaster(o); break;
     case 'send': for(const q of objects) if(q.sendG && q.sendG[o.id]) q.sendG[o.id].gain.setTargetAtTime(sendLevel(o)*Math.max(0, 1-dist(q,o)/sendReach(o))*0.9, t, 0.02); break;
@@ -3658,7 +3662,7 @@ function applyParams(o){
     o.wet.gain.setTargetAtTime(o.arc, t, 0.02);
   } else if(o.type==='tempo'){   // the clock body: TEMPO, SWING (a continuous amount, baked into the loops) or CLICK (read by the scheduler)
     const f = o.option%3;
-    if(f===0){ setBpm(tempoBpm(o)); syncChips(); }
+    if(f===0){ if(o.wob) clockSwing(o); else setBpm(tempoBpm(o)); syncChips(); }   // (turned while a wobble swings it, it is heard on the beat, as the swing is)
     else if(f===1){ const v = tempoSwing(o); if(v!==state.swingV){ state.swingV = v; syncChips(); loopsSoon(); } }
   } else if(o.type==='filter'){
     if(o.fmt) setFormants(o);
@@ -4606,7 +4610,7 @@ function currentStep(){
 /* the sound a block's loop is played from, as it was written or recorded */
 function loopBase(o){ return o.type==='rec' ? o.ownLoop : audio.buffers[LOOPS[samplerLoop(o)]]; }
 function entryFor(o){
-  const base = loopBase(o), tu = loopTune(o), sw = !!base && audio.loopBpm!==state.bpm && loopKind(o)==='tonal' && !!swungClock(0);   // sw: a wobble is swinging the speed. The loops with notes in them are written out for each speed it comes to, so that they stay in tune with the tones (played by rate, the bass went more than a semitone out)
+  const base = loopBase(o), tu = loopTune(o), sw = !!base && loopKind(o)==='tonal' && loopRate(base, base.buffer.duration)!==1 && !!swungClock(0);   // sw: a wobble is swinging the speed. The loops with notes in them are written out for each speed it comes to, so that they stay in tune with the tones (played by rate, the bass went more than a semitone out)
   if(!base || !(tu || sw)) return base || null;
   if(loopKind(o)==='own') return ownEntry(o, base, tu);
   /* one of the six turned off the middle of its ring: written out afresh on those notes, or at that tuning, the first time it is asked for, and kept while the
@@ -5897,28 +5901,41 @@ function setHop(o, hop){
 /* ---- the scene puck: four snapshots of the table, and a morph between them ---- */
 function sceneSnapshot(all){   // all: the table as it was before a picture was laid over it, with every wave drawn on it, whichever face is up
   const snap = {};
-  for(const q of objects){
-    if(q.type==='scene') continue;
-    snap[q.id] = { angle:q.angle, arc:q.arc, option:q.option, muted:!!q.muted, held: q.heldN ? [q.heldN, q.heldV] : undefined,
+  for(const q of objects) if(q.type!=='scene') snap[q.id] = snapOf(q, all);
+  return snap;
+}
+function snapOf(q, all){
+    return { angle:q.angle, arc:q.arc, option:q.option, muted:!!q.muted, held: q.heldN ? [q.heldN, q.heldV] : undefined,
                    wave: drawnUp(q) ? q.customWave : undefined, ws: drawnUp(q) && q.waveSync ? 1 : undefined, cw: all ? q.customWave : undefined, cws: all && q.waveSync ? 1 : undefined,   // the wave that was up, itself: she may have drawn another by the time the picture is turned to again
                    steps: q.steps ? q.steps.map(s=>({on:s.on,deg:s.deg,acc:!!s.acc})) : undefined,
                    notes: q.type==='key' && q.notes ? q.notes.slice() : undefined, bt: q.type==='beat' ? JSON.stringify(beatsPack(q)||0) : undefined, oct: q.oct };   // the twelve fields of the key as they were set by hand: six pictures are six chords of her own
-  }
-  return snap;
 }
+/* A scene whose own ring is at rest, swung by a wobble, goes to and fro between the table as it is set and its picture. A hand on a block it is carrying sets that
+   block, and from then on that is where it goes back to. What the scene last wrote is remembered (wrote): whatever is different from that, somebody did. (Every
+   block in the picture was held fast: a ring turned, a face tapped or a step put in was put back on the next frame, and there was no step for Undo.) */
+const alike = (x, y) => x===y || (!!x && !!y && typeof x==='object' && JSON.stringify(x)===JSON.stringify(y));
+function sceneHand(c){
+  if(!c.wrote || !c.morphOrigin || c.angle > 0.01*TAU) return;
+  for(const id in c.wrote){ const w = c.wrote[id], a = c.morphOrigin[id], q = byId(+id); if(!q || !a) continue; if(q.angle!==w.angle){ if(q.type==='sampler' || q.type==='rec') loopTune(q); else if(q.type==='steps') stepsLen(q); }   // (the place it has been turned to, and not the one it has left)
+    const n = snapOf(q, true), faced = n.option!==w.option;
+    for(const k in n){ if(k==='held' || alike(n[k], w[k])) continue; if(k==='steps' && q.euBackup && !faced) continue;   // (the steps under a Euclid are the Euclid's)
+      a[k] = n[k]; if(k==='angle') a.held = n.held; }
+    c.wrote[id] = n; }
+}
+function atRest(f){ const go = standStill(); try{ return f(); } finally{ if(go) go(); } }   // f sees every block where it was set, whatever is swinging it
 function sceneCapture(o){
-  o.slots[o.option%SCENE_SLOTS] = sceneSnapshot();
+  o.slots[o.option%SCENE_SLOTS] = atRest(sceneSnapshot);
   o.flashAt = audio ? audio.ctx.currentTime : 0;
   saveSoon();
 }
 function sceneMorph(o){   // called when the puck turns or flips: sets the target the tick eases toward
   const m = liveA(o)/TAU;
-  if(m>0.01 && !o.morphOrigin) o.morphOrigin = sceneSnapshot(true);
+  if(m>0.01 && !o.morphOrigin){ o.morphOrigin = atRest(()=>sceneSnapshot(true)); o.wrote = null; }
   if(m<=0.01 && o.morphOrigin){ sceneRestoreOrigin(o); return; }
   o.morphTarget = o.slots[o.option%SCENE_SLOTS] || null;
 }
 function sceneRestoreOrigin(o){
-  const org = o.morphOrigin; o.morphOrigin = null; o.morphTarget = null; o.wob = null;   // (not swung any more: the speed goes back at once, and not on the next beat)
+  sceneHand(o); const org = o.morphOrigin; o.morphOrigin = null; o.morphTarget = null; o.wrote = null; o.wob = null;   // (not swung any more: the speed goes back at once, and not on the next beat)
   if(!org) return;
   sceneApply(org, 1, 1, o);
   for(const id in org){ const was = org[id], q = was.cw && objects.find(x=>x.id===+id);   // the wave she had drawn comes back even where another face is up (the picture's older wave had taken its place for good)
@@ -5966,8 +5983,9 @@ function sceneTick(o, dt){
   if(!o.morphTarget || !o.morphOrigin) return;
   const cross = sceneCross(o), m = liveA(o)/TAU;
   const barS = 16*stepDur();
-  const ease = cross<0.05 ? 1 : Math.min(1, dt/(cross*barS)*3), q = QUIET; if(o.wob) QUIET = true;   // (swung, it is no change to keep: it put the saving off for as long as the wobble stood there)
+  const ease = cross<0.05 ? 1 : Math.min(1, dt/(cross*barS)*3), q = QUIET; if(o.wob){ QUIET = true; sceneHand(o); }   // (swung, it is no change to keep: it put the saving off for as long as the wobble stood there)
   try{ sceneApply(o.morphTarget, m, ease, o); } finally{ QUIET = q; }
+  o.wrote = null; if(o.wob){ o.wrote = {}; for(const id in o.morphTarget){ const b = byId(+id); if(b) o.wrote[id] = snapOf(b, true); } }
 }
 function sceneBtn(o){ return { x:o.x, y:o.y - (R_ARC1()+13*S), r:12*S }; }
 /* ---- the motion puck: a loop of gestures. While you move its target the puck
@@ -8524,7 +8542,7 @@ async function measureSync(){
 
 /* ================= persistence ================= */
 let saveTimer = null;
-function sceneJSON(){ const go = standStill(); try{ return sceneNow(); } finally{ if(go) go(); } }
+function sceneJSON(){ return atRest(sceneNow); }
 function sceneNow(){
   const k = activeKeyPuck(), kept = k && sceneSwings(k);   // (a swung scene carries the key block too)
   const here = objects.filter(o=>!o.away), fresh = here.some(o=>FAMILY[o.type]==='gen' && o.hop!=='C') ? planAfresh(here) : null;
@@ -8698,6 +8716,7 @@ function sceneSwap(sc){
   /* printed blocks stay where they stand and keep being followed by the camera: they take their settings back in place. Everything else is put away and laid out again. */
   const bodies = objects.filter(o=>o.body), sky = spheres.on && spheres.puck && !spheres.puck.body ? spheresPack() : null;   // (the planets are not put back to where they began, either)
   for(const o of [...objects]) if(!o.body) destroyObject(o);
+  was.bpm = state.bpm;   // (a speed block taken away in mid swing has just put the clock back: that is the speed the bar is being counted at now)
   for(const o of bodies) teardownNodes(o);
   laidQuiet(()=>{ try{ loadSceneFrom(sc, bodies); }catch(e){} }); if(sky) spheresUnpack(sky);   // (and there every block, printed ones too, is given its sound)
   if(audio){
@@ -8825,7 +8844,12 @@ function clearTable(){
   if(cam.markers.size){ cam.markers.clear(); cam.cand = []; cam.lost.clear(); }   // printed blocks still standing there join again, as new, on the camera's next frames
   undoKeep(snap);   // an empty table emptied again is not a step: Undo used to stay lit and take nothing back
 }
-function nudgeBpm(d){ undoHeader('bpm', true); const o = swungClock(0); if(!o || !o.wob || o.body) return setBpm(state.bpm+d); o.angle = Math.max(0, Math.min(TURN_MAX, (Math.max(60, Math.min(180, keptBpm()+d))-60)/120*TAU)); saveSoon(); }   // while a wobble swings the speed it is the speed block that is turned: what the number says at any moment is not what is set
+function nudgeBpm(d){   // while a wobble swings the speed it is the speed block that is turned, or its place in the table the scene goes back to: what the number says at any moment is not what is set
+  undoHeader('bpm', true); const o = swungClock(0), c = o && !o.wob && sceneSwings(o); if(!o || (!c && o.body)) return setBpm(state.bpm+d);
+  const to = (Math.max(60, Math.min(180, keptBpm()+d))-60)/120*TAU, fit = a => Math.max(0, Math.min(TURN_MAX, a));
+  if(c){ const a = c.morphOrigin[o.id], m = Math.min(0.9, c.angle/TAU); a.angle = fit(a.angle + (to-keptAngle(o))/(1-m)); } else o.angle = fit(to);
+  saveSoon();
+}
 $('bpmDn').addEventListener('click', ()=>nudgeBpm(-4));
 $('bpmUp').addEventListener('click', ()=>nudgeBpm(4));
 $('bpmChip').addEventListener('wheel', e=>{ e.preventDefault(); nudgeBpm(-Math.sign(e.deltaY)); }, {passive:false});

@@ -213,8 +213,10 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
         while(audio.ctx.currentTime-t0 < 4.6){ A.push(lfoNow(l)); B.push(lfoNow(k)); await WT(40); } const z = L => [+Math.min(...L).toFixed(2), +Math.max(...L).toFixed(2), Math.round(100*L.filter(x=>x===0).length/L.length)]; out.own = z(A); out.other = z(B); out.hops = [l.hop===o.id, k.hop===f.id];
         /* turned to another face in mid swing, and back */
         setOption(l, 0); l.angle = TAU*0.55; applyParams(l); out.faces = []; for(const [from, to] of [[0,1],[0,2],[1,0]]){ setOption(o, from); const sw = swingAmt(); let moved = false; for(let i=0;i<150 && !moved;i++){ await WT(20); moved = from ? Math.abs(swingAmt()-sw) > 0.02 : state.bpm!==112; } const set = asSet(tempoSwing, o); setOption(o, to); out.faces.push([moved, state.bpm, from ? Math.abs(swingAmt()-set) < 1e-9 : true]); }
-        destroyObject(l); await WT(300); destroyObject(o); out.left = state.bpm; return out; });
+        destroyObject(l); await WT(300); destroyObject(o); out.left = state.bpm;
+        out.undo = []; for(let i=0;i<3;i++){ await CLEAR(); const q = PUT('tempo', 0.5, 3.6); q.angle = TAU*52/120; applyParams(q); WOB(q, 0.6, 0.6); pushUndo(); PUT('osc', 0.5, 0.5); for(let k=0;k<200 && state.bpm<118;k++) await WT(15); STEPS.splice(0, STEPS.length-1); const hi = state.bpm; doUndo(); await WT(450); out.undo.push([hi, LEAPS()[1], transport.step]); } return out; });
     check('a wobble that keeps time goes the whole way round on the speed block, both ways, and so does one on a filter beside it', s.hops.every(Boolean) && [s.own, s.other].every(z=>z[0] < -0.9 && z[1] > 0.9 && z[2] < 8), JSON.stringify(s));
+    check('Undo while the speed is swung high: the bar goes on from where it is', s.undo.every(x=>x[0] >= 118 && x[1]===0 && x[2] > 60), JSON.stringify(s.undo));
     check('the speed block turned to another face in mid swing leaves the speed and the bounce that were set', s.faces.every(x=>x[0] && x[1]===112 && x[2]) && s.left===112, JSON.stringify(s.faces));
   };
   /* 4d. what a wobble swings is not a change: nothing to keep, nothing to undo, and it all comes back */
@@ -241,7 +243,31 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     check('the speed buttons turn the speed block while a wobble swings it, and the planets are not swelled by one left on the master', r.nudge[0]===12 && r.nudge[1]===1 && r.planets[0] < 0.004 && !r.planets[1], JSON.stringify([r.nudge, r.planets]));
   };
 
-  await Promise.all([lane([matrix, edge, swing, plays, rows, letGo, handles(0)]), lane([alone, works, knock, asPut, held]), lane([handles(1), heard, speed, still])]);
+  /* 4e. a hand on the table while something is swinging it */
+  const hands = async page => { await page.evaluate(WOB);
+    const r = await page.evaluate(async()=>{ const out = {}, ob = t => sceneJSON().objects.find(x=>x.type===t);
+      { await CLEAR(); const q = PUT('osc', 0.55, 0.5), n = PUT('seq', 0.75, 0.9), c = PUT('scene', 0.5, 3.7); setOption(c, 0); sceneCapture(c); WOB(c, 0.45, 0.6); await WT(500); const on = !!c.morphOrigin, U = [], did = f => { const s = JSON.stringify(sceneJSON()); f(); U.push(undoKeep(s)); };
+        did(()=>{ turnBy(q, -1.2); applyParams(q); }); const a = q.angle; await WT(300); did(()=>setOption(q, 2)); await WT(300); const k = n.steps.findIndex(s=>!s.on); did(()=>{ n.steps[k].on = true; n.steps[k].deg = 3; }); await WT(300); did(()=>setOption(n, 3)); await WT(300); const idle = JSON.stringify(sceneJSON()); await WT(200);
+        out.hand = { on, undo:U, angle:+(ob('osc').angle-a).toFixed(5), face:[q.option, ob('osc').option], tune:[n.option, ob('seq').option], step:ob('seq').bank[0][k].on, still:JSON.stringify(sceneJSON())===idle }; destroyObject(objects.find(x=>x.type==='lfo')); await WT(400); out.hand.after = [+(q.angle-a).toFixed(5), q.option, n.option, n.bank[0][k].on]; }
+      { await CLEAR(); const q = PUT('osc', 0.55, 0.5), c = PUT('scene', 0.5, 3.7); setOption(c, 0); q.arc = 0.9; sceneCapture(c); q.arc = 0.2; applyParams(q); WOB(c, 0.45, 0.6); for(let i=0;i<100 && q.arc<0.24;i++) await WT(15); const live = q.arc; setOption(c, 4); if(!c.slots[4]) sceneCapture(c); out.pic = [live > 0.22, c.slots[4][q.id].arc]; }
+      /* a picture with the tune on another pattern, a Euclid on the tune, a loop at another pitch and a steps block between two places */
+      { await CLEAR(); const n = PUT('seq', 0.6, 0.6), e = spawn('euclid', n.x-4, n.y+CTL_LINK()*0.5), a = PUT('sampler', 0.6, -0.8), st = PUT('steps', 0.75, 2.2), c = PUT('scene', 0.5, 3.7); computePatch(); n.bank[3].forEach((s,i)=>{ s.on = i%5===0; s.deg = 4; }); n.bank[0].forEach((s,i)=>{ if(!n.euBackup){ s.on = i%3===0; s.deg = 2; } }); await WT(200); setOption(c, 0);
+        a.angle = 0.9*TAU; applyParams(a); st.angle = 0.9*TAU; seqSelect(n, 3); sceneCapture(c); seqSelect(n, 0); a.angle = 0.5*TAU; applyParams(a); st.angle = TAU*8.4/15; c.angle = 0.4*TAU; applyParams(c); await WT(2600); const pick = ()=>JSON.stringify(sceneJSON().objects.filter(x=>x.type==='seq').map(x=>[x.option, x.steps, x.bank, x.eb])), was = pick(); WOB(c, 0.9, 0.6); const S = new Set(), F = new Set(), J = new Set(); await WT(300); for(let i=0;i<22;i++){ S.add(pick()); F.add(n.option); J.add(JSON.stringify(sceneJSON())); await WT(70); } out.under = { bound:e.hop===n.id, faces:[...F].sort().join(), same:S.size===1 && S.has(was), json:J.size }; }
+      /* the key changed while the speed is off its place; the speed block turned while it is swung */
+      { await CLEAR(); const a = PUT('sampler', 0.55, 0.4), o = PUT('tempo', 0.5, 3.6); setOption(a, LOOPS.indexOf('BASS')); o.angle = TAU*52/120; applyParams(o); await WT(900); WOB(o, 0.45, 0.6); for(let i=0;i<200 && Math.abs(state.bpm-112)<4;i++) await WT(15); const at = state.bpm; buildTonalBuffers(); let worst = 0, set = 0; for(let i=0;i<260 && (i<40 || !set);i++){ const e = entryFor(a); worst = Math.max(worst, Math.abs(1200*Math.log2(loopRate(e, e.buffer.duration)))); if(state.bpm===112) set++; await WT(50); } out.key = [at, Math.round(worst), set > 0];
+        let n = 0; const g = loopGen; window.loopGen = function(...x){ n++; return g(...x); }; const c0 = audio.ctx.currentTime; for(let i=0;i<34;i++){ turnBy(o, 0.05); applyParams(o); await WT(40); } window.loopGen = g; out.turn = [n, Math.ceil((audio.ctx.currentTime-c0)*3)+2]; }
+      { await CLEAR(); const o = PUT('tempo', 0.6, 0.5), c = PUT('scene', 0.5, 3.7); setOption(c, 0); o.angle = TAU*52/120; applyParams(o); sceneCapture(c); WOB(c, 0.45, 0.6); await WT(500); for(let i=0;i<3;i++) $('bpmUp').click(); await WT(900); destroyObject(objects.find(x=>x.type==='lfo')); await WT(500); out.nudge = state.bpm; }
+      return out; });
+    const h = r.hand;
+    check('a scene at rest with a wobble beside it does not hold the table fast: a ring turned, a face tapped, a step put in and a tune turned over stay as they were set, each is a step for Undo, and they are there when the wobble goes', h.on && h.undo.every(Boolean) && h.angle===0 && h.face.join()==='2,2' && h.tune.join()==='3,3' && h.step && h.still && h.after.join()==='0,2,3,true', JSON.stringify(h));
+    check('a picture taken in mid swing is of the table as it is set', r.pic[0] && Math.abs(r.pic[1]-0.2) < 1e-9, JSON.stringify(r.pic));
+    check('a swung scene that turns a tune to another pattern under a Euclid: both patterns are kept as they were drawn, and nothing else in the table as it would be kept changes', r.under.bound && r.under.faces==='0,3' && r.under.same && r.under.json===1, JSON.stringify(r.under));
+    check('the key changed while the speed is being swung: the loops stay in tune at every speed it comes to, the one that is set among them', Math.abs(r.key[0]-112) >= 4 && r.key[1]===0 && r.key[2], JSON.stringify(r.key));
+    check('the speed block turned while it is swung is heard on the beat, and no more loops are written than there are beats', r.turn[0] <= r.turn[1], JSON.stringify(r.turn));
+    check('the speed buttons hold when it is a scene that swings the speed', r.nudge===124, r.nudge);
+  };
+
+  await Promise.all([lane([matrix, edge, swing, plays, rows, letGo, handles(0)]), lane([alone, works, knock, asPut, held, hands]), lane([handles(1), heard, speed, still])]);
   console.log(res.join('\n')); console.log('errors', errors);
   await browser.close(); process.exit(res.some(r=>r.startsWith('FAIL'))||errors.length?1:0);
 })().catch(e=>{ console.error('CRASH',e); process.exit(2); });

@@ -1952,7 +1952,8 @@ const HELP = ()=>{
     const g0=g, beat=stepDur()*4, ring=left=>{ const al=[]; g={ a:1, set globalAlpha(v){ this.a=v; }, get globalAlpha(){ return this.a; }, beginPath(){}, arc(){}, stroke(){ al.push(+this.a.toFixed(2)); } }; try{ armRing({ x:0, y:0 }, 10, 100+left*beat, 100, 1); } finally{ g=g0; } return al; };
     out.arm=[ring(3.5), ring(2.2), ring(1.2), ring(0.3)];
     /* and on the table: a Record block tapped in waits for the bar line, armed, then records */
-    spawn('sampler', CX-TABLE_R*0.4, CY); computePatch(); const r=trayTap(document.querySelector('.spawn[data-type="rec"]')); await LANDED(); out.armed=r.recState; const tl=(r.recFrom-(audio.ctx.currentTime-VIS_DELAY))/beat; out.beatsToGo=+tl.toFixed(2); CLR(); await WT(300);
+    spawn('sampler', CX-TABLE_R*0.4, CY); computePatch(); while((nextBarTime()-audio.ctx.currentTime)/beat < 2.5) await WT(20);   // (tapped early in a bar: tapped late, the line it waits for has gone by before it has landed)
+    const r=trayTap(document.querySelector('.spawn[data-type="rec"]')); await LANDED(); out.armed=r.recState; const tl=(r.recFrom-(audio.ctx.currentTime-VIS_DELAY))/beat; out.beatsToGo=+tl.toFixed(2); CLR(); await WT(300);
     /* the record button's red square dims and comes back once a beat while it records */
     $('recChip').click(); await WT(250); out.rec={ on:!!recording, ks:[] }; const K=[]; for(let i=0, d=REST.drawn;i<45;i++){ while(REST.drawn===d) await WT(4); d=REST.drawn; K.push([REST.ph, +getComputedStyle($('recChip')).getPropertyValue('--recK')]); }   // read as each frame is drawn, against the place in the beat that frame was drawn at (this suite draws ten a second)
     const hi=K.filter(([p])=>p<0.1).map(([,k])=>k), lo=K.filter(([p])=>p>0.62 && p<0.97).map(([,k])=>k); out.rec.hi=hi.length ? Math.min(...hi) : null; out.rec.lo=lo.length ? Math.max(...lo) : null; out.rec.sq=getComputedStyle($('recChip').querySelector('.sq')).opacity;
