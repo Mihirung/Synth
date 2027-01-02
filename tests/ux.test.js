@@ -1429,7 +1429,7 @@ const HELP = ()=>{
     narrow.every(n=>Object.values(n.min).every(v=>v>=64) && n.ico>=52 && new Set(n.R).size===1 && new Set(n.cy).size===1 && new Set(n.trayH).size===1) && !narrow[0].slides && narrow[1].slides && w700.min>=64, { narrow:narrow.map(n=>({ w:n.w, min:n.min, slides:n.slides, R:n.R[0] })), w700 });
   const handsIpad = await page.evaluate(async()=>{ setShelf('play'); await WT(120); handsFit(); const t=$('handsLbl').textContent; setShelf('blocks'); return t; });
   check('on a phone, with the two hands blocks out beside it, the hands switch\'s words stay inside its own button on one line and clear of the next button\'s name: where "Hands in the air" does not fit it says "Hands", and "Hands on" for "Hands are on" (it ran 14 px into "Conductor"). The shelf is no taller and the table has not moved; down the side of a tablet it still says "Hands in the air"',
-    narrow.every(n=>n.cols===11 && Object.values(n.hands).every(f=>f.over<=0.5 && f.gap>=4 && f.lines===1) && n.hands['Hands in the air'].txt==='Hands' && /^Hands (are )?on$/.test(n.hands['Hands are on'].txt) && n.handsR===n.R[0] && n.handsTray===n.trayH[0]) && handsIpad==='Hands in the air', { phones:narrow.map(n=>({ w:n.w, hands:n.hands })), handsIpad });
+    narrow.every(n=>n.cols===13 && Object.values(n.hands).every(f=>f.over<=0.5 && f.gap>=4 && f.lines===1) && n.hands['Hands in the air'].txt==='Hands' && /^Hands (are )?on$/.test(n.hands['Hands are on'].txt) && n.handsR===n.R[0] && n.handsTray===n.trayH[0]) && handsIpad==='Hands in the air', { phones:narrow.map(n=>({ w:n.w, hands:n.hands })), handsIpad });
 
   // two fingers at the tray at once: two blocks, two undo steps
   const cdp5 = await page.context().newCDPSession(page);

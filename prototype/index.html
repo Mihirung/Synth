@@ -5004,9 +5004,13 @@ function beatPlace(o){
   best.hides = objects.filter(q=>q!==o && !q.away && lap(best.x, best.y, q.x-20*S, q.y-20*S, q.x+20*S, q.y+20*S) > 0).length;
   BG.x = Math.min(best.x, Math.max(x0, x1-BG.w)); BG.y = best.y; BG.u = u; return best;
 }
-function beatAgain(oW, oH){ const mine = BG.moved && { x:(BG.x+BG.w/2)/oW, y:(BG.y+BG.h/2)/oH }; beatPlace(BG.o); if(mine){ BG.x = Math.max(6, Math.min(W-BG.w-6, mine.x*W-BG.w/2)); BG.y = Math.max(6, Math.min(H-BG.h-6, mine.y*H-BG.h/2)); } beatLay(); }   // where she has put it herself it stays, as near as the new screen allows
+function beatAgain(oW, oH){ if(TABLE.on) BG.moved = false; const mine = BG.moved && { x:(BG.x+BG.w/2)/oW, y:(BG.y+BG.h/2)/oH }; beatPlace(BG.o); if(mine){ BG.x = Math.max(6, Math.min(W-BG.w-6, mine.x*W-BG.w/2)); BG.y = Math.max(6, Math.min(H-BG.h-6, mine.y*H-BG.h/2)); } beatLay(); }   // where she has put it herself it stays, as near as the new screen allows (on the real table it has one right place, off the disc and inside the TV's picture)
 /* A block let go where the grid is would lie under it, out of sight and out of reach: the grid moves over, or is put away where there is no room for both */
-function beatWay(q){ if(!BG.o || TABLE.on || !objects.includes(q) || !beatOver(q.x, q.y)) return; beatPlace(BG.o); BG.moved = false; if(beatOver(q.x, q.y)){ beatShut(); return; } const el = $('beatGrid'); el.classList.add('slide'); setTimeout(()=>el.classList.remove('slide'), 260); beatLay(); }
+function beatWay(q){ if(!BG.o || TABLE.on || !objects.includes(q) || !beatOver(q.x, q.y)) return; BG.back = { x:BG.x, y:BG.y }; beatPlace(BG.o); BG.moved = false; if(beatOver(q.x, q.y)){ beatShut(); return; } const el = $('beatGrid'); el.classList.add('slide'); setTimeout(()=>el.classList.remove('slide'), 260); beatLay(); }
+function beatSeen(){   // an Undo has put the blocks back where they were: the grid goes back too, if it would now lie on one of them
+  const n = ()=>objects.filter(q=>!q.away && beatOver(q.x, q.y)).length, now = n(), x = BG.x, y = BG.y; if(!now || TABLE.on) return;
+  if(BG.back){ BG.x = BG.back.x; BG.y = BG.back.y; BG.back = null; if(n() < now){ beatLay(); return; } }
+  beatPlace(BG.o); if(n() < now) BG.moved = false; else { BG.x = x; BG.y = y; } beatLay(); }
 function beatLay(){
   const el = $('beatGrid'), o = BG.o; if(!o) return; el.style.cssText = `left:${BG.x}px;top:${BG.y}px;width:${BG.w}px;--cw:${BG.cw}px;--ch:${BG.ch}px;--head:${BG.head}px;--bar:${BG.bar}px;--u:${BG.u||26}px;transform-origin:${o.x-BG.x}px ${o.y-BG.y}px`;
   el.classList.toggle('half', BG.cols===8); el.classList.toggle('tbl', !!BG.u); el.querySelectorAll('.bpages button').forEach((b, i)=>{ b.textContent = BG.u ? ['1, 2','3, 4'][i] : ['Beats 1, 2','Beats 3, 4'][i]; }); BG.cells.forEach((b, i)=>{ b.hidden = BG.cols===8 && ((i%16) >> 3)!==BG.page; }); BG.seen = '';
@@ -5014,7 +5018,7 @@ function beatLay(){
 function beatOpen(o, quiet){
   if(o.gridOn || !o.amp && audio) return false; for(const q of objects) q.gridOn = false;
   const el = beatGridMake(), p = beatPlace(o); if(quiet && (p.mine > 0 || p.tray > 0 || p.hides > 1 || BG.cols===8 && !BG.u)) return false;   // it opens by itself only where it hides neither its own block, nor the tray, nor the blocks she is playing
-  o.gridOn = true; if(!quiet) o.used = true; BG.o = o; BG.at = -1; BG.page = 0; BG.moved = false; beatLay(); el.hidden = false; el.classList.remove('slide','thin'); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); beatShow(); stir(); return true;
+  o.gridOn = true; if(!quiet) o.used = true; BG.o = o; BG.at = -1; BG.page = 0; BG.moved = false; BG.back = null; beatLay(); el.hidden = false; el.classList.remove('slide','thin'); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); beatShow(); stir(); return true;
 }
 function beatShut(){ const o = BG.o; if(o) o.gridOn = false; BG.o = null; BG.paint.clear(); const el = $('beatGrid'); if(el) el.hidden = true; stir(); }
 /* the squares as they stand. ring: drawn and left out by the ring; faint: put there by it */
@@ -5053,7 +5057,7 @@ function beatDrag(e){
 function beatLift(e){ BG.paint.delete(e.pointerId); undoSettle(e.pointerId); }
 function beatTick(){   // once a picture: the column that is sounding, the pads that have just been struck
   const o = objects.find(q=>q.type==='beat' && q.gridOn && !q.away); if(!o){ if(BG.o) beatShut(); return; } if(spheres.on){ beatShut(); return; }
-  if(o!==BG.o){ BG.o = o; BG.seen = ''; } beatShow();   // (an Undo lays the table out again: it is the same block, made afresh)
+  if(o!==BG.o){ BG.o = o; BG.seen = ''; beatSeen(); } beatShow();   // (an Undo lays the table out again: it is the same block, made afresh)
   let under = false; for(const q of carried) if(!q.away && beatOver(q.x, q.y)) under = true; if(under!==BG.thin){ BG.thin = under; $('beatGrid').classList.toggle('thin', under); }   // a block carried across it can be seen through it
   const i = hush.on ? -1 : beatPlayIdx(o), now = visNow(); if(i!==BG.at){ for(let r=0;r<8;r++){ if(BG.at >= 0) BG.cells[r*16+BG.at].classList.remove('now'); if(i >= 0) BG.cells[r*16+i].classList.add('now'); } BG.at = i;
     const k = BG.cols===8 ? i-8*BG.page : i, show = i >= 0 && k >= 0 && k < BG.cols; BG.sweep.style.opacity = show ? 1 : 0; if(show) BG.sweep.style.transform = `translateX(${BG.head+k*BG.cw+Math.floor(k/4)*4}px)`; }
@@ -5762,6 +5766,7 @@ function computePatch(){
      was now in reach of, and kept to it: the new one landed with nothing to do.) A block in a hand is not held. */
   const wait = roomFor && (roomFor===true || (roomFor.away && objects.includes(roomFor))), inHand = wait ? new Set([...drags.values()].map(d=>d.obj)) : null; if(roomFor && !wait) roomFor = null;
   for(const [id, hop] of patchPlan(here)){ const o = here.find(q=>q.id===id); if(wait && !inHand.has(o) && (o.hop==='C' || here.some(q=>q.id===o.hop))) continue; setHop(o, hop); }
+  for(const e of here) if(e.type==='euclid' && e.hop!=='C'){ const q = byId(e.hop); if(q && q.type==='seq' && !q.euBackup) applyEuclid(e); }   // and one that was put back, or loaded, under a Euclid that stands beside it: the steps are laid
   for(const o of here) if(o.euBackup) releaseEuclid(o);   // a tune put back, or loaded, without the Euclid that had laid its steps over it: its own are there again
   for(const o of here) if(o.hopWas!=null) delete o.hopWas;
   updateSends(); updateSpace();
@@ -6278,8 +6283,8 @@ function objectAt(x,y){
     if(o.away) continue;   // on its way from the tray, or already held past the rim by another finger
     if(k <= 1 && k < bk){ bk = k; best = { o, d }; }
   }
-  /* the letters of a note wheel that is being played stand on top of whatever rings they reach over, and a touch on a letter that can be seen is that letter */
-  if(best && !TABLE.on) for(const o of objects) if(o!==best.o && o.type==='wheel' && !o.away && performance.now()-(o.openT||-1e9) < SEQ_OPEN_MS){ const d = Math.hypot(x-o.x, y-o.y); if(d > R_ARC1()+4*S && d <= seqOpenR(o)+2 && best.d > R_BODY()) return { o, d }; }
+  /* the letters of a note wheel that is being played stand on top of whatever rings they reach over, and a touch on a letter that can be seen is that letter. (Not over a block that was touched since, which is drawn on top, and not over the letters of another wheel or the steps of a tune: between those the nearer has it, as ever.) */
+  if(best && !TABLE.on) for(const o of objects) if(o!==best.o && o.type==='wheel' && !o.away && (o.z||0) > (best.o.z||0) && !(opens(best.o) && best.d > R_ARC1()+4*S) && performance.now()-(o.openT||-1e9) < SEQ_OPEN_MS){ const d = Math.hypot(x-o.x, y-o.y); if(d > R_ARC1()+4*S && d <= seqOpenR(o)+2 && best.d > R_BODY()) return { o, d }; }
   return best;
 }
 function connAt(x,y){   // the nearest audio line within a finger's width of the touch
@@ -7568,7 +7573,7 @@ function restoreObjectState(o, s){
   const was = o.option;
   o.angle=s.angle; o.arc=s.arc; o.option=s.option||0; o.muted=!!s.muted;
   if(audio && ((o.type==='osc' && oscKind(was)!==oscKind(o.option)) || (o.type==='filter' && filterKind(was)!==filterKind(o.option)))) rebuildNodes(o);
-  if(s.bank && o.bank){ o.bank = s.bank.map(p=>p.map(x=>({on:!!x.on,deg:x.deg|0,acc:!!x.acc}))); padBank(o); o.steps = o.bank[o.option%o.bank.length]; if(Array.isArray(s.eb) && s.eb.length===16) o.euBackup = s.eb.map(x=>({on:!!x.on,deg:x.deg|0,acc:!!x.acc})); }
+  if(s.bank && o.bank){ o.bank = s.bank.map(p=>p.map(x=>({on:!!x.on,deg:x.deg|0,acc:!!x.acc}))); padBank(o); o.steps = o.bank[o.option%o.bank.length]; o.euBackup = Array.isArray(s.eb) && s.eb.length===16 ? s.eb.map(x=>({on:!!x.on,deg:x.deg|0,acc:!!x.acc})) : null; }
   if(s.slots && o.slots){ o.slots = s.slots; while(o.slots.length<SCENE_SLOTS) o.slots.push(null); }
   if(s.wave){ o.customWave = s.wave; o.waveSync = !!s.waveSync; o.waveOn = s.waveOn; }
   if(DRAWN[o.type]!=null && o.option===DRAWN[o.type] && !o.customWave) o.option = 0;
@@ -8542,7 +8547,7 @@ function loadSceneFrom(sc, bodies){
       padBank(o);
       o.option = o.option % o.bank.length;
       if(so.steps && !so.bank) o.bank[o.option] = so.steps.map(s=>({on:!!s.on,deg:s.deg|0,acc:!!s.acc}));
-      o.steps = o.bank[o.option]; if(Array.isArray(so.eb) && so.eb.length===16) o.euBackup = so.eb.map(x=>({on:!!x.on,deg:x.deg|0,acc:!!x.acc}));
+      o.steps = o.bank[o.option]; o.euBackup = Array.isArray(so.eb) && so.eb.length===16 ? so.eb.map(x=>({on:!!x.on,deg:x.deg|0,acc:!!x.acc})) : null;   // (a Euclid already on the table had joined it while it was being laid, over the pattern it was born with)
     }
     if(o.slots && Array.isArray(so.slots)) o._slotsRaw = so.slots;
     if(Array.isArray(so.wave) && so.wave.length===WAVE_N && drawable(o)){ o.customWave = so.wave.map(Number); o.waveSync = !!so.ws; o.waveOn = so.wo!=null ? +so.wo : undefined; }
