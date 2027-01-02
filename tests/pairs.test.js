@@ -73,7 +73,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
 
   const works = async page => {   // 4. wobble, envelope, express and warp on what they have no special answer for
     const r = await page.evaluate(async()=>{ const out = {}, tone = (q, hz)=>{ const o = audio.ctx.createOscillator(), g = audio.ctx.createGain(); o.frequency.value = hz||440; g.gain.value = 0.2; o.connect(g); g.connect(FAMILY[q.type]==='fx' ? q.inG : q.out); if(q.amp) q.amp.disconnect(); o.start(); return o; };
-      for(const t of ['drums','theremin','crush','seq']){ await CLEAR(); const q = PUT(t, 0.2); await WT(100); tone(q); await WT(150); const a = await HEAR(q.an, 120), c = PUT('lfo', 0.55); c.arc = 0.8; c.angle = 0.6*TAU; applyParams(c); await WT(350); const b = await HEAR(q.an, 500);
+      for(const t of ['drums','theremin','crush','delay']){ await CLEAR(); const q = PUT(t, 0.2); await WT(100); tone(q); await WT(150); const a = await HEAR(q.an, 120), c = PUT('lfo', 0.55); c.arc = 0.8; c.angle = 0.6*TAU; applyParams(c); await WT(350); const b = await HEAR(q.an, 500);
         let miss = 0, n = 0; if(t==='drums') for(let i=0;i<30;i++){ await WT(15); const w = ringSwing(q); if(w){ n++; if(w.v > 0.001 || w.v < -0.83 || Math.abs(w.vd-0.8) > 0.02) miss++; } }
         destroyObject(c); await WT(250); const z = await HEAR(q.an, 120); out['lfo '+t] = { dry:+a.lo.toFixed(3), lo:+b.lo.toFixed(3), hi:+b.hi.toFixed(3), after:+z.lo.toFixed(3), miss, n }; }
       for(const t of ['harp','reverb']){ await CLEAR(); const q = PUT(t, 0.2); await WT(100); tone(q); const c = PUT('env', 0.55); await WT(400); const iv = setInterval(()=>kickFilterEnvs(audio.ctx.currentTime, 0.8, 0.12, q), 350), b = await HEAR(q.an, 700); clearInterval(iv); out['env '+t] = { lo:+b.lo.toFixed(3), hi:+b.hi.toFixed(3) }; }
@@ -84,7 +84,7 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
       /* purple beside purple, with the sound out of its own reach */
       await CLEAR(); { const q = PUT('osc', 0.1, Math.PI), a = PUT('env', 0.1), b = PUT('lfo', 0.5); a.x = q.x+CTL_LINK()*0.9; b.x = a.x+CTL_LINK()*0.5; computePatch(); out.through = { far:dist(b, q) > CTL_LINK(), same:a.hop===q.id && b.hop===q.id }; }
       return out; });
-    const L = ['drums','theremin','crush','seq'].map(t=>r['lfo '+t]);
+    const L = ['drums','theremin','crush','delay'].map(t=>r['lfo '+t]);
     check('a wobble beside any other sound or green block swings its level, down from where it is set and never above it, and lets it go as it was', L.every(x=>x.lo < x.dry*0.7 && x.hi < x.dry*1.06 && Math.abs(x.after-x.dry) < x.dry*0.05), JSON.stringify(r));
     check('and the handle of the level swings with it', r['lfo drums'].n > 20 && r['lfo drums'].miss===0, JSON.stringify(r['lfo drums']));
     check('an envelope shapes each note of any sound, and what comes through any green block', ['harp','reverb'].every(t=>r['env '+t].lo < r['env '+t].hi*0.45));
@@ -160,7 +160,40 @@ const CHROME = process.env.PLAYWRIGHT_CHROMIUM || (fs.existsSync('/opt/pw-browse
     check('the filter\'s handle goes up with its envelope and comes home; an envelope beside a loop that a tune is slicing is told of each slice', r.handle.top > 0.3 && r.handle.rest && r.slice.joined && r.slice.told, JSON.stringify([r.handle, r.slice]));
   };
 
-  await Promise.all([lane([matrix, edge, swing, plays, rows, letGo]), lane([alone, works, knock, asPut, held])]);
+  /* 4b. one wobble, every block: the handle of what it works goes to and fro where it can be seen, at the depth a wobble comes with; and it is heard, and comes back */
+  const LFO_ON = ['osc','filter','sampler','rec','mic','vox','theremin','drums','beat','harp','wheel','marbles','hum','water','song','delay','mod','dist','reverb','chorus','crush','seq','steps','euclid','chance','chain','key','tune','tempo','scene','space','send','master'];
+  const handles = half => async page => {
+    const r = await page.evaluate(async([L])=>{ const out = {};
+      for(const t of L){ for(let go=0;go<3 && !(out[t] && out[t].px>=8);go++){ await CLEAR(); const o = PUT(t, 0.35), l = spawn('lfo', o.x, o.y+CTL_LINK()*0.5); l.angle = TAU*0.6; computePatch(); applyParams(l); await WT(380); const a0 = o.angle, r0 = o.arc; let a = [9,-9], v = [9,-9], n = 0; const t0 = performance.now();
+          while(performance.now()-t0 < 560){ const w = ringSwing(o); if(w){ n++; const now = w.r ? w.r.v : o.arc*(1+w.v); a = [Math.min(a[0],w.a), Math.max(a[1],w.a)]; v = [Math.min(v[0],now), Math.max(v[1],now)]; } await WT(14); }
+          out[t] = { on:l.hop===o.id, px:n ? Math.round(Math.max((a[1]-a[0])*(R_RING0()+R_RING1())/2, (v[1]-v[0])*ARC_SPAN*R_ARC1())) : 0, set:o.angle===a0 && o.arc===r0 }; } }
+      return out; }, [LFO_ON.filter((t,i)=>i%2===half)]);
+    const bad = Object.entries(r).filter(([t,x])=>!x.on || x.px<8 || !x.set);
+    check('a wobble beside '+Object.keys(r).join(', ')+': the handle of a setting goes to and fro by eight pixels or more at the depth it comes with, and what is set stays as it was', bad.length===0, JSON.stringify(bad.length ? bad : Object.fromEntries(Object.entries(r).map(([t,x])=>[t,x.px]))));
+  };
+  const heard = async page => {
+    const r = await page.evaluate(async()=>{ const out = {}, wob = (o, deg)=>{ const l = spawn('lfo', o.x+CTL_LINK()*0.5*Math.cos(deg||1.57), o.y+CTL_LINK()*0.5*Math.sin(deg||1.57)); l.arc = 0.6; l.angle = TAU*0.55; computePatch(); applyParams(l); return l; };
+      const span = async(f, ms)=>{ let a = Infinity, b = -Infinity; const t0 = performance.now(); while(performance.now()-t0 < ms){ const v = f(); a = Math.min(a, v); b = Math.max(b, v); await WT(15); } return [+a.toFixed(3), +b.toFixed(3)]; };
+      const go = async(t, f, ms, other)=>{ await CLEAR(); if(other) PUT(other, 0.6); const o = PUT(t, 0.5, 3.6); await WT(300); const was = +f(o).toFixed(3), lab = readout0(o).join(); const l = wob(o); await WT(120); const on = l.hop===o.id, s = await span(()=>f(o), ms), same = readout0(o).join()===lab, kept = sceneJSON().objects.find(q=>q.type===t); const k = Math.abs(kept.arc-o.arc) < 1e-6 && Math.abs(kept.angle-o.angle) < 1e-6; destroyObject(l); await WT(450); return { on, was, s, back:+f(o).toFixed(3), same, k, rest:!o.wob }; };
+      out.key = await go('key', ()=>oscMidi(objects.find(q=>q.type==='osc')), 1500, 'osc'); out.tempo = await go('tempo', ()=>state.bpm, 2200, 'sampler'); out.master = await go('master', ()=>audio.master.gain.value, 1400, 'osc'); out.tune = await go('tune', ()=>objects.find(q=>q.type==='osc').src.frequency.value, 1400, 'osc');
+      out.euclid = await go('euclid', o=>tuneOf(o).steps.filter(x=>x.on).length, 1500); out.chance = await go('chance', chanceProb, 1200);
+      await CLEAR(); { const d = PUT('delay', 0.2, -1.5), q = PUT('sampler', 0.35, 0.5), s = PUT('send', 0.4, 2.4); computePatch(); await WT(300); const g = ()=>q.sendG && q.sendG[s.id] ? q.sendG[s.id].gain.value : -1; s.angle = TURN_MAX; applyParams(s); await WT(250); const was = +g().toFixed(3), l = wob(s, 2.4); await WT(100); const on = l.hop===s.id, sp = await span(g, 1300); destroyObject(l); await WT(450); out.send = { on, was, s:sp, back:+g().toFixed(3), same:true, k:true, rest:!s.wob }; }
+      await CLEAR(); { const q = PUT('osc', 0.6), s = PUT('scene', 0.5, 3.6); q.arc = 0.9; applyParams(q); sceneCapture(s); q.arc = 0.2; applyParams(q); s.arc = 0; s.angle = 0.5*TAU; applyParams(s); await WT(250); const was = +q.arc.toFixed(3), l = wob(s); await WT(120); const on = l.hop===s.id, sp = await span(()=>q.arc, 1400); destroyObject(l); await WT(450); out.scene = { on, was, s:sp, back:+q.arc.toFixed(3), same:true, k:true, rest:!s.wob }; }
+      /* taken away in mid swing, a speed block leaves the speed it was set to */
+      await CLEAR(); { const b0 = state.bpm, o = PUT('tempo', 0.5); await WT(100); wob(o); for(let i=0;i<120 && state.bpm===b0;i++) await WT(20); const moved = state.bpm!==b0; destroyObject(o); out.gone = [moved, state.bpm===b0]; }
+      /* the echo's time bends as it comes and goes: a steady tone through it alone moves in pitch */
+      await CLEAR(); { const d = PUT('delay', 0.2), o = audio.ctx.createOscillator(), an = audio.ctx.createAnalyser(), b = new Float32Array(2048); o.frequency.value = 900; o.connect(d.dl); o.start(); an.fftSize = 2048; d.dl.connect(an); const hz = ()=>{ an.getFloatTimeDomainData(b); let i0 = -1, i1 = -1, n = 0; for(let i=1;i<2048;i++) if(b[i-1] < 0 && b[i] >= 0){ const x = i-b[i]/(b[i]-b[i-1]); if(i0<0) i0 = x; else n++; i1 = x; } return n ? n*audio.ctx.sampleRate/(i1-i0) : 900; }; d.fb.gain.cancelScheduledValues(0); d.fb.gain.value = 0; await WT(700); const dry = await span(hz, 300), l = wob(d); await WT(500); const wet = await span(hz, 1200); o.stop(); out.bend = { dry, wet }; }
+      /* a tune playing itself keeps to its note length: a plucked note damped short, and left to ring */
+      const ring = async arc=>{ await CLEAR(); const q = PUT('seq', 0.5); q.steps.forEach((s,i)=>{ s.on = i===0; s.deg = 0; }); q.arc = arc; applyParams(q); for(let i=0;i<300 && !(q.flashAt > audio.ctx.currentTime-0.02);i++) await WT(10); await WT(430); return (await HEAR(q.an, 60)).hi; };
+      out.len = [await ring(0.1), await ring(0.95)].map(v=>+v.toFixed(4)); return out; });
+    const ok = (x, lo, hi)=>x.on && x.s[0] <= lo && x.s[1] >= hi && Math.abs(x.back-x.was) < 0.012*Math.max(1, Math.abs(x.was)) && x.same && x.k && x.rest;
+    check('a wobble beside a key block moves the tones an octave and back, beside the speed block it pushes and pulls the speed, beside the master the whole table swells, beside the tuning every tone bends, beside a send and a scene it swings how much; each comes back to where it was set, the label says what is set and what is kept is what was set', ok(r.key, r.key.was-12, r.key.was+12) && ok(r.tempo, r.tempo.was-3, r.tempo.was+3) && ok(r.master, r.master.was*0.75, r.master.was*0.97) && ok(r.tune, r.tune.was*0.985, r.tune.was*1.015) && r.send.was > 0.05 && ok(r.send, r.send.was*0.75, r.send.was*0.94) && ok(r.scene, r.scene.was-0.04, r.scene.was+0.04) && r.gone.every(Boolean), JSON.stringify(r));
+    check('beside a rhythm block it swings the rhythm: more hits and fewer, more luck and less', ok(r.euclid, r.euclid.was-1, r.euclid.was+1) && ok(r.chance, r.chance.was-0.1, r.chance.was+0.1), JSON.stringify([r.euclid, r.chance]));
+    check('an echo bends like tape while a wobble works it, and runs true without', r.bend.dry[1]-r.bend.dry[0] < 6 && r.bend.wet[1]-r.bend.wet[0] > 20 && r.bend.wet[1] < 900*1.16 && r.bend.wet[0] > 900/1.16, JSON.stringify(r.bend));
+    check('a tune playing itself keeps to its note length: cut short at one end of the curve, left to ring at the other', r.len[1] > 0.004 && r.len[0] < r.len[1]*0.3, JSON.stringify(r.len));
+  };
+
+  await Promise.all([lane([matrix, edge, swing, plays, rows, letGo, handles(0)]), lane([alone, works, knock, asPut, held]), lane([handles(1), heard])]);
   console.log(res.join('\n')); console.log('errors', errors);
   await browser.close(); process.exit(res.some(r=>r.startsWith('FAIL'))||errors.length?1:0);
 })().catch(e=>{ console.error('CRASH',e); process.exit(2); });

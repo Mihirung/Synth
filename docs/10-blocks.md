@@ -569,8 +569,13 @@ things it was made for, and one plain answer for everything else:
 | put this | beside | and |
 | --- | --- | --- |
 | a green block | any sound, a tune or rhythm block that is playing itself, the song | the sound goes through it |
-| wobble | a tone, a filter, an echo | its ring swings: pitch, cutoff, echo time |
-| wobble | any other sound or green block | its level swings, down from where it is set and back |
+| wobble | a tone, a filter | its ring swings: pitch, cutoff |
+| wobble | any other sound or green block | its level swings, down from where it is set and back. An echo bends a little as well, like tape |
+| wobble | a tune | its notes go from short to long and back |
+| wobble | euclid, chance, steps, chain | how many hits, how much luck, how long the bar, how often it changes |
+| wobble | speed | the speed is pushed and pulled, a new one on each beat (on its click face, the click's level) |
+| wobble | key, tuning | the tones jump an octave and back; every tone bends together |
+| wobble | master, send, space, scene | the whole table swells; how much is sent; how wide it is; how far it has changed over |
 | envelope | a tone, a filter, a voice | its notes, its cutoff, its words are shaped |
 | envelope | any other sound or green block | each note it plays is shaped |
 | express, warp | any sound or green block | they work on the sound as it comes out |
@@ -586,7 +591,9 @@ things it was made for, and one plain answer for everything else:
 | send | a green block anywhere | the nearest one, however far |
 
 The nearest wins. What a block was made for counts as a little nearer than it is (by a fifth),
-so a wobble between a tone and a loop goes to the tone. Key, tuning, speed, mover, scenes,
+so a wobble between a tone and a loop goes to the tone. To work a tune that is playing
+something, or a block that works on the whole table, it has to be clearly nearest to that.
+One wobble works one block; for two, put down two. Key, tuning, speed, mover, scenes,
 master, stems and the conductor work on the whole table from anywhere. The planets have the
 table to themselves while they are out.
 
@@ -595,8 +602,14 @@ of the way up, a warp an octave up, which is in tune with everything; turn eithe
 nothing if nothing is what you want.
 
 **The handle moves with the sound.** While a wobble, an envelope or a passing marble is working
-on a ring or a level, that ring's handle swings exactly as the sound does, and a hollow ring
-stays where you set it.
+on a ring or a curve, its handle goes to and fro in step with the sound, and a hollow ring
+stays where you set it. That is so for every block a wobble can work, and what you set is what
+the label says, what is kept and what Undo gives back. A tone's vibrato is a quarter of a
+semitone, too small to see on a ring of four octaves, so its picture is drawn larger: twelve
+degrees each way. The conductor, the air knob, the mover and stems have nothing to swing.
+
+**A tune playing itself keeps to its note length.** Its curve used to do nothing until the tune
+had a sound to play.
 
 **An envelope with no notes to follow follows the beat.** A loop, or a tone that holds, goes
 through a filter without ever playing a note, so an envelope beside that filter had nothing to

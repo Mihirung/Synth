@@ -651,7 +651,7 @@
     <p><b>Every block says hello when it lands.</b> A harp strums, drums play a little roll, a marble sets off. A green block with no sound to change plays one note through itself, so you hear what it does. A <span class="cc" data-n="seq">tune</span> block with nothing to play plucks its own tune until you put it next to something.</p>
     <p><b>Tap the same block again</b> and you get something new. The next <span class="cg" data-n="sampler">loops</span> block is a different loop. The next <span class="cg" data-n="osc">tone</span> comes in a little higher, so your tones make a chord.</p>
     <p>Tap a green or purple block and it hops in <b>next to a block it can help</b>. If there is nothing for it to do, it tells you what it wants. A row of dots points to it. Drag it and a dotted circle shows how far it can reach.</p>
-    <p><b>Put anything next to anything.</b> A green block changes any sound, even a <span class="cc" data-n="seq">tune</span> playing by itself. A <span class="cc" data-n="seq">tune</span> plays the drums, the harp, the waterphone, even marbles. A <span class="cc" data-n="lfo">wobble</span> wobbles whatever it is beside. Try it and listen!</p>
+    <p><b>Put anything next to anything.</b> A green block changes any sound, even a <span class="cc" data-n="seq">tune</span> playing by itself. A <span class="cc" data-n="seq">tune</span> plays the drums, the harp, the waterphone, even marbles. A <span class="cc" data-n="lfo">wobble</span> wobbles whatever it is beside: watch its handle go to and fro. Try it and listen!</p>
     <p><b>Push two blocks together</b> until they bump. There is a flash and a click. Now they are <b>joined with a red line</b> and they stay joined, even if you drag them far apart. Bump them again to let go.</p>
     <p><b>Putting a block away.</b> Pull it over the edge and the edge glows orange where it will go. The block goes quiet at once. Let go and it shrinks away, and for a moment a button says <b>Put it back</b>.</p>
     <h3>Little tricks</h3>
@@ -1857,6 +1857,7 @@ function destroyObject(o){
   for(const [pid, dr] of [...drags]) if(dr.obj===o){ drags.delete(pid); touchAt.delete(pid); undoPending.delete(pid); if(dr.mode==='key' && dr.voice && audio){ try{ dr.voice.release(audio.ctx.currentTime); }catch(e){} } }
   carried.delete(o);
   if(o.fly) flyEnd(o);
+  if(o.wob){ o.wob = null; if(audio) applyParams(o); }   // (taken away in mid swing: the speed it leaves behind is the one it was set to)
   teardownNodes(o);
   if(spheres.puck===o) spheresExit();
   if(song.puck===o){ song.puck = objects.find(q=>q!==o && q.type==='song') || null; if(!song.puck) songStop(); songWire(); }
@@ -1880,7 +1881,7 @@ const midiToF = m => 440*Math.pow(2,(m-69)/12);
    face, the generated loops) without any object knowing */
 const activeTune = () => { for(let i=objects.length-1;i>=0;i--) if(objects[i].type==='tune') return objects[i]; return null; };
 function tuneSys(o){ return TUNINGS[o.option % TUNINGS.length]; }                  // the face is the system
-function tuneRef(o){ return 440*Math.pow(2,(o.angle/TAU-0.5)/6); }                  // the ring: ±100 cents around A=440
+function tuneRef(o){ return 440*Math.pow(2,(liveA(o)/TAU-0.5)/6); }                  // the ring: ±100 cents around A=440
 function tuneAmt(o){ return o.arc; }                                                 // the slider: how far from equal temperament
 function pitchHz(m){   // every note the table plays, oscillators and loops alike
   const tn = activeTune();
@@ -1890,7 +1891,7 @@ function pitchHz(m){   // every note the table plays, oscillators and loops alik
   return fRoot*Math.pow(2, (rel*100*(1-a) + tuneSys(tn).c[rel]*a)/1200);
 }
 const activeKeyPuck = () => { for(let i=objects.length-1;i>=0;i--) if(objects[i].type==='key') return objects[i]; return null; };
-function keyOct(){ const k=activeKeyPuck(); return k ? (Math.round(k.arc*3)-1)*12 : 0; }   // the key body's slider: an octave −1 … +2
+function keyOct(){ const k=activeKeyPuck(); return k ? (Math.round(liveR(k)*3)-1)*12 : 0; }   // the key body's slider: an octave −1 … +2
 function quantMidi(m){
   const st = scaleSteps();
   let best=m, bd=99;
@@ -1925,8 +1926,8 @@ function reverbDecay(o){ return 0.4 + (o.angle/TAU)*3.6; }
 function chorusRate(o){ return 0.15 + (o.angle/TAU)*5.5; }       // 0.15..5.7 Hz
 function crushBits(o){ return Math.round(2 + (1-o.angle/TAU)*10); } // 12 bits (fine) .. 2 (harsh)
 function recBars(o){ return REC_BARS[o.option % REC_BARS.length]; }              // the face is the length
-function tempoBpm(o){ return 60 + Math.round((o.angle/TAU)*120); }
-function tempoSwing(o){ return Math.round((o.angle/TAU)*35)/100; }                 // the clock's SWING face: 0..35 %
+function tempoBpm(o){ return 60 + Math.round((liveA(o)/TAU)*120); }
+function tempoSwing(o){ return Math.round((liveA(o)/TAU)*35)/100; }                 // the clock's SWING face: 0..35 %
 function clickHz(o){ return 500*Math.pow(4, o.angle/TAU); }                         // the clock's CLICK face: the pitch of the click
 function samplerLoop(o){ return o.option % LOOPS.length; }                         // the face is the loop
 /* A loop's ring is its pitch, as a tone's is: the help's first sentence about the ring ("the big control, like how high the note is") was true of one yellow block
@@ -1963,21 +1964,21 @@ function envFor(o){   // the envelope puck bound to this oscillator, or the tabl
   const sh = ENV_SHAPES[e.option%ENV_SHAPES.length];
   return { a:envAttack(e), d:sh.dec, s:sh.sus, r:envRelease(e), puck:e };
 }
-function stepsLen(o){ return 1 + ringHeld(o, (o.angle/TAU)*15, 15); }
+function stepsLen(o){ return 1 + ringHeld(o, (liveA(o)/TAU)*15, 15); }
 function stepsLoop(o){ const t = o.hop!=='C' && o.hop!==undefined ? objects.find(q=>q.id===o.hop) : null; return t && (t.type==='sampler' || t.type==='rec') ? t : null; }   // the loop a steps block is standing beside, if it is beside one: there its ring is where the loop's bar starts
 function stepsRate(o){ return STEP_RATES[Math.min(3, Math.floor(o.arc*3.99))]; }
-function euclidHits(o){ return 1 + Math.round((o.angle/TAU)*15); }
+function euclidHits(o){ return 1 + Math.round((liveA(o)/TAU)*15); }
 function euclidRot(o){ return Math.round(o.arc*15); }
-function chanceProb(o){ return 1 - (o.angle/TAU)*0.95; }
-function chainEvery(o){ return BAR_CHOICES[seg(o,4)]; }
+function chanceProb(o){ return 1 - (liveA(o)/TAU)*0.95; }
+function chainEvery(o){ return BAR_CHOICES[Math.min(3, Math.floor(liveA(o)/TAU*4))]; }
 function chainCount(o){ return 2 + Math.min(SEQ_PATTERNS.length-2, Math.floor(o.arc*(SEQ_PATTERNS.length-1))); }   // 2 … 6 patterns
 function motionBars(o){ return BAR_CHOICES[seg(o,4)]; }
 function warpSemis(o){ return Math.round((o.angle/TAU)*24 - 12); }
 function warpGrain(o){ return 0.02 + o.arc*0.18; }
-function sendLevel(o){ return o.arc; }                                            // the slider is the level
+function sendLevel(o){ return liveR(o); }                                            // the slider is the level
 function sendReach(o){ return TABLE_R*(0.15 + (o.angle/TAU)*0.6); }               // the ring is the reach
-function spaceWidth(o){ return o.angle/TAU; }
-function masterVol(o){ return o.arc; }                                            // the slider is the volume; the ring is the glue
+function spaceWidth(o){ return liveA(o)/TAU; }
+function masterVol(o){ return liveR(o); }                                            // the slider is the volume; the ring is the glue
 function masterGlue(o){ return o.angle/TAU; }
 function warpSlice(o){ return o.angle/TAU; }                                      // STUTTER and FREEZE: where in the loop, from the ring
 /* how many faces an object has on screen (a tap cycles through them); the physical body may carry fewer */
@@ -2062,7 +2063,8 @@ function wants(o){
 const mustSay = o => earWaits(o) || !!wants(o) || (o.type==='vox' && !o.vox && !!hintOf(o));
 function readout(o){ const r = readout0(o), w = wants(o) || (earWaits(o) ? '' : hintOf(o)); if(w) r[1] = w; return r; }   // line two: what it is waiting for, or what to do with it, or else its numbers (readout0)
 /* line one, and the numbers: each with what it is a number of, in the words of the big tag beside the finger (partOf) */
-function readout0(o){
+const readout0 = o => asSet(readoutSet, o);   // (a wobble swings some of these: the label says where it is set)
+function readoutSet(o){
   const fn = faceName(o), ring = partOf(o, 'ring'), lev = partOf(o, 'arc'), mic = besideMic(o) ? 'live on the '+nameOf('mic') : '';
   switch(o.type){
     case 'osc': return [titleOf(o, o.option===OSC_DRAWN ? 'DRAWN' : BASIC_LEGEND.osc.faces[o.option%OSC_WAVES.length]), lineUp(ring, lev)];
@@ -2165,7 +2167,7 @@ const regionSay = hz=>bandOf(hz, 150,'the deep bass', 500,'the low notes', 2000,
 const VOWEL_SAY = ['ah, as in car', 'eh, as in bed', 'ee, as in see', 'aw, as in saw', 'oo, as in book'];
 const TEMPO_BANDS = b=>bandOf(b, 80,'a resting heart', 110,'walking', 145,'dancing', 'running');
 const AMOUNT = { delay:'Echo', reverb:'Room', dist:'Growl', chorus:'Shimmer', crush:'Robot' };   // a green block's level is how much of it is mixed in
-function tagOf(o, which){ return which==='arc' ? levelTag(o) : ringTag(o); }
+function tagOf(o, which){ return asSet(which==='arc' ? levelTag : ringTag, o); }
 function valueOf(o, which){ const t = tagOf(o, which); return t ? t.v : ''; }
 function notUsed(which, why){ return { n:which==='arc' ? wd('The curve','Slider') : wd('The ring','Ring'), v:'Not used', a:why||'on this face', none:true }; }
 function levelTag(o){
@@ -3403,8 +3405,8 @@ function ctlParamOf(t){
     if(t.biq) return { params:[t.biq.frequency], scale:filtCut(t)*0.9 };
     const p=t.ana && t.ana.param('cutoff'); return p ? { params:[p], scale:filtCut(t)*0.9 } : null;
   }
-  if(t.type==='delay') return { params:[t.dl.delayTime], scale:0.08 };
-  const g = FAMILY[t.type]==='fx' ? t.wlv : t.lvl; return g ? { params:[g.gain], depth:a=>a/2, level:g } : null;   // anything else: how loud it is (how much of it, for an effect), down from where it is set and back
+  if(WOBS[t.type]) return null;   // no wire: see wobTick
+  const g = FAMILY[t.type]==='fx' ? t.wlv : t.lvl; return g ? { params:[g.gain], depth:a=>a/2, level:g, bend:t.type==='delay' && t.dl ? t.dl.delayTime : null } : null;   // anything else: how loud it is (how much of it, for an effect), down from where it is set and back
 }
 function levelRest(t){   // a level that is wobbled swings down from where it is set and never above it: its middle is half the wobble lower
   const p = ctlParamOf(t); if(!p || !p.level) return; const on = objects.filter(l=>l.type==='lfo' && l.hop===t.id && l.depthG), sum = on.reduce((v, l)=>v+l.arc, 0), k = Math.max(1, sum);
@@ -3488,6 +3490,7 @@ function rewireCtl(o){   // the wire from a wobble to what it moves comes up and
   if(p && old && old.to===t && old.params.length===p.params.length && old.params.every((q,i)=>q===p.params[i])) o.depthG.gain.setTargetAtTime(p.depth ? p.depth(o.arc) : o.arc*p.scale, Math.max(now, old.at), 0.012);
   else { const at = old ? now+0.03 : now; if(old) wireOff(o, old, now); o.wire = null;
     if(p){ const g = audio.ctx.createGain(); g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.setTargetAtTime(1, at, 0.008); o.depthG.connect(g); for(const prm of p.params) g.connect(prm);
+      if(p.bend){ const b = audio.ctx.createGain(); b.gain.value = ECHO_BEND; g.connect(b); b.connect(p.bend); }   // an echo comes and goes, and bends like a stretched tape as it does
       o.wire = { g, to:t, params:p.params, at }; o.depthG.gain.cancelScheduledValues(now); o.depthG.gain.setValueAtTime(p.depth ? p.depth(o.arc) : o.arc*p.scale, at); } }
   for(const q of [was, t]) if(q) levelRest(q);
 }
@@ -3503,9 +3506,12 @@ function ringBy(o, v){
   return TAU*(o.type==='osc' ? (o.src && o.src.detune && !o.ana && o.option!==5 ? v/1200 : r(oscFreq(o), 2))/4 : o.type==='filter' ? r(o.fmt ? VOWELS[Math.min(4, Math.round(o.angle/TAU*4))][2] : filtCut(o), 200)
     : o.type==='mod' ? r(modFreq(o), o.option%2 ? 50 : 100) : o.type==='sampler' || o.type==='rec' ? r(1, 2)*12/(loopKind(o)==='drums' ? 14 : 24) : 0);
 }
+function swungBy(o, arc){ const p = ctlParamOf(o); return !p ? 1 : p.depth ? p.depth(arc) : arc*p.scale; }   // how far a wobble at that depth pushes what the ring sets
 function ringSwing(o){
-  const was = o.swing, T = visNow(), ring = CTL_ON.lfo.includes(o.type); let a = 0, lo = 0, hi = 0, x = 0, v = 0, vd = 0, ctl = false, fm = 0, d = 0, env = false;
-  if(audio && !o.away && !ring && !isPlayer(o)){ for(const l of objects) if(l.hop===o.id && l.type==='lfo' && l.depthG && !l.away){ const k = l.depthG.gain.value*(1-hush.k)*(!drawnUp(l) && (l.option%4===1 || l.option%4===2) ? LFO_FLAT : 1); v += k*(lfoNow(l)/(!drawnUp(l) && (l.option%4===1 || l.option%4===2) ? LFO_FLAT : 1)-1); vd += 2*k; ctl = true; } }   // a level: its curve swings, down from where it is set
+  const was = o.swing, T = visNow(), ring = o.type==='osc' || o.type==='filter';
+  if(o.wob && audio && !o.away){ const w = o.wob, r = w.on==='ring'; return o.swing = { a:r && !REDUCED ? w.v-o.angle : 0, lo:r ? w.lo-o.angle : 0, hi:r ? w.hi-o.angle : 0, x:0, v:0, vd:0, ctl:true, r:r ? null : { v:REDUCED ? o.arc : w.v, lo:w.lo, hi:w.hi } }; }
+  let a = 0, lo = 0, hi = 0, x = 0, v = 0, vd = 0, ctl = false, fm = 0, d = 0, env = false;
+  if(audio && !o.away && !ring && !isPlayer(o)){ for(const l of objects) if(l.hop===o.id && l.type==='lfo' && l.depthG && !l.away){ const k = l.depthG.gain.value*(1-hush.k)*(!drawnUp(l) && (l.option%4===1 || l.option%4===2) ? LFO_FLAT : 1); v += k*(lfoNow(l)/(!drawnUp(l) && (l.option%4===1 || l.option%4===2) ? LFO_FLAT : 1)-1); vd += 2*k; if(o.type==='delay') x += l.depthG.gain.value*(1-hush.k)*ECHO_BEND*lfoNow(l); ctl = true; } }   // a level: its curve swings, down from where it is set
   if(audio && !o.away && ring){ const nowMs = performance.now();
     for(const l of objects){ if(l.hop===o.id && l.type==='lfo' && l.depthG && !l.away){ const k = l.depthG.gain.value*(1-hush.k)*(REDUCED ? 1 : easeOut3((nowMs-(l.linkAt||-1e9))/MOTION.line)); d += k*(!drawnUp(l) && (l.option%4===1 || l.option%4===2) ? LFO_FLAT : 1); x += k*lfoNow(l); ctl = true; }
       else if(l.fmTo===o.id && !hush.on) fm += (l.fmDepth||0)*oscFreq(o)*2.5*(0.2+l.arc); } }
@@ -3514,9 +3520,44 @@ function ringSwing(o){
   if(!ctl && !(fm > 0) && !o.knocks && !env){ if(!was) return null; const k = REDUCED ? 0 : Math.exp(-lastDt/0.035); a = was.a*k; lo = was.lo*k; hi = was.hi*k; x = was.x*k; v = was.ctl ? was.v*k : 0; vd = (was.vd||0)*k; ctl = was.ctl;   // let go of: it comes home in a tenth of a second
     return o.swing = Math.max(Math.abs(a), Math.abs(lo), hi, Math.abs(x)*(o.type==='delay' ? 20 : 0), Math.abs(v), vd) < 0.004 ? null : { a, lo, hi, x, v, vd, ctl }; }
   const at = u => Math.max(0, Math.min(TURN_MAX, o.angle + ringBy(o, u))) - o.angle;
-  a = REDUCED ? 0 : at(x); if(d > 0){ lo = at(-d); hi = at(d); }
+  a = REDUCED ? 0 : at(x); if(d > 0){ lo = at(-d); hi = at(d);
+    /* a gentle vibrato is a quarter of a semitone each way, and on a ring four octaves round that is a handle moving six pixels on a phone: in step with the sound, and
+       nobody could see it. The picture of a small swing is drawn larger, twelve degrees each way, as far as the ring has room; a large one is drawn as it is */
+    const want = 0.21*Math.min(1, d/Math.max(1e-6, swungBy(o, 0.3))), got = Math.max(hi, -lo); if(got > 1e-5 && got < want){ const m = want/got; a *= m; lo = Math.max(-o.angle, lo*m); hi = Math.min(TURN_MAX-o.angle, hi*m); a = Math.max(lo, Math.min(hi, a)); } }
   if(fm > 0){ const r = TAU*Math.log2(1+fm/oscFreq(o))/4; lo = Math.max(-o.angle, lo-r); hi = Math.min(TURN_MAX-o.angle, hi+r); }
   return o.swing = { a, lo, hi, x, v:REDUCED ? 0 : v, vd, ctl };
+}
+/* A wobble on what has no wire to take it: the tunes and the rhythm blocks, and the blocks that work on the whole table. The setting itself is swung, thirty or sixty
+   times a second, about the place it is set to: on the ring or on the curve, whichever says more, and the handle goes with it. What is set (o.angle, o.arc) never
+   changes, so it is what is kept, what Undo gives back, what the label says and what a finger turns; what is heard and drawn reads liveA and liveR. */
+const WOBS = { seq:'arc', steps:'ring', euclid:'ring', chance:'ring', chain:'ring', key:'arc', tune:'ring', tempo:'ring', scene:'ring', space:'ring', send:'down', master:'down' }, ECHO_BEND = 0.045;   // seconds of echo time for a whole swing of its level: about half a semitone each way at the depth and speed a wobble comes with (it was 0.16: three semitones)
+let SETV = false, QUIET = false;   // SETV: asking what is set, not where it is swung to
+const liveA = o => o.wob && !SETV && o.wob.on==='ring' ? o.wob.v : o.angle, liveR = o => o.wob && !SETV && o.wob.on==='arc' ? o.wob.v : o.arc;
+function asSet(f, ...a){ const k = SETV; SETV = true; try{ return f(...a); } finally { SETV = k; } }
+function wobTick(nowMs, dt){
+  let on = null; for(const l of objects) if(l.type==='lfo' && l.hop!=='C' && l.depthG && !l.away){ const q = byId(l.hop); if(q && WOBS[q.type] && !q.away) (on = on || new Map()).set(q, (on.get(q)||[]).concat(l)); }
+  for(const o of objects){ const ls = on && on.get(o); if(!ls && !o.wob) continue;
+    const how = o.type==='tempo' && o.option%3===2 ? 'down' : WOBS[o.type], ring = how==='ring', set = ring ? o.angle : o.arc;
+    if(o.wob && (!ls || (o.wob.on==='ring')!==ring)){ const w = o.wob; w.v += ((w.on==='ring' ? o.angle : o.arc)-w.v)*(1-Math.exp(-dt/0.035)); w.lo = w.hi = w.on==='ring' ? o.angle : o.arc;   // let go of: it comes home in a tenth of a second
+      if(ls || o.away || Math.abs(w.v-w.lo) < 0.004){ o.wob = null; applyParams(o); if(o.type==='tempo') loopsSoon(); } else wobApply(o); continue; }
+    let n = 0, d = 0; for(const l of ls){ const k = l.arc*(1-hush.k)*easeOut3((nowMs-(l.linkAt||-1e9))/MOTION.line), flat = !drawnUp(l) && (l.option%4===1 || l.option%4===2) ? LFO_FLAT : 1; n += k*lfoNow(l)/flat; d += k; }
+    const r = ring ? TAU*(o.type==='tempo' && o.option%3===0 ? 0.14 : 0.35) : 0.5, low = ring && o.type==='scene' ? 0.02*TAU : 0, top = ring ? TURN_MAX : 1, at = u => how==='down' ? set*Math.max(0, 1-(d-u)/2) : Math.max(low, Math.min(top, set+u*r));
+    o.wob = { on:ring ? 'ring' : 'arc', v:at(n), lo:at(-d), hi:at(d) }; wobApply(o); }
+}
+function wobApply(o){   // what reads its setting once has to be told that it has moved; the rest read it as they play
+  const t = audio.ctx.currentTime, tones = ()=>{ for(const q of objects) if(q.type==='osc') applyParams(q); }; QUIET = true;
+  try{ switch(o.type){
+    case 'key': { const c = keyOct(); if(c!==o.lastOct){ o.lastOct = c; tones(); } break; }
+    case 'tune': tones(); break;
+    case 'tempo': if(o.option%3===1) state.swingV = tempoSwing(o);
+      else if(o.option%3===0){ const b = Math.floor((t-transport.anchor)/(4*stepDur())+0.02); if(b!==o.wobBeat && tempoBpm(o)!==state.bpm){ setBpm(tempoBpm(o)); clearTimeout(loopsTimer); o.wobBeat = Math.floor((t-transport.anchor)/(4*stepDur())+0.02); } } break;   // a new speed on each beat: every loop has to be joined again in step
+    case 'scene': if(!o.morphTarget) sceneMorph(o); break;
+    case 'space': updateSpace(); break;
+    case 'master': applyMaster(o); break;
+    case 'send': for(const q of objects) if(q.sendG && q.sendG[o.id]) q.sendG[o.id].gain.setTargetAtTime(sendLevel(o)*Math.max(0, 1-dist(q,o)/sendReach(o))*0.9, t, 0.02); break;
+    case 'euclid': { const h = euclidHits(o); if(h!==o.wobHits){ o.wobHits = h; applyEuclid(o); } break; }
+    case 'steps': { const l = stepsLoop(o); if(l && l.playing && l.ringSh!==undefined && l.ringSh!==loopShift(l)) loopNow(l); break; }
+  } } finally { QUIET = false; }
 }
 /* A marble that runs into a block jostles it. One of its settings is knocked off its place, rocks to and fro five times a second and settles in a third of one
    exactly where it was set: a tone's pitch, a filter's brightness, a ring's note, the speed of a loop (a record with its arm knocked), the time of an echo; on
@@ -4060,12 +4101,13 @@ function ksBuffer(freq, face){
   ksCache.set(key, b);
   return b;
 }
-function ksPluck(o, freq, face, vel, t){
+function ksPluck(o, freq, face, vel, t, hold){   // hold: damped after that long, as by a hand laid on the string
   if(!audio || !o.amp) return;
   t = t || audio.ctx.currentTime;
   const src = audio.ctx.createBufferSource(); src.buffer = ksBuffer(freq, face);
   const g = audio.ctx.createGain(); g.gain.value = 0.35*Math.max(0.05, Math.min(1, vel==null?0.8:vel));
   src.connect(g); g.connect(o.amp); try{ src.start(onFrame(t)); }catch(e){}
+  if(hold && hold < src.buffer.duration-0.05){ const u = onFrame(t)+hold; g.gain.setValueAtTime(g.gain.value, u); g.gain.setTargetAtTime(0, u, 0.045); try{ src.stop(u+0.4); }catch(e){} }
   o.flashAt = t;
 }
 const drumKick = (d,at,sr,amp,f0)=>{ for(let i=0;i<sr*0.32;i++){ const t=i/sr; d[at+i] += Math.sin(TAU*((f0||50)+110*Math.exp(-t*30))*t)*Math.exp(-t*9)*(amp||0.9); } };
@@ -4762,12 +4804,13 @@ function scheduleStep(stepAbs, t){
         if(hum>0){ tt += (Math.random()-0.5)*hum*0.03; vel *= 1 - hum*0.35*Math.random(); }
       }
       if(!fire) continue;
-      const len = (loop ? 1.12 : 0.1+o.arc*0.85)*stepDur()/sub/times;
+      const len = (loop ? 1.12 : 0.1+liveR(o)*0.85)*stepDur()/sub/times;
       const hits = []; for(let i=0;i<times;i++) hits.push([tt + i*len, vel]);
       if(ghost) hits.push([tt + stepDur()/sub*0.5, vel*0.4]);
       for(const [th, vh] of hits){
         const ti = Math.max(th, audio.ctx.currentTime);
-        if(!target){ ksPluck(b, pitchHz(60+state.key+degSemis(deg)), 1, vh, ti); kickFilterEnvs(ti, vh, len*0.9, b); }
+        if(!target){ ksPluck(b, pitchHz(60+state.key+degSemis(deg)), 1, vh, ti, (0.35+12*Math.pow(liveR(o), 2.2))*stepDur());   // (its own voice keeps to the note length too: it rang on whatever the curve said)
+          kickFilterEnvs(ti, vh, len*0.9, b); }
         else if(target.type==='osc') noteOn(target, deg, ti, len*0.9, vh);
         else if(target.type==='vox') voxNote(target, deg, ti, len*0.9, vh);
         else if(target.type==='mic') micGate(target, ti, len*0.9, deg);
@@ -5104,7 +5147,7 @@ function clickTick(c, t, accent){
   if(!audio) return;
   const os = audio.ctx.createOscillator(), g = audio.ctx.createGain();
   os.type = 'sine'; os.frequency.value = clickHz(c)*(accent ? 1.5 : 1);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(c.arc*0.6*(accent ? 1 : 0.7), t+0.002); g.gain.setTargetAtTime(0.0001, t+0.004, 0.012);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(Math.max(0.0001, liveR(c)*0.6*(accent ? 1 : 0.7)), t+0.002); g.gain.setTargetAtTime(0.0001, t+0.004, 0.012);
   os.connect(g); g.connect(audio.hushSide); os.start(t); os.stop(t+0.1);
   c.flashAt = t;
 }
@@ -5728,9 +5771,9 @@ function patchPlan(here){
     const t = fast ? plan.get(r.id) : nearest(r, here.filter(x=>x.type==='seq' || tunes.has(x.id) || pull(kind, x) > 0), LC, x=>tunes.has(x.id) ? 1 : pull(kind, x)), q = at(t), loop = !!q && ((kind==='steps' && (q.type==='sampler' || q.type==='rec')) || (kind!=='euclid' && q.type==='beat')), snd = q && FAMILY[q.type]!=='fx';
     if(snd && !tunes.has(t) && !loop && has.has(t)) plan.set(r.id, has.get(t));
     else { if(!fast) plan.set(r.id, t!=='C' ? t : nearest(r, fx, L)); if(!tunes.has(t) && !loop){ tunes.add(r.id); if(snd) has.set(t, r.id); } } }
-  const self = id => tunes.has(id) && (plan.get(id)==='C' || isFx(plan.get(id))), can = (a, t) => tunes.has(t.id) || RHYTHM.includes(t.type) ? ['lfo','env','xpress','warp'].includes(a.type) ? self(t.id) : pull(a.type, t) > 0 : pull(a.type, t) > 0;
+  const self = id => tunes.has(id) && (plan.get(id)==='C' || isFx(plan.get(id))), can = (a, t) => tunes.has(t.id) || RHYTHM.includes(t.type) ? a.type==='lfo' ? true : ['env','xpress','warp'].includes(a.type) ? self(t.id) : pull(a.type, t) > 0 : pull(a.type, t) > 0;
   const rest = here.filter(a=>(a.type==='lfo' || BIND[a.type]) && !RHYTHM.includes(a.type) && !held(a));
-  for(const a of rest) plan.set(a.id, nearest(a, here.filter(t=>t!==a && can(a, t)), a.type==='send' ? Infinity : LC, t=>pull(a.type, t)||1.2));   // a send has no line to keep short: the nearest green block, wherever it is
+  for(const a of rest) plan.set(a.id, nearest(a, here.filter(t=>t!==a && can(a, t)), a.type==='send' ? Infinity : LC, t=>a.type==='lfo' && WOBS[t.type] ? (self(t.id) ? 1.2 : 1.6) : pull(a.type, t)||1.2));   // a send has no line to keep short: the nearest green block, wherever it is
   /* and purple beside purple, with nothing else in reach: it joins in on whatever that one is working on */
   for(const a of here) if(FAMILY[a.type]==='ctl' && (CTL_ON[a.type] || BIND[a.type]) && plan.get(a.id)==='C'){
     let t = at(nearest(a, here.filter(x=>x!==a && plan.has(x.id) && FAMILY[x.type]==='ctl' && plan.get(x.id)!=='C' && plan.get(x.id)!==a.id), LC)); const seen = new Set([a]);
@@ -5841,7 +5884,7 @@ function sceneCapture(o){
   saveSoon();
 }
 function sceneMorph(o){   // called when the puck turns or flips: sets the target the tick eases toward
-  const m = o.angle/TAU;
+  const m = liveA(o)/TAU;
   if(m>0.01 && !o.morphOrigin) o.morphOrigin = sceneSnapshot(true);
   if(m<=0.01 && o.morphOrigin){ sceneRestoreOrigin(o); return; }
   o.morphTarget = o.slots[o.option%SCENE_SLOTS] || null;
@@ -5893,7 +5936,7 @@ function sceneApply(snap, m, ease, o){   // m: how far toward snap; ease: how mu
 }
 function sceneTick(o, dt){
   if(!o.morphTarget || !o.morphOrigin) return;
-  const cross = sceneCross(o), m = o.angle/TAU;
+  const cross = sceneCross(o), m = liveA(o)/TAU;
   const barS = 16*stepDur();
   const ease = cross<0.05 ? 1 : Math.min(1, dt/(cross*barS)*3);
   sceneApply(o.morphTarget, m, ease, o);
@@ -7245,6 +7288,7 @@ const SOUNDS = ['osc','sampler','rec','mic','vox','theremin','drums','beat','har
 const native = (type, t) => { const a = CTL_ON[type] || BIND[type]; return !!a && (a==='any' ? !(ADV.has(t) || PLAY.has(t)) : a.includes(t)); };
 function pull(type, t){
   if(native(type, t.type)) return ['motion','air'].includes(t.type) ? 0 : 1;
+  if(type==='lfo' && WOBS[t.type]) return isPlayer(t) && t.hop!==undefined && seqAlone(t) ? 1.2 : 1.6;   // a setting of the whole table, or of a tune that is playing something: when it is clearly the nearest
   const more = type==='motion' || type==='air' ? !['motion','air','spheres'].includes(t.type)
              : type==='seq' || RHYTHM.includes(type) ? SOUNDS.includes(t.type)
              : ['lfo','env','xpress','warp'].includes(type) ? SOUNDS.includes(t.type) || FAMILY[t.type]==='fx' || t.type==='song' || (t.hop!==undefined && seqAlone(t)) : false;
@@ -8481,6 +8525,7 @@ function sceneJSON(){
   };
 }
 function saveSoon(){
+  if(QUIET) return;   // a wobble is swinging something: what is kept is where it was set
   clearTimeout(saveTimer);
   saveTimer = setTimeout(()=>{
     try{ const sc = sceneJSON(); if(firstNow && firstSig(sc)===firstNow && firstBare(sc)) sc.first = 1; localStorage.setItem('lumatable-scene', JSON.stringify(sc)); }catch(e){}
@@ -11932,20 +11977,20 @@ function drawObject0(o){
 
   // arc fader (the tempo puck has no secondary parameter)
   if((o.type!=='tempo' || o.option%3===2) && !(o.type==='steps' && stepsLoop(o))){   // the clock shows its arc only on CLICK, where it is the level; a steps block beside a loop has nothing for a curve to set, and shows none (it was drawn, it followed a finger, and nothing came of it)
-    const am=(R_ARC0()+R_ARC1())/2, arcV = Math.min(1, arcSet*(1+(o.swing ? o.swing.v : 0)));
+    const am=(R_ARC0()+R_ARC1())/2, sr = o.swing && o.swing.r, arcV = sr ? sr.v : Math.min(1, arcSet*(1+(o.swing ? o.swing.v : 0)));
     g.globalAlpha=Ar; g.lineWidth=arcHot ? 3.5 : 2.5; g.strokeStyle=COL.rim;
     g.beginPath(); g.arc(o.x,o.y,am,ARC_START,ARC_START+ARC_SPAN); g.stroke();
     g.strokeStyle=col; g.globalAlpha=Ar*(arcHot ? 1 : 0.85);
     g.beginPath(); g.arc(o.x,o.y,am,ARC_START,ARC_START+ARC_SPAN*arcV); g.stroke();
-    const sv = o.swing && o.swing.ctl && o.swing.vd > 0.02 ? o.swing : null;
-    if(sv){ g.strokeStyle = COL.ctl; g.globalAlpha = Ar*0.8; g.lineWidth = arcHot ? 4.5 : 3.5; g.beginPath(); g.arc(o.x,o.y,am,ARC_START+ARC_SPAN*arcSet*(1-Math.min(1, sv.vd)),ARC_START+ARC_SPAN*arcSet); g.stroke();   // how far a wobble swings it, and a hollow ring where it is set
+    const sv = sr ? (sr.hi-sr.lo > 0.01 ? o.swing : null) : o.swing && o.swing.ctl && o.swing.vd > 0.02 ? o.swing : null;
+    if(sv){ g.strokeStyle = COL.ctl; g.globalAlpha = Ar*0.8; g.lineWidth = arcHot ? 4.5 : 3.5; g.beginPath(); g.arc(o.x,o.y,am,ARC_START+ARC_SPAN*(sr ? sr.lo : arcSet*(1-Math.min(1, sv.vd))),ARC_START+ARC_SPAN*(sr ? sr.hi : arcSet)); g.stroke();   // how far a wobble swings it, and a hollow ring where it is set
       if(!REDUCED){ const a0 = ARC_START+ARC_SPAN*arcSet; g.globalAlpha = Ar; g.fillStyle = COL.ground; g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); g.arc(o.x+Math.cos(a0)*am, o.y+Math.sin(a0)*am, Math.max(2.6, 3*S), 0, TAU); g.fill(); g.stroke(); } }
     g.globalAlpha=Ar;
     const ha=ARC_START+ARC_SPAN*arcV, hx=o.x+Math.cos(ha)*am, hy=o.y+Math.sin(ha)*am;
     const tapF=Math.max(0, 1-(performance.now()-(o.arcTap||-1e9))/450);
     if(tapF>0){ g.save(); g.strokeStyle=col; g.globalAlpha*=tapF; g.lineWidth=2; g.beginPath(); g.arc(hx,hy,(5+9*(1-tapF))*S,0,TAU); g.stroke(); g.restore(); }   // a touch on the curve changes nothing: it shows where the handle is
     g.fillStyle=arcHot ? '#ffffff' : COL.text;
-    g.beginPath(); g.arc(hx, hy, Math.max(3, (arcHot ? 4.4 : 3.3+1.2*tapF)*S), 0, TAU); g.fill();
+    g.beginPath(); g.arc(hx, hy, Math.max(3, (arcHot ? 4.4 : 3.3+1.2*tapF)*S)*(sv ? 1.45 : 1), 0, TAU); g.fill();   // larger while something swings it: it is the thing to watch
   }
   /* which face is up, of how many: a row of dots in the gap at the bottom of the curve, the one that is up lit. (A block gave no sign of how many faces it had.) */
   { const n = o.type==='steps' && stepsLoop(o) ? 1 : nFaces(o);
@@ -12490,6 +12535,7 @@ function frameBody(){ OFF = OFF_BASE; growTick(performance.now()); motionOn = tr
   for(const o of objects) if(opens(o)){   // a sequencer under a finger opens, and closes three seconds after the last touch
     let want = 0; if(!TABLE.on){ if(nowMs-(o.openT||-1e9) < SEQ_OPEN_MS) want = 1; for(const dr of drags.values()) if(dr.obj===o){ want = 1; o.openT = nowMs; } if(want && o.type==='wheel') want = wheelRoom(o); }
     o.openK = REDUCED ? want : (o.openK||0) + (want-(o.openK||0))*(1-Math.exp(-dt/0.06)); if(Math.abs(want-o.openK) < 0.01) o.openK = want; }
+  if(audio) wobTick(nowMs, dt);
   if(audio) for(const o of objects){ if(o.type==='scene') sceneTick(o, dt); else if(o.type==='motion') motionTick(o); else if(o.type==='hum' && (frameN&1)===0) humTick(o); else if(o.type==='mic' && o.option%2===1 && (frameN&1)===0) micTuneTick(o); }
   for(const o of objects) if(o.type==='water') waterTick(o, dt);
   if(spheres.on) spheresTick(dt);
