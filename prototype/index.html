@@ -1964,7 +1964,7 @@ function envFor(o){   // the envelope puck bound to this oscillator, or the tabl
   const sh = ENV_SHAPES[e.option%ENV_SHAPES.length];
   return { a:envAttack(e), d:sh.dec, s:sh.sus, r:envRelease(e), puck:e };
 }
-function stepsLen(o){ return 1 + ringHeld(o, (liveA(o)/TAU)*15, 15); }
+function stepsLen(o){ return 1 + (o.wob && !SETV ? Math.round(liveA(o)/TAU*15) : ringHeld(o, (o.angle/TAU)*15, 15)); }   // (swung, it leaves alone the place its ring is keeping to)
 function stepsLoop(o){ const t = o.hop!=='C' && o.hop!==undefined ? objects.find(q=>q.id===o.hop) : null; return t && (t.type==='sampler' || t.type==='rec') ? t : null; }   // the loop a steps block is standing beside, if it is beside one: there its ring is where the loop's bar starts
 function stepsRate(o){ return STEP_RATES[Math.min(3, Math.floor(o.arc*3.99))]; }
 function euclidHits(o){ return 1 + Math.round((liveA(o)/TAU)*15); }
@@ -2155,7 +2155,7 @@ function chorusHz(o){ return chorusRate(o)*(o.option%4===2 ? 0.4 : 1); }   // a 
 function distGain(o){ const k = distDrive(o), f = o.option%4; return f===1 ? 0.55*k/Math.tanh(0.55*k+0.12) : f===2 ? 0.6*k : f===3 ? 0.9+0.28*k : k/Math.tanh(k); }   // how much louder a quiet sound goes in: the slope of the curve it is bent on (makeDistCurve)
 function echoCount(o){ const f = delayFb(o)*(ANALOG() ? 2.2/Math.tanh(2.2) : 1); return f < 0.02 ? 1 : f >= 0.97 ? Infinity : 1+Math.floor(Math.log(Math.pow(10,-1.5))/Math.log(f)); }   // the echoes before one is 30 dB under the first (the four analogue engines drive the loop harder: past half way round, it never dies away)
 function chanceAmt(o){ const p = chanceProb(o), f = o.option%6; return f===0 ? p : f===2 ? (1-p)*0.4 : 1-p; }   // how often the thing its face is named for happens: a note plays, or a note stutters, or a gap is filled (scheduleStep)
-const swingOf = o=>SWEEP ? tempoSwing(o) : swingAmt(), keyOf = o=>SWEEP ? seg(o, 12) : state.key;
+const swingOf = o=>SWEEP || o.wob ? tempoSwing(o) : swingAmt(), keyOf = o=>SWEEP ? seg(o, 12) : state.key;
 const spaceHz = o=>0.05+o.arc*0.6;   // how fast ORBIT and SWEEP go round (updateSpace)
 const besideMic = o=>(objects.find(x=>x.id===o.hop)||{}).type==='mic';
 function filtSharp(o){   // what the level of a filter is, on the face and the engine it is on. A plain low-pass or high-pass takes it as dB of peak; the others as a Q
@@ -3146,13 +3146,13 @@ const works = (q, tune) => q.hop===tune.id || q===tune.host;
 /* A wobble on one of its faces that keep time starts its sweep on a bar line (on its own beat, when it goes round faster than a bar): the sound opens where the
    music does, and does so again after the tempo, the face or the length has been changed. Until that line comes the one before goes on. (It used to start the
    moment the block was put down, in step with nothing: a wobble "in time" went round once a bar and opened wherever in the bar it happened to have landed.) */
-function lfoKey(o){ return lfoSynced(o) && transport.timer ? lfoDiv(o).b+'|'+state.bpm : ''; }
+function lfoKey(o){ return lfoSynced(o) && transport.timer ? lfoDiv(o).b+'|'+keptBpm() : ''; }   // (the speed as it is set: where a wobble swings it, a new one on every beat, one that keeps time goes round with it and does not begin again each time)
 function lfoBegin(o){
   const ctx = audio.ctx, now = ctx.currentTime, key = lfoKey(o), old = o.src; let t0 = now;
   if(key){ const q = Math.min(lfoDiv(o).b, 4)*60/state.bpm; t0 = transport.anchor + Math.ceil((now+0.02-transport.anchor)/q)*q; if(!(t0 > now)) t0 = now; }
   const src = ctx.createOscillator(); lfoShape(src, o); src.frequency.value = lfoRate(o); src.connect(o.depthG); src.start(t0);
   if(old){ try{ old.stop(o.lfoT0 > now ? 0 : t0); }catch(e){} setTimeout(()=>{ try{ old.disconnect(); }catch(e){} }, Math.max(60, (t0-now)*1000+200)); }
-  const c = o.lfoC, r = lfoRate(o); if(c) c.was = null;
+  const c = o.lfoC && o.lfoC.t0 > now ? o.lfoC.was : o.lfoC, r = lfoRate(o); if(c) c.was = null;   // (changed twice within a bar, the one before has not begun: the one still going is the one before that)
   o.lfoC = { t0, t:t0, ph:0, r0:r, r1:r, was: old && c && t0 > now ? c : null };
   o.src = src; o.lfoKey = key; o.lfoT0 = t0;
 }
@@ -3534,8 +3534,31 @@ const WOBS = { seq:'arc', steps:'ring', euclid:'ring', chance:'ring', chain:'rin
 let SETV = false, QUIET = false;   // SETV: asking what is set, not where it is swung to
 const liveA = o => o.wob && !SETV && o.wob.on==='ring' ? o.wob.v : o.angle, liveR = o => o.wob && !SETV && o.wob.on==='arc' ? o.wob.v : o.arc;
 function asSet(f, ...a){ const k = SETV; SETV = true; try{ return f(...a); } finally { SETV = k; } }
+function wobRest(o){ if(o.wob){ o.wob = null; applyParams(o); } }   // back to what is set, at once
+const sceneSwings = q => objects.find(c=>c.type==='scene' && c.wob && c.morphTarget && c.morphOrigin && c.morphTarget[q.id] && c.morphOrigin[q.id]);   // the scene block that is carrying q to and fro because a wobble swings it
+const swungClock = f => objects.find(o=>o.type==='tempo' && !o.away && o.option%3===f && (o.wob || sceneSwings(o)));   // the speed block (f: 0 speed, 1 bounce) that is being swung
+const keptAngle = q => { const c = sceneSwings(q); return c ? lerpAngle(c.morphOrigin[q.id].angle, c.morphTarget[q.id].angle, c.angle/TAU) : q.angle; };
+const keptBpm = () => { const o = swungClock(0); return o ? 60 + Math.round(keptAngle(o)/TAU*120) : state.bpm; }, keptSwing = () => { const o = swungClock(1); return o ? Math.round(keptAngle(o)/TAU*35)/100 : state.swingV; };
+function clockSwing(o){   // the speed block in mid swing: its bounce at once, and a new speed on each beat (every loop has to be joined again in step)
+  if(o.option%3===1){ state.swingV = tempoSwing(o); return; } if(o.option%3) return;
+  const beat = ()=>(audio.ctx.currentTime-transport.anchor)/(4*stepDur()), b = Math.floor(beat()+0.02); if(b===o.wobBeat) return;
+  const set = keptBpm(), v = set + 2*Math.round((tempoBpm(o)-set)/2); if(v!==state.bpm) setBpm(v); o.wobBeat = Math.round(beat());   // (by twos: a handful of speeds, and the loops with notes in them are written once for each)
+}
+/* For as long as it takes to write the table down, every block stands where it was set: the blocks a swung scene is carrying, and the steps a swung Euclid has laid. Gives back the way to undo it. */
+function standStill(){
+  const back = [], row = q => q.steps.map(x=>({ on:x.on, deg:x.deg, acc:x.acc }));
+  for(const c of objects) if(c.type==='scene' && c.wob && c.morphTarget && c.morphOrigin) for(const q of objects){ const a = c.morphOrigin[q.id], b = c.morphTarget[q.id]; if(!a || !b) continue;
+    const m = c.angle/TAU, d = m >= 0.5 ? b : a, was = { angle:q.angle, arc:q.arc, option:q.option, muted:q.muted, steps:q.steps, notes:q.notes, oct:q.oct, customWave:q.customWave, waveSync:q.waveSync, beats:q.beats };
+    q.angle = m ? lerpAngle(a.angle, b.angle, m) : a.angle; q.arc = a.arc + (b.arc-a.arc)*m; q.muted = !!d.muted; if(d.notes) q.notes = d.notes; if(d.oct!=null) q.oct = d.oct;
+    if(q.type!=='rec' && q.type!=='stems') q.option = d.option; if(d===a){ q.customWave = a.cw; q.waveSync = !!a.cws; } else if(d.wave){ q.customWave = d.wave; q.waveSync = !!d.ws; }
+    if(q.type==='beat' && typeof d.bt==='string'){ const bv = q.bver; beatsUnpack(q, JSON.parse(d.bt)||null); q.bver = bv; }
+    if(q.type==='seq' && d.steps){ if(q.bank) q.steps = q.bank[d.option%q.bank.length]; const r = q.steps, kept = row(q); r.forEach((x,i)=>{ if(d.steps[i]) Object.assign(x, d.steps[i]); }); back.push(()=>r.forEach((x,i)=>Object.assign(x, kept[i]))); }
+    back.push(()=>Object.assign(q, was)); }
+  for(const e of objects) if(e.type==='euclid' && e.wob){ const q = tuneOf(e); if(!q || !q.steps) continue; const r = q.steps, kept = row(q); asSet(applyEuclid, e); back.push(()=>r.forEach((x,i)=>Object.assign(x, kept[i]))); }
+  return back.length ? ()=>{ while(back.length) back.pop()(); } : null;
+}
 function wobTick(nowMs, dt){
-  let on = null; for(const l of objects) if(l.type==='lfo' && l.hop!=='C' && l.depthG && !l.away){ const q = byId(l.hop); if(q && WOBS[q.type] && !q.away) (on = on || new Map()).set(q, (on.get(q)||[]).concat(l)); }
+  let on = null; if(!spheres.on) for(const l of objects) if(l.type==='lfo' && l.hop!=='C' && l.depthG && !l.away){ const q = byId(l.hop); if(q && WOBS[q.type] && !q.away) (on = on || new Map()).set(q, (on.get(q)||[]).concat(l)); }
   for(const o of objects){ const ls = on && on.get(o); if(!ls && !o.wob) continue;
     const how = o.type==='tempo' && o.option%3===2 ? 'down' : WOBS[o.type], ring = how==='ring', set = ring ? o.angle : o.arc;
     if(o.wob && (!ls || (o.wob.on==='ring')!==ring)){ const w = o.wob; w.v += ((w.on==='ring' ? o.angle : o.arc)-w.v)*(1-Math.exp(-dt/0.035)); w.lo = w.hi = w.on==='ring' ? o.angle : o.arc;   // let go of: it comes home in a tenth of a second
@@ -3549,8 +3572,7 @@ function wobApply(o){   // what reads its setting once has to be told that it ha
   try{ switch(o.type){
     case 'key': { const c = keyOct(); if(c!==o.lastOct){ o.lastOct = c; tones(); } break; }
     case 'tune': tones(); break;
-    case 'tempo': if(o.option%3===1) state.swingV = tempoSwing(o);
-      else if(o.option%3===0){ const b = Math.floor((t-transport.anchor)/(4*stepDur())+0.02); if(b!==o.wobBeat && tempoBpm(o)!==state.bpm){ setBpm(tempoBpm(o)); clearTimeout(loopsTimer); o.wobBeat = Math.floor((t-transport.anchor)/(4*stepDur())+0.02); } } break;   // a new speed on each beat: every loop has to be joined again in step
+    case 'tempo': clockSwing(o); break;
     case 'scene': if(!o.morphTarget) sceneMorph(o); break;
     case 'space': updateSpace(); break;
     case 'master': applyMaster(o); break;
@@ -3743,7 +3765,7 @@ function flipShow(o, was){
 }
 /* a face: the physical body turned over, or a tap on the screen */
 function setOption(o, i){
-  const was = o.option; o.option = i; stir();
+  const was = o.option; if(o.type==='tempo') wobRest(o); o.option = i; stir();
   if(o.type==='osc'){
     if(audio && oscKind(was)!==oscKind(i)) rebuildNodes(o);
     else {
@@ -3990,7 +4012,7 @@ function buildLoopBuffers(){ audio.loopBpm = state.bpm; audio.tuned = new Map();
 function buildTonalBuffers(){   // the three with notes in them, again: the key, the scale or the tuning has changed
   if(!audio) return;
   if(audio.tuned) for(const k of [...audio.tuned.keys()]) if(LOOP_TONAL.includes(k.split('|')[0])) audio.tuned.delete(k);
-  for(const n of LOOP_TONAL) audio.buffers[n] = loopGen(n, 0);
+  for(const n of LOOP_TONAL) audio.buffers[n] = asSet(loopGen, n, 0);   // (at the tuning that is set: a wobble on the tuning bends the tones, and a loop written in the middle of a bend stayed there)
 }
 /* One of the six loops, written out. tu is where its block's ring stands (see loopTune): for KICK, BEAT and HATS a tuning in semitones, every stroke played
    higher and shorter or lower and longer, as a drum that is tightened or slackened, and still on its beat; for BASS, CHORD and ARP so many notes up or down the
@@ -4566,12 +4588,16 @@ function schedulerTick(){
   /* A page that is busy ticks late, and then looks further ahead: the next steps are cued before their time and not after it. (The look-ahead was a fixed 0.12 s:
      on a slow tablet waking its table the first tick came after the first bar line, and the downbeat came in late and without its front.) */
   const gap = now - (transport.lastTick || now); transport.lastTick = now; const look = Math.min(0.6, Math.max(performance.now()-wokeAt < 4000 ? 0.4 : 0.12, gap*1.5 + 0.06));   // (and for the first seconds after Switch on, while the table is waking and the page is at its busiest, it keeps well ahead whatever the ticks have been)
-  while(transport.nextTime < now + look){
+  cueTo(now + look);
+}
+function cueTo(until){
+  if(transport.cueing) return; transport.cueing = true;
+  try{ while(transport.nextTime < until){
     scheduleStep(transport.step, transport.nextTime);
     transport.step++;
     transport.nextTime += stepDur();
     transport.anchor = transport.nextTime - transport.step*stepDur();
-  }
+  } } finally{ transport.cueing = false; }
 }
 function currentStep(){
   if(!audio) return -1;
@@ -4580,12 +4606,13 @@ function currentStep(){
 /* the sound a block's loop is played from, as it was written or recorded */
 function loopBase(o){ return o.type==='rec' ? o.ownLoop : audio.buffers[LOOPS[samplerLoop(o)]]; }
 function entryFor(o){
-  const base = loopBase(o), tu = loopTune(o); if(!base || !tu) return base || null;
+  const base = loopBase(o), tu = loopTune(o), sw = !!base && audio.loopBpm!==state.bpm && loopKind(o)==='tonal' && !!swungClock(0);   // sw: a wobble is swinging the speed. The loops with notes in them are written out for each speed it comes to, so that they stay in tune with the tones (played by rate, the bass went more than a semitone out)
+  if(!base || !(tu || sw)) return base || null;
   if(loopKind(o)==='own') return ownEntry(o, base, tu);
   /* one of the six turned off the middle of its ring: written out afresh on those notes, or at that tuning, the first time it is asked for, and kept while the
      tempo, the key and the scale stay as they are (a handful of them: a ring swept from end to end does not fill the memory) */
-  const name = LOOPS[samplerLoop(o)], T = audio.tuned || (audio.tuned = new Map()), key = name+'|'+tu; let e = T.get(key);
-  if(!e){ e = loopGen(name, tu); T.set(key, e); if(T.size > 16) T.delete(T.keys().next().value); }
+  const name = LOOPS[samplerLoop(o)], T = audio.tuned || (audio.tuned = new Map()), key = name+'|'+tu+(sw ? '|'+state.bpm : ''); let e = T.get(key);
+  if(!e){ e = asSet(loopGen, name, tu); T.set(key, e); if(T.size > (sw ? 48 : 16)) T.delete(T.keys().next().value); }
   return e;
 }
 /* A take, or a loop of her own, has no notes to write out again: it is made anew from its own sound, tu semitones up or down and exactly as long as it was, and
@@ -5282,7 +5309,7 @@ function applyEuclid(e){
   let k = 0;
   for(let i=0;i<16;i++){
     const on = i<len ? pat[(i - rot + len) % len] : false;
-    const st = q.steps[i]; st.on = on;
+    const st = q.steps[i]; st.on = on; if(!on) st.deg = q.euBackup[i].deg;   // a silent step keeps the note that was drawn there, not one left by a rhythm that has gone by
     if(on){ st.deg = face===0 ? 0 : face===1 ? (k%2 ? 4 : 0) : face===2 ? Math.min(maxDeg, k*2 % (maxDeg+1)) : face===3 ? Math.floor(hash01(i*31+hits*7+rot)*(maxDeg+1))
                    : face===4 ? Math.max(0, maxDeg - (k*2 % (maxDeg+1))) : (()=>{ const per = Math.max(1, maxDeg), r = (k*2) % (2*per); return r<=per ? r : 2*per-r; })(); k++; }
   }
@@ -5378,7 +5405,7 @@ function loopEnds(src, at){ src.stop(at); const g = src.fadeG.gain; g.setValueAt
    bar used to come back with its bars the wrong way round.) */
 const barInto = (entry, barAbs, bars) => (((barAbs-(entry.ph||0)) % bars)+bars) % bars;
 function scheduleBar(o, t, barAbs){
-  if(audio.loopBpm!==state.bpm) loopsSoon();
+  if(audio.loopBpm!==state.bpm && !swungClock(0)) loopsSoon();
   if(!o.amp) return;
   const entry = entryFor(o); if(!entry) return;   // (no take yet, a sound of her own that is not back from the device yet, or a pitch still being made with nothing sounding)
   const wp = warpFor(o);
@@ -5669,18 +5696,19 @@ function noteOn(osc, deg, t, len, vel){
   pluckVoice(osc, m, t, len, vel);   // polyphonic: overlapping steps stack
 }
 function setBpm(v){
-  const was = state.bpm;
+  const was = state.bpm, sd0 = stepDur(); if(audio && transport.timer) cueTo(audio.ctx.currentTime + 0.06);   // what is about to sound is cued at the speed it belongs to. (On a busy page a change of speed let the next note drop.)
   state.bpm = Math.max(60, Math.min(180, Math.round(v)));
-  if(state.bpm!==was) loopsSoon();
+  if(state.bpm!==was && !swungClock(0)) loopsSoon();
   document.getElementById('bpmv').textContent = state.bpm;
   if(audio){
     const now = audio.ctx.currentTime + 0.05;
-    transport.step = Math.max(transport.step, Math.ceil((now-transport.anchor)/stepDur()));
+    const st = Math.ceil((now-transport.anchor)/sd0);   // how far the music has got, counted in the steps it was played in. (Counted in the new ones, a faster speed threw it forward by more the longer the table had been playing: fifteen seconds in, by thirty steps.)
+    if(st > transport.step){ transport.step = st; transport.nextTime = Math.max(now, transport.anchor + st*sd0); }
     transport.nextTime = Math.max(transport.nextTime, now);
     transport.anchor = transport.nextTime - transport.step*stepDur();
     for(const o of objects) if(o.type==='delay' || (o.type==='lfo' && lfoSynced(o))) applyParams(o);
     if(state.bpm!==was) loopsJoin();
-    if(song.playing) songReschedule();
+    if(state.bpm!==was && song.playing) songRetime(transport.nextTime, stepDur()/sd0);
   }
   saveSoon();
 }
@@ -5890,7 +5918,7 @@ function sceneMorph(o){   // called when the puck turns or flips: sets the targe
   o.morphTarget = o.slots[o.option%SCENE_SLOTS] || null;
 }
 function sceneRestoreOrigin(o){
-  const org = o.morphOrigin; o.morphOrigin = null; o.morphTarget = null;
+  const org = o.morphOrigin; o.morphOrigin = null; o.morphTarget = null; o.wob = null;   // (not swung any more: the speed goes back at once, and not on the next beat)
   if(!org) return;
   sceneApply(org, 1, 1, o);
   for(const id in org){ const was = org[id], q = was.cw && objects.find(x=>x.id===+id);   // the wave she had drawn comes back even where another face is up (the picture's older wave had taken its place for good)
@@ -5931,15 +5959,15 @@ function sceneApply(snap, m, ease, o){   // m: how far toward snap; ease: how mu
     if(q.type==='beat' && typeof disc.bt==='string' && disc.bt!==JSON.stringify(beatsPack(q)||0)) beatsUnpack(q, JSON.parse(disc.bt)||null);
     if(q.type==='wheel'){ if(disc.oct!=null) q.oct = disc.oct; if(changed) wheelLook(q); }
     if(!!disc.muted !== !!q.muted) setMuted(q, !!disc.muted);
-    if(changed) applyParams(q);
+    if(q.type==='tempo' && o.wob) clockSwing(q); else if(changed) applyParams(q);
   }
 }
 function sceneTick(o, dt){
   if(!o.morphTarget || !o.morphOrigin) return;
   const cross = sceneCross(o), m = liveA(o)/TAU;
   const barS = 16*stepDur();
-  const ease = cross<0.05 ? 1 : Math.min(1, dt/(cross*barS)*3);
-  sceneApply(o.morphTarget, m, ease, o);
+  const ease = cross<0.05 ? 1 : Math.min(1, dt/(cross*barS)*3), q = QUIET; if(o.wob) QUIET = true;   // (swung, it is no change to keep: it put the saving off for as long as the wobble stood there)
+  try{ sceneApply(o.morphTarget, m, ease, o); } finally{ QUIET = q; }
 }
 function sceneBtn(o){ return { x:o.x, y:o.y - (R_ARC1()+13*S), r:12*S }; }
 /* ---- the motion puck: a loop of gestures. While you move its target the puck
@@ -7297,7 +7325,7 @@ function pull(type, t){
 function bossable(type, t){ return pull(type, t) > 0; }
 /* what a purple block from the tray is put beside: what it was made for, if the table has one, and only then anything else it works on. (A tune tapped after drums, a
    tone and a filter went to the drums, which had the more room.) Put down by hand, it works on whatever is nearest. */
-function madeFor(type, list){ const can = list.filter(q=>bossable(type, q)), own = can.filter(q=>pull(type, q)===1); return own.length ? own : can; }
+function madeFor(type, list){ const can = list.filter(q=>bossable(type, q)), p = Math.min(...can.map(q=>pull(type, q))); return can.filter(q=>pull(type, q)===p); }   // (a wobble: a tone or a filter, then any sound, and a block for the whole table only where there is nothing else)
 const hitOf = type => padded(type) ? R_PAD1()+4 : R_ARC1()+ARC_SLOP();
 function landSeat(type, ignore, spare){   // spare: only a seat where it changes nothing (a block that had no work is being seated again: see reSeat)
   const fam = FAMILY[type], T = seatTest(type, ignore);
@@ -8496,10 +8524,12 @@ async function measureSync(){
 
 /* ================= persistence ================= */
 let saveTimer = null;
-function sceneJSON(){
+function sceneJSON(){ const go = standStill(); try{ return sceneNow(); } finally{ if(go) go(); } }
+function sceneNow(){
+  const k = activeKeyPuck(), kept = k && sceneSwings(k);   // (a swung scene carries the key block too)
   const here = objects.filter(o=>!o.away), fresh = here.some(o=>FAMILY[o.type]==='gen' && o.hop!=='C') ? planAfresh(here) : null;
   return {
-    v:6, bpm:state.bpm, key:state.key, scaleIdx:state.scaleIdx, swingIdx:state.swingIdx, swingV:state.swingV, soundMode:state.soundMode,
+    v:6, bpm:keptBpm(), key:kept ? seg(k, 12) : state.key, scaleIdx:kept ? k.option%SCALES.length : state.scaleIdx, swingIdx:state.swingIdx, swingV:keptSwing(), soundMode:state.soundMode,
     scr:[Math.round(CX), Math.round(CY), Math.round(TABLE_R)],   // the disc it stands on: a table that comes back on another one is slid in (see loadSceneFrom)
     objects: objects.map(o=>({
       type:o.type, nx:Math.round((o.x-CX)/TABLE_R*1e6)/1e6, ny:Math.round((o.y-CY)/TABLE_R*1e6)/1e6,   // to a millionth of the radius: a re-layout moves a block by a rounding error, and that is not a change (undo used to count it as one)
@@ -8795,9 +8825,10 @@ function clearTable(){
   if(cam.markers.size){ cam.markers.clear(); cam.cand = []; cam.lost.clear(); }   // printed blocks still standing there join again, as new, on the camera's next frames
   undoKeep(snap);   // an empty table emptied again is not a step: Undo used to stay lit and take nothing back
 }
-$('bpmDn').addEventListener('click', ()=>{ undoHeader('bpm', true); setBpm(state.bpm-4); });
-$('bpmUp').addEventListener('click', ()=>{ undoHeader('bpm', true); setBpm(state.bpm+4); });
-$('bpmChip').addEventListener('wheel', e=>{ e.preventDefault(); undoHeader('bpm', true); setBpm(state.bpm - Math.sign(e.deltaY)); }, {passive:false});
+function nudgeBpm(d){ undoHeader('bpm', true); const o = swungClock(0); if(!o || !o.wob || o.body) return setBpm(state.bpm+d); o.angle = Math.max(0, Math.min(TURN_MAX, (Math.max(60, Math.min(180, keptBpm()+d))-60)/120*TAU)); saveSoon(); }   // while a wobble swings the speed it is the speed block that is turned: what the number says at any moment is not what is set
+$('bpmDn').addEventListener('click', ()=>nudgeBpm(-4));
+$('bpmUp').addEventListener('click', ()=>nudgeBpm(4));
+$('bpmChip').addEventListener('wheel', e=>{ e.preventDefault(); nudgeBpm(-Math.sign(e.deltaY)); }, {passive:false});
 $('keyChip').addEventListener('click', ()=>{
   undoHeader('key');
   state.key = (state.key+1)%12; syncChips(); buildTonalBuffers();
@@ -11189,11 +11220,22 @@ function songScheduleBlob(b, when, fromBar){   // start one placed blob so that 
     const re = Math.min(sb + L, e); if(re <= fromBar) continue;
     const startBar = Math.max(sb, fromBar), offset = (startBar - sb)*bd, dur = (re - startBar)*bd, rate = b.buf.duration/(L*bd);   // a take made at another tempo is played at the speed that fills its bars (as a loop is)
     if(dur <= 0.002 || offset*rate >= b.buf.duration) continue;
-    const src = audio.ctx.createBufferSource(); src.buffer = b.buf; src.playbackRate.value = rate; src.connect(songBus());
-    const t = when + (startBar - fromBar)*bd;
-    try{ src.start(t, offset*rate, (dur + 0.005)*rate); }catch(err){ continue; }
-    song.sources.push({ src, blob:b, t, until:t+dur });
+    const t = when + (startBar - fromBar)*bd; songCue({ blob:b, t, until:t+dur, off:offset*rate, len:(dur + 0.005)*rate });
   }
+}
+function songCue(s){   // off, len: from where in the take, and how much of it. They are counted in the take's own sound, so they are the same at any speed
+  const src = audio.ctx.createBufferSource(), b = s.blob; src.buffer = b.buf; src.playbackRate.value = b.buf.duration/(b.bars*barDur()); src.connect(songBus());
+  try{ src.start(s.t, s.off, s.len); }catch(err){ return; }
+  song.sources.push(Object.assign(s, { src }));
+}
+/* The speed has changed under a song: it goes on from where it is. What is sounding plays at the new speed from the moment T at which the table's clock changes, and
+   what is still to come is cued again for its new time. (It stopped, and began again on the next bar line: with a wobble on the speed, next to nothing of it was heard.) */
+function songRetime(T, k){
+  const at = t => T + (t-T)*k, list = song.sources; song.sources = [];
+  for(const s of list){ const late = s.t >= T; s.until = at(s.until);
+    if(late){ try{ s.src.stop(); }catch(e){} s.t = at(s.t); songCue(s); }
+    else { try{ s.src.playbackRate.setValueAtTime(s.blob.buf.duration/(s.blob.bars*barDur()), T); }catch(e){} song.sources.push(s); } }
+  song.t0 = at(song.t0); song.wrapAt = at(song.wrapAt); if(song.pending) song.pending = { at:at(song.pending.at), t0:at(song.pending.t0) };
 }
 function songSchedulePass(fromBar, when){
   const [A,B] = songLoopRange();

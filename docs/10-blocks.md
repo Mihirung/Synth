@@ -593,7 +593,9 @@ things it was made for, and one plain answer for everything else:
 The nearest wins. What a block was made for counts as a little nearer than it is (by a fifth),
 so a wobble between a tone and a loop goes to the tone. To work a tune that is playing
 something, or a block that works on the whole table, it has to be clearly nearest to that.
-One wobble works one block; for two, put down two. Key, tuning, speed, mover, scenes,
+One wobble works one block; for two, put down two. Tapped from the tray,
+a wobble goes to a tone or a filter, then to any other sound, and to a block for the whole
+table only when there is nothing else. Key, tuning, speed, mover, scenes,
 master, stems and the conductor work on the whole table from anywhere. The planets have the
 table to themselves while they are out.
 
@@ -606,7 +608,9 @@ on a ring or a curve, its handle goes to and fro in step with the sound, and a h
 stays where you set it. That is so for every block a wobble can work, and what you set is what
 the label says, what is kept and what Undo gives back. A tone's vibrato is a quarter of a
 semitone, too small to see on a ring of four octaves, so its picture is drawn larger: twelve
-degrees each way. The conductor, the air knob, the mover and stems have nothing to swing.
+degrees each way. The conductor, the air knob, the mover and stems have nothing to swing. While a wobble
+works the speed, a loop with notes in it stays in tune, a song plays on, and the speed buttons
+at the top turn the speed block.
 
 **A tune playing itself keeps to its note length.** Its curve used to do nothing until the tune
 had a sound to play.
