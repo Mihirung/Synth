@@ -6214,7 +6214,7 @@ function turnShow(fn, how){
 
 /* ================= surface input: pointers ================= */
 const drags = new Map();
-let wokeAt = -1e9; const WAKE_MS = 1500;   // when the table was switched on, and for how long after that a tap on the dot is not yet Hush
+let wokeAt = -1e9; const WAKE_MS = 1500;   // when the table was switched on, and for how long after that a tap on the dot is not yet Hush (by when the finger landed: a slow tablet is busy waking, and may not get round to the tap for a second or more)
 const carried = new Set();   // blocks being moved by a finger, on the table or out of the tray: one with nothing to work on shows its reach meanwhile
 /* The table answering a touch, as opposed to the music: a poke on bare glass, a line cut or mended. These go past the compressor like the metronome,
    so no recording hears them, and they are quiet: a tick, not a note. */
@@ -6917,7 +6917,7 @@ function endDrag0(e){
       const c = dr.centre ? null : connAt(p0.x, p0.y) || connAt(p.x, p.y);
       /* every line ends at the middle: there a tap is Hush, not a cut. Not in the first moments after Switch on: the big Play button stands exactly on the dot,
          and a child who tapped it twice hushed the table she had just switched on. Then the dot only answers with its ripple. */
-      if(dr.centre){ if(e.type!=='pointercancel'){ if(volDown()) volUp(); else if(performance.now()-wokeAt < WAKE_MS) addRipple(CX, CY, 0.6); else { hushSet(!hush.on); addRipple(CX, CY, 0.6); } } }   // (a volume left at nothing is turned up by the dot at once: the table has just said so, and that is no Hush)
+      if(dr.centre){ if(e.type!=='pointercancel'){ if(volDown()) volUp(); else if((e.timeStamp || performance.now())-wokeAt < WAKE_MS) addRipple(CX, CY, 0.6); else { hushSet(!hush.on); addRipple(CX, CY, 0.6); } } }   // (a volume left at nothing is turned up by the dot at once: the table has just said so, and that is no Hush)
       else if(c){ setMuted(c, !c.muted); snip(c); addRipple(p.x, p.y, 0.3); }
     } else if(dr.wave && e.type!=='pointercancel') waveLetGo(dr);   // a line drawn beside a block that can use one becomes that block's wave, or (too short, too flat) nothing at all. A swipe that began anywhere else never rewrites a sound
   }
@@ -12660,6 +12660,7 @@ document.getElementById('begin').addEventListener('click', ()=>{
     live.forEach((o,i)=>{ o.bornAt = now+80+i*gap; o.pops = true; o.linkAt = o.bornAt; o.linkWas = null; }); stir(1200); breatheLook(); }
   const q = new URLSearchParams(location.search).get('tuio');
   if(q) tuioConnect(q);
+  wokeAt = performance.now();   // (and again now that the work is done: until here nobody could see that the first tap had been heard)
 });
 </script>
 </body>
